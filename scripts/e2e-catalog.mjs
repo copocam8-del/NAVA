@@ -157,7 +157,7 @@ r = await submit(F, "/admin/horarios", "Guardar horario", { ranges: JSON.stringi
 ok(r.html.includes("Guardamos el horario"), "horarios: se restaura el horario original");
 
 r = await req(F, "/admin/bloqueos", { cookies: owner });
-ok(r.status === 200 && r.html.includes("Inmaculada Concepción") && r.html.includes("Todo la barbería") && r.html.includes("Caro"),
+ok(r.status === 200 && r.html.includes("Inmaculada Concepción") && r.html.includes("Toda la barbería") && r.html.includes("Caro"),
    "bloqueos: lista las de la barbería y de cada barbero");
 r = await submit(F, "/admin/bloqueos", "Agregar bloqueo",
   { kind: "block", professional_id: "", from_date: "2026-12-30", to_date: "2026-12-30", from_time: "15:00", to_time: "14:00", note: `E2E ${stamp}` }, owner);

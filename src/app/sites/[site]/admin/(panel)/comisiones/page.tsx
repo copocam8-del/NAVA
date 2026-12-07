@@ -19,7 +19,7 @@ const select = "h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text
 
 /**
  * Comisiones por barbero: solo un reporte (no mueve plata ni toca la caja). La base decide qué
- * ve cada una: reports.read, todo la barbería; un barbero, solo lo suyo.
+ * ve cada una: reports.read, toda la barbería; un barbero, solo lo suyo.
  */
 export default async function CommissionsPage({ params, searchParams }: PageProps<"/sites/[site]/admin/comisiones">) {
   const { site } = await params;
@@ -41,7 +41,7 @@ export default async function CommissionsPage({ params, searchParams }: PageProp
 
   return (
     <>
-      <PageHeader title="Comisiones" description={`${periodLabel(period.desde, period.hasta)} · ${all ? "todo la barbería" : "tus turnos"}`} />
+      <PageHeader title="Comisiones" description={`${periodLabel(period.desde, period.hasta)} · ${all ? "toda la barbería" : "tus turnos"}`} />
       {!report.available ? (
         <EmptyState>
           {report.reason === "forbidden"

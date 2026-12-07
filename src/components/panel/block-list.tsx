@@ -40,7 +40,7 @@ export function BlockList({
           <div className="flex flex-col">
             <span className="font-medium text-card-foreground">
               {BLOCK_KINDS.find((k) => k.value === b.kind)?.label} ·{" "}
-              {b.professional_id ? professionals.find((p) => p.id === b.professional_id)?.display_name ?? "Barbero" : "Todo la barbería"}
+              {b.professional_id ? professionals.find((p) => p.id === b.professional_id)?.display_name ?? "Barbero" : "Toda la barbería"}
             </span>
             <span className="text-sm text-muted-foreground">{describe(b)}</span>
             {b.note && <span className="text-sm text-muted-foreground">{b.note}</span>}

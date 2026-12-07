@@ -61,8 +61,8 @@ export function rangeDays(period: string, timezone: string): string[] {
 const KIND_LABEL: Record<string, string> = { holiday: "Feriado", vacation: "Vacaciones", day_off: "Día libre", block: "Bloqueo" };
 
 /**
- * Estado de cada día del mes para un alcance (professional null = todo la barbería). Para una
- * barbero, los días cerrados de todo la barbería se ven cerrados pero no se editan acá.
+ * Estado de cada día del mes para un alcance (professional null = toda la barbería). Para una
+ * barbero, los días cerrados de toda la barbería se ven cerrados pero no se editan acá.
  */
 export function monthStates(rows: BlockRow[], professional: string | null, first: string, timezone: string): Record<string, DayState> {
   const out: Record<string, DayState> = {};
@@ -76,7 +76,7 @@ export function monthStates(rows: BlockRow[], professional: string | null, first
       continue;
     }
     if (!ownScope && b.professional_id !== null) continue; // de otro barbero
-    const reason = `${KIND_LABEL[b.kind] ?? "Cerrado"}${b.professional_id === null && professional ? " de todo la barbería" : ""}${days.length > 1 ? " (varios días: se edita en Bloqueos)" : ""}`;
+    const reason = `${KIND_LABEL[b.kind] ?? "Cerrado"}${b.professional_id === null && professional ? " de toda la barbería" : ""}${days.length > 1 ? " (varios días: se edita en Bloqueos)" : ""}`;
     for (const d of days) if (inMonth(d) && out[d]?.state !== "own") out[d] = { state: "fixed", reason };
   }
   return out;

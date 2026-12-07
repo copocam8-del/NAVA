@@ -7,7 +7,7 @@
 --     professional_id null = horario de la barbería. Los descansos son los huecos
 --     entre franjas. La base impide franjas superpuestas (exclusión con btree_gist).
 --   * schedule_blocks: vacaciones, feriados, días libres y horarios puntuales, para
---     todo la barbería (professional_id null) o para un barbero.
+--     toda la barbería (professional_id null) o para un barbero.
 --   * app.working_intervals: cuándo atiende un barbero en un período:
 --       franjas propias (o las de la barbería si no tiene: N4)
 --       ∩ franjas de la barbería (nunca fuera del horario de la barbería: N5)
@@ -44,7 +44,7 @@ create type public.schedule_block_kind as enum ('vacation', 'holiday', 'day_off'
 create table public.schedule_blocks (
   id               uuid primary key default gen_random_uuid(),
   tenant_id        uuid not null references public.tenants (id) on delete restrict,
-  professional_id  uuid,                         -- null = todo la barbería
+  professional_id  uuid,                         -- null = toda la barbería
   kind             public.schedule_block_kind not null,
   period           tstzrange not null,
   all_day          boolean not null default false,

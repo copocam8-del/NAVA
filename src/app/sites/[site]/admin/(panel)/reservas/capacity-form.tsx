@@ -6,7 +6,7 @@ import { WEEKDAYS } from "@/lib/fixed-times";
 import { saveCapacityAction, saveUnassignedAction, type SettingsState } from "./actions";
 
 /**
- * Máximo de turnos por horario (todo la barbería y, opcional, por día) y «Turnos sin barbero».
+ * Máximo de turnos por horario (toda la barbería y, opcional, por día) y «Turnos sin barbero».
  * La base es la que lo hace cumplir, bajo bloqueo, al reservar.
  */
 export function CapacitySection({ max, days, unassigned }: { max: number | null; days: Record<number, number>; unassigned: boolean }) {
@@ -18,11 +18,11 @@ export function CapacitySection({ max, days, unassigned }: { max: number | null;
         <div className="flex flex-col gap-1">
           <h2 id="capacidad" className="font-semibold">Máximo de turnos por horario</h2>
           <p className="text-sm text-muted-foreground">
-            Cuántos turnos puede haber a la vez en todo la barbería, con o sin barbero asignado. Vacío = sin límite. Cada
+            Cuántos turnos puede haber a la vez en toda la barbería, con o sin barbero asignado. Vacío = sin límite. Cada
             barbero además atiende hasta los clientes a la vez que tenga configuradas.
           </p>
         </div>
-        <Field label="Máximo (todo la barbería)" name="max_concurrent" type="number" inputMode="numeric" min={1} max={50}
+        <Field label="Máximo (toda la barbería)" name="max_concurrent" type="number" inputMode="numeric" min={1} max={50}
           defaultValue={max ?? ""} placeholder="Sin límite" />
         <details className="rounded-xl border border-border/70 p-4">
           <summary className="min-h-11 cursor-pointer py-2 text-sm">Un máximo distinto según el día (opcional)</summary>

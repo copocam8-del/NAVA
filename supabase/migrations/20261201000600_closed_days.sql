@@ -14,7 +14,7 @@
 -- =====================================================================
 
 -- ¿El día local p_day ya está cerrado para ese alcance? (cualquier bloqueo de día completo que lo cubra;
--- para un barbero cuentan también los de todo la barbería)
+-- para un barbero cuentan también los de toda la barbería)
 create or replace function app.day_closed(p_tenant uuid, p_professional uuid, p_day date) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -56,7 +56,7 @@ end $$;
 revoke execute on function public.closed_days_appointments(uuid, uuid, date[]) from public, anon;
 grant execute on function public.closed_days_appointments(uuid, uuid, date[]) to authenticated;
 
--- Guarda los días cerrados de un mes (p_month: cualquier día del mes) para todo la barbería
+-- Guarda los días cerrados de un mes (p_month: cualquier día del mes) para toda la barbería
 -- (p_professional null) o un barbero. p_days: [{"day": "2026-12-08", "kind": "holiday", "note": "…"}].
 -- p_expected_appointments: los turnos que se le mostraron en los días nuevos (0 si ninguno).
 create or replace function public.set_closed_days(
@@ -129,7 +129,7 @@ begin
     and not ((lower(b.period) at time zone v_tz)::date = any (v_days));
 
   -- Los marcados: si ya hay un bloqueo de ese día en este alcance, se actualiza el motivo; si el día
-  -- ya está cerrado por otro (de varios días, o de todo la barbería), no se duplica; si no, se crea.
+  -- ya está cerrado por otro (de varios días, o de toda la barbería), no se duplica; si no, se crea.
   for v_item in select * from jsonb_array_elements(p_days) loop
     v_day := (v_item ->> 'day')::date;
     v_kind := coalesce(nullif(v_item ->> 'kind', ''), 'day_off')::public.schedule_block_kind;

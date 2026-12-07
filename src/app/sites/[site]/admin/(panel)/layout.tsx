@@ -34,7 +34,7 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
     { href: "/admin/agenda", label: "Agenda", icon: "calendar", show: can(ctx, "agenda.read_all") || can(ctx, "agenda.read_own") },
     { href: "/admin/clientas", label: "Clientes", icon: "contact", show: can(ctx, "clients.read") || can(ctx, "clients.read_own") },
     { href: "/admin/asistencia", label: "Asistencia", icon: "chart", show: can(ctx, "reports.read") },
-    // Comisiones: todo la barbería con reports.read; un barbero ve solo lo suyo (lo decide la base).
+    // Comisiones: toda la barbería con reports.read; un barbero ve solo lo suyo (lo decide la base).
     { href: "/admin/comisiones", label: "Comisiones", icon: "wallet", show: can(ctx, "reports.read") || can(ctx, "agenda.read_own") },
     { href: "/admin/productos", label: "Productos", icon: "tag", show: hasModule(plan, "tienda") && (can(ctx, "shop.manage") || can(ctx, "shop.orders")) },
     { href: "/admin/pedidos", label: "Pedidos", icon: "receipt", show: hasModule(plan, "tienda") && can(ctx, "shop.orders") },

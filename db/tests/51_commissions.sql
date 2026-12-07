@@ -3,7 +3,7 @@
 --   * El % lo carga team.manage (auditado); lo ven team.manage, reports.read y el propio barbero.
 --   * Foto del % al cerrar el turno como atendido; cambiar el % no altera lo pasado.
 --   * Base: precio acordado + adicionales − descuentos de cada turno ATENDIDO.
---   * reports.read ve todo la barbería; el barbero, solo lo suyo; otra barbería, nada.
+--   * reports.read ve toda la barbería; el barbero, solo lo suyo; otra barbería, nada.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql

@@ -75,7 +75,7 @@ export default async function ProfessionalPage({ params, searchParams }: PagePro
     content = (
       <div className="flex flex-col gap-5">
         {canAgenda && <BlockForm professionalId={pro.id} today={todayIn(ctx.studio.timezone)} />}
-        <h2 className="text-lg font-semibold">Próximos bloqueos (suyos y de todo la barbería)</h2>
+        <h2 className="text-lg font-semibold">Próximos bloqueos (suyos y de toda la barbería)</h2>
         <BlockList blocks={blocks} timezone={ctx.studio.timezone} professionals={catalog.professionals} canEdit={canAgenda} />
       </div>
     );

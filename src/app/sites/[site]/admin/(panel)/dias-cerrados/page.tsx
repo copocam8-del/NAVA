@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Días cerrados" };
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-/** Calendario del mes para marcar los días que no se trabaja (todo la barbería o un barbero). */
+/** Calendario del mes para marcar los días que no se trabaja (toda la barbería o un barbero). */
 export default async function ClosedDaysPage({ params, searchParams }: PageProps<"/sites/[site]/admin/dias-cerrados">) {
   const { site } = await params;
   const sp = await searchParams;
@@ -48,7 +48,7 @@ export default async function ClosedDaysPage({ params, searchParams }: PageProps
       <section className="glass flex flex-col gap-5 rounded-[1.1rem] p-5">
         <nav aria-label="A quién aplica" className="flex flex-wrap gap-2">
           <Link href={link(first.slice(0, 7), null)} className={chip(!professional)} aria-current={!professional ? "page" : undefined}>
-            Todo la barbería
+            Toda la barbería
           </Link>
           {(pros ?? []).map((p) => (
             <Link key={p.id} href={link(first.slice(0, 7), p.id)} className={chip(professional === p.id)}

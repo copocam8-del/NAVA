@@ -24,7 +24,7 @@ alter table public.tenant_settings
   add column max_concurrent smallint;
 alter table public.tenant_settings add constraint settings_max_concurrent check (max_concurrent is null or max_concurrent between 1 and 50);
 comment on column public.tenant_settings.max_concurrent is
-  'Máximo de turnos a la vez en todo la barbería (null = sin límite). Solo con set_booking_capacity.';
+  'Máximo de turnos a la vez en toda la barbería (null = sin límite). Solo con set_booking_capacity.';
 comment on column public.tenant_settings.unassigned_enabled is
   'Turnos sin barbero («Cualquier barbero»). Solo con set_unassigned_bookings.';
 

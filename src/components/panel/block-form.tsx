@@ -7,7 +7,7 @@ import { createBlockAction, type BlockState } from "@/app/sites/[site]/admin/(pa
 import { BLOCK_KINDS } from "@/lib/block-kinds";
 
 
-/** Nuevo bloqueo. Con `professionalId` queda fijo; si no, se elige "todo la barbería" o un barbero. */
+/** Nuevo bloqueo. Con `professionalId` queda fijo; si no, se elige "toda la barbería" o un barbero. */
 export function BlockForm({
   professionalId,
   professionals,
@@ -45,7 +45,7 @@ export function BlockForm({
         <div className="flex flex-col gap-2">
           <Label htmlFor="professional_id">¿A quién afecta?</Label>
           <select id="professional_id" name="professional_id" defaultValue={initialProfessionalId ?? ""} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base">
-            <option value="">Todo la barbería</option>
+            <option value="">Toda la barbería</option>
             {professionals.map((p) => (
               <option key={p.id} value={p.id}>
                 Solo {p.display_name}

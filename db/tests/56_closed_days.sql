@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Días cerrados (20261201000600).
---   * set_closed_days guarda los días de un mes (todo la barbería o un barbero) todo o nada, como
+--   * set_closed_days guarda los días de un mes (toda la barbería o un barbero) todo o nada, como
 --     bloqueos de día completo; solo toca los de UN día de ese alcance y ese mes.
 --   * Si los días que se cierran tienen turnos, recibe la cantidad que se mostró: si cambió, no guarda.
 --     Nunca cancela turnos.
@@ -45,7 +45,7 @@ select tests.throws(format('select public.set_closed_days(%L, %L, %L, %L, 0)', :
 :as_owner_a
 select public.set_closed_days(:A, null, :'d', :'two', 0);
 :as_super
-select tests.ok(tests.closed(null) = format('%s:holiday %s:vacation', :'d', :'d'::date + 1), 'marca dos días como cerrados (todo la barbería)');
+select tests.ok(tests.closed(null) = format('%s:holiday %s:vacation', :'d', :'d'::date + 1), 'marca dos días como cerrados (toda la barbería)');
 select tests.ok((select note = 'Feriado puente' and all_day from public.schedule_blocks
                  where tenant_id = :A and professional_id is null and lower(period) = tests.at(:'d', '00:00')),
                 'con su motivo y nota, de día completo en la hora de la barbería');
