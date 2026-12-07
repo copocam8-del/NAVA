@@ -1,0 +1,54 @@
+# CI (Sprint 10 · S10, D14): en cada push y pull request a main corre lint, unitarios, build,
+# auditoría de dependencias de producción y TODOS los tests de base (con un PostgreSQL de la
+# máquina de GitHub, igual que ./scripts/test-db.sh en local). Render despliega solo si pasa
+# («Auto-Deploy: After CI checks pass»). Los e2e siguen corriendo a mano (necesitan el Supabase
+# de desarrollo y Mercado Pago simulado).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Lint, unitarios y build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Valores de mentira: el build no se conecta a nada.
+      NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder_0000000000
+      NEXT_PUBLIC_ROOT_DOMAIN: localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Dependencias de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
+
+  db:
+    name: Tests de base (RLS, permisos, concurrencia)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: PostgreSQL de la máquina
+        run: echo "PGBIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" >> "$GITHUB_ENV"
+      - run: ./scripts/test-db.sh

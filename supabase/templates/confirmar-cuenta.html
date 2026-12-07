@@ -1,0 +1,7 @@
+<!-- Supabase → Authentication → Emails → «Confirm signup». Asunto: Confirmá tu cuenta de Cleo -->
+<!-- El link va a /auth/confirm del estudio ({{ .RedirectTo }} ya trae «?next=…») con token_hash:
+     funciona en cualquier navegador, en la app de Gmail o en el celular. -->
+<h2>Confirmá tu cuenta</h2>
+<p>Hola{{ if .Data.full_name }} {{ .Data.full_name }}{{ end }}: para terminar de crear tu cuenta, tocá el botón.</p>
+<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup">Confirmar mi cuenta</a></p>
+<p>El link sirve una sola vez y vence en unas horas. Si no creaste una cuenta, ignorá este email.</p>

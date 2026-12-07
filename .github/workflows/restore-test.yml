@@ -1,0 +1,85 @@
+# Prueba mensual del backup (Sprint 10 · §11, D8): baja el último backup de Google Drive, lo
+# descifra, lo restaura en un Supabase local descartable (dentro de GitHub) y compara las filas
+# con el manifiesto. Si no coinciden, avisa por Telegram. No toca producción.
+name: Prueba de restauración
+
+on:
+  schedule:
+    - cron: "0 9 2 * *" # día 2 de cada mes, 06:00 de Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Restaurar el último backup
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 60
+    env:
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+      RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
+      RCLONE_DRIVE_CLIENT_ID: ${{ secrets.RCLONE_DRIVE_CLIENT_ID }}
+      RCLONE_DRIVE_CLIENT_SECRET: ${{ secrets.RCLONE_DRIVE_CLIENT_SECRET }}
+      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER || 'Cleo backups' }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: ¿Está configurado?
+        id: configured
+        run: |
+          if [ -z "$BACKUP_PASSWORD" ] || [ -z "$RCLONE_DRIVE_TOKEN" ]; then
+            echo "::warning::Falta BACKUP_PASSWORD o RCLONE_DRIVE_TOKEN: no hay backup para probar."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Herramientas
+        if: steps.configured.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full rclone postgresql-client > /dev/null
+
+      - name: Bajar el último backup de Google Drive
+        if: steps.configured.outputs.ok == 'true'
+        run: |
+          export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive.file
+          RCLONE_CONFIG_GDRIVE_TOKEN="$(python3 scripts/backup/drive-token.py)"
+          export RCLONE_CONFIG_GDRIVE_TOKEN
+          [ -n "$RCLONE_DRIVE_CLIENT_ID" ] && export RCLONE_CONFIG_GDRIVE_CLIENT_ID="$RCLONE_DRIVE_CLIENT_ID"
+          [ -n "$RCLONE_DRIVE_CLIENT_SECRET" ] && export RCLONE_CONFIG_GDRIVE_CLIENT_SECRET="$RCLONE_DRIVE_CLIENT_SECRET"
+          LAST="$(rclone lsf --dirs-only "gdrive:$DRIVE_FOLDER/diarios" | sort | tail -1)"
+          [ -n "$LAST" ] || { echo "No hay backups en Drive"; exit 1; }
+          echo "Último: $LAST"
+          rclone copy "gdrive:$DRIVE_FOLDER/diarios/$LAST" ./ultimo-backup
+
+      - uses: supabase/setup-cli@v3
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          version: latest  # la Auth local tiene que ser tan nueva como la de Supabase en la nube
+
+      - name: Supabase local descartable
+        if: steps.configured.outputs.ok == 'true'
+        run: |
+          mkdir -p /tmp/restore && cd /tmp/restore
+          supabase init --force > /dev/null
+          supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta
+
+      - name: Restaurar y comparar
+        if: steps.configured.outputs.ok == 'true'
+        env:
+          TARGET_DB_URL: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres  # superusuario de la base descartable: tablas internas de Storage (buckets_vectors) que postgres no puede escribir
+        run: bash scripts/backup/restore.sh ./ultimo-backup
+
+      - name: Aviso si falló
+        if: failure()
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d chat_id="$TELEGRAM_CHAT_ID" \
+              --data-urlencode text="🚨 Cleo: la prueba mensual de restauración del backup FALLÓ. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi

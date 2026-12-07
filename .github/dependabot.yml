@@ -1,0 +1,30 @@
+# Avisos de dependencias con problemas de seguridad y actualizaciones (Sprint 10).
+#
+# Hasta después del lanzamiento NO se proponen versiones grandes (semver-major: typescript 7,
+# eslint 10, @types/node 26…): pueden romper cosas y se revisan con tiempo. Sí se siguen
+# proponiendo las menores (agrupadas) y las de SEGURIDAD: según la documentación de GitHub, ignorar
+# por `update-types` (sin nombrar una dependencia) afecta solo las actualizaciones de versión,
+# nunca las de seguridad. Las de seguridad llegan si está prendido «Dependabot security updates»
+# (GitHub → Settings → Code security).
+# Para volver a recibir versiones grandes después del lanzamiento: borrar los bloques `ignore`.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dependencias:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
