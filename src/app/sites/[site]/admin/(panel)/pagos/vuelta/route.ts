@@ -8,10 +8,10 @@ import { currentOrigin } from "@/lib/request";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Vuelta de Mercado Pago en el SUBDOMINIO del estudio (llega reenviada desde
- * /api/pagos/mp/vuelta del dominio raíz). Acá está la sesión de la dueña:
+ * Vuelta de Mercado Pago en el SUBDOMINIO de la barbería (llega reenviada desde
+ * /api/pagos/mp/vuelta del dominio raíz). Acá está la sesión del dueño:
  *   1. vuelve a verificar sesión y payments.manage,
- *   2. reclama el state (de esta usuaria, de este estudio, sin usar, sin vencer),
+ *   2. reclama el state (de esta usuaria, de esta barbería, sin usar, sin vencer),
  *   3. cambia el código por los tokens (PKCE), lee la cuenta y la guarda cifrada.
  * Nunca muestra tokens ni mensajes de Mercado Pago: solo códigos nuestros.
  */
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       p_expires_at: new Date(Date.now() + tokens.expires_in * 1000).toISOString(),
     });
     if (error) {
-      if (error.message.includes("otro estudio")) return back("error=otra_cuenta");
+      if (error.message.includes("otra barbería")) return back("error=otra_cuenta");
       if (error.message.includes("Argentina")) return back("error=pais");
       if (error.message.includes("venció")) return back("error=vencido");
       console.error("save_mp_connection", error.code);

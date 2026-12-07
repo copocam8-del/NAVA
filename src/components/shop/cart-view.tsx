@@ -181,7 +181,7 @@ export function CartView({ signedIn, defaultPhone, timezone }: { signedIn: boole
           <input type="hidden" name="delivery" value={delivery ?? ""} />
           <input type="hidden" name="expected_total" value={quote.total_minor} />
           <Field label="Tu teléfono (WhatsApp)" name="phone" type="tel" autoComplete="tel" required defaultValue={defaultPhone}
-            hint="Para que el estudio te avise cuando tu pedido esté listo." />
+            hint="Para que la barbería te avise cuando tu pedido esté listo." />
           {delivery === "shipping" && (
             <>
               <Field label="Calle y número" name="street" autoComplete="address-line1" required maxLength={100} />

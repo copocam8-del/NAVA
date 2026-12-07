@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { billingTone, formatMb, invitationUrl, isValidStudioSlug, suggestSlug, whatsappInvite } from "./platform";
 
-describe("Cleo Admin (Sprint 11)", () => {
+describe("NAVA Admin (Sprint 11)", () => {
   it("sugiere la dirección a partir del nombre", () => {
     expect(suggestSlug("Estética Lú & Co")).toBe("estetica-lu-co");
     expect(suggestSlug("  Uñas de Ñandú  ")).toBe("unas-de-nandu");

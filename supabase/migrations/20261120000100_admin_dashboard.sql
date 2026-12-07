@@ -1,12 +1,12 @@
 -- =====================================================================
--- Sprint 12 · tablero de Cleo Admin (docs/sprint-12-plan.md, B1–B9).
+-- Sprint 12 · tablero de NAVA Admin (docs/sprint-12-plan.md, B1–B9).
 --
 -- Todas las funciones exigen app.require_platform_admin() y devuelven SOLO números agregados o
--- eventos con el estudio y el tipo: nunca nombres, emails, teléfonos ni montos de una clienta.
+-- eventos con la barbería y el tipo: nunca nombres, emails, teléfonos ni montos de un cliente.
 -- Fechas en la hora de Argentina (B3).
 --
 -- ops_events: latidos de la app (cada 5 min, para detectar caídas), resultado de los backups y
--- errores ya filtrados. Solo Cleo Admin lo lee; solo la clave de servidor lo escribe. 90 días.
+-- errores ya filtrados. Solo NAVA Admin lo lee; solo la clave de servidor lo escribe. 90 días.
 -- =====================================================================
 
 create table public.ops_events (
@@ -113,7 +113,7 @@ revoke execute on function public.admin_business(integer) from public, anon;
 grant execute on function public.admin_business(integer) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Movimiento de los estudios (B2, B3, B9): series por día y totales contra el período anterior
+-- Movimiento de las barberías (B2, B3, B9): series por día y totales contra el período anterior
 -- ---------------------------------------------------------------------
 create or replace function app.movement_totals(p_from date, p_to date, p_tenant uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -228,7 +228,7 @@ revoke execute on function public.admin_usage_ranking(integer) from public, anon
 grant execute on function public.admin_usage_ranking(integer) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Actividad en vivo (B5): estudio + tipo de evento. Nunca datos de clientas.
+-- Actividad en vivo (B5): barbería + tipo de evento. Nunca datos de clientes.
 -- ---------------------------------------------------------------------
 create or replace function public.admin_activity(p_limit integer default 30)
 returns jsonb
@@ -275,7 +275,7 @@ revoke execute on function public.admin_activity(integer) from public, anon;
 grant execute on function public.admin_activity(integer) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Embudo de primeros pasos (B6): estudios nuevos (sin los de prueba de los e2e)
+-- Embudo de primeros pasos (B6): barberías nuevas (sin los de prueba de los e2e)
 -- ---------------------------------------------------------------------
 create or replace function public.admin_setup_funnel(p_days integer default 90)
 returns jsonb

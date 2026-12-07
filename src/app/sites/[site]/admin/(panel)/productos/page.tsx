@@ -56,14 +56,14 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader
         title="Productos"
-        description={canEdit ? "Lo que vende el estudio, con su stock." : "Solo lectura: el stock y los precios los cambian la dueña y la encargada."}
+        description={canEdit ? "Lo que vende la barbería, con su stock." : "Solo lectura: el stock y los precios los cambian el dueño y el encargado."}
         action={canEdit ? { href: "/admin/productos/nuevo", label: "+ Nuevo producto" } : undefined}
       />
       <ShopTabs ctx={ctx} active="productos" />
 
       {canEdit && settings && !settings.shop_enabled && (
         <p className="glass rounded-[1.1rem] p-4 text-sm text-foreground">
-          La tienda online está apagada: la clienta no ve estos productos.{" "}
+          La tienda online está apagada: el cliente no ve estos productos.{" "}
           <Link href="/admin/productos/ajustes" className="underline underline-offset-4">Prenderla en Ajustes de la tienda</Link>.
         </p>
       )}

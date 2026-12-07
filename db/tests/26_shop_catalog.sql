@@ -14,11 +14,11 @@ select tests.ok((select count(*) = 2 from public.role_permissions rp join public
                    and r.key in ('owner', 'manager'))
                 and not exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id
                  where r.tenant_id is null and rp.permission_code = 'shop.manage' and r.key in ('receptionist', 'professional')),
-                'permisos: shop.manage solo dueña y encargada');
+                'permisos: shop.manage solo dueño y encargado');
 select tests.ok((select count(*) = 3 from public.role_permissions rp join public.roles r on r.id = rp.role_id
                  where r.tenant_id is null and rp.permission_code = 'shop.orders'
                    and r.key in ('owner', 'manager', 'receptionist')),
-                'permisos: shop.orders dueña, encargada y recepción (la profesional no)');
+                'permisos: shop.orders dueño, encargado y recepción (el barbero no)');
 
 -- ---------------------------------------------------------------------
 -- Productos y variantes
@@ -102,7 +102,7 @@ select tests.ok((select photos[1] = :PH1 from public.products where id = :'prod_
 select tests.throws(format($$select public.save_product(%L, null, jsonb_build_object('name', 'Bata', 'price_minor', 100,
   'photos', jsonb_build_array('10000000-0000-4000-a000-000000000002/products/11111111-1111-4111-8111-111111111111.jpg'),
   'variants', jsonb_build_array(jsonb_build_object())))$$, :A),
-  'fotos: una de la carpeta de otro estudio, rechazada', 'products_photos');
+  'fotos: una de la carpeta de otra barbería, rechazada', 'products_photos');
 select tests.throws(format($$select public.save_product(%L, null, jsonb_build_object('name', 'Bata', 'price_minor', 100,
   'photos', (select jsonb_agg(%L || '/products/' || gen_random_uuid() || '.jpg') from generate_series(1, 9)),
   'variants', jsonb_build_array(jsonb_build_object())))$$, :A, :A),
@@ -145,11 +145,11 @@ select tests.throws(format($$select public.set_product_photos(%L, (select array_
 :as_recep
 select tests.throws(format($$select public.set_product_photos(%L, '{}')$$, :'prod_corp'), 'fotos de a una: la recepción no', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.set_product_photos(%L, '{}')$$, :'prod_corp'), 'fotos de a una: estudio B no', 'permiso');
+select tests.throws(format($$select public.set_product_photos(%L, '{}')$$, :'prod_corp'), 'fotos de a una: barbería B no', 'permiso');
 :as_manager_a
 
 -- Storage: carpeta products con shop.manage
-select tests.ok(app.can_write_catalog_object(:PH1), 'fotos: la encargada puede subir a la carpeta products');
+select tests.ok(app.can_write_catalog_object(:PH1), 'fotos: el encargado puede subir a la carpeta products');
 :as_recep
 select tests.ok(not app.can_write_catalog_object(:PH1), 'fotos: la recepción no (no tiene shop.manage)');
 
@@ -169,26 +169,26 @@ select tests.throws(format($$insert into public.product_categories (tenant_id, n
 :as_pro_a
 select tests.ok((select count(*) = 0 from public.products) and (select count(*) = 0 from public.product_variants)
                 and (select count(*) = 0 from public.shop_settings),
-                'profesional: no ve la tienda del panel');
+                'barbero: no ve la tienda del panel');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.products where tenant_id = :A)
                 and (select count(*) = 0 from public.product_variants where tenant_id = :A)
                 and (select count(*) = 0 from public.product_categories where tenant_id = :A)
                 and (select count(*) = 0 from public.inventory_movements where tenant_id = :A),
-                'estudio B: no ve productos, variantes, categorías ni stock de A');
+                'barbería B: no ve productos, variantes, categorías ni stock de A');
 select tests.throws(format($$select public.save_product(%L, null, '{"name": "Intrusa", "price_minor": 1, "variants": [{}]}')$$, :A),
-                    'estudio B: no puede crear productos en A', 'permiso');
-select tests.throws(format('select * from public.list_products(%L)', :A), 'estudio B: no lista productos de A', 'permiso');
+                    'barbería B: no puede crear productos en A', 'permiso');
+select tests.throws(format('select * from public.list_products(%L)', :A), 'barbería B: no lista productos de A', 'permiso');
 :as_admin
 select tests.ok((select count(*) = 0 from public.products) and (select count(*) = 0 from public.inventory_movements),
-                'Cleo Admin: no ve productos ni stock');
+                'NAVA Admin: no ve productos ni stock');
 :as_owner_a
 select tests.throws(format($$insert into public.products (tenant_id, name, slug, price_minor) values (%L, 'Directo', 'x', 100)$$, :A),
                     'productos: no se insertan directo (solo con save_product)', 'permission denied');
 select tests.throws(format('update public.product_variants set stock_on_hand = 99 where id = %L', :'var_s'),
-                    'stock: la dueña no puede cambiarlo directo', 'permission denied');
+                    'stock: el dueño no puede cambiarlo directo', 'permission denied');
 select tests.ok(tests.affected(format('update public.products set archived_at = now() where id = %L', :'prod_serum2')) = 1,
-                'dueña: archiva un producto');
+                'dueño: archiva un producto');
 :as_super
 select tests.throws(format('update public.product_variants set stock_on_hand = 99 where id = %L', :'var_s'),
                     'stock: ni el superusuario lo cambia sin un movimiento', 'solo con un movimiento');
@@ -222,7 +222,7 @@ select tests.ok((:'shop'::jsonb -> 'products') @> jsonb_build_array(jsonb_build_
                 'tienda pública: precio "desde" cuando las variantes cobran distinto');
 select tests.ok(:'shop'::text not like '%stock_on_hand%' and :'shop'::text not like '%stock_reserved%'
                 and :'shop'::text not like '%10000000-0000-4000-a000-000000000001"%',
-                'tienda pública: sin stock exacto ni id del estudio');
+                'tienda pública: sin stock exacto ni id de la barbería');
 select tests.ok(not ((:'shop'::jsonb -> 'products') @> '[{"slug": "serum-facial-2"}]'),
                 'tienda pública: los archivados no aparecen');
 select public.get_public_product('fresas', 'corpino-encaje') as prod \gset
@@ -265,13 +265,13 @@ select tests.ok(public.get_public_shop('fresas') is null and public.get_public_p
 select tests.throws(format('update public.shop_settings set shop_enabled = true where tenant_id = %L', :A),
                     'tienda: no se prende sin Mercado Pago', 'conectá Mercado Pago');
 
--- Estudio suspendido: solo lectura
+-- Barbería suspendida: solo lectura
 :as_super
 update public.tenants set status = 'suspended' where id = :A;
 :as_owner_a
 select tests.throws(format($$select public.save_product(%L, null, '{"name": "Bata", "price_minor": 100, "variants": [{}]}')$$, :A),
-                    'estudio suspendido: no se crean productos', 'permiso');
+                    'barbería suspendida: no se crean productos', 'permiso');
 select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'),
-                    'estudio suspendido: no se mueve stock', 'permiso');
+                    'barbería suspendida: no se mueve stock', 'permiso');
 
 \ir lib/finish.sql

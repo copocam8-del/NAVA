@@ -70,7 +70,7 @@ export type RenderedEmail = {
 const esc = (s: unknown) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-/** Link al sitio del estudio: {slug}.<dominio raíz>. */
+/** Link al sitio de la barbería: {slug}.<dominio raíz>. */
 export function studioUrl(slug: string, rootDomain: string, path = ""): string {
   const proto = /^localhost(:\d+)?$/.test(rootDomain) ? "http" : "https";
   return `${proto}://${slug}.${rootDomain}${path}`;
@@ -91,13 +91,13 @@ export function unsubscribeUrl(slug: string, rootDomain: string, token: string):
   return studioUrl(slug, rootDomain, `/emails/baja?t=${encodeURIComponent(token)}`);
 }
 
-/** "lunes 7 de diciembre" (el día es una fecha del estudio, sin hora). */
+/** "lunes 7 de diciembre" (el día es una fecha de la barbería, sin hora). */
 function dayLong(ymd: string): string {
   return new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
     .format(new Date(`${ymd}T12:00:00Z`)).replace(",", "");
 }
 
-/** Link al paso «elegí horario» de ese servicio, profesional (o cualquiera) y día. */
+/** Link al paso «elegí horario» de ese servicio, barbero (o cualquiera) y día. */
 export function waitlistBookUrl(job: Pick<WaitlistEmailJob, "studio" | "service_id" | "professional_id" | "day">, rootDomain: string): string {
   const q = new URLSearchParams({ p: job.professional_id ?? "any", dia: job.day });
   return studioUrl(job.studio.slug, rootDomain, `/reservar/${job.service_id}?${q.toString()}`);
@@ -117,7 +117,7 @@ function renderWaitlist(job: WaitlistEmailJob, rootDomain: string): RenderedEmai
     intro, "", body, "",
     `Reservar: ${book}`, "",
     `Te escribimos porque te anotaste en la lista de espera. Para salir de la lista: ${leave} («Mis turnos»).`,
-    "Este es un email automático de Cleo, la plataforma de reservas del estudio.",
+    "Este es un email automático de NAVA, la plataforma de reservas de la barbería.",
   ].join("\n");
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;background:#0d0a09;color:#f3e7df;font-family:Arial,Helvetica,sans-serif">
@@ -129,7 +129,7 @@ function renderWaitlist(job: WaitlistEmailJob, rootDomain: string): RenderedEmai
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(intro)}</p>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(body)}</p>
 <p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar</a></p>
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Te escribimos porque te anotaste en la lista de espera de ${esc(studio)}. <a href="${esc(leave)}" style="color:#9c8b82">Salir de la lista</a> desde «Mis turnos». Email automático de Cleo.</p>
+<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Te escribimos porque te anotaste en la lista de espera de ${esc(studio)}. <a href="${esc(leave)}" style="color:#9c8b82">Salir de la lista</a> desde «Mis turnos». Email automático de NAVA.</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { subject, html, text, replyTo: emailContact?.value ?? null };
 }
@@ -149,10 +149,10 @@ function renderWinback(job: WinbackEmailJob, rootDomain: string): RenderedEmail 
   const text = [
     intro, "", body, "",
     `Reservar un turno: ${book}`,
-    ...(wa ? [`WhatsApp del estudio: ${wa.value}`] : []),
+    ...(wa ? [`WhatsApp de la barbería: ${wa.value}`] : []),
     "",
     `Si no querés recibir más estos emails de ${studio}: ${unsubscribe}`,
-    "Este es un email automático de Cleo, la plataforma de reservas del estudio.",
+    "Este es un email automático de NAVA, la plataforma de reservas de la barbería.",
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
@@ -165,8 +165,8 @@ function renderWinback(job: WinbackEmailJob, rootDomain: string): RenderedEmail 
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(intro)}</p>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(body)}</p>
 <p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar un turno</a></p>
-${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp del estudio: ${esc(wa.value)}</a></p>` : ""}
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Email automático de Cleo, la plataforma de reservas de ${esc(studio)}. <a href="${esc(unsubscribe)}" style="color:#9c8b82">No quiero recibir más estos emails</a>.</p>
+${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
+<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Email automático de NAVA, la plataforma de reservas de ${esc(studio)}. <a href="${esc(unsubscribe)}" style="color:#9c8b82">No quiero recibir más estos emails</a>.</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   return { subject, html, text, replyTo: emailContact?.value ?? null, headers: { "List-Unsubscribe": `<${unsubscribe}>` } };
@@ -203,28 +203,28 @@ function renderBooking(job: BookingEmailJob, rootDomain: string, now: Date): Ren
     ...(address ? [["Dónde", address.value] as [string, string]] : []),
     ["Seña", noDeposit ? "No pide seña" : paidDeposit > 0 ? `${money(paidDeposit)} pagada` : "—"],
     ...(Number(job.surcharge_due_in_studio_minor ?? 0) > 0
-      ? [["Recargo", `${money(Number(job.surcharge_due_in_studio_minor))}${job.surcharge_label ? ` (${job.surcharge_label})` : ""}, se abona en el estudio`] as [string, string]]
+      ? [["Recargo", `${money(Number(job.surcharge_due_in_studio_minor))}${job.surcharge_label ? ` (${job.surcharge_label})` : ""}, se abona en la barbería`] as [string, string]]
       : Number(job.surcharge_minor ?? 0) > 0
       ? [["Recargo", `${money(Number(job.surcharge_minor))}${job.surcharge_label ? ` (${job.surcharge_label})` : ""}, incluido en el precio`] as [string, string]]
       : []),
-    ["Saldo en el estudio", `${job.price_is_from ? "desde " : ""}${money(balance)}`],
+    ["Saldo en la barbería", `${job.price_is_from ? "desde " : ""}${money(balance)}`],
   ];
   const policy = noDeposit
     ? "Este turno no pide seña: si no podés venir, cancelalo o cambiá el día desde tu reserva, sin costo."
     : Number(job.cancellation_window_hours) > 0
     ? canStillCancel
       ? `Si no podés venir, cancelá o reprogramá antes del ${formatDateTimeLong(deadline, tz)} y conservás la seña. Después de ese momento, la seña se pierde.`
-      : "Ya pasó el plazo para cancelar conservando la seña. Si no podés venir, avisale al estudio."
-    : "Si no podés venir, avisale al estudio.";
+      : "Ya pasó el plazo para cancelar conservando la seña. Si no podés venir, avisale a la barbería."
+    : "Si no podés venir, avisale a la barbería.";
 
   const text = [
     intro, "",
     ...rows.map(([k, v]) => `${k}: ${v}`), "",
     policy, "",
     `Ver mi turno: ${link}`,
-    ...(wa ? [`WhatsApp del estudio: ${wa.value}`] : []),
+    ...(wa ? [`WhatsApp de la barbería: ${wa.value}`] : []),
     "", `Código de reserva: ${job.code}`,
-    "Este es un email automático de Cleo, la plataforma de reservas del estudio.",
+    "Este es un email automático de NAVA, la plataforma de reservas de la barbería.",
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
@@ -240,8 +240,8 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#b9a69c;vert
 </table>
 <p style="margin:16px 0;font-size:14px;line-height:1.5;color:#e7d8cf">${esc(policy)}</p>
 <p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Ver mi turno</a></p>
-${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp del estudio: ${esc(wa.value)}</a></p>` : ""}
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Código de reserva: ${esc(job.code)}. Email automático de Cleo, la plataforma de reservas de ${esc(job.studio.name)}.</p>
+${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
+<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Código de reserva: ${esc(job.code)}. Email automático de NAVA, la plataforma de reservas de ${esc(job.studio.name)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   return { subject, html, text, replyTo: emailContact?.value ?? null };

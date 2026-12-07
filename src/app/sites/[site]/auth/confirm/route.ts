@@ -6,10 +6,10 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/validation";
 
 /**
- * Destino de los links de email de las clientas (confirmar la cuenta, recuperar la
+ * Destino de los links de email de los clientes (confirmar la cuenta, recuperar la
  * contraseña): `?token_hash=…&type=signup|recovery&next=…` (supabase/templates/).
  * Funciona en cualquier navegador o dispositivo (ver src/lib/email-link.ts). Cierra la sesión
- * que hubiera abierta, abre la de la cuenta del link, crea o vincula la ficha en ESTE estudio
+ * que hubiera abierta, abre la de la cuenta del link, crea o vincula la ficha en ESTA barbería
  * (el del host) y redirige a `next`. Si el link no sirve: pantalla con «Reenviarme el link».
  *
  * Con `token_hash` este GET NO verifica: manda a /ingresar/confirmar, que muestra el botón

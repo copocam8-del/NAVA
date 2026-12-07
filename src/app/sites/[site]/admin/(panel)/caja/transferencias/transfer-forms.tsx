@@ -41,11 +41,11 @@ export function RequestReceiptForm({ id }: { id: string }) {
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="resubmit-reason">Qué le decís a la clienta</Label>
+        <Label htmlFor="resubmit-reason">Qué le decís al cliente</Label>
         <textarea id="resubmit-reason" name="reason" required minLength={3} maxLength={200} className={textarea}
           placeholder="Por ejemplo: la foto está cortada y no se ve el monto" />
         <p className="text-sm text-muted-foreground">
-          Lo ve en su reserva o pedido. Tiene el tiempo para pagar del estudio para subir uno nuevo; si no, vence.
+          Lo ve en su reserva o pedido. Tiene el tiempo para pagar de la barbería para subir uno nuevo; si no, vence.
         </p>
       </div>
       <FormMessage state={state} />
@@ -62,7 +62,7 @@ export function RejectTransferForm({ id, kind }: { id: string; kind: "booking" |
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="reason" value={reason} />
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-foreground">Motivo (la clienta lo ve)</legend>
+        <legend className="mb-1 text-sm font-medium text-foreground">Motivo (el cliente lo ve)</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(REJECT_REASONS) as RejectReason[]).map((r) => (
             <button key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(r)}
@@ -74,13 +74,13 @@ export function RejectTransferForm({ id, kind }: { id: string; kind: "booking" |
       </fieldset>
       {reason && (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="reject-note">{reason === "other" ? "Contale qué pasó" : "Algo más para la clienta (opcional)"}</Label>
+          <Label htmlFor="reject-note">{reason === "other" ? "Contale qué pasó" : "Algo más para el cliente (opcional)"}</Label>
           <textarea id="reject-note" name="note" required={reason === "other"} maxLength={200} className={textarea} />
         </div>
       )}
       <p className="text-sm text-muted-foreground">
         {kind === "booking" ? "La reserva se cancela y el horario queda libre." : "El pedido se cancela y los productos vuelven a la tienda."}
-        {" "}Si la plata sí llegó (por ejemplo, con otro monto), arreglá la devolución con la clienta: no entra a la caja.
+        {" "}Si la plata sí llegó (por ejemplo, con otro monto), arreglá la devolución con el cliente: no entra a la caja.
       </p>
       <FormMessage state={state} />
       <SubmitButton variant="outline" pendingText="Rechazando…">Rechazar la transferencia</SubmitButton>
@@ -94,7 +94,7 @@ export function RefundDoneForm({ id, amountLabel }: { id: string; amountLabel: s
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <p className="text-sm text-foreground">
-        Transferile <strong>{amountLabel}</strong> a la clienta desde tu banco (pedile su alias o CBU) y después marcalo acá: la caja lo
+        Transferile <strong>{amountLabel}</strong> al cliente desde tu banco (pedile su alias o CBU) y después marcalo acá: la caja lo
         anota como devolución por transferencia.
       </p>
       <FormMessage state={state} />

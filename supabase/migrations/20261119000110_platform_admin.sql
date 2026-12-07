@@ -1,23 +1,23 @@
 -- =====================================================================
--- Sprint 11 · Cleo Admin (docs/sprint-11-plan.md, A4–A9, A11).
+-- Sprint 11 · NAVA Admin (docs/sprint-11-plan.md, A4–A9, A11).
 --
 -- Todas las funciones exigen app.is_platform_admin() (superadministradora con el código de dos
 -- pasos) y dejan registro en audit_logs con acción `admin.*` (también al MIRAR el detalle de un
--- estudio o buscar personas). Devuelven solo números agregados y datos del EQUIPO de los estudios:
--- nunca clientas, turnos uno por uno, caja ni comprobantes (regla 1).
+-- barbería o buscar personas). Devuelven solo números agregados y datos del EQUIPO de las barberías:
+-- nunca clientes, turnos uno por uno, caja ni comprobantes (regla 1).
 -- =====================================================================
 
 create or replace function app.require_platform_admin() returns void
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Cleo Admin (con la verificación en dos pasos) puede hacer esto' using errcode = '42501';
+    raise exception 'Solo NAVA Admin (con la verificación en dos pasos) puede hacer esto' using errcode = '42501';
   end if;
 end $$;
 revoke execute on function app.require_platform_admin() from public, anon;
 grant execute on function app.require_platform_admin() to authenticated;
 
--- Números del mes de un estudio (en su zona horaria). Solo conteos y sumas.
+-- Números del mes de una barbería (en su zona horaria). Solo conteos y sumas.
 create or replace function app.studio_month_numbers(p_tenant uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   with t as (select id, timezone, (date_trunc('month', now() at time zone timezone) at time zone timezone) as since
@@ -44,7 +44,7 @@ $$;
 revoke execute on function app.studio_last_used(uuid) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Lista de estudios
+-- Lista de barberías
 -- ---------------------------------------------------------------------
 create or replace function public.admin_overview()
 returns jsonb
@@ -68,7 +68,7 @@ revoke execute on function public.admin_overview() from public, anon;
 grant execute on function public.admin_overview() to authenticated;
 
 -- ---------------------------------------------------------------------
--- Detalle de un estudio (deja registro de que se miró)
+-- Detalle de una barbería (deja registro de que se miró)
 -- ---------------------------------------------------------------------
 create or replace function public.admin_studio_detail(p_tenant uuid)
 returns jsonb
@@ -79,7 +79,7 @@ declare
 begin
   perform app.require_platform_admin();
   if not exists (select 1 from public.tenants where id = p_tenant) then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
   v_storage := app.tenant_storage_bytes(p_tenant);
   select jsonb_build_object(
@@ -130,7 +130,7 @@ begin
   -- Alertas
   v := v || jsonb_build_object('alerts', (
     select coalesce(jsonb_agg(a), '[]'::jsonb) from (
-      select 'El estudio está suspendido' as a where (v ->> 'status') = 'suspended'
+      select 'La barbería está suspendido' as a where (v ->> 'status') = 'suspended'
       union all select 'Abono vencido' where (v -> 'billing' ->> 'state') = 'vencido'
       union all select 'Abono por vencer (7 días o menos)' where (v -> 'billing' ->> 'state') = 'por_vencer'
       union all select 'Prueba vencida sin abono' where (v -> 'billing' ->> 'state') = 'sin_abono' and (v -> 'plan' ->> 'trial_until')::date < current_date
@@ -138,11 +138,11 @@ begin
       union all select 'Ningún medio de pago listo: no puede tomar reservas online'
         where not coalesce((v -> 'payments' ->> 'transfer_enabled')::boolean, false)
           and not (coalesce((v -> 'payments' ->> 'mercadopago_enabled')::boolean, false) and coalesce((v -> 'payments' ->> 'mercadopago_connected')::boolean, false))
-      union all select 'Dueña o encargada sin verificación en dos pasos'
+      union all select 'Dueño o encargado sin verificación en dos pasos'
         where exists (select 1 from jsonb_array_elements(v -> 'team') e where e ->> 'role_key' in ('owner', 'manager') and e ->> 'status' = 'active' and not (e ->> 'mfa')::boolean)
       union all select 'Espacio usado: más del 80% del plan'
         where (v -> 'usage' ->> 'storage_bytes')::bigint > (v -> 'limits' ->> 'storage_mb')::bigint * 1024 * 1024 * 0.8
-      union all select 'Sin dueña activa todavía (invitación pendiente)'
+      union all select 'Sin dueño activo todavía (invitación pendiente)'
         where not exists (select 1 from jsonb_array_elements(v -> 'team') e where e ->> 'role_key' = 'owner' and e ->> 'status' = 'active')
     ) x));
 
@@ -153,7 +153,7 @@ revoke execute on function public.admin_studio_detail(uuid) from public, anon;
 grant execute on function public.admin_studio_detail(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Alta de estudio con invitación para la dueña
+-- Alta de barbería con invitación para el dueño
 -- ---------------------------------------------------------------------
 create or replace function public.admin_create_studio_v2(
   p_slug text, p_name text, p_owner_email text, p_plan text default 'inicial', p_trial_days integer default 14
@@ -169,7 +169,7 @@ begin
     raise exception 'La dirección no es válida: solo minúsculas, números y guiones (3 a 63)' using errcode = '22023';
   end if;
   if exists (select 1 from public.tenants where slug = v_slug) then
-    raise exception 'Ya existe un estudio con esa dirección' using errcode = '23505';
+    raise exception 'Ya existe una barbería con esa dirección' using errcode = '23505';
   end if;
   if not exists (select 1 from public.plans where key = p_plan) then
     raise exception 'Plan inexistente' using errcode = '22023';
@@ -189,7 +189,7 @@ end $$;
 revoke execute on function public.admin_create_studio_v2(text, text, text, text, integer) from public, anon;
 grant execute on function public.admin_create_studio_v2(text, text, text, text, integer) to authenticated;
 
--- Nuevo link para la dueña (el anterior se anula)
+-- Nuevo link para el dueño (el anterior se anula)
 create or replace function public.admin_new_owner_invitation(p_tenant uuid, p_email text)
 returns text
 language plpgsql security definer set search_path = '' as $$
@@ -217,11 +217,11 @@ declare
 begin
   perform app.require_platform_admin();
   if char_length(v_reason) < 3 or char_length(v_reason) > 300 then
-    raise exception 'Escribí el motivo (3 a 300 caracteres): el estudio lo va a ver' using errcode = '22023';
+    raise exception 'Escribí el motivo (3 a 300 caracteres): la barbería lo va a ver' using errcode = '22023';
   end if;
   select status into v_old from public.tenants where id = p_tenant for update;
-  if v_old is null then raise exception 'Estudio inexistente' using errcode = 'P0002'; end if;
-  if v_old = 'suspended' then raise exception 'El estudio ya está suspendido' using errcode = '22023'; end if;
+  if v_old is null then raise exception 'Barbería inexistente' using errcode = 'P0002'; end if;
+  if v_old = 'suspended' then raise exception 'La barbería ya está suspendido' using errcode = '22023'; end if;
   update public.tenants set status = 'suspended', status_reason = v_reason where id = p_tenant;
   perform app.write_audit(p_tenant, 'admin.studio_suspended', 'tenants', p_tenant::text,
     jsonb_build_object('status', v_old), jsonb_build_object('status', 'suspended', 'reason', v_reason));
@@ -241,7 +241,7 @@ begin
     raise exception 'Escribí el motivo (3 a 300 caracteres)' using errcode = '22023';
   end if;
   if not exists (select 1 from public.tenants where id = p_tenant and status = 'suspended') then
-    raise exception 'El estudio no está suspendido' using errcode = '22023';
+    raise exception 'La barbería no está suspendido' using errcode = '22023';
   end if;
   -- Vuelve a activo si tiene un abono vigente; si no, a prueba.
   v_new := case when (app.billing_state(p_tenant) ->> 'state') in ('al_dia', 'por_vencer') then 'active' else 'trial' end;
@@ -268,7 +268,7 @@ begin
     raise exception 'Plan inexistente' using errcode = '22023';
   end if;
   select to_jsonb(tp) into v_old from public.tenant_plans tp where tenant_id = p_tenant for update;
-  if v_old is null then raise exception 'Estudio inexistente' using errcode = 'P0002'; end if;
+  if v_old is null then raise exception 'Barbería inexistente' using errcode = 'P0002'; end if;
   if coalesce(p_modules_on, '{}') && coalesce(p_modules_off, '{}') then
     raise exception 'Un módulo no puede estar prendido y apagado a la vez' using errcode = '22023';
   end if;
@@ -293,7 +293,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   perform app.require_platform_admin();
   if not exists (select 1 from public.tenants where id = p_tenant) then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
   if p_paid_on is null or p_covers_until is null then
     raise exception 'Faltan la fecha de pago o hasta cuándo cubre' using errcode = '22023';
@@ -311,7 +311,7 @@ revoke execute on function public.admin_record_payment(uuid, date, bigint, text,
 grant execute on function public.admin_record_payment(uuid, date, bigint, text, date, text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Buscador de personas del EQUIPO de los estudios (nunca clientas)
+-- Buscador de personas del EQUIPO de las barberías (nunca clientes)
 -- ---------------------------------------------------------------------
 create or replace function public.admin_search_staff(p_query text)
 returns jsonb
@@ -353,10 +353,10 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   perform app.require_platform_admin();
   if exists (select 1 from public.platform_admins where user_id = p_user) then
-    raise exception 'Los dos pasos de Cleo Admin se reinician desde Supabase, no desde acá' using errcode = '42501';
+    raise exception 'Los dos pasos de NAVA Admin se reinician desde Supabase, no desde acá' using errcode = '42501';
   end if;
   if not exists (select 1 from public.memberships where user_id = p_user) then
-    raise exception 'Esa persona no es del equipo de ningún estudio' using errcode = 'P0002';
+    raise exception 'Esa persona no es del equipo de ninguna barbería' using errcode = 'P0002';
   end if;
   return (select jsonb_build_object('email', u.email) from auth.users u where u.id = p_user);
 end $$;
@@ -382,7 +382,7 @@ revoke execute on function public.admin_log_mfa_reset(uuid, text) from public, a
 grant execute on function public.admin_log_mfa_reset(uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Registro de lo que hizo Cleo Admin
+-- Registro de lo que hizo NAVA Admin
 -- ---------------------------------------------------------------------
 create or replace function public.admin_audit_log(p_limit integer default 200)
 returns jsonb

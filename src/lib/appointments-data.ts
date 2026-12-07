@@ -6,13 +6,13 @@ import { serverSupabase } from "@/lib/supabase/server";
 
 /**
  * Turnos del panel. La RLS decide qué ve cada persona: con agenda.read_all, todos;
- * una profesional con agenda.read_own, solo los suyos.
+ * un barbero con agenda.read_own, solo los suyos.
  */
 export type Appointment = {
   id: string;
   code: string;
   client_profile_id: string;
-  /** null = sin profesional («Cualquier profesional», 20261201000700). */
+  /** null = sin barbero («Cualquier barbero», 20261201000700). */
   professional_id: string | null;
   service_id: string;
   service_name: string;
@@ -100,7 +100,7 @@ export async function loadUnclosed(ctx: StaffContext) {
   return { appointments, clients: await loadClients(ctx, appointments.map((a) => a.client_profile_id)) };
 }
 
-/** Fichas de las clientas (solo si la persona tiene clients.read; si no, no se ven). */
+/** Fichas de los clientes (solo si la persona tiene clients.read; si no, no se ven). */
 export async function loadClients(ctx: StaffContext, ids: string[]): Promise<Map<string, ClientLite>> {
   const map = new Map<string, ClientLite>();
   if (ids.length === 0) return map;
@@ -128,9 +128,9 @@ export async function loadAppointment(ctx: StaffContext, id: string) {
 }
 
 /**
- * Turno sin profesional (20261201000700): quiénes pueden atenderlo (hacen el servicio, sin bloqueo y con
- * lugar libre a esa hora; lo decide la base). null si el turno ya tiene profesional o la base no tiene
- * todavía los turnos sin profesional.
+ * Turno sin barbero (20261201000700): quiénes pueden atenderlo (hacen el servicio, sin bloqueo y con
+ * lugar libre a esa hora; lo decide la base). null si el turno ya tiene barbero o la base no tiene
+ * todavía los turnos sin barbero.
  */
 export async function assignmentOptions(id: string): Promise<{ id: string; name: string }[] | null> {
   const supabase = await serverSupabase();

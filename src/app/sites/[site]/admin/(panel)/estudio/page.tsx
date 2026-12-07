@@ -7,13 +7,13 @@ import { myPlan } from "@/lib/plan-data";
 import { loadStudioData } from "@/lib/studio-data";
 import { StudioDataForm } from "./studio-form";
 
-export const metadata: Metadata = { title: "Datos del estudio" };
+export const metadata: Metadata = { title: "Datos de la barbería" };
 
 const MODULE_LABEL: Record<string, string> = {
   reservas: "Reservas online", tienda: "Tienda", caja: "Caja", transferencias: "Pagos por transferencia", mercadopago: "Mercado Pago",
 };
 
-/** Datos del estudio y su plan (Sprint 11). */
+/** Datos de la barbería y su plan (Sprint 11). */
 export default async function StudioDataPage({ params }: PageProps<"/sites/[site]/admin/estudio">) {
   const { site } = await params;
   const ctx = await requirePermission(site, "settings.manage", "/admin/estudio");
@@ -21,7 +21,7 @@ export default async function StudioDataPage({ params }: PageProps<"/sites/[site
   const mb = (b: number) => Math.round((b / 1024 / 1024) * 10) / 10;
   return (
     <>
-      <PageHeader title="Datos del estudio" description="Lo que ven tus clientas en el sitio y en los emails." />
+      <PageHeader title="Datos de la barbería" description="Lo que ven tus clientes en el sitio y en los emails." />
       <GlassCard>
         <StudioDataForm d={d} />
       </GlassCard>
@@ -33,11 +33,11 @@ export default async function StudioDataPage({ params }: PageProps<"/sites/[site
           </p>
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">Personas del equipo</dt><dd className="tabular-nums">{plan.usage.staff} de {plan.limits.staff}</dd>
-            <dt className="text-muted-foreground">Profesionales</dt><dd className="tabular-nums">{plan.usage.professionals} de {plan.limits.professionals}</dd>
+            <dt className="text-muted-foreground">Barberos</dt><dd className="tabular-nums">{plan.usage.professionals} de {plan.limits.professionals}</dd>
             {plan.modules.includes("tienda") && (<><dt className="text-muted-foreground">Productos</dt><dd className="tabular-nums">{plan.usage.products} de {plan.limits.products}</dd></>)}
             <dt className="text-muted-foreground">Espacio (fotos y comprobantes)</dt><dd className="tabular-nums">{mb(plan.usage.storage_bytes)} MB de {plan.limits.storage_mb} MB</dd>
           </dl>
-          <p className="text-sm text-muted-foreground">Para cambiar de plan o sumar algo, escribile a Cleo.</p>
+          <p className="text-sm text-muted-foreground">Para cambiar de plan o sumar algo, escribile a NAVA.</p>
         </GlassCard>
       )}
     </>

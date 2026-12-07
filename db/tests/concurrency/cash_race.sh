@@ -21,7 +21,7 @@ A=10000000-0000-4000-a000-000000000001
 OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
 CAT_RETIRO=$(q -c "select id from public.cash_categories where tenant_id = '$A' and kind = 'withdrawal' and name like 'Retiro de la due%'")
 
-session() {  # $1 = archivo de salida, $2 = SQL a correr como la dueña
+session() {  # $1 = archivo de salida, $2 = SQL a correr como el dueño
   "${PSQL[@]}" -d "$DB" -X -q -t -A >"$1" 2>&1 <<SQL
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', '$OWNER', 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true);
@@ -71,7 +71,7 @@ SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
 PV=$(q -c "select policy_version from public.tenant_settings where tenant_id = '$A'")
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source)
-           values ('$A', 'Clienta Carrera Caja', '11 5555-0000', 'staff') returning id" | head -1)
+           values ('$A', 'Cliente Carrera Caja', '11 5555-0000', 'staff') returning id" | head -1)
 appt() {  # $1 = días adelante → id del turno
   q -c "insert into public.appointments (tenant_id, code, client_profile_id, professional_id, service_id, starts_at,
       ends_at, occupied_until, service_name, professional_name, duration_minutes, buffer_minutes, price_minor,

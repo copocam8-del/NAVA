@@ -1,12 +1,12 @@
 // Mercado Pago SIMULADO para los e2e de pagos (solo en la propia máquina).
-// Imita lo que usa Cleo: OAuth con PKCE y renovación, /users/me, preferencias,
+// Imita lo que usa NAVA: OAuth con PKCE y renovación, /users/me, preferencias,
 // pagos, búsqueda y devoluciones. Las rutas /__… las maneja el e2e para simular lo
 // que haría la compradora o Mercado Pago (pagar, vencer tokens, revocar, etc.).
 import { createHash, randomBytes } from "node:crypto";
 import http from "node:http";
 
 export const FAKE_PORT = 4010;
-export const SELLER = 3300001;      // vendedora de prueba (la cuenta del estudio)
+export const SELLER = 3300001;      // vendedora de prueba (la cuenta de la barbería)
 export const OTHER_SELLER = 3300002; // otra cuenta
 export const CLIENT_ID = "1234567890";
 export const CLIENT_SECRET = "e2e-client-secret-0123456789";

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Tests del renombre a Cleo (Sprint 2 · migración 0700)
+-- Tests del renombre a NAVA (Sprint 2 · migración 0700)
 -- =====================================================================
 \ir lib/setup.sql
 
@@ -17,7 +17,7 @@ select tests.throws($$select * from public.admin_create_studio('invitacion', 'X'
                     'slug de producto "invitacion" reservado', 'reservada');
 select tests.throws($$select * from public.admin_create_studio('xn--abc', 'X', 'x@x.test')$$,
                     'slug punycode "xn--abc" rechazado', 'xn--');
-select tests.ok((select count(*) = 1 from public.admin_create_studio('xna-estudio', 'Estudio XNA', 'x@x.test')),
+select tests.ok((select count(*) = 1 from public.admin_create_studio('xna-estudio', 'Barbería XNA', 'x@x.test')),
                 'un slug que empieza con "xn" pero no con "xn--" se acepta');
 
 :as_super
@@ -33,20 +33,20 @@ select tests.ok((select name = 'Fresas Studio' from public.get_public_studio('fr
                 'anon: ve la página pública en el slug "fresas"');
 
 -- ---------------------------------------------------------------------
--- Mensajes con "Cleo Admin" y ninguno con "Fresas Admin"
+-- Mensajes con "NAVA Admin" y ninguno con "Fresas Admin"
 -- ---------------------------------------------------------------------
 :as_owner_a
 select tests.throws($$select * from public.admin_create_studio('otro', 'Otro', 'x@x.test')$$,
-                    'dueña: mensaje de crear estudio dice Cleo Admin', 'Solo Cleo Admin');
+                    'dueño: mensaje de crear barbería dice NAVA Admin', 'Solo NAVA Admin');
 -- Cambiar la URL ya lo frena el permiso de columna (antes del trigger); el trigger
 -- es una segunda defensa, así que se controla su texto directamente.
 select tests.throws($$update public.tenants set slug = 'fresas-nuevo' where slug = 'fresas'$$,
-                    'dueña: no puede cambiar la URL de su estudio', 'permission denied');
+                    'dueño: no puede cambiar la URL de su barbería', 'permission denied');
 
 :as_super
-select tests.ok((select prosrc like '%''Solo Cleo Admin puede cambiar la dirección%'
+select tests.ok((select prosrc like '%''Solo NAVA Admin puede cambiar la dirección%'
                  from pg_proc where oid = 'app.validate_tenant'::regproc),
-                'el trigger de estudios responde "Solo Cleo Admin…"');
+                'el trigger de barberías responde "Solo NAVA Admin…"');
 -- Solo los mensajes de error (los comentarios internos no los ve nadie).
 select tests.ok(not exists (
                   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -56,7 +56,7 @@ select tests.ok(not exists (
 -- Control del propio test: con el regex de arriba, la función vieja sí habría fallado.
 select tests.ok('raise exception ''Solo Fresas Admin puede'' using' ~* 'raise\s+exception\s+''[^'']*Fresas Admin',
                 'el chequeo de mensajes detecta un "Fresas Admin" real');
-select tests.ok((select obj_description('app'::regnamespace, 'pg_namespace') ilike '%Cleo%'),
-                'el comentario del esquema app dice Cleo');
+select tests.ok((select obj_description('app'::regnamespace, 'pg_namespace') ilike '%NAVA%'),
+                'el comentario del esquema app dice NAVA');
 
 \ir lib/finish.sql

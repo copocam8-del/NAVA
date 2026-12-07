@@ -1,6 +1,6 @@
 -- =====================================================================
 -- SEED DE DESARROLLO (nunca en producción)
--- Dos estudios para probar aislamiento: Fresas Studio y Estudio Prueba.
+-- Dos barberías para probar aislamiento: Fresas Studio y Barbería Prueba.
 -- Los emails usan el dominio reservado .test (no existen).
 --
 -- Las usuarias se crean listas para iniciar sesión con email y contraseña en
@@ -59,7 +59,7 @@ on conflict (user_id) do nothing;
 
 insert into public.tenants (id, slug, name, status) values
   ('10000000-0000-4000-a000-000000000001', 'fresas',         'Fresas Studio',  'active'),
-  ('10000000-0000-4000-a000-000000000002', 'estudio-prueba', 'Estudio Prueba', 'trial')
+  ('10000000-0000-4000-a000-000000000002', 'estudio-prueba', 'Barbería Prueba', 'trial')
 on conflict (id) do nothing;
 
 -- Plan único Inicial (todos los módulos) y la configuración inicial ya hecha (el asistente no se muestra).
@@ -86,7 +86,7 @@ join public.roles r on r.tenant_id is null and r.key = v.role_key
 on conflict (tenant_id, user_id) do nothing;
 
 -- =====================================================================
--- Catálogo, profesionales y horarios de Fresas Studio (Sprint 3, solo desarrollo)
+-- Catálogo, barberos y horarios de Fresas Studio (Sprint 3, solo desarrollo)
 -- =====================================================================
 insert into public.service_categories (id, tenant_id, name, position) values
   ('30000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', 'Uñas',     1),
@@ -136,20 +136,20 @@ values
   ('10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-000000000002', '31000000-0000-4000-a000-000000000006', null, null)
 on conflict (professional_id, service_id) do nothing;
 
--- Estudio: lunes a viernes 9–13 y 14–19; sábados 9–14. (Las superpuestas se ignoran.)
+-- Barbería: lunes a viernes 9–13 y 14–19; sábados 9–14. (Las superpuestas se ignoran.)
 insert into public.working_hours (tenant_id, weekday, start_minute, end_minute)
 select '10000000-0000-4000-a000-000000000001'::uuid, d, s, e
 from generate_series(1, 5) d, (values (540, 780), (840, 1140)) v(s, e)
 union all
 select '10000000-0000-4000-a000-000000000001'::uuid, 6, 540, 840
 on conflict do nothing;
--- Sofi: solo a la tarde, de lunes a viernes. Caro usa el horario del estudio.
+-- Sofi: solo a la tarde, de lunes a viernes. Caro usa el horario de la barbería.
 insert into public.working_hours (tenant_id, professional_id, weekday, start_minute, end_minute)
 select '10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-000000000001', d, 840, 1140
 from generate_series(1, 5) d
 on conflict do nothing;
 
--- Feriado del 8 de diciembre (todo el estudio) y vacaciones de Caro
+-- Feriado del 8 de diciembre (todo la barbería) y vacaciones de Caro
 insert into public.schedule_blocks (id, tenant_id, professional_id, kind, period, all_day, note) values
   ('34000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', null, 'holiday',
    '[2026-12-08 03:00Z, 2026-12-09 03:00Z)', true, 'Inmaculada Concepción'),
@@ -167,7 +167,7 @@ update public.tenant_settings
  where tenant_id = '10000000-0000-4000-a000-000000000001'
    and not (payments_connected and online_booking_enabled);
 
--- Fresas, SIN marca propia: se ve con la marca Cleo (regla de marca, CLAUDE.md 1b).
+-- Fresas, SIN marca propia: se ve con la marca NAVA (regla de marca, CLAUDE.md 1b).
 update public.tenant_settings
    set brand = brand - 'enabled'
  where tenant_id = '10000000-0000-4000-a000-000000000001' and brand ? 'enabled';
@@ -177,7 +177,7 @@ update public.tenant_settings
 -- Vive únicamente en este seed, que nunca se aplica en producción: en producción
 -- esta función NO EXISTE (un test controla que ninguna migración la cree).
 -- Confirma por el mismo camino real (app.confirm_deposit_payment); lo único
--- simulado es la verificación con Mercado Pago. Solo la dueña de la reserva.
+-- simulado es la verificación con Mercado Pago. Solo el dueño de la reserva.
 -- =====================================================================
 create or replace function public.dev_simulate_deposit_payment(p_slug text, p_code text)
 returns void
@@ -204,7 +204,7 @@ grant execute on function public.dev_simulate_deposit_payment(text, text) to aut
 
 -- SOLO DESARROLLO (Sprint 7): igual, para un pedido de la tienda. Confirma por el
 -- camino real (app.confirm_order_payment: lo reservado pasa a vendido); lo único
--- simulado es la verificación con Mercado Pago. Solo la dueña del pedido.
+-- simulado es la verificación con Mercado Pago. Solo el dueño del pedido.
 create or replace function public.dev_simulate_order_payment(p_slug text, p_code text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -228,7 +228,7 @@ revoke execute on function public.dev_simulate_order_payment(text, text) from pu
 grant execute on function public.dev_simulate_order_payment(text, text) to authenticated;
 
 -- SOLO DESARROLLO: después del e2e de Mercado Pago (que conecta y desconecta una cuenta
--- simulada), deja el estudio como lo deja este seed: "pagos conectados" sin cuenta real,
+-- simulada), deja la barbería como lo deja este seed: "pagos conectados" sin cuenta real,
 -- para que el pago simulado de los otros e2e siga funcionando. Solo payments.manage y
 -- solo si no hay una cuenta de Mercado Pago activa. En producción NO existe.
 create or replace function public.dev_restore_seed_payments(p_slug text)
@@ -299,7 +299,7 @@ begin
 end $$;
 
 -- =====================================================================
--- Clientas de prueba para el e2e de reservas (10, para la carrera simultánea).
+-- Clientes de prueba para el e2e de reservas (10, para la carrera simultánea).
 -- Mismo formato que las usuarias del principio: pueden iniciar sesión. Solo desarrollo.
 -- =====================================================================
 insert into auth.users (
@@ -307,9 +307,9 @@ insert into auth.users (
   raw_app_meta_data, raw_user_meta_data,
   confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 select ('00000000-0000-4000-b100-0000000000' || lpad(i::text, 2, '0'))::uuid, '00000000-0000-0000-0000-000000000000',
-       'authenticated', 'authenticated', 'clienta' || lpad(i::text, 2, '0') || '@e2e.test',
+       'authenticated', 'authenticated', 'cliente' || lpad(i::text, 2, '0') || '@e2e.test',
        extensions.crypt(current_setting('cleo.seed_password'), extensions.gen_salt('bf')), now(),
-       '{"provider": "email", "providers": ["email"]}', jsonb_build_object('full_name', 'Clienta E2E ' || i),
+       '{"provider": "email", "providers": ["email"]}', jsonb_build_object('full_name', 'Cliente E2E ' || i),
        '', '', '', '', now(), now()
 from generate_series(1, 10) i
 on conflict (id) do nothing;

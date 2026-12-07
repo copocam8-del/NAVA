@@ -1,6 +1,6 @@
 -- =====================================================================
--- Sprint 12 · B9: calendario del tablero de Cleo Admin, de cualquier mes (turnos por día de todos
--- los estudios o de uno). Solo conteos. Sin cancelados ni vencidos.
+-- Sprint 12 · B9: calendario del tablero de NAVA Admin, de cualquier mes (turnos por día de todos
+-- las barberías o de uno). Solo conteos. Sin cancelados ni vencidos.
 -- =====================================================================
 create or replace function public.admin_calendar(p_month date, p_tenant uuid default null)
 returns jsonb

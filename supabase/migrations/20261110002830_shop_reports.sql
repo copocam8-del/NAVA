@@ -1,11 +1,11 @@
 -- =====================================================================
--- Cleo · Migración 2830 · Tienda: productos vendidos
+-- NAVA · Migración 2830 · Tienda: productos vendidos
 -- Épica 12 · docs/sprint-7-plan.md T20 (y REP-06 en parte)
 --
 --   * Venta = pedido pagado y no cancelado, por la fecha del pago en la hora del
---     estudio. Los montos son de los productos (el envío no es una venta de producto).
+--     barbería. Los montos son de los productos (el envío no es una venta de producto).
 --   * Todo sale de los pedidos (la foto de lo comprado): nada se inventa ni se estima.
---   * Lo ven shop.manage o reports.read. El nombre de la clienta, solo con clients.read.
+--   * Lo ven shop.manage o reports.read. El nombre del cliente, solo con clients.read.
 -- =====================================================================
 
 create or replace function public.shop_sales(p_tenant uuid, p_from timestamptz, p_to timestamptz)

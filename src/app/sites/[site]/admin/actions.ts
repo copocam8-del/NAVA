@@ -21,15 +21,15 @@ import {
 } from "@/lib/validation";
 
 /**
- * Acciones de acceso del panel del estudio ({slug}.cleosuite.com.ar/admin).
- * El estudio sale SIEMPRE del host de la request, nunca del formulario.
+ * Acciones de acceso del panel de la barbería ({slug}.cleosuite.com.ar/admin).
+ * La barbería sale SIEMPRE del host de la request, nunca del formulario.
  */
 
 const GENERIC_LOGIN_ERROR = "Email o contraseña incorrectos.";
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const studio = await currentStudioShell();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
 
   const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -63,7 +63,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     const { data: studios, error: rpcError } = await supabase.rpc("my_studios");
     const isMember = !rpcError && (studios as Array<{ slug: string }>).some((s) => s.slug === studio.slug);
     if (!isMember) {
-      // Mismo mensaje que una contraseña incorrecta: no revela en qué estudios trabaja.
+      // Mismo mensaje que una contraseña incorrecta: no revela en qué barberías trabaja.
       await supabase.auth.signOut({ scope: "local" });
       return failed();
     }
@@ -75,7 +75,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
 
 export async function recoverAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const studio = await currentStudioShell();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
 
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -170,17 +170,17 @@ export async function acceptInvitationAction(_prev: FormState, formData: FormDat
   if (!token.success) return { error: firstError(token.error) };
 
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
 
   const wait = await secondsBlocked("invite", token.data);
   if (wait > 0) return { error: waitMessage(wait) };
   await countAttempt("invite", token.data);
 
   const supabase = await serverSupabase();
-  // La invitación tiene que ser de ESTE estudio (el del host).
+  // La invitación tiene que ser de ESTA barbería (el del host).
   const { data: preview } = await supabase.rpc("get_invitation_preview", { p_token: token.data });
   const row = Array.isArray(preview) ? preview[0] : null;
-  if (!row || row.studio_slug !== studio.slug) return { error: "Esta invitación no es de este estudio." };
+  if (!row || row.studio_slug !== studio.slug) return { error: "Esta invitación no es de esta barbería." };
 
   const { error } = await supabase.rpc("accept_invitation", { p_token: token.data });
   if (error) return { error: userFacingDbError(error) };

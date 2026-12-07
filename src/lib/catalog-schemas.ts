@@ -54,7 +54,7 @@ export const serviceSchema = z
       .refine((v) => v % 5 === 0, "El tiempo extra tiene que ir en pasos de 5 minutos."),
     price: moneySchema,
     price_is_from: checkbox,
-    // Seña: la del estudio, una propia o ninguna (el servicio no pide seña: confirmado al reservar).
+    // Seña: la de la barbería, una propia o ninguna (el servicio no pide seña: confirmado al reservar).
     deposit_mode: z.enum(["studio", "custom", "none"]),
     deposit_percent: z.string().optional(),
     show_online: checkbox,
@@ -98,7 +98,7 @@ export const professionalSchema = z.object({
   is_active: checkbox,
 });
 
-/** "Cobra o tarda distinto" de una profesional en un servicio (vacío = igual al servicio). */
+/** "Cobra o tarda distinto" de un barbero en un servicio (vacío = igual al servicio). */
 export const overrideSchema = z.object({
   price: z
     .string()

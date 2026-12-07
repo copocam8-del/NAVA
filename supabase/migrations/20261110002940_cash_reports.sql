@@ -1,8 +1,8 @@
 -- =====================================================================
--- Cleo · Migración 2940 · Caja: movimientos, totales, cierres, "Debe" e inicio
+-- NAVA · Migración 2940 · Caja: movimientos, totales, cierres, "Debe" e inicio
 -- docs/sprint-8-plan.md K15, K19, K21, K22
 --
---   * Todo por día del estudio (local_date, K15). Hoy lo ve quien tiene cash.read; un
+--   * Todo por día de la barbería (local_date, K15). Hoy lo ve quien tiene cash.read; un
 --     período, además reports.read (la recepción ve solo la caja de hoy).
 --   * El saldo a favor usado se muestra aparte y no suma a lo que entró (K5/K19).
 --   * Resultado = todo lo que entró y salió menos los retiros (un retiro no es gasto).
@@ -33,7 +33,7 @@ begin
     raise exception 'Elegí un período de hasta un año' using errcode = '22023';
   end if;
   if not (p_from = v_today and p_to = v_today) and not app.has_permission(p_tenant, 'reports.read') then
-    raise exception 'Solo la dueña o la encargada ven otros días' using errcode = '42501';
+    raise exception 'Solo el dueño o el encargado ven otros días' using errcode = '42501';
   end if;
 end $$;
 revoke execute on function app.assert_cash_range(uuid, date, date) from public, anon, authenticated;
@@ -105,7 +105,7 @@ declare
 begin
   perform app.assert_cash_range(p_tenant, p_from, p_to);
   if not app.has_permission(p_tenant, 'reports.read') then
-    raise exception 'Solo la dueña o la encargada ven los totales' using errcode = '42501';
+    raise exception 'Solo el dueño o el encargado ven los totales' using errcode = '42501';
   end if;
 
   with m as (
@@ -225,7 +225,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   perform app.assert_cash_range(p_tenant, p_from, p_to);
   if not app.has_permission(p_tenant, 'reports.read') then
-    raise exception 'Solo la dueña o la encargada ven los cierres' using errcode = '42501';
+    raise exception 'Solo el dueño o el encargado ven los cierres' using errcode = '42501';
   end if;
   return query
   select s.id, s.business_date, s.status, s.opened_at, app.staff_name(s.opened_by), s.opening_cash_minor,
@@ -251,7 +251,7 @@ begin
     raise exception 'No encontramos esa caja' using errcode = 'P0002';
   end if;
   if not app.has_permission(p_tenant, 'reports.read') and v_s.status <> 'open' and v_s.business_date <> app.tenant_today(p_tenant) then
-    raise exception 'Solo la dueña o la encargada ven los cierres anteriores' using errcode = '42501';
+    raise exception 'Solo el dueño o el encargado ven los cierres anteriores' using errcode = '42501';
   end if;
   return jsonb_build_object(
     'id', v_s.id, 'business_date', v_s.business_date, 'status', v_s.status,

@@ -2,7 +2,7 @@ import "server-only";
 import type { StaffContext } from "@/lib/auth";
 import { serverSupabase } from "@/lib/supabase/server";
 
-/** Datos del estudio para el formulario (Sprint 11 · A10). */
+/** Datos de la barbería para el formulario (Sprint 11 · A10). */
 export async function loadStudioData(ctx: StaffContext) {
   const supabase = await serverSupabase();
   const { data } = await supabase.from("tenant_settings").select("display_name, description, contact").eq("tenant_id", ctx.tenantId).single();

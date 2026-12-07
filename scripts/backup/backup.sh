@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Backup diario de Cleo (Sprint 10 · §11, D7, D8). Lo corre .github/workflows/backup.yml.
+# Backup diario de NAVA (Sprint 10 · §11, D7, D8). Lo corre .github/workflows/backup.yml.
 #
 #   1. Base: roles, estructura y datos con la CLI de Supabase (`supabase db dump`, método oficial;
 #      incluye auth y la información de Storage).
@@ -19,7 +19,7 @@
 #   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID       (opcional: sin ellos no manda a Telegram)
 #   RCLONE_DRIVE_TOKEN            token JSON de rclone para Google Drive (opcional)
 #   RCLONE_DRIVE_CLIENT_ID / RCLONE_DRIVE_CLIENT_SECRET   (opcional, recomendado)
-#   DRIVE_FOLDER                  carpeta en Drive (por defecto «Cleo backups»)
+#   DRIVE_FOLDER                  carpeta en Drive (por defecto «NAVA backups»)
 #   BACKUP_LABEL                  produccion | desarrollo (va en el nombre del archivo)
 #   SKIP_DUMP=1                   (solo para probar el resto del script sin base)
 # =====================================================================
@@ -85,7 +85,7 @@ endstep
 # ---------------------------------------------------------------------
 step "Manifiesto"
 {
-  echo "Backup de Cleo ($LABEL) del $STAMP (UTC)"
+  echo "Backup de NAVA ($LABEL) del $STAMP (UTC)"
   echo "Contenido: roles.sql, schema.sql, data.sql (base) y storage/ (archivos)."
   echo "Cómo restaurarlo: docs/backups.md del repositorio."
   echo
@@ -115,7 +115,7 @@ if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
   for p in "${PARTS[@]}"; do
     i=$((i + 1))
     curl -sf -o /dev/null -F chat_id="$TELEGRAM_CHAT_ID" -F document=@"$p" \
-      -F caption="🗄️ Backup Cleo ${LABEL} ${STAMP} · parte ${i} de ${#PARTS[@]} · ${TOTAL}" \
+      -F caption="🗄️ Backup NAVA ${LABEL} ${STAMP} · parte ${i} de ${#PARTS[@]} · ${TOTAL}" \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
   done
 else

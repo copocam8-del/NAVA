@@ -1,15 +1,15 @@
 -- =====================================================================
 -- Recargos (01/12/2026)
---   * surcharges: el estudio carga recargos por días de la semana, franja horaria y porcentaje
+--   * surcharges: la barbería carga recargos por días de la semana, franja horaria y porcentaje
 --     (ej.: sábados de 9 a 13, 20 %; lunes a viernes desde las 19, 15 %). Un turno «cae» en un
---     recargo si EMPIEZA ese día dentro de la franja (hora del estudio). Si cae en varios, se aplica
+--     recargo si EMPIEZA ese día dentro de la franja (hora de la barbería). Si cae en varios, se aplica
 --     el mayor. Se escriben solo con save_surcharge / archive_surcharge (settings.manage, auditadas).
 --   * Lo calcula la base en app.create_appointment (sitio y panel): el recargo va sobre el precio de
---     la profesional, se suma al precio (price_minor = total) y la seña se calcula sobre el total.
+--     el barbero, se suma al precio (price_minor = total) y la seña se calcula sobre el total.
 --     Como price_minor ya es el total, el saldo, la caja y las comisiones lo incluyen sin cambios.
 --   * La foto de lo acordado guarda el precio base, el porcentaje, el monto y el texto del recargo
 --     (y no cambia: trigger). Reprogramar conserva lo acordado (igual que con el precio y la seña).
---   * La clienta lo ve antes de confirmar (preview_booking) y la reserva recibe el total que mostró
+--   * El cliente lo ve antes de confirmar (preview_booking) y la reserva recibe el total que mostró
 --     la pantalla (create_online_booking_checked): si cambió, no se reserva.
 --   * Sin recargos cargados, todo queda exactamente igual que antes.
 --   * Reservar y reprogramar: si muchas compiten por el mismo horario y Postgres resuelve el choque con un
@@ -61,7 +61,7 @@ alter table public.appointments
   add column surcharge_percent  smallint not null default 0,
   add column surcharge_minor    bigint not null default 0,
   add column surcharge_label    text,
-  -- Parte del recargo que NO entró en la seña: la sumó una reprogramación y se paga en el estudio.
+  -- Parte del recargo que NO entró en la seña: la sumó una reprogramación y se paga en la barbería.
   add column surcharge_due_in_studio_minor bigint not null default 0;
 -- Las reservas que ya existen no tienen recargo: base = precio. (El trigger de lo acordado todavía no
 -- conoce esta columna, así que este update no lo dispara como cambio de lo acordado.)
@@ -82,8 +82,8 @@ alter table public.appointments add constraint appointments_surcharge check (
   and (surcharge_percent > 0) = (surcharge_label is not null)
   and surcharge_due_in_studio_minor between 0 and surcharge_minor);
 comment on column public.appointments.base_price_minor is 'Precio sin recargo (foto). price_minor = base_price_minor + surcharge_minor.';
-comment on column public.appointments.surcharge_label is 'Qué recargo se aplicó, como lo vio la clienta (foto).';
--- La seña sale del total, salvo la parte del recargo que se paga en el estudio (la sumó una
+comment on column public.appointments.surcharge_label is 'Qué recargo se aplicó, como lo vio el cliente (foto).';
+-- La seña sale del total, salvo la parte del recargo que se paga en la barbería (la sumó una
 -- reprogramación y la seña ya pagada no cambia).
 alter table public.appointments drop constraint appointments_deposit;
 alter table public.appointments add constraint appointments_deposit check (
@@ -91,10 +91,10 @@ alter table public.appointments add constraint appointments_deposit check (
    and deposit_minor = (ceil((price_minor - surcharge_due_in_studio_minor) * deposit_percent / 10000.0) * 100)::bigint)
   or (not requires_deposit and deposit_percent = 0 and deposit_minor = 0));
 comment on column public.appointments.surcharge_due_in_studio_minor is
-  'Parte del recargo sumada al reprogramar (no está en la seña): se paga en el estudio. Foto.';
+  'Parte del recargo sumada al reprogramar (no está en la seña): se paga en la barbería. Foto.';
 
--- Si una clienta cambia a un horario con recargo: 'none' (no se cobra, como hasta ahora) o
--- 'in_studio' (se suma al turno y se paga en el estudio; la seña no cambia). Solo set_reschedule_surcharge.
+-- Si un cliente cambia a un horario con recargo: 'none' (no se cobra, como hasta ahora) o
+-- 'in_studio' (se suma al turno y se paga en la barbería; la seña no cambia). Solo set_reschedule_surcharge.
 alter table public.tenant_settings add column reschedule_surcharge text not null default 'none';
 alter table public.tenant_settings add constraint settings_reschedule_surcharge check (reschedule_surcharge in ('none', 'in_studio'));
 
@@ -122,7 +122,7 @@ grant execute on function public.set_reschedule_surcharge(uuid, text) to authent
 -- ---------------------------------------------------------------------
 -- Cuál aplica
 -- ---------------------------------------------------------------------
--- Texto del recargo para la clienta: «Sábados de 9:00 a 13:00» (o el nombre que le puso el estudio).
+-- Texto del recargo para el cliente: «Sábados de 9:00 a 13:00» (o el nombre que le puso la barbería).
 create or replace function app.surcharge_label(p_name text, p_weekdays smallint[], p_start smallint, p_end smallint)
 returns text
 language sql immutable set search_path = '' as $$
@@ -156,7 +156,7 @@ revoke execute on function app.surcharge_at(uuid, timestamptz) from public, anon
 
 -- Recargo de un turno reprogramado a p_starts_at. Con 'none', el mismo que tenía (lo acordado). Con
 -- 'in_studio': el mayor entre el que tenía y el del horario nuevo (sobre el precio base acordado); lo que
--- supera a lo que ya entró en la seña queda «a pagar en el estudio» (due_minor). Nunca baja.
+-- supera a lo que ya entró en la seña queda «a pagar en la barbería» (due_minor). Nunca baja.
 create or replace function app.reschedule_surcharge(p_old public.appointments, p_starts_at timestamptz)
 returns table (total_minor bigint, percent smallint, label text, due_minor bigint)
 language plpgsql stable security definer set search_path = '' as $$
@@ -340,7 +340,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -405,7 +405,7 @@ begin
 
     v_dur := v_cand.duration_minutes;
     -- Recargo (20261201000500): el mayor de los que tocan el día y la hora de inicio, sobre el precio
-    -- de la profesional. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
+    -- del barbero. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
     select * into v_sur from app.surcharge_at(p_tenant, p_starts_at);
     v_sur_minor := case when v_sur.percent is null then 0
                         else (round(v_cand.price_minor * v_sur.percent / 10000.0) * 100)::bigint end;
@@ -421,7 +421,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null and v_service.requires_deposit
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -504,16 +504,16 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
 
 -- ---------------------------------------------------------------------
 -- Reprogramar: conserva lo acordado; con 'in_studio', suma el recargo del horario nuevo a pagar en el
--- estudio (la seña no cambia). Recibe el recargo que mostró la pantalla: si cambió, no reprograma.
+-- barbería (la seña no cambia). Recibe el recargo que mostró la pantalla: si cambió, no reprograma.
 -- (Lleva un parámetro más: se borra la versión anterior. Los wrappers se vuelven a crear abajo.)
 -- ---------------------------------------------------------------------
 drop function app.reschedule_appointment(uuid, uuid, timestamptz, text, boolean, text, text);
@@ -554,17 +554,17 @@ begin
   end if;
   if p_origin = 'site' then
     if v_old.starts_at <= now() then
-      raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+      raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
     end if;
     if v_old.reschedule_count >= 1 then
-      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile al estudio.' using errcode = '22023';
+      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile a la barbería.' using errcode = '22023';
     end if;
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
   end if;
   if p_starts_at = v_old.starts_at and p_professional is not distinct from v_old.professional_id then
-    raise exception 'Elegí un día, horario o profesional distinto' using errcode = '22023';
+    raise exception 'Elegí un día, horario o barbero distinto' using errcode = '22023';
   end if;
   if p_paid_offline_method is not null and p_paid_offline_method not in ('transfer', 'cash') then
     raise exception 'Medio de pago inválido' using errcode = '22023';
@@ -581,10 +581,10 @@ begin
     where id = v_old.service_id and tenant_id = v_old.tenant_id and is_active and archived_at is null;
   end if;
   if v_service.id is null then
-    raise exception 'Ese servicio ya no se ofrece. Escribile al estudio.' using errcode = 'P0002';
+    raise exception 'Ese servicio ya no se ofrece. Escribile a la barbería.' using errcode = 'P0002';
   end if;
 
-  -- Profesional: una que haga el servicio (la misma si no se elige otra).
+  -- Barbero: una que haga el servicio (la misma si no se elige otra).
   select p.id, p.display_name,
          coalesce(ps.duration_minutes_override, v_service.duration_minutes) as duration_minutes
     into v_pro
@@ -595,7 +595,7 @@ begin
     and p.is_active and p.archived_at is null
     and (p_origin <> 'site' or p.accepts_online_booking);
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
 
   if p_origin = 'site' then
@@ -655,7 +655,7 @@ begin
   end if;
 
   -- Recargo (20261201000500): con 'in_studio', el del horario nuevo si es mayor; la diferencia se paga
-  -- en el estudio y la seña no cambia. Tiene que ser el que se mostró (null = no se mostró ninguno).
+  -- en la barbería y la seña no cambia. Tiene que ser el que se mostró (null = no se mostró ninguno).
   select * into v_rs from app.reschedule_surcharge(v_old, p_starts_at);
   if (p_expected_surcharge is null and v_rs.due_minor <> v_old.surcharge_due_in_studio_minor)
      or (p_expected_surcharge is not null and p_expected_surcharge <> v_rs.due_minor) then
@@ -755,7 +755,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Antes de confirmar: la clienta ve el recargo (cambia lo que devuelve: se vuelve a crear)
+-- Antes de confirmar: el cliente ve el recargo (cambia lo que devuelve: se vuelve a crear)
 -- ---------------------------------------------------------------------
 drop function public.preview_booking(text, uuid, uuid, timestamptz);
 create function public.preview_booking(p_slug text, p_service uuid, p_professional uuid, p_starts_at timestamptz)
@@ -819,7 +819,7 @@ revoke execute on function public.preview_booking(text, uuid, uuid, timestamptz)
 grant execute on function public.preview_booking(text, uuid, uuid, timestamptz) to anon, authenticated;
 
 -- Reservar con el total que mostró la pantalla: si cambió (un recargo o un precio nuevo), no se
--- reserva nada (se deshace todo) y la clienta vuelve a ver el resumen.
+-- reserva nada (se deshace todo) y el cliente vuelve a ver el resumen.
 create or replace function public.create_online_booking_checked(
   p_slug text, p_service uuid, p_professional uuid, p_starts_at timestamptz,
   p_accepted_policy_version integer, p_phone text, p_client_note text, p_expected_total bigint
@@ -865,7 +865,7 @@ begin
     raise exception 'No encontramos una reserva tuya con ese código' using errcode = 'P0002';
   end if;
   if app.online_booking_tenant(p_slug) is null then
-    raise exception 'Los cambios online no están disponibles en este estudio. Escribile para cambiar el turno.' using errcode = 'P0002';
+    raise exception 'Los cambios online no están disponibles en esta barbería. Escribile para cambiar el turno.' using errcode = 'P0002';
   end if;
   v_new := app.reschedule_appointment(v_id, p_professional, p_starts_at, 'site', false, null, p_expected, p_expected_surcharge);
   return query select v_new.code, v_new.status, v_new.hold_expires_at,
@@ -897,7 +897,7 @@ end $$;
 revoke execute on function public.reschedule_booking(uuid, uuid, timestamptz, boolean, text, text, bigint) from public, anon;
 grant execute on function public.reschedule_booking(uuid, uuid, timestamptz, boolean, text, text, bigint) to authenticated;
 
--- Antes de confirmar el cambio: qué recargo se paga en el estudio (0 si ninguno nuevo).
+-- Antes de confirmar el cambio: qué recargo se paga en la barbería (0 si ninguno nuevo).
 create or replace function public.get_my_reschedule_surcharge(p_slug text, p_code text, p_starts_at timestamptz)
 returns table (due_minor bigint, percent smallint, label text, currency char(3))
 language plpgsql stable security definer set search_path = '' as $$
@@ -934,7 +934,7 @@ end $$;
 revoke execute on function public.get_reschedule_surcharge(uuid, timestamptz) from public, anon;
 grant execute on function public.get_reschedule_surcharge(uuid, timestamptz) to authenticated;
 
--- «Mis turnos»: también el recargo (y la parte que se paga en el estudio).
+-- «Mis turnos»: también el recargo (y la parte que se paga en la barbería).
 drop function public.my_bookings(text);
 create function public.my_bookings(p_slug text)
 returns table (
@@ -965,7 +965,7 @@ $$;
 revoke execute on function public.my_bookings(text) from public, anon;
 grant execute on function public.my_bookings(text) to authenticated;
 
--- Emails del turno: el recargo a pagar en el estudio (resto, igual que antes).
+-- Emails del turno: el recargo a pagar en la barbería (resto, igual que antes).
 create or replace function public.svc_email_claim(p_limit integer default 20)
 returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -976,20 +976,20 @@ begin
   update public.email_outbox set status = 'expired', updated_at = now()
   where status = 'pending' and scheduled_for < now() - interval '6 hours';
 
-  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, estudio con emails apagados).
+  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, barbería con emails apagados).
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when a.status <> 'confirmed' then 'el turno ya no está confirmado'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           else 'el estudio apagó los emails' end
+                           else 'la barbería apagó los emails' end
   from public.appointments a
   join public.client_profiles cp on cp.id = a.client_profile_id
   join public.tenant_settings ts on ts.tenant_id = a.tenant_id
   where o.appointment_id = a.id and o.status = 'pending' and o.scheduled_for <= now()
     and (a.status <> 'confirmed' or nullif(btrim(cp.email), '') is null or not ts.emails_enabled);
 
-  -- «Te extrañamos»: si el estudio lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
+  -- «Te extrañamos»: si la barbería lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
   update public.email_outbox o set status = 'skipped', updated_at = now(),
-         last_error = case when not ts.winback_enabled then 'el estudio apagó «Te extrañamos»'
+         last_error = case when not ts.winback_enabled then 'la barbería apagó «Te extrañamos»'
                            when p.winback_unsubscribed_at is not null then 'se dio de baja'
                            when cp.status <> 'active' or nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
                            else 'volvió a reservar' end
@@ -1001,14 +1001,14 @@ begin
          or cp.status <> 'active' or nullif(btrim(cp.email), '') is null
          or not app.winback_due(cp.id, ts.winback_days));
 
-  -- Lista de espera: si salió de la lista, ya reservó, pasó el día, no tiene email, el estudio apagó
+  -- Lista de espera: si salió de la lista, ya reservó, pasó el día, no tiene email, la barbería apagó
   -- los emails o el horario se volvió a ocupar.
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when w.removed_at is not null then 'salió de la lista de espera'
                            when w.booked_at is not null then 'ya reservó'
                            when w.day < (now() at time zone t.timezone)::date then 'pasó el día'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           when not ts.emails_enabled then 'el estudio apagó los emails'
+                           when not ts.emails_enabled then 'la barbería apagó los emails'
                            else 'el horario se volvió a ocupar' end
   from public.waitlist_entries w
   join public.client_profiles cp on cp.id = w.client_profile_id

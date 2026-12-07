@@ -19,7 +19,7 @@ create function tests.sha(n int) returns text language sql immutable as $$
 $$;
 grant execute on function tests.sha(int) to authenticated;
 
--- El archivo en el bucket (el servidor lo sube con la sesión de la clienta; acá directo)
+-- El archivo en el bucket (el servidor lo sube con la sesión del cliente; acá directo)
 create function tests.receipt(p_transfer uuid, n int, p_ext text default 'jpg') returns text
 language plpgsql security definer as $$
 declare v_path text;

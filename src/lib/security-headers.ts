@@ -94,7 +94,7 @@ export function securityHeaders(o: SecurityOptions): Record<string, string> {
     "Cross-Origin-Opener-Policy": "same-origin",
   };
   if (!o.local) {
-    // En el dominio de Cleo todos los subdominios son HTTPS; en un dominio propio de un estudio
+    // En el dominio de NAVA todos los subdominios son HTTPS; en un dominio propio de una barbería
     // no sabemos qué otros subdominios tiene, así que sin includeSubDomains. `preload` se suma
     // meses después del lanzamiento.
     h["Strict-Transport-Security"] = o.hostKind === "custom"

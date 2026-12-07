@@ -15,7 +15,7 @@ const STATUS: Record<string, string> = {
   no_show: "No asististe",
 };
 
-/** Turnos de la clienta en este estudio («Mis turnos»): próximos y anteriores, cada uno lleva a su reserva. */
+/** Turnos del cliente en esta barbería («Mis turnos»): próximos y anteriores, cada uno lleva a su reserva. */
 export async function MyBookings({ slug }: { slug: string }) {
   const [ctx, bookings] = await Promise.all([getBookingContext(slug), myBookings(slug)]);
   if (!ctx) return null;
@@ -29,7 +29,7 @@ export async function MyBookings({ slug }: { slug: string }) {
     const { data } = await supabase.rpc("my_transfer", { p_slug: slug, p_kind: "booking", p_code: b.code });
     const t = data as { status: string; resubmit_reason: string | null } | null;
     if (t?.status === "verifying") transfers.set(b.code, b.status === "expired" ? "Transferencia sin verificar" : "Verificando transferencia");
-    else if (t?.status === "awaiting_receipt" && t.resubmit_reason && b.status === "pending_payment") transfers.set(b.code, "El estudio te pide otro comprobante");
+    else if (t?.status === "awaiting_receipt" && t.resubmit_reason && b.status === "pending_payment") transfers.set(b.code, "La barbería te pide otro comprobante");
   }));
 
   const list = (items: typeof bookings) => (
@@ -41,12 +41,12 @@ export async function MyBookings({ slug }: { slug: string }) {
               <span className="font-medium break-words text-foreground">{b.service_name} · {b.professional_name}</span>
               <span className="text-sm text-muted-foreground">{formatDateTimeLong(b.starts_at, ctx.timezone)}</span>
               <span className="text-sm break-words text-muted-foreground">
-                {transfers.get(b.code) ?? STATUS[b.status]}{b.cancelled_by === "studio" ? " por el estudio" : ""} · código {b.code}
+                {transfers.get(b.code) ?? STATUS[b.status]}{b.cancelled_by === "studio" ? " por la barbería" : ""} · código {b.code}
               </span>
               {Number(b.surcharge_due_in_studio_minor ?? 0) > 0 ? (
                 <span className="text-sm break-words text-foreground">
                   Recargo de {formatMoney(Number(b.surcharge_due_in_studio_minor), b.currency)}
-                  {b.surcharge_label ? ` (${b.surcharge_label})` : ""} que se abona en el estudio
+                  {b.surcharge_label ? ` (${b.surcharge_label})` : ""} que se abona en la barbería
                 </span>
               ) : Number(b.surcharge_minor ?? 0) > 0 && (
                 <span className="text-sm break-words text-muted-foreground">
@@ -70,7 +70,7 @@ export async function MyBookings({ slug }: { slug: string }) {
         <h2 id="proximos" className="text-lg font-semibold text-foreground">Próximos</h2>
         {upcoming.length > 0 ? list(upcoming) : (
           <p className="text-sm text-muted-foreground">
-            {bookings.length === 0 ? "Todavía no tenés turnos en este estudio." : "No tenés turnos próximos."}
+            {bookings.length === 0 ? "Todavía no tenés turnos en esta barbería." : "No tenés turnos próximos."}
           </p>
         )}
         {ctx.online_booking_enabled && (

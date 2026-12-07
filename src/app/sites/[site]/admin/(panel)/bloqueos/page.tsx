@@ -17,7 +17,7 @@ export default async function BlocksPage({ params, searchParams }: PageProps<"/s
   const canEdit = can(ctx, "agenda.manage");
   const [{ professionals }, blocks] = await Promise.all([loadCatalog(ctx), loadUpcomingBlocks(ctx)]);
   const active = professionals.filter((p) => !p.archived_at);
-  // Desde la agenda («Bloquear»): día y profesional precargados, y aviso si ese día ya tiene turnos.
+  // Desde la agenda («Bloquear»): día y barbero precargados, y aviso si ese día ya tiene turnos.
   const today = todayIn(ctx.studio.timezone);
   const day = isYmd(sp.dia) && sp.dia >= today ? sp.dia : undefined;
   const pro = typeof sp.pro === "string" && active.some((p) => p.id === sp.pro) ? sp.pro : undefined;
@@ -38,7 +38,7 @@ export default async function BlocksPage({ params, searchParams }: PageProps<"/s
             <p role="status" className="rounded-2xl border border-[#d4b59d] bg-status-pending/20 p-3.5 text-sm text-foreground">
               Ojo: el {formatDayShort(day)} ya {busy === 1 ? "hay 1 turno" : `hay ${busy} turnos`}
               {pro ? ` con ${active.find((p) => p.id === pro)?.display_name}` : ""}. Bloquear no los cancela: cancelalos o
-              reprogramalos desde la agenda (si cancela el estudio, la clienta conserva la seña).
+              reprogramalos desde la agenda (si cancela la barbería, el cliente conserva la seña).
             </p>
           )}
           <BlockForm professionals={active} today={today} initialDate={day} initialProfessionalId={pro} />

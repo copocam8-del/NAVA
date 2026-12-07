@@ -11,7 +11,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/validation";
 
 /**
- * Verificación en dos pasos (Sprint 10 · §5), para el panel de los estudios y para Cleo Admin.
+ * Verificación en dos pasos (Sprint 10 · §5), para el panel de las barberías y para NAVA Admin.
  * Todo pasa por Supabase Auth con la sesión de la persona: la app no guarda secretos.
  * El código se limita a 5 intentos cada 15 minutos por cuenta.
  */
@@ -38,7 +38,7 @@ export async function startEnrollAction(_prev: EnrollState, fd: FormData): Promi
   const existing = (list?.totp ?? []).filter((f) => f.status === "verified").length;
   if (existing >= 2) return { error: "Ya tenés dos celulares registrados. Quitá uno para sumar otro." };
   const name = factorName(fd.get("name"), existing === 0 ? "Mi celular" : "Celular de respaldo");
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `${name} · ${Date.now().toString(36)}`, issuer: "Cleo" });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `${name} · ${Date.now().toString(36)}`, issuer: "NAVA" });
   if (error || !data) {
     console.error("mfa.enroll", error?.code, error?.message);
     return { error: "No pudimos empezar. Probá de nuevo en un rato." };
@@ -95,7 +95,7 @@ export async function verifyCodeAction(_prev: FormState, fd: FormData): Promise<
   return { error: after > 0 ? waitMessage(after) : WRONG };
 }
 
-/** Quitar un celular (pide la sesión verificada; nunca deja a una dueña o encargada sin ninguno). */
+/** Quitar un celular (pide la sesión verificada; nunca deja a un dueño o encargado sin ninguno). */
 export async function removeFactorAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await getUser();
   if (!user) return { error: "Tu sesión venció. Volvé a ingresar." };

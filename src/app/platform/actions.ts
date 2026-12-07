@@ -12,7 +12,7 @@ import { firstError, loginSchema } from "@/lib/validation";
 
 const GENERIC_LOGIN_ERROR = "Email o contraseña incorrectos.";
 
-/** Login de Cleo Admin (admin.<raíz>). Solo deja la sesión abierta a superadministradoras. */
+/** Login de NAVA Admin (admin.<raíz>). Solo deja la sesión abierta a superadministradoras. */
 export async function platformLoginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await isPlatformHost())) return { error: GENERIC_LOGIN_ERROR };
 
@@ -25,7 +25,7 @@ export async function platformLoginAction(_prev: FormState, formData: FormData):
   if (wait > 0) return { error: waitMessage(wait) };
   const failed = async (): Promise<FormState> => {
     const after = await countAttempt("platform_login", email);
-    if (after > 0) await alertOwner("platform-login-blocked", "Cleo Admin: se bloquearon los ingresos por demasiados intentos fallidos.");
+    if (after > 0) await alertOwner("platform-login-blocked", "NAVA Admin: se bloquearon los ingresos por demasiados intentos fallidos.");
     return { error: after > 0 ? waitMessage(after) : GENERIC_LOGIN_ERROR };
   };
 

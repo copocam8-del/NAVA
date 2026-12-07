@@ -16,7 +16,7 @@ export default async function NewTurnoPage({ params, searchParams }: PageProps<"
   const ctx = await requirePermission(site, "agenda.manage", "/admin/turnos/nuevo");
   const catalog = await loadCatalog(ctx);
 
-  // Búsqueda de clienta (por nombre, teléfono o email), con la RLS de clients.read.
+  // Búsqueda de cliente (por nombre, teléfono o email), con la RLS de clients.read.
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   let clients: { id: string; label: string }[] = [];
   if (q.length >= 2 && can(ctx, "clients.read")) {
@@ -44,12 +44,12 @@ export default async function NewTurnoPage({ params, searchParams }: PageProps<"
   return (
     <>
       <Link href="/admin/turnos" className="text-sm text-foreground underline underline-offset-4">← Turnos</Link>
-      <PageHeader title="Turno manual" description="Para cuando la clienta reserva por WhatsApp o por teléfono." />
+      <PageHeader title="Turno manual" description="Para cuando el cliente reserva por WhatsApp o por teléfono." />
 
       {can(ctx, "clients.read") && (
         <form className="flex items-end gap-2 glass rounded-[1.1rem] p-4">
           <label className="flex flex-1 flex-col gap-2 text-sm font-medium">
-            Buscar clienta
+            Buscar cliente
             <input name="q" defaultValue={q} placeholder="Nombre, teléfono o email" minLength={2}
               className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base font-normal" />
           </label>

@@ -22,7 +22,7 @@ jobs:
       RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
       RCLONE_DRIVE_CLIENT_ID: ${{ secrets.RCLONE_DRIVE_CLIENT_ID }}
       RCLONE_DRIVE_CLIENT_SECRET: ${{ secrets.RCLONE_DRIVE_CLIENT_SECRET }}
-      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER || 'Cleo backups' }}
+      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER || 'NAVA backups' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
@@ -81,5 +81,5 @@ jobs:
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               -d chat_id="$TELEGRAM_CHAT_ID" \
-              --data-urlencode text="🚨 Cleo: la prueba mensual de restauración del backup FALLÓ. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              --data-urlencode text="🚨 NAVA: la prueba mensual de restauración del backup FALLÓ. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi

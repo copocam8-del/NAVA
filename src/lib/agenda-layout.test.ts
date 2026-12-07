@@ -4,7 +4,7 @@ import { blockBox, dayWindow, minutesOfDay, packOverlaps, quickActions, staffSta
 const BA = "America/Argentina/Buenos_Aires";
 
 describe("grilla del día", () => {
-  it("minutos en la hora del estudio", () => {
+  it("minutos en la hora de la barbería", () => {
     expect(minutesOfDay("2027-03-10T13:30:00Z", BA)).toBe(10 * 60 + 30);
   });
   it("ventana: de la primera a la última hora, redondeada", () => {
@@ -69,7 +69,7 @@ describe("WhatsApp", () => {
   });
 });
 
-describe("turnos que se superponen (varias clientas a la vez)", () => {
+describe("turnos que se superponen (varios clientes a la vez)", () => {
   it("sin superposición, todo en una columna", () => {
     const m = packOverlaps([{ id: "a", start: 600, end: 660 }, { id: "b", start: 660, end: 720 }]);
     expect(m.get("a")).toEqual({ col: 0, cols: 1 });

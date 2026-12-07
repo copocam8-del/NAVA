@@ -37,7 +37,7 @@ const REFUND_WHY: Record<string, string> = {
   late_released: "Tu pago llegó después de que se liberó la reserva.",
   late_past: "Tu pago llegó cuando el horario del turno ya había pasado.",
   duplicate: "La seña ya estaba pagada y recibimos un pago de más.",
-  studio_cancelled: "El estudio canceló el turno y te devuelve la seña.",
+  studio_cancelled: "La barbería canceló el turno y te devuelve la seña.",
   late_credit_spent: "Tu pago llegó cuando la reserva ya había vencido y el saldo a favor que usaba ya se había usado en otra.",
 };
 
@@ -74,7 +74,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   ]);
   const payment = ((payData ?? []) as MyPayment[])[0];
   const refund = payment && payment.refund_status ? payment : null;
-  // Transferencia (Sprint 9): con un comprobante subido, la clienta ve "Verificando" y no
+  // Transferencia (Sprint 9): con un comprobante subido, el cliente ve "Verificando" y no
   // hay otro medio ni "liberar". "Sin verificar": venció a la hora del turno sin confirmar.
   const transfer = (trData ?? null) as ClientTransfer | null;
   const options = { ...((optData ?? { mercadopago: false, transfer: false }) as PaymentOptions) };
@@ -168,7 +168,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             <PayChoice options={options} kind="booking" code={b.code} mp={mpButton} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              El pago online no está disponible en este momento. El estudio te va a contactar para coordinar la seña.
+              El pago online no está disponible en este momento. La barbería te va a contactar para coordinar la seña.
             </p>
           )}
           {devPayments && (
@@ -232,7 +232,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
                 Cambiar día u horario
               </Link>
             ) : (
-              <p className="flex-1 text-sm text-muted-foreground">Este turno ya se cambió una vez: para cambiarlo de nuevo, escribile al estudio.</p>
+              <p className="flex-1 text-sm text-muted-foreground">Este turno ya se cambió una vez: para cambiarlo de nuevo, escribile a la barbería.</p>
             )}
             <Link href={`/reserva/${b.code}/cancelar`} className={buttonVariants({ variant: "outline", className: "h-11 sm:flex-1" })}>
               Cancelar turno

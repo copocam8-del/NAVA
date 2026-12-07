@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contrast, isHexColor, parseColor, parseHex, parseOklch, toHex } from "./color";
 
 // Valores de referencia de WCAG y conversiones conocidas: si la matemática se rompe,
-// los tests de contraste del tema y de la marca de cada estudio dejarían de valer.
+// los tests de contraste del tema y de la marca de cada barbería dejarían de valer.
 describe("color", () => {
   it("blanco sobre negro da 21:1 y un color consigo mismo 1:1", () => {
     expect(contrast(parseHex("#ffffff"), parseHex("#000000"))).toBeCloseTo(21, 5);

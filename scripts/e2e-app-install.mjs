@@ -1,4 +1,4 @@
-// E2E: app instalable de cada estudio (manifest e íconos por host), contra la app en localhost:3000 y
+// E2E: app instalable de cada barbería (manifest e íconos por host), contra la app en localhost:3000 y
 // el Supabase LOCAL (node scripts/dev-local.mjs). También abre Chrome a 375 px y le pregunta si la app
 // se puede instalar (Page.getInstallabilityErrors) en el sitio y en el panel.
 import http from "node:http";
@@ -26,20 +26,20 @@ const json = async (host, path) => {
   return { ...r, data: r.status === 200 ? JSON.parse(r.html) : null };
 };
 
-// 1) Sin marca propia: cada estudio, su nombre; colores e ícono de Cleo
+// 1) Sin marca propia: cada barbería, su nombre; colores e ícono de NAVA
 const mf = await json(F, "/app/manifest");
 const me = await json(E, "/app/manifest");
 ok(mf.status === 200 && /application\/manifest\+json/.test(mf.headers["content-type"]), "fresas: /app/manifest responde con el tipo de manifest");
-ok(mf.data?.name === "Fresas Studio" && me.data?.name === "Estudio Prueba", "cada host, el nombre de SU estudio");
-ok(mf.data?.display === "standalone" && mf.data?.start_url === "/" && mf.data?.theme_color === "#0e0b0c", "standalone, abre en / y con el color de Cleo");
+ok(mf.data?.name === "Fresas Studio" && me.data?.name === "Barbería Prueba", "cada host, el nombre de SU barbería");
+ok(mf.data?.display === "standalone" && mf.data?.start_url === "/" && mf.data?.theme_color === "#0e0b0c", "standalone, abre en / y con el color de NAVA");
 ok(mf.data?.icons?.every((i) => i.src.startsWith("/app/icono/")) && mf.data.icons.map((i) => i.sizes).join() === "192x192,512x512", "íconos 192 y 512 del mismo origen");
 ok(/default-src 'self'/.test(mf.headers["content-security-policy"] ?? "") && /manifest-src 'self'/.test(mf.headers["content-security-policy"]), "el manifest sale con la CSP (manifest-src 'self')");
 const mp = await json(F, "/app/manifest-panel");
 ok(mp.data?.start_url === "/admin" && mp.data?.scope === "/admin" && mp.data?.name === "Fresas Studio · Panel", "panel: su propia app que abre en /admin");
 
-// Nada de otro estudio: la ruta interna no se puede pedir, ni desde otro host
-ok((await req(F, "/sites/estudio-prueba/app/manifest")).status === 404, "la ruta interna de otro estudio da 404");
-ok((await req("localhost:3000", "/app/manifest")).status === 404, "en el dominio raíz no hay manifest de ningún estudio");
+// Nada de otra barbería: la ruta interna no se puede pedir, ni desde otro host
+ok((await req(F, "/sites/estudio-prueba/app/manifest")).status === 404, "la ruta interna de otra barbería da 404");
+ok((await req("localhost:3000", "/app/manifest")).status === 404, "en el dominio raíz no hay manifest de ninguna barbería");
 ok((await getBytes(F, "/app/icono/999")).status === 404 && (await getBytes(F, "/app/icono/0192")).status === 404, "tamaños inventados: 404");
 
 for (const size of [180, 192, 512]) {
@@ -56,8 +56,8 @@ ok(/<meta name="theme-color" content="#0e0b0c"/.test(home), "sitio: color del te
 const login = (await req(F, "/admin/login")).html;
 ok(login.includes('rel="manifest" href="/app/manifest-panel"'), "panel (login): enlaza el manifest del panel");
 
-// 2) Marca propia en Estudio Prueba. El ícono de la app es SU ícono (no el logo): con logo y sin ícono, va
-//    el de Cleo; con ícono (no cuadrado), su ícono centrado sobre su color. Fresas sigue con Cleo.
+// 2) Marca propia en Barbería Prueba. El ícono de la app es SU ícono (no el logo): con logo y sin ícono, va
+//    el de NAVA; con ícono (no cuadrado), su ícono centrado sobre su color. Fresas sigue con NAVA.
 //    Y en las páginas se ve el logo O el nombre, nunca los dos.
 const before = (await db.from("tenant_settings").select("brand").eq("tenant_id", PRUEBA_ID).single()).data.brand;
 const logoPath = `${PRUEBA_ID}/logo-${crypto.randomUUID()}.webp`;
@@ -66,7 +66,7 @@ const img = (w, h, c) => sharp({ create: { width: w, height: h, channels: 4, bac
 const pink = { r: 240, g: 166, b: 196 };
 const upLogo = await db.storage.from("brand").upload(logoPath, await img(900, 300, { r: 40, g: 200, b: 90 }), { contentType: "image/webp" });
 const upIcon = await db.storage.from("brand").upload(iconPath, await img(900, 300, pink), { contentType: "image/webp" });
-ok(!upLogo.error && !upIcon.error, "se suben un logo y un ícono de prueba al Storage de Estudio Prueba");
+ok(!upLogo.error && !upIcon.error, "se suben un logo y un ícono de prueba al Storage de Barbería Prueba");
 const base = { enabled: true, primary: "#f0a6c4", background: "#1a1014", logo_path: logoPath };
 const setBrand = async (brand) => !(await db.from("tenant_settings").update({ brand }).eq("tenant_id", PRUEBA_ID)).error;
 const icon512 = async (host) => {
@@ -79,22 +79,22 @@ const icon512 = async (host) => {
 const cleo512 = (await getBytes(F, "/app/icono/512?v=cleo")).body;
 const brandImgs = (html) => [...html.matchAll(/<img[^>]*data-brand-text[^>]*>/g)].map((x) => x[0]);
 try {
-  // Logo cargado, sin ícono: la app usa el de Cleo (el logo NO es el ícono)
+  // Logo cargado, sin ícono: la app usa el de NAVA (el logo NO es el ícono)
   ok(await setBrand(base), "marca propia activada con logo y sin ícono");
   const a = await icon512(E);
-  ok(a.m.theme_color === "#1a1014" && a.m.background_color === "#1a1014", "con marca propia: colores del estudio");
-  ok(a.px(0, 0).join() === "26,16,20" && a.px(256, 256)[1] < 150, "sin ícono cargado: el de Cleo sobre su color (no el logo verde)");
+  ok(a.m.theme_color === "#1a1014" && a.m.background_color === "#1a1014", "con marca propia: colores de la barbería");
+  ok(a.px(0, 0).join() === "26,16,20" && a.px(256, 256)[1] < 150, "sin ícono cargado: el de NAVA sobre su color (no el logo verde)");
 
   // Con «Logo» (lo de siempre si hay logo): se ve el logo y NO el nombre
   const homeLogo = (await req(E, "/")).html;
   ok(brandImgs(homeLogo).length > 0 && brandImgs(homeLogo).every((t) => t.includes(logoPath)), "«Logo»: el sitio muestra su logo");
-  ok(!/<span[^>]*font-serif[^>]*>Estudio Prueba<\/span>/.test(homeLogo) && /by/.test(homeLogo), "«Logo»: sin el nombre en letra grande, con «by Cleo»");
+  ok(!/<span[^>]*font-serif[^>]*>Barbería Prueba<\/span>/.test(homeLogo) && /by/.test(homeLogo), "«Logo»: sin el nombre en letra grande, con «by NAVA»");
 
   // Con «Nombre»: el nombre y NO el logo
   ok(await setBrand({ ...base, show: "name" }), "«Qué se muestra» = Nombre");
   const homeName = (await req(E, "/")).html;
   ok(brandImgs(homeName).length === 0 && !homeName.includes(logoPath), "«Nombre»: no aparece el logo");
-  ok(/<span[^>]*font-serif[^>]*>Estudio Prueba<\/span>/.test(homeName), "«Nombre»: el nombre en letra grande");
+  ok(/<span[^>]*font-serif[^>]*>Barbería Prueba<\/span>/.test(homeName), "«Nombre»: el nombre en letra grande");
   ok(brandImgs((await req(E, "/admin/login")).html).length === 0, "«Nombre»: tampoco en el login del panel");
 
   // «Logo» sin logo: la base no deja guardar
@@ -110,12 +110,12 @@ try {
   const apple = await getBytes(E, (await req(E, "/")).html.match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1].replace(/&amp;/g, "&") ?? "/x");
   ok(apple.status === 200 && (await sharp(apple.body).metadata()).width === 180, "apple-touch-icon 180 con su ícono");
   const fresasIcon = await getBytes(F, b.m.icons[1].src);
-  ok(fresasIcon.body.equals(cleo512) && !fresasIcon.body.equals(b.body), "la misma dirección en Fresas da el ícono de Fresas (Cleo), nunca el de otro");
-  ok(/<meta name="theme-color" content="#1a1014"/.test((await req(E, "/")).html), "sitio con marca propia: color del tema del estudio");
+  ok(fresasIcon.body.equals(cleo512) && !fresasIcon.body.equals(b.body), "la misma dirección en Fresas da el ícono de Fresas (NAVA), nunca el de otro");
+  ok(/<meta name="theme-color" content="#1a1014"/.test((await req(E, "/")).html), "sitio con marca propia: color del tema de la barbería");
 
-  // Marca propia apagada: Cleo, aunque tenga ícono
+  // Marca propia apagada: NAVA, aunque tenga ícono
   ok(await setBrand({ ...base, enabled: false, icon_path: iconPath }), "marca propia apagada (con ícono cargado)");
-  ok((await icon512(E)).body.equals(cleo512), "marca apagada: el ícono de Cleo");
+  ok((await icon512(E)).body.equals(cleo512), "marca apagada: el ícono de NAVA");
 } finally {
   await db.from("tenant_settings").update({ brand: before }).eq("tenant_id", PRUEBA_ID);
   await db.storage.from("brand").remove([logoPath, iconPath]);

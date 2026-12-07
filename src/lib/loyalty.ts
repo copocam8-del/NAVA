@@ -1,7 +1,7 @@
 import "server-only";
 import { serverSupabase } from "@/lib/supabase/server";
 
-/** Tarjeta de una clienta (my_loyalty / loyalty_card, 20261202000200). */
+/** Tarjeta de un cliente (my_loyalty / loyalty_card, 20261202000200). */
 export type LoyaltyCardData = {
   stamps_required: number;
   reward_text: string;
@@ -26,7 +26,7 @@ export async function appointmentRewards(tenantId: string, ids: string[]): Promi
   return map;
 }
 
-/** La tarjeta de una clienta de la clientela del estudio (panel). null si no hay tarjeta o no hay permiso. */
+/** La tarjeta de un cliente de la clientela de la barbería (panel). null si no hay tarjeta o no hay permiso. */
 export async function clientLoyaltyCard(tenantId: string, clientId: string): Promise<(LoyaltyCardData & { enabled: boolean }) | null> {
   const supabase = await serverSupabase();
   const { data, error } = await supabase.rpc("loyalty_card", { p_tenant: tenantId, p_client: clientId });
@@ -34,7 +34,7 @@ export async function clientLoyaltyCard(tenantId: string, clientId: string): Pro
   return ((data ?? []) as (LoyaltyCardData & { enabled: boolean })[])[0] ?? null;
 }
 
-/** La tarjeta de la clienta con sesión en este estudio (sitio). null si el estudio no la tiene prendida. */
+/** La tarjeta del cliente con sesión en esta barbería (sitio). null si la barbería no la tiene prendida. */
 export async function myLoyaltyCard(slug: string): Promise<LoyaltyCardData | null> {
   const supabase = await serverSupabase();
   const { data, error } = await supabase.rpc("my_loyalty", { p_slug: slug });

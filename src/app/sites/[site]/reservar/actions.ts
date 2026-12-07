@@ -23,16 +23,16 @@ const codeSchema = z.string().regex(/^[2-9A-HJKMNP-Z]{6}$/i);
  */
 export async function createBookingAction(_prev: BookingState, formData: FormData): Promise<BookingState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
 
   const service = z.uuid().safeParse(formData.get("service"));
   const pro = parseProChoice(formData.get("pro"));
   const startsAt = parseInstant(formData.get("starts_at"));
   const policy = z.coerce.number().int().positive().safeParse(formData.get("policy_version"));
   if (!service.success || !pro || !startsAt || !policy.success) return { error: "La reserva no es válida. Volvé a elegir el horario." };
-  if (formData.get("accept_policy") !== "on") return { error: "Para reservar tenés que aceptar la política del estudio." };
+  if (formData.get("accept_policy") !== "on") return { error: "Para reservar tenés que aceptar la política de la barbería." };
   const phone = phoneSchema.safeParse(formData.get("phone"));
-  if (!phone.success) return { error: "Ingresá un teléfono válido para que el estudio pueda avisarte." };
+  if (!phone.success) return { error: "Ingresá un teléfono válido para que la barbería pueda avisarte." };
   const note = String(formData.get("note") ?? "").trim();
   if (note.length > 300) return { error: "La nota puede tener hasta 300 caracteres." };
 
@@ -49,7 +49,7 @@ export async function createBookingAction(_prev: BookingState, formData: FormDat
     p_phone: phone.data,
     p_client_note: note || null,
   };
-  // La base recibe el total que vio la clienta (con el recargo) y no reserva si cambió. Con la base
+  // La base recibe el total que vio el cliente (con el recargo) y no reserva si cambió. Con la base
   // anterior a los recargos esa función no existe todavía (PGRST202): se reserva como antes.
   let { data, error } = await supabase.rpc("create_online_booking_checked", { ...args, p_expected_total: expected.data });
   if (error?.code === "PGRST202") ({ data, error } = await supabase.rpc("create_online_booking", args));
@@ -80,14 +80,14 @@ export type PayState = { error?: string } | undefined;
 
 /**
  * "Pagar seña con Mercado Pago": crea (o reutiliza) el link de Checkout Pro en la
- * cuenta del estudio y manda a la clienta a pagar. El monto lo pone la base. Volver
+ * cuenta de la barbería y manda al cliente a pagar. El monto lo pone la base. Volver
  * de Mercado Pago NO confirma nada: lo confirma el aviso verificado contra su API.
  */
 export async function payDepositAction(_prev: PayState, formData: FormData): Promise<PayState> {
   const studio = await currentStudio();
   const code = codeSchema.safeParse(formData.get("code"));
   if (!studio || !code.success) return { error: "No encontramos tu reserva." };
-  if (!paymentsConfig()) return { error: "El pago online no está disponible en este momento. Escribile al estudio." };
+  if (!paymentsConfig()) return { error: "El pago online no está disponible en este momento. Escribile a la barbería." };
   const result = await createDepositCheckout(studio.slug, code.data, await currentOrigin());
   if ("error" in result) return { error: result.error };
   redirect(result.url);
@@ -115,8 +115,8 @@ const cancelExpectedSchema = z.enum(["credited", "forfeited", "none"]);
 const rescheduleExpectedSchema = z.enum(["transferred", "forfeited", "none"]);
 
 /**
- * La clienta cancela un turno confirmado. Manda la consecuencia que VIO; la base la
- * recalcula (regla de 24 h en la hora del estudio) y, si cambió, no hace nada.
+ * El cliente cancela un turno confirmado. Manda la consecuencia que VIO; la base la
+ * recalcula (regla de 24 h en la hora de la barbería) y, si cambió, no hace nada.
  */
 export async function cancelMyBookingAction(_prev: TermsState, formData: FormData): Promise<TermsState> {
   const studio = await currentStudio();
@@ -131,7 +131,7 @@ export async function cancelMyBookingAction(_prev: TermsState, formData: FormDat
   redirect(`/reserva/${code.data.toUpperCase()}`);
 }
 
-/** La clienta cambia el día u horario (mismo servicio). La base decide la seña. */
+/** El cliente cambia el día u horario (mismo servicio). La base decide la seña. */
 export async function rescheduleMyBookingAction(_prev: TermsState, formData: FormData): Promise<TermsState> {
   const studio = await currentStudio();
   const code = codeSchema.safeParse(formData.get("code"));
@@ -141,7 +141,7 @@ export async function rescheduleMyBookingAction(_prev: TermsState, formData: For
   if (!studio || !code.success || !pro.success || !startsAt || !expected.success) {
     return { error: "El cambio no es válido. Volvé a elegir el horario." };
   }
-  // El recargo que se le mostró (a pagar en el estudio): la base lo recalcula y, si cambió, no cambia nada.
+  // El recargo que se le mostró (a pagar en la barbería): la base lo recalcula y, si cambió, no cambia nada.
   const shown = formData.get("expected_surcharge");
   const surcharge = shown === null ? null : z.coerce.number().int().min(0).safeParse(shown);
   if (surcharge && !surcharge.success) return { error: "El cambio no es válido. Volvé a elegir el horario." };

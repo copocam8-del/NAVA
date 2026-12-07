@@ -6,7 +6,7 @@ import { WEEKDAYS } from "@/lib/fixed-times";
 import { saveCapacityAction, saveUnassignedAction, type SettingsState } from "./actions";
 
 /**
- * Máximo de turnos por horario (todo el estudio y, opcional, por día) y «Turnos sin profesional».
+ * Máximo de turnos por horario (todo la barbería y, opcional, por día) y «Turnos sin barbero».
  * La base es la que lo hace cumplir, bajo bloqueo, al reservar.
  */
 export function CapacitySection({ max, days, unassigned }: { max: number | null; days: Record<number, number>; unassigned: boolean }) {
@@ -18,11 +18,11 @@ export function CapacitySection({ max, days, unassigned }: { max: number | null;
         <div className="flex flex-col gap-1">
           <h2 id="capacidad" className="font-semibold">Máximo de turnos por horario</h2>
           <p className="text-sm text-muted-foreground">
-            Cuántos turnos puede haber a la vez en todo el estudio, con o sin profesional asignada. Vacío = sin límite. Cada
-            profesional además atiende hasta las clientas a la vez que tenga configuradas.
+            Cuántos turnos puede haber a la vez en todo la barbería, con o sin barbero asignado. Vacío = sin límite. Cada
+            barbero además atiende hasta los clientes a la vez que tenga configuradas.
           </p>
         </div>
-        <Field label="Máximo (todo el estudio)" name="max_concurrent" type="number" inputMode="numeric" min={1} max={50}
+        <Field label="Máximo (todo la barbería)" name="max_concurrent" type="number" inputMode="numeric" min={1} max={50}
           defaultValue={max ?? ""} placeholder="Sin límite" />
         <details className="rounded-xl border border-border/70 p-4">
           <summary className="min-h-11 cursor-pointer py-2 text-sm">Un máximo distinto según el día (opcional)</summary>
@@ -41,11 +41,11 @@ export function CapacitySection({ max, days, unassigned }: { max: number | null;
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="checkbox" name="unassigned_enabled" defaultChecked={unassigned} className="mt-0.5 size-5" />
           <span>
-            Turnos sin profesional
+            Turnos sin barbero
             <span className="block text-muted-foreground">
-              En «¿Con quién?» la clienta puede elegir «Cualquier profesional»: el turno queda sin asignar y lo atiende la que esté
+              En «¿Con quién?» el cliente puede elegir «Cualquier barbero»: el turno queda sin asignar y lo atiende la que esté
               libre. Se ven aparte en la agenda («Sin asignar») y al marcar que llegó o al cobrar se elige quién la atiende. Necesita
-              un máximo de turnos por horario. Si lo apagás, los turnos sin profesional que ya hay siguen valiendo.
+              un máximo de turnos por horario. Si lo apagás, los turnos sin barbero que ya hay siguen valiendo.
             </span>
           </span>
         </label>

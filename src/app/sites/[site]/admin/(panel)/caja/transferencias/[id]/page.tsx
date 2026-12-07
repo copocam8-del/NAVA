@@ -68,7 +68,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
           </p>
         )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          <dt className="text-muted-foreground">Clienta</dt>
+          <dt className="text-muted-foreground">Cliente</dt>
           <dd className="text-foreground">
             {t.client_name}
             {t.client_phone && <> · {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t.client_phone}</a> : t.client_phone}</>}
@@ -152,7 +152,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
         </GlassCard>
       )}
       {open && !verify && (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Confirmar o rechazar lo hacen la dueña o la encargada.</p>
+        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Confirmar o rechazar lo hacen el dueño o el encargado.</p>
       )}
 
       {t.refund_status === "pending" && t.refund_amount_minor && (
@@ -175,7 +175,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
               <span className="text-foreground">
                 {EVENT[e.kind] ?? e.kind}
                 {typeof e.detail.reason === "string" && e.kind === "resubmit_requested" ? `: «${e.detail.reason}»` : ""}
-                {e.by ? ` · ${e.by === "client" ? "la clienta" : e.by}` : ""}
+                {e.by ? ` · ${e.by === "client" ? "el cliente" : e.by}` : ""}
               </span>
               <span className="text-muted-foreground">{formatDateTimeLong(e.created_at, tz)}</span>
             </li>

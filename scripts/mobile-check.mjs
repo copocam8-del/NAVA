@@ -1,9 +1,9 @@
-// Control del sitio de clientas en el celular: a 375 px (o los anchos de MOBILE_WIDTHS) no puede
+// Control del sitio de clientes en el celular: a 375 px (o los anchos de MOBILE_WIDTHS) no puede
 // haber texto cortado, texto que se sale de su caja (un botón, una tarjeta), textos encimados ni
 // algo que tape un texto, ni desplazamiento horizontal.
 //
 // Requiere la app en localhost:3000 y las cuentas del seed (como scripts/screenshots.mjs).
-// Uso: node scripts/mobile-check.mjs            → todas las pantallas de la clienta
+// Uso: node scripts/mobile-check.mjs            → todas las pantallas del cliente
 //      node scripts/mobile-check.mjs ficha      → solo las que contienen «ficha»
 //      MOBILE_WIDTHS="320 375" node scripts/mobile-check.mjs
 //      MOBILE_OUT=carpeta → guarda la captura de las pantallas con problemas

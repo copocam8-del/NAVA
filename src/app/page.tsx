@@ -4,16 +4,16 @@ import { CleoLogo } from "@/components/cleo/brand";
 import { SilkCorner, SilkSidebar, Sparkle } from "@/components/cleo/silk";
 import { WelcomeSplash } from "@/components/cleo/welcome";
 
-// Sitio de la plataforma (cleosuite.com.ar), con el logo completo de Cleo.
+// Sitio de la plataforma (cleosuite.com.ar), con el logo completo de NAVA.
 export const metadata: Metadata = {
-  title: "Cleo",
-  description: "Gestión, reservas y pagos para estudios de belleza.",
+  title: "NAVA",
+  description: "Gestión, reservas y pagos para barberías.",
 };
 
 const FEATURES = [
-  { title: "Tu sitio y tus reservas", text: "Cada estudio con su sitio: las clientas eligen servicio, profesional y horario." },
-  { title: "Señas con Mercado Pago", text: "La seña se cobra en la cuenta del estudio y el turno se confirma solo." },
-  { title: "Tu panel", text: "Turnos, servicios, profesionales, horarios, equipo y pagos en un solo lugar." },
+  { title: "Tu sitio y tus reservas", text: "Cada barbería con su sitio: los clientes eligen servicio, barbero y horario." },
+  { title: "Señas con Mercado Pago", text: "La seña se cobra en la cuenta de la barbería y el turno se confirma solo." },
+  { title: "Tu panel", text: "Turnos, servicios, barberos, horarios, equipo y pagos en un solo lugar." },
 ];
 
 export default function CleoHome() {
@@ -31,10 +31,10 @@ export default function CleoHome() {
         <div className="relative flex flex-col items-center gap-3">
           <Sparkle className="absolute -top-10 right-0 size-8" />
           <h1 className="font-sans text-[2.2rem] leading-tight font-light text-[#f6e6dc] sm:text-[2.8rem]">
-            Gestión, reservas y pagos para estudios de belleza
+            Gestión, reservas y pagos para barberías
           </h1>
           <p className="max-w-xl text-[1.05rem] text-foreground/90">
-            Cada estudio con su propio sitio, su marca y su panel.
+            Cada barbería con su propio sitio, su marca y su panel.
           </p>
         </div>
         <ul className="grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-3">

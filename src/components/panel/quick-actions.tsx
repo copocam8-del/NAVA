@@ -48,7 +48,7 @@ export function QuickActions({ id, actions, label }: { id: string; actions: Quic
       {confirmNoShow && (
         <form action={noShow} className="flex flex-col gap-2 rounded-2xl border border-[#8d4d49] bg-status-cancel/40 p-3">
           <input type="hidden" name="id" value={id} />
-          <p className="text-sm text-foreground">¿Seguro que faltó? Queda registrada la falta y la seña se pierde (según la política del estudio).</p>
+          <p className="text-sm text-foreground">¿Seguro que faltó? Queda registrada la falta y la seña se pierde (según la política de la barbería).</p>
           <div className="flex flex-wrap gap-2">
             <Submit variant="destructive">Sí, faltó</Submit>
             <Button type="button" variant="ghost" className="h-11" onClick={() => setConfirmNoShow(false)}>No</Button>

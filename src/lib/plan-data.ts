@@ -4,7 +4,7 @@ import type { StaffContext } from "@/lib/auth";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Plan del estudio (Sprint 11 · A1–A3): módulos activos, límites y uso. La base es la que valida;
+ * Plan de la barbería (Sprint 11 · A1–A3): módulos activos, límites y uso. La base es la que valida;
  * esto es para mostrar y esconder lo que no corresponde.
  */
 export type Module = "reservas" | "tienda" | "caja" | "transferencias" | "mercadopago";

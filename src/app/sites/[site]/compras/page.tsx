@@ -14,7 +14,7 @@ import { getStudio } from "@/lib/studio";
 
 export const metadata: Metadata = { title: "Mis compras", robots: { index: false } };
 
-/** "Mis compras": los pedidos de la clienta en este estudio (los en curso primero). */
+/** "Mis compras": los pedidos del cliente en esta barbería (los en curso primero). */
 export default async function MyPurchasesPage({ params }: PageProps<"/sites/[site]/compras">) {
   const { site } = await params;
   const studio = await getStudio(site);

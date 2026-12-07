@@ -2,7 +2,7 @@ import "server-only";
 import type { StaffContext } from "@/lib/auth";
 import { serverSupabase } from "@/lib/supabase/server";
 
-/** Lecturas del panel (con la sesión de la persona: RLS limita todo a su estudio). */
+/** Lecturas del panel (con la sesión de la persona: RLS limita todo a su barbería). */
 
 export type Category = { id: string; name: string; position: number; is_active: boolean };
 export type Service = {
@@ -32,7 +32,7 @@ export type Professional = {
   is_active: boolean;
   show_online: boolean;
   accepts_online_booking: boolean;
-  /** Clientas a la vez (1 a 3). Sin la migración de turnos simultáneos no viene. */
+  /** Clientes a la vez (1 a 3). Sin la migración de turnos simultáneos no viene. */
   max_parallel?: number;
   position: number;
   archived_at: string | null;
@@ -62,7 +62,7 @@ export async function loadCatalog(ctx: StaffContext) {
   };
 }
 
-/** Seña que se aplica por defecto en el estudio (tenant_settings.deposit_percent). */
+/** Seña que se aplica por defecto en la barbería (tenant_settings.deposit_percent). */
 export async function studioDepositPercent(ctx: StaffContext): Promise<number> {
   const supabase = await serverSupabase();
   const { data } = await supabase.from("tenant_settings").select("deposit_percent").eq("tenant_id", ctx.tenantId).single();

@@ -3,7 +3,7 @@ import { cronAuthorized, recordOps } from "@/lib/ops";
 
 /**
  * Latido (Sprint 12 · B7): pg_cron lo llama cada 5 minutos. Si entre dos latidos pasan más de 10
- * minutos, el tablero de Cleo Admin lo muestra como una caída (o un despliegue).
+ * minutos, el tablero de NAVA Admin lo muestra como una caída (o un despliegue).
  */
 export async function POST(request: NextRequest) {
   if (!cronAuthorized(request.headers.get("authorization"))) return NextResponse.json({ ok: false }, { status: 401 });

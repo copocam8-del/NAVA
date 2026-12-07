@@ -2,7 +2,7 @@
 -- Recargos (20261201000500).
 --   * Por días, franja horaria y porcentaje; si un turno cae en varios, el mayor. Solo settings.manage.
 --   * Lo calcula app.create_appointment (sitio y panel): va en la foto de lo acordado, se suma al
---     precio y la seña sale del total. La clienta lo ve antes (preview_booking) y la reserva recibe
+--     precio y la seña sale del total. El cliente lo ve antes (preview_booking) y la reserva recibe
 --     el total que mostró la pantalla (create_online_booking_checked).
 --   * Reprogramar conserva lo acordado. El saldo de la caja incluye el recargo (price_minor = total).
 -- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
@@ -31,10 +31,10 @@ select tests.ok((select coalesce(bool_and(base_price_minor = price_minor and sur
 -- ---------------------------------------------------------------------
 :as_pro_a
 select tests.throws(format($$select public.save_surcharge(%L, null, null, 20, array[6], 540, 780)$$, :A),
-                    'una profesional no carga recargos', 'permiso');
+                    'un barbero no carga recargos', 'permiso');
 :as_owner_b
 select tests.throws(format($$select public.save_surcharge(%L, null, null, 20, array[6], 540, 780)$$, :A),
-                    'otro estudio no carga recargos en Fresas', 'permiso');
+                    'otra barbería no carga recargos en Fresas', 'permiso');
 :as_owner_a
 select tests.throws(format($$insert into public.surcharges (tenant_id, percent, weekdays, start_minute, end_minute) values (%L, 20, '{6}', 540, 780)$$, :A),
                     'no se escriben directo', 'permission denied');
@@ -48,7 +48,7 @@ select public.save_surcharge(:A, null, null, 10, array[1, 2, 3, 4, 5], 840, 1440
 select public.save_surcharge(:A, null, 'Lunes pico', 25, array[1], 840, 960) as r2 \gset
 select public.save_surcharge(:A, null, null, 20, array[6, 6], 540, 780) as r3 \gset
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.surcharges), 'otro estudio no ve los recargos de Fresas');
+select tests.ok((select count(*) = 0 from public.surcharges), 'otra barbería no ve los recargos de Fresas');
 select tests.throws(format('select public.archive_surcharge(%L, %L)', :A, :'r1'), 'ni los archiva', 'permiso');
 :as_anon
 select tests.throws('select count(*) from public.surcharges', 'sin sesión no se leen', 'permission denied');
@@ -86,7 +86,7 @@ select tests.ok((select surcharge_percent = 25 and surcharge_minor = :p1_surchar
 :as_cli2
 select tests.throws(format($$select * from public.create_online_booking_checked('fresas', %L, %L, %L, %s, '11 5555-0002', null, %s)$$,
                            :SEMI, :SOFI, tests.at(:'d', '16:00'), :pv, :p2_base_price_minor),
-                    'si el total que vio la clienta no coincide, no se reserva', 'Cambió el precio');
+                    'si el total que vio el cliente no coincide, no se reserva', 'Cambió el precio');
 :as_super
 select tests.ok(not exists (select 1 from public.appointments where starts_at = tests.at(:'d', '16:00') and status <> 'cancelled'),
                 'y no queda nada reservado a medias');
@@ -128,20 +128,20 @@ select tests.ok((select final_minor = (select price_minor from public.appointmen
                  from app.appointment_balance(:'rs_appointment_id')), 'la caja cobra el total con el recargo');
 
 -- ---------------------------------------------------------------------
--- Recargo al reprogramar: «cobrarlo en el estudio» o «no cobrarlo» (por defecto)
+-- Recargo al reprogramar: «cobrarlo en la barbería» o «no cobrarlo» (por defecto)
 -- ---------------------------------------------------------------------
 :as_super
 select tests.ok((select reschedule_surcharge = 'none' from public.tenant_settings where tenant_id = :A), 'por defecto no se cobra al reprogramar');
 :as_pro_a
-select tests.throws(format('select public.set_reschedule_surcharge(%L, %L)', :A, 'in_studio'), 'una profesional no lo cambia', 'permiso');
+select tests.throws(format('select public.set_reschedule_surcharge(%L, %L)', :A, 'in_studio'), 'un barbero no lo cambia', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_reschedule_surcharge(%L, %L)', :A, 'in_studio'), 'otro estudio no lo cambia', 'permiso');
+select tests.throws(format('select public.set_reschedule_surcharge(%L, %L)', :A, 'in_studio'), 'otra barbería no lo cambia', 'permiso');
 :as_owner_a
 select tests.throws(format('update public.tenant_settings set reschedule_surcharge = %L where tenant_id = %L', 'in_studio', :A),
                     'no se cambia directo', 'permission denied');
 select tests.throws(format('select public.set_reschedule_surcharge(%L, %L)', :A, 'gratis'), 'solo las dos opciones', 'Elegí si se cobra');
 
--- Turno del domingo (sin recargo) con la seña cobrada en el estudio
+-- Turno del domingo (sin recargo) con la seña cobrada en la barbería
 select public.open_cash_session(:A, 0, null);
 select * from public.create_manual_booking(:A, :'cp1', null, null, :SEMI, :SOFI, tests.at(:'d'::date + 6, '11:00'), true, 'transfer') \gset x_
 :as_super
@@ -158,7 +158,7 @@ select public.set_reschedule_surcharge(:A, 'in_studio');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'settings.reschedule_surcharge_changed' and tenant_id = :A),
                 'el cambio queda en la auditoría');
 
--- «Cobrarlo en el estudio»
+-- «Cobrarlo en la barbería»
 :as_owner_a
 select * from public.get_reschedule_surcharge(:'x_appointment_id', tests.at(:'d'::date + 5, '11:30')) \gset g_
 select tests.ok(:g_due_minor = round(:x_base * 20 / 10000.0) * 100 and :'g_label' = 'Sábados de 9:00 a 13:00',
@@ -177,16 +177,16 @@ select tests.ok((select surcharge_minor = :g_due_minor and surcharge_due_in_stud
                 'el turno nuevo guarda el recargo, el total sube y la seña ya pagada no cambia');
 select tests.ok((select final_minor = :x_base + :g_due_minor and due_minor = :x_base + :g_due_minor - :x_dep
                  from app.appointment_balance(:'y_appointment_id')),
-                'el recargo queda en el saldo que se paga en el estudio');
+                'el recargo queda en el saldo que se paga en la barbería');
 select tests.throws(format('update public.appointments set surcharge_due_in_studio_minor = 0 where id = %L', :'y_appointment_id'),
-                    'la parte a pagar en el estudio no se cambia', 'Lo acordado');
+                    'la parte a pagar en la barbería no se cambia', 'Lo acordado');
 
 -- Volver a un horario sin recargo no lo baja (lo acordado)
 :as_owner_a
 select tests.ok((select due_minor = :g_due_minor from public.get_reschedule_surcharge(:'y_appointment_id', tests.at(:'d'::date + 6, '12:00'))),
                 'pasarlo de nuevo a un horario sin recargo no lo baja');
 
--- Sitio: la clienta ve el recargo y lo manda; «Mis turnos» lo muestra
+-- Sitio: el cliente ve el recargo y lo manda; «Mis turnos» lo muestra
 :as_super
 update public.services set requires_deposit = false where id = :SEMI;
 :as_owner_a
@@ -197,13 +197,13 @@ select * from public.create_online_booking_checked('fresas', :SEMI, :SOFI, tests
 select tests.ok((select due_minor = 0 from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 14, '15:00'))),
                 'sitio: a otro martes con el mismo 10 %, nada nuevo');
 select * from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 11, '15:00')) \gset s_
-select tests.ok(:s_percent = 25 and :s_due_minor > 0, 'sitio: al viernes (25 %) se ve la diferencia a pagar en el estudio');
+select tests.ok(:s_percent = 25 and :s_due_minor > 0, 'sitio: al viernes (25 %) se ve la diferencia a pagar en la barbería');
 select * from public.reschedule_my_booking('fresas', :'c_code', :SOFI, tests.at(:'d'::date + 11, '15:00'), 'none', :s_due_minor) \gset n_
 select tests.ok((select surcharge_due_in_studio_minor = :s_due_minor and surcharge_label is not null
-                 from public.my_bookings('fresas') where code = :'n_code'), '«Mis turnos» muestra el recargo a pagar en el estudio');
+                 from public.my_bookings('fresas') where code = :'n_code'), '«Mis turnos» muestra el recargo a pagar en la barbería');
 :as_cli1
 select tests.ok((select count(*) = 0 from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 11, '15:00'))),
-                'otra clienta no ve el recargo de una reserva ajena');
+                'otro cliente no ve el recargo de una reserva ajena');
 :as_super
 update public.services set requires_deposit = true where id = :SEMI;
 

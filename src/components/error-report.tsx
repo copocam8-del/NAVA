@@ -18,7 +18,7 @@ export function useReportError(error: Error & { digest?: string }) {
   }, [error]);
 }
 
-/** Pantalla de error neutra (sin marca: puede verse en el sitio de cualquier estudio). */
+/** Pantalla de error neutra (sin marca: puede verse en el sitio de cualquier barbería). */
 export function ErrorScreen({ reset }: { reset: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-4 py-16 text-center">

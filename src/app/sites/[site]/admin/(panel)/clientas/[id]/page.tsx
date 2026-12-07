@@ -23,7 +23,7 @@ import { ORDER_STATUS, orderTone, type OrderStatus } from "@/lib/shop-labels";
 import { serverSupabase } from "@/lib/supabase/server";
 import { hideNoteAction } from "../actions";
 
-export const metadata: Metadata = { title: "Ficha de clienta" };
+export const metadata: Metadata = { title: "Ficha de cliente" };
 
 export default async function ClientFilePage({ params }: PageProps<"/sites/[site]/admin/clientas/[id]">) {
   const { site, id } = await params;
@@ -36,7 +36,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
   const transfers = await transferStates(ctx, appointments.filter((a) => a.status === "pending_payment" || a.status === "expired").map((a) => a.id));
   const tz = ctx.studio.timezone;
   const manage = can(ctx, "clients.manage");
-  // Sprint 10 · §9: consentimiento vigente para datos de salud (RLS: el equipo que ve a la clienta).
+  // Sprint 10 · §9: consentimiento vigente para datos de salud (RLS: el equipo que ve al cliente).
   const { data: consentRow } = await (await serverSupabase()).from("client_consents").select("via, granted_at")
     .eq("client_profile_id", f.id).eq("kind", "health_data").is("revoked_at", null).maybeSingle();
   const consent = consentRow as { via: "client_online" | "staff_paper"; granted_at: string } | null;
@@ -58,7 +58,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
       .eq("tenant_id", ctx.tenantId).eq("client_profile_id", f.id).neq("status", "expired").order("created_at", { ascending: false }).limit(20);
     orders = (os ?? []) as typeof orders;
   }
-  // Caja (Sprint 8): turnos que ya pasaron y deben, y lo cobrado en el estudio (cash.read).
+  // Caja (Sprint 8): turnos que ya pasaron y deben, y lo cobrado en la barbería (cash.read).
   type StudioPay = { id: string; kind: string; method: string; amount_minor: number; currency: string; occurred_at: string };
   let owed: Awaited<ReturnType<typeof pendingBalances>> = [];
   let studioPays: StudioPay[] = [];
@@ -82,7 +82,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
 
   return (
     <>
-      <Link href="/admin/clientas" className="text-sm text-foreground underline underline-offset-4">← Clientas</Link>
+      <Link href="/admin/clientas" className="text-sm text-foreground underline underline-offset-4">← Clientes</Link>
       <div className="flex flex-wrap items-center gap-4">
         <InitialsAvatar name={f.full_name} className="size-14 text-lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -124,7 +124,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
         <p className="text-sm text-muted-foreground">
           {[f.late_cancels && `${f.late_cancels} cancelación${f.late_cancels > 1 ? "es" : ""} tarde`,
             f.timely_cancels && `${f.timely_cancels} cancelación${f.timely_cancels > 1 ? "es" : ""} a tiempo`,
-            f.studio_cancels && `${f.studio_cancels} cancelada${f.studio_cancels > 1 ? "s" : ""} por el estudio`,
+            f.studio_cancels && `${f.studio_cancels} cancelada${f.studio_cancels > 1 ? "s" : ""} por la barbería`,
             f.reschedules && `${f.reschedules} reprogramación${f.reschedules > 1 ? "es" : ""}`].filter(Boolean).join(" · ")}
           {" "}(turnos pasados; no cuentan como faltas)
         </p>
@@ -145,7 +145,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
                         <StatusPill status={appointmentTone(a.status)}>
                           {transfers.get(a.id)?.status === "verifying"
                             ? (transfers.get(a.id)?.unverified ? "Transferencia sin verificar" : "Verificando transferencia")
-                            : <>{STATUS_LABEL[a.status] ?? a.status}{a.cancelled_by === "studio" ? " (estudio)" : ""}</>}
+                            : <>{STATUS_LABEL[a.status] ?? a.status}{a.cancelled_by === "studio" ? " (barbería)" : ""}</>}
                         </StatusPill>
                       </span>
                       <span className="text-sm text-muted-foreground">
@@ -203,7 +203,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
           )}
 
           {studioPays.length > 0 && (
-            <GlassCard title="Pagos en el estudio">
+            <GlassCard title="Pagos en la barbería">
               <ul className="flex flex-col divide-y divide-[#2a2220] text-sm">
                 {studioPays.map((m) => (
                   <li key={m.id}>
@@ -290,14 +290,14 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
                   preferredProfessionalId={f.preferred_professional_id} professionals={professionals}
                   consent={consent ? { via: consent.via, label: consent.via === "staff_paper"
                     ? `Consentimiento firmado en papel (registrado el ${formatDateTimeLong(consent.granted_at, tz)}).`
-                    : `La clienta dio su consentimiento online el ${formatDateTimeLong(consent.granted_at, tz)}.` } : null} />
+                    : `El cliente dio su consentimiento online el ${formatDateTimeLong(consent.granted_at, tz)}.` } : null} />
                 {!consent && <PaperConsentForm clientId={f.id} />}
               </>
             ) : (
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <dt className="text-muted-foreground">Alergias</dt><dd>{f.allergies ?? "—"}</dd>
                 <dt className="text-muted-foreground">Preferencias</dt><dd className="whitespace-pre-line">{f.preferences ?? "—"}</dd>
-                <dt className="text-muted-foreground">Profesional</dt><dd>{f.preferred_professional ?? "Sin preferencia"}</dd>
+                <dt className="text-muted-foreground">Barbero</dt><dd>{f.preferred_professional ?? "Sin preferencia"}</dd>
               </dl>
             )}
           </GlassCard>

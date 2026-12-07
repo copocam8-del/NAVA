@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Restaurar un backup de Cleo (Sprint 10 · §11). Paso a paso para personas: docs/backups.md.
+# Restaurar un backup de NAVA (Sprint 10 · §11). Paso a paso para personas: docs/backups.md.
 #
 # Uso:
 #   BACKUP_PASSWORD='…' TARGET_DB_URL='postgresql://…' bash scripts/backup/restore.sh <carpeta con las partes .7z.001…>

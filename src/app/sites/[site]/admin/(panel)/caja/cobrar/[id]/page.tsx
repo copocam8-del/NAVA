@@ -38,7 +38,7 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/s
   const fmt = (m: number) => formatMoney(Number(m), cur);
   const next = safeNext(q.next, `/admin/turnos/${id}`);
   const here = `/admin/caja/cobrar/${id}?next=${encodeURIComponent(next)}`;
-  // Turno sin profesional (20261201000700): antes de cobrar se elige quién la atendió (comisiones).
+  // Turno sin barbero (20261201000700): antes de cobrar se elige quién la atendió (comisiones).
   const assign = await assignmentOptions(a.id);
   // Tarjeta de fidelidad (20261202000200): el premio de este turno (sin la migración, nada).
   const reward = (await appointmentRewards(ctx.tenantId, [a.id])).get(a.id);
@@ -93,7 +93,7 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/s
       {reward && (
         <GlassCard title={`Premio: ${reward}`}>
           <p className="text-sm text-foreground">
-            Este turno es el premio de la tarjeta de fidelidad de la clienta (no pagó seña). Aplicalo como quieras con
+            Este turno es el premio de la tarjeta de fidelidad del cliente (no pagó seña). Aplicalo como quieras con
             «− Descuento» o «+ Agregar adicional» y después cobrá lo que quede.
           </p>
         </GlassCard>
@@ -103,7 +103,7 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/s
         <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Este turno no se puede cobrar (está cancelado, vencido o con falta).</p>
       ) : assign ? (
         <GlassCard title="¿Quién la atendió?">
-          <p className="text-sm text-muted-foreground">El turno es «Cualquier profesional»: antes de cobrar, elegí quién la atendió.</p>
+          <p className="text-sm text-muted-foreground">El turno es «Cualquier barbero»: antes de cobrar, elegí quién la atendió.</p>
           <AssignTurnForm id={a.id} options={assign} next={here} />
         </GlassCard>
       ) : status.open?.stale ? (

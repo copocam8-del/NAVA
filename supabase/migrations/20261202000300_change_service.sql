@@ -1,17 +1,17 @@
 -- =====================================================================
 -- Cambiar el servicio de un turno desde el panel (02/12/2026)
 --   * app.change_service_core(turno, servicio), todo o nada en una sola transacción:
---       1) cancela el turno como estudio con «saldo a favor» (la clienta no pierde la seña:
+--       1) cancela el turno como barbería con «saldo a favor» (el cliente no pierde la seña:
 --          app.cancel_appointment, la regla de siempre; si tenía el premio de la tarjeta, vuelve);
---       2) crea el turno nuevo con app.create_appointment: misma clienta, misma profesional (o sin
---          profesional), mismo horario, servicio nuevo, desde el panel. La base recalcula disponibilidad,
---          lugar, precio, recargo, máximo del estudio, premio de la tarjeta y seña; la seña usa el saldo.
+--       2) crea el turno nuevo con app.create_appointment: mismo cliente, mismo barbero (o sin
+--          barbero), mismo horario, servicio nuevo, desde el panel. La base recalcula disponibilidad,
+--          lugar, precio, recargo, máximo de la barbería, premio de la tarjeta y seña; la seña usa el saldo.
 --     Si el turno nuevo no entra, no se hace nada (el original sigue igual y no se crea saldo).
 --   * preview_change_service: la vista previa exacta (hace el cambio en una subtransacción y la deshace):
 --     total (con recargo), seña, saldo que se usa, estado y si usa el premio.
---   * change_appointment_service recibe el total que vio la dueña (p_expected_total): si no coincide, no
+--   * change_appointment_service recibe el total que vio el dueño (p_expected_total): si no coincide, no
 --     hace nada (como al reservar).
---   * Candado del estudio primero (capacidad → turno → ficha), como reservar y reprogramar.
+--   * Candado de la barbería primero (capacidad → turno → ficha), como reservar y reprogramar.
 -- =====================================================================
 
 create or replace function app.change_service_core(p_appointment uuid, p_service uuid) returns public.appointments
@@ -20,7 +20,7 @@ declare
   v_old     public.appointments%rowtype;
   v_service public.services%rowtype;
 begin
-  -- Candado del estudio primero (orden: capacidad → turno → ficha).
+  -- Candado de la barbería primero (orden: capacidad → turno → ficha).
   perform app.lock_studio_capacity(a.tenant_id) from public.appointments a where a.id = p_appointment;
   select * into v_old from public.appointments where id = p_appointment for update;
   if v_old.id is null or not app.can(v_old.tenant_id, 'agenda.manage') then
@@ -41,7 +41,7 @@ begin
     raise exception 'Elegí un servicio distinto' using errcode = '22023';
   end if;
 
-  -- 1) Cancela como estudio: la seña queda como saldo a favor (sin seña, sin consecuencias).
+  -- 1) Cancela como barbería: la seña queda como saldo a favor (sin seña, sin consecuencias).
   perform app.cancel_appointment(v_old.id, 'studio', 'Cambio de servicio: ' || v_service.name,
                                  'credit', null,
                                  case when v_old.requires_deposit then 'credited' else 'none' end, 'panel');

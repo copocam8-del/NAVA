@@ -5,7 +5,7 @@ const now = Date.UTC(2026, 10, 17);
 const daysAgo = (d: number) => Math.floor((now - d * 86_400_000) / 1000);
 
 describe("dos pasos (Sprint 10 · §5)", () => {
-  it("dueña y encargada los necesitan; recepción y profesional no", () => {
+  it("dueño y encargado los necesitan; recepción y barbero no", () => {
     expect(roleRequiresMfa("owner")).toBe(true);
     expect(roleRequiresMfa("manager")).toBe(true);
     expect(roleRequiresMfa("receptionist")).toBe(false);

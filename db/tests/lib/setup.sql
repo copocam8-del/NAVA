@@ -91,7 +91,7 @@ begin
 end $$;
 
 -- Plan único (20261130000100): Inicial permite 5 personas y el seed ya tiene 4 en Fresas. Los tests que
--- suman gente al equipo para probar otra cosa le dan al estudio un plan amplio, solo dentro del test.
+-- suman gente al equipo para probar otra cosa le dan a la barbería un plan amplio, solo dentro del test.
 create function tests.roomy_plan(p_tenant uuid) returns void
 language sql as $f$
   insert into public.plans (key, name, modules, max_staff, max_professionals, max_products, storage_mb)

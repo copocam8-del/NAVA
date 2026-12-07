@@ -27,7 +27,7 @@ export function parseMoneyToMinor(raw: unknown): ParsedMoney {
   return { ok: true, minor };
 }
 
-/** "$ 12.500" (sin decimales si son ,00), en la moneda del estudio. */
+/** "$ 12.500" (sin decimales si son ,00), en la moneda de la barbería. */
 export function formatMoney(minor: number, currency = "ARS"): string {
   const hasCents = minor % 100 !== 0;
   return new Intl.NumberFormat("es-AR", {

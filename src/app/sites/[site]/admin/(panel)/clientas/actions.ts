@@ -27,10 +27,10 @@ function readContact(formData: FormData) {
   return { name: name.data, phone: phone.data || null, email: email.data || null } as const;
 }
 
-/** Alta de clienta (CRM-01). El estudio sale de la sesión. */
+/** Alta de cliente (CRM-01). La barbería sale de la sesión. */
 export async function createClientAction(_prev: ClientState, formData: FormData): Promise<ClientState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "clients.manage")) return { error: "No tenés permiso para cargar clientas." };
+  if (!ctx || !can(ctx, "clients.manage")) return { error: "No tenés permiso para cargar clientes." };
   const c = readContact(formData);
   if ("error" in c) return { error: c.error };
   const supabase = await serverSupabase();
@@ -42,7 +42,7 @@ export async function createClientAction(_prev: ClientState, formData: FormData)
   redirect(`/admin/clientas/${data as string}`);
 }
 
-/** Editar datos (RLS: clients.manage del estudio). */
+/** Editar datos (RLS: clients.manage de la barbería). */
 export async function updateClientAction(_prev: ClientState, formData: FormData): Promise<ClientState> {
   const ctx = await currentStaff();
   const id = uuid.safeParse(formData.get("id"));
@@ -53,13 +53,13 @@ export async function updateClientAction(_prev: ClientState, formData: FormData)
   const { data, error } = await supabase.from("client_profiles")
     .update({ full_name: c.name, phone: c.phone, email: c.email })
     .eq("id", id.data).eq("tenant_id", ctx.tenantId).select("id");
-  if (error) return { error: error.code === "23505" ? "Ya hay una clienta con ese email." : userFacingDbError(error) };
+  if (error) return { error: error.code === "23505" ? "Ya hay un cliente con ese email." : userFacingDbError(error) };
   if (!data?.length) return { error: "No tenés permiso para editar esta ficha." };
   revalidatePath(`/admin/clientas/${id.data}`);
   return { ok: "Datos guardados.", savedAt: Date.now() };
 }
 
-/** Nota interna (C20): la escribe quien ve la ficha; nunca la ve la clienta. */
+/** Nota interna (C20): la escribe quien ve la ficha; nunca la ve el cliente. */
 export async function addNoteAction(_prev: ClientState, formData: FormData): Promise<ClientState> {
   const ctx = await currentStaff();
   const id = uuid.safeParse(formData.get("id"));
@@ -95,7 +95,7 @@ export async function setPreferencesAction(_prev: ClientState, formData: FormDat
   if (preferences.length > 1000) return { error: "Las preferencias pueden tener hasta 1000 caracteres." };
   const pro = String(formData.get("preferred_professional") ?? "");
   const proId = pro ? uuid.safeParse(pro) : null;
-  if (proId && !proId.success) return { error: "Elegí una profesional de la lista." };
+  if (proId && !proId.success) return { error: "Elegí un barbero de la lista." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("set_client_preferences", {
     p_client: id.data, p_allergies: allergies || null, p_preferences: preferences || null,
@@ -128,7 +128,7 @@ export async function adjustCreditAction(_prev: ClientState, formData: FormData)
   return { ok: "Saldo ajustado.", savedAt: Date.now() };
 }
 
-/** «Firmó el consentimiento en papel» (Sprint 10 · §9): para clientas sin cuenta online. */
+/** «Firmó el consentimiento en papel» (Sprint 10 · §9): para clientes sin cuenta online. */
 export async function recordPaperConsentAction(_prev: ClientState, formData: FormData): Promise<ClientState> {
   const ctx = await currentStaff();
   const id = z.uuid().safeParse(formData.get("id"));

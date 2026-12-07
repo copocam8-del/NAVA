@@ -5,10 +5,10 @@ import { publicEnv } from "@/lib/env";
 import { IMAGE_ERRORS, IMAGE_INPUT_MAX_BYTES, processImage } from "@/lib/image";
 
 /**
- * Fotos de servicios, profesionales y productos (bucket público "catalog"). Se aceptan
+ * Fotos de servicios, barberos y productos (bucket público "catalog"). Se aceptan
  * fotos de hasta 10 MB: se comprimen a WebP de 1600 px y se les borran los metadatos
  * (Sprint 10 · §12). Se sube con la sesión de la persona (Storage solo deja escribir en la
- * carpeta de su estudio) y cuenta para el límite de 60 subidas por hora.
+ * carpeta de su barbería) y cuenta para el límite de 60 subidas por hora.
  */
 export type PhotoKind = "services" | "professionals" | "products";
 
@@ -32,7 +32,7 @@ export async function uploadCatalogPhoto(
   if ("error" in out) return { path: null, error: out.error };
   // Sprint 11 · A3: espacio del plan.
   const { data: fits } = await supabase.rpc("storage_allows", { p_tenant: tenantId, p_bytes: out.bytes.length });
-  if (fits === false) return { path: null, error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a Cleo para ampliarlo." };
+  if (fits === false) return { path: null, error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a NAVA para ampliarlo." };
 
   const path = `${tenantId}/${kind}/${crypto.randomUUID()}.${out.ext}`;
   const { error } = await supabase.storage.from("catalog").upload(path, out.bytes, { contentType: out.mime, upsert: false });

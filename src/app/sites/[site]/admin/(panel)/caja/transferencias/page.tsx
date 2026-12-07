@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Transferencias" };
 
 const OK: Record<string, string> = {
   confirmada: "Listo: confirmaste la transferencia y quedó registrada en la caja.",
-  pedido: "Listo: le pedimos a la clienta otro comprobante.",
+  pedido: "Listo: le pedimos al cliente otro comprobante.",
   rechazada: "Listo: rechazaste la transferencia y se liberó el horario o el stock.",
   devuelta: "Listo: la devolución quedó registrada en la caja.",
 };
@@ -35,14 +35,14 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <PageHeader title="Caja" description="Lo que entra y sale del estudio, día por día." />
+      <PageHeader title="Caja" description="Lo que entra y sale de la barbería, día por día." />
       <CashTabs ctx={ctx} active="transferencias" />
       {ok && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">{ok}</p>}
 
       <p className="rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
         Antes de confirmar, entrá a tu banco y fijate que la plata esté acreditada. El comprobante solo no alcanza: hay comprobantes falsos
         que se ven iguales a los reales.
-        {!can(ctx, "payments.verify") && " Confirmar o rechazar lo hacen la dueña o la encargada."}
+        {!can(ctx, "payments.verify") && " Confirmar o rechazar lo hacen el dueño o el encargado."}
       </p>
 
       <GlassCard title={`Por verificar${verifying.length ? ` (${verifying.length})` : ""}`}>
@@ -58,7 +58,7 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
       {refunds.length > 0 && (
         <GlassCard title="Devoluciones pendientes">
           <p className="text-sm text-muted-foreground">
-            La transferencia no se devuelve sola: transferile a la clienta desde tu banco (pedile su alias o CBU) y marcala hecha.
+            La transferencia no se devuelve sola: transferile al cliente desde tu banco (pedile su alias o CBU) y marcala hecha.
           </p>
           <TransferList rows={refunds} timezone={tz} show="refund" />
         </GlassCard>

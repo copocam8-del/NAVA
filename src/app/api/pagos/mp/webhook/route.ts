@@ -10,12 +10,12 @@ import { verifyWebhookSignature } from "@/lib/payments/signature";
 import { InvalidSignatureCounter, MAX_WEBHOOK_BYTES, tooLarge } from "@/lib/payments/webhook-guard";
 
 /**
- * Avisos (webhooks) de Mercado Pago. Una sola URL para todos los estudios, configurada
- * en la aplicación (Webhooks → Configurar notificaciones). El estudio sale del
+ * Avisos (webhooks) de Mercado Pago. Una sola URL para todas las barberías, configurada
+ * en la aplicación (Webhooks → Configurar notificaciones). La barbería sale del
  * `user_id` del aviso (la cuenta conectada por OAuth).
  *
  *   1. Firma x-signature (filtro).  2. Bandeja idempotente por x-request-id.
- *   3. Consulta del pago a la API con el token del estudio.  4. La base decide.
+ *   3. Consulta del pago a la API con el token de la barbería.  4. La base decide.
  *
  * Responde 200 a todo lo que no hay que reintentar y 500 solo ante errores
  * temporales (Mercado Pago reintenta y, además, la revisión cada 10 min lo levanta).

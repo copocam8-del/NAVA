@@ -5,7 +5,7 @@ import { clientSignUpSchema } from "./validation";
 const h = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
 const ok = { full_name: "Sofía Pérez", email: " Sofia@Mail.COM ", phone: "11 5555-0000", password: "una-frase-larga" };
 
-describe("registro de clientas con email", () => {
+describe("registro de clientes con email", () => {
   it("normaliza el email y exige nombre, WhatsApp y contraseña de 10 a 72", () => {
     const r = clientSignUpSchema.safeParse(ok);
     expect(r.success && r.data.email).toBe("sofia@mail.com");
@@ -52,7 +52,7 @@ describe("límite de intentos", () => {
   it("límites razonables y mensaje de espera en minutos", () => {
     expect(LIMITS.login.email).toBe(5);
     expect(LIMITS.login.windowSeconds).toBe(900);
-    // Sprint 10 (S1): panel 5, Cleo Admin 3 por email cada 15 min.
+    // Sprint 10 (S1): panel 5, NAVA Admin 3 por email cada 15 min.
     expect(LIMITS.staff_login.email).toBe(5);
     expect(LIMITS.platform_login.email).toBe(3);
     expect(LIMITS.platform_login.windowSeconds).toBe(900);

@@ -31,13 +31,13 @@ export default async function MovementPage({ params }: PageProps<"/sites/[site]/
   if (!can(ctx, "cash.read")) notFound();
   const tz = ctx.studio.timezone;
   const supabase = await serverSupabase();
-  // RLS: solo cash.read del propio estudio.
+  // RLS: solo cash.read de la propia barbería.
   const { data } = await supabase.from("cash_movements")
     .select("id, kind, method, amount_minor, currency, fee_minor, occurred_at, local_date, session_id, appointment_id, order_id, category_id, description, reason, receipt_date, reversal_of, corrects_session_id, before_cash, created_by, transfer_payment_id")
     .eq("tenant_id", ctx.tenantId).eq("id", id).maybeSingle();
   const m = data as Row | null;
   if (!m) notFound();
-  // La recepción ve solo lo de hoy (el resto, la dueña y la encargada).
+  // La recepción ve solo lo de hoy (el resto, el dueño y el encargado).
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
   if (!can(ctx, "reports.read") && m.local_date !== today) notFound();
 
@@ -86,7 +86,7 @@ export default async function MovementPage({ params }: PageProps<"/sites/[site]/
             {s.status === "closed" ? " (cerrada)" : " (abierta)"}
           </dd></>)}
           {!s && !m.before_cash && (<><dt className="text-muted-foreground">Caja</dt><dd>Online: no se cuenta al cerrar</dd></>)}
-          <dt className="text-muted-foreground">Registró</dt><dd>{(by as { full_name: string | null } | null)?.full_name || (m.created_by ? "Alguien del equipo" : "Cleo (automático)")}</dd>
+          <dt className="text-muted-foreground">Registró</dt><dd>{(by as { full_name: string | null } | null)?.full_name || (m.created_by ? "Alguien del equipo" : "NAVA (automático)")}</dd>
         </dl>
         {r && <p className="rounded-2xl border border-[#8d4d49] bg-status-cancel/40 p-3.5 text-sm">Anulado el {formatDateTimeLong(r.occurred_at, tz)}: «{r.reason}». <Link href={`/admin/caja/movimientos/${r.id}`} className="underline underline-offset-4">Ver la anulación</Link></p>}
       </GlassCard>

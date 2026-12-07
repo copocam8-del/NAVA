@@ -67,9 +67,9 @@ select tests.throws(format($$insert into public.inventory_movements (tenant_id, 
 :as_recep
 select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'recepción: no mueve stock', 'permiso');
 :as_pro_a
-select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'profesional: no mueve stock', 'permiso');
+select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'barbero: no mueve stock', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'estudio B: no mueve stock de A', 'permiso');
+select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'barbería B: no mueve stock de A', 'permiso');
 :as_anon
 select tests.throws(format($$select public.adjust_stock(%L, 'restock', 1, null)$$, :'var_s'), 'anon: no puede', 'permission denied');
 

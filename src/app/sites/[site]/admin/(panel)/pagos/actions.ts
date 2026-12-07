@@ -16,15 +16,15 @@ export type PaymentsActionState = { error?: string; ok?: string } | undefined;
 
 /**
  * "Conectar Mercado Pago" (solo payments.manage, P5). Crea el state (se guarda solo
- * su hash, atado a esta usuaria y este estudio, 10 minutos) y el verificador PKCE
- * cifrado, y manda a la dueña a autorizar en Mercado Pago.
+ * su hash, atado a esta usuaria y esta barbería, 10 minutos) y el verificador PKCE
+ * cifrado, y manda al dueño a autorizar en Mercado Pago.
  *
- * El state empieza con el slug del estudio: Mercado Pago vuelve a UNA sola URL
+ * El state empieza con el slug de la barbería: Mercado Pago vuelve a UNA sola URL
  * (dominio raíz) y así sabemos a qué subdominio reenviar. No es un dato sensible.
  */
 export async function connectMpAction(): Promise<PaymentsActionState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo la dueña puede conectar Mercado Pago." };
+  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo el dueño puede conectar Mercado Pago." };
   const cfg = paymentsConfig();
   if (!cfg) return { error: "Mercado Pago todavía no está disponible. Avisanos y lo activamos." };
 
@@ -44,7 +44,7 @@ export async function connectMpAction(): Promise<PaymentsActionState> {
 /** "Desconectar" (P6): borra los tokens y apaga las reservas online. */
 export async function disconnectMpAction(): Promise<PaymentsActionState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo la dueña puede desconectar Mercado Pago." };
+  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo el dueño puede desconectar Mercado Pago." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("disconnect_mp", { p_tenant: ctx.tenantId });
   if (error) return { error: userFacingDbError(error) };
@@ -74,7 +74,7 @@ export async function retryRefundAction(formData: FormData): Promise<void> {
 /** "Qué medios ofrecés" (payments.manage, T1). La base pide los datos de la cuenta para transferencia. */
 export async function setPaymentMethodsAction(_prev: PaymentsActionState, formData: FormData): Promise<PaymentsActionState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo la dueña puede elegir los medios de pago." };
+  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo el dueño puede elegir los medios de pago." };
   const mp = formData.get("mercadopago") === "on";
   const transfer = formData.get("transfer") === "on";
   const supabase = await serverSupabase();
@@ -82,13 +82,13 @@ export async function setPaymentMethodsAction(_prev: PaymentsActionState, formDa
   if (error) return { error: userFacingDbError(error) };
   revalidatePath("/", "layout");
   if (!mp && !transfer) return { ok: "Guardamos. Sin ningún medio de pago, las reservas online y la tienda quedan apagadas." };
-  return { ok: mp && transfer ? "Guardamos: la clienta va a elegir cómo pagar." : `Guardamos: las clientas pagan solo ${mp ? "con Mercado Pago" : "por transferencia"}.` };
+  return { ok: mp && transfer ? "Guardamos: el cliente va a elegir cómo pagar." : `Guardamos: los clientes pagan solo ${mp ? "con Mercado Pago" : "por transferencia"}.` };
 }
 
 /** Alias/CBU y titular (payments.manage, T3). Se audita en la base. */
 export async function saveTransferAccountAction(_prev: PaymentsActionState, formData: FormData): Promise<PaymentsActionState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo la dueña puede cambiar los datos para transferencias." };
+  if (!ctx || !can(ctx, "payments.manage")) return { error: "Solo el dueño puede cambiar los datos para transferencias." };
   const parsed = transferAccountSchema.safeParse({
     holder_name: String(formData.get("holder_name") ?? ""), alias: String(formData.get("alias") ?? ""),
     cbu: String(formData.get("cbu") ?? ""), bank_name: String(formData.get("bank_name") ?? ""),
@@ -101,5 +101,5 @@ export async function saveTransferAccountAction(_prev: PaymentsActionState, form
   });
   if (error) return { error: userFacingDbError(error) };
   revalidatePath("/admin/pagos");
-  return { ok: "Guardamos los datos. Las reservas que ya estaban esperando conservan los datos que vio cada clienta." };
+  return { ok: "Guardamos los datos. Las reservas que ya estaban esperando conservan los datos que vio cada cliente." };
 }

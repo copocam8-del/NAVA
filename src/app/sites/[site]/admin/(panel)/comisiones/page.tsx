@@ -18,8 +18,8 @@ export const metadata: Metadata = { title: "Comisiones" };
 const select = "h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
 
 /**
- * Comisiones por profesional: solo un reporte (no mueve plata ni toca la caja). La base decide qué
- * ve cada una: reports.read, todo el estudio; una profesional, solo lo suyo.
+ * Comisiones por barbero: solo un reporte (no mueve plata ni toca la caja). La base decide qué
+ * ve cada una: reports.read, todo la barbería; un barbero, solo lo suyo.
  */
 export default async function CommissionsPage({ params, searchParams }: PageProps<"/sites/[site]/admin/comisiones">) {
   const { site } = await params;
@@ -41,12 +41,12 @@ export default async function CommissionsPage({ params, searchParams }: PageProp
 
   return (
     <>
-      <PageHeader title="Comisiones" description={`${periodLabel(period.desde, period.hasta)} · ${all ? "todo el estudio" : "tus turnos"}`} />
+      <PageHeader title="Comisiones" description={`${periodLabel(period.desde, period.hasta)} · ${all ? "todo la barbería" : "tus turnos"}`} />
       {!report.available ? (
         <EmptyState>
           {report.reason === "forbidden"
-            ? "Tu cuenta no está vinculada a una profesional del estudio: pedile a la dueña que la vincule."
-            : "Las comisiones todavía no están disponibles en este estudio."}
+            ? "Tu cuenta no está vinculada a un barbero de la barbería: pedile al dueño que la vincule."
+            : "Las comisiones todavía no están disponibles en esta barbería."}
         </EmptyState>
       ) : (
         <>
@@ -63,9 +63,9 @@ export default async function CommissionsPage({ params, searchParams }: PageProp
                   ) : (
                     <input type="hidden" name="p" value={period.key} />
                   )}
-                  <label className="sr-only" htmlFor="pro">Profesional</label>
+                  <label className="sr-only" htmlFor="pro">Barbero</label>
                   <select id="pro" name="pro" defaultValue={pro ?? ""} className={select}>
-                    <option value="">Todas las profesionales</option>
+                    <option value="">Todos los barberos</option>
                     {pros.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
                   </select>
                   <button type="submit" className={buttonVariants({ variant: "outline", className: "h-11" })}>Ver</button>
@@ -89,18 +89,18 @@ function CommissionsBody({ rows, fmt, tz }: { rows: CommissionRow[]; fmt: (m: nu
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Sobre lo cobrado de cada turno atendido (precio acordado + adicionales − descuentos), con el % que tenía la profesional
+        Sobre lo cobrado de cada turno atendido (precio acordado + adicionales − descuentos), con el % que tenía el barbero
         cuando se cerró el turno. Es solo un reporte: no mueve plata ni toca la caja.
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard icon={HandCoins} value={fmt(s.commission_minor)} label="Comisiones" hint={`${s.appointments} ${s.appointments === 1 ? "turno atendido" : "turnos atendidos"}`} />
         <StatCard icon={Receipt} value={fmt(s.base_minor)} label="Base (lo cobrado)" />
       </div>
-      <GlassCard title="Por profesional">
+      <GlassCard title="Por barbero">
         <table className="w-full text-left text-sm">
           <thead className="text-muted-foreground">
             <tr>
-              <th className="py-1.5 font-normal">Profesional</th>
+              <th className="py-1.5 font-normal">Barbero</th>
               <th className="py-1.5 text-right font-normal">Turnos</th>
               <th className="py-1.5 text-right font-normal">Base</th>
               <th className="py-1.5 text-right font-normal">Comisión</th>

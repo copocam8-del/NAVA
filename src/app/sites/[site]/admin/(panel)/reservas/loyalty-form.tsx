@@ -12,8 +12,8 @@ export type LoyaltyProgram = {
 };
 
 /**
- * Tarjeta de fidelidad (20261202000200): cada N turnos atendidos, un premio que la dueña escribe con sus
- * palabras. Con el premio, el turno siguiente no paga seña; la dueña lo aplica al cobrar como quiera.
+ * Tarjeta de fidelidad (20261202000200): cada N turnos atendidos, un premio que el dueño escribe con sus
+ * palabras. Con el premio, el turno siguiente no paga seña; el dueño lo aplica al cobrar como quiera.
  */
 export function LoyaltyForm({ program }: { program: LoyaltyProgram | null }) {
   const [state, action] = useActionState<SettingsState, FormData>(saveLoyaltyAction, undefined);
@@ -22,10 +22,10 @@ export function LoyaltyForm({ program }: { program: LoyaltyProgram | null }) {
       <div className="flex flex-col gap-1">
         <h2 className="font-semibold">Tarjeta de fidelidad</h2>
         <p className="text-sm text-muted-foreground">
-          Cada turno atendido suma un sello (las faltas y los cancelados no). Con la tarjeta completa, la clienta tiene su premio:
+          Cada turno atendido suma un sello (las faltas y los cancelados no). Con la tarjeta completa, el cliente tiene su premio:
           el próximo turno que saque no paga seña y en la agenda y en la caja vas a ver «Premio». Lo aplicás al cobrar como quieras
           (descuento o adicional). Al atenderla, la tarjeta vuelve a empezar; si cancela o falta, el premio le vuelve.
-          La clienta ve la tarjeta en «Mis datos» y en el inicio del sitio.
+          El cliente ve la tarjeta en «Mis datos» y en el inicio del sitio.
         </p>
       </div>
       <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -34,8 +34,8 @@ export function LoyaltyForm({ program }: { program: LoyaltyProgram | null }) {
       </label>
       <Field label="Se completa con (turnos atendidos)" name="stamps" type="number" inputMode="numeric" min={2} max={50}
         defaultValue={program?.stamps_required ?? 10} required />
-      <Field label="El premio (lo ve la clienta)" name="reward_text" maxLength={120} minLength={3}
-        defaultValue={program?.reward_text ?? ""} placeholder="Ej.: Un esmaltado de regalo" required />
+      <Field label="El premio (lo ve el cliente)" name="reward_text" maxLength={120} minLength={3}
+        defaultValue={program?.reward_text ?? ""} placeholder="Ej.: Un arreglo de barba de regalo" required />
       <Field label="Los sellos vencen a los (meses, opcional)" name="stamp_months" type="number" inputMode="numeric" min={1} max={36}
         defaultValue={program?.stamp_months ?? ""} placeholder="Nunca" />
       <FormMessage state={state} />

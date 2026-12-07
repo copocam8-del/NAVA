@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2850 · Clientas con email y contraseña
+-- NAVA · Migración 2850 · Clientes con email y contraseña
 -- docs/acceso-clientas-plan.md (A4, A7)
 --
 --   * Límite de intentos propio (ingresar, registrarse, recuperar), por email y por IP,
@@ -22,7 +22,7 @@ create table public.auth_rate_limits (
 );
 create index auth_rate_limits_window on public.auth_rate_limits (window_start);
 comment on table public.auth_rate_limits is
-  'Límite de intentos de acceso de clientas (hash de tipo+email o tipo+IP). Solo funciones svc_auth_*.';
+  'Límite de intentos de acceso de clientes (hash de tipo+email o tipo+IP). Solo funciones svc_auth_*.';
 
 revoke all on public.auth_rate_limits from anon, authenticated;
 grant all on public.auth_rate_limits to service_role;
@@ -98,7 +98,7 @@ grant execute on function public.svc_auth_hit(jsonb) to service_role;
 grant execute on function public.svc_auth_clear(text[]) to service_role;
 
 -- ---------------------------------------------------------------------
--- Ficha: el teléfono de la cuenta (registro con email) pasa a la ficha del estudio
+-- Ficha: el teléfono de la cuenta (registro con email) pasa a la ficha de la barbería
 -- ---------------------------------------------------------------------
 create or replace function app.account_phone(p_uid uuid) returns text
 language sql stable security definer set search_path = '' as $$
@@ -124,7 +124,7 @@ begin
 
   v_tenant := app.writable_tenant_by_slug(p_slug);
   if v_tenant is null then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
 
   v_phone := app.account_phone(v_uid);
@@ -142,7 +142,7 @@ begin
     into v_email, v_name
   from auth.users u where u.id = v_uid;
 
-  -- D7: ficha cargada por el estudio con el mismo email y sin usuaria → se vincula.
+  -- D7: ficha cargada por la barbería con el mismo email y sin usuaria → se vincula.
   if v_email is not null then
     update public.client_profiles
        set user_id = v_uid, phone = coalesce(phone, v_phone)
@@ -154,15 +154,15 @@ begin
 
   v_name := left(coalesce(v_name, split_part(v_email, '@', 1), ''), 120);
   if char_length(v_name) < 2 then
-    v_name := 'Clienta';
+    v_name := 'Cliente';
   end if;
 
   insert into public.client_profiles (tenant_id, user_id, full_name, email, phone, source)
   values (v_tenant, v_uid, v_name, v_email, v_phone, 'self_signup')
   on conflict do nothing;
 
-  -- Si el email ya está en otra ficha de este estudio (vinculada a otra cuenta),
-  -- se crea la ficha sin email antes que dejar a la clienta sin ficha.
+  -- Si el email ya está en otra ficha de esta barbería (vinculada a otra cuenta),
+  -- se crea la ficha sin email antes que dejar al cliente sin ficha.
   if not exists (select 1 from public.client_profiles where tenant_id = v_tenant and user_id = v_uid) then
     insert into public.client_profiles (tenant_id, user_id, full_name, email, phone, source)
     values (v_tenant, v_uid, v_name, null, v_phone, 'self_signup')

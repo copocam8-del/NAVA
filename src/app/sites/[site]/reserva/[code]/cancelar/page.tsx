@@ -14,7 +14,7 @@ import { cancelMyBookingAction } from "../../../reservar/actions";
 export const metadata: Metadata = { title: "Cancelar turno", robots: { index: false } };
 
 // La consecuencia (conserva o pierde la seña) la calcula la base; acá se muestra tal cual
-// y se manda de vuelta: si cambió mientras la clienta miraba, la base no hace nada.
+// y se manda de vuelta: si cambió mientras el cliente miraba, la base no hace nada.
 export default async function CancelBooking({ params }: PageProps<"/sites/[site]/reserva/[code]/cancelar">) {
   const { site, code } = await params;
   const studio = await getStudio(site);

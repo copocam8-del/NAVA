@@ -1,5 +1,5 @@
 // Registra un «celular» (factor TOTP) para cada cuenta de prueba que necesita los dos pasos
-// (dueñas, encargada y Cleo Admin del seed) en el Supabase de DESARROLLO, y guarda las claves en
+// (dueños, encargado y NAVA Admin del seed) en el Supabase de DESARROLLO, y guarda las claves en
 // .e2e-totp.json (no se sube al repo). Los e2e calculan el código con esas claves.
 //
 // Uso: node scripts/e2e-mfa-setup.mjs           (solo las cuentas que no tienen clave guardada)
@@ -37,7 +37,7 @@ for (const email of MFA_ACCOUNTS) {
   const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
   const { error: loginError } = await sb.auth.signInWithPassword({ email, password: PASS });
   if (loginError) { console.log(`FALLA  ${email}: ${loginError.message}`); continue; }
-  const { data: enrolled, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "e2e", issuer: "Cleo dev" });
+  const { data: enrolled, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "e2e", issuer: "NAVA dev" });
   if (error) { console.log(`FALLA  ${email}: ${error.message}`); continue; }
   const { error: vErr } = await sb.auth.mfa.challengeAndVerify({ factorId: enrolled.id, code: totp(enrolled.totp.secret) });
   if (vErr) { console.log(`FALLA  ${email}: ${vErr.message}`); continue; }
@@ -47,6 +47,6 @@ for (const email of MFA_ACCOUNTS) {
 writeFileSync(MFA_FILE, JSON.stringify(saved, null, 2));
 if (process.argv.includes("--uri")) {
   for (const [email, { secret }] of Object.entries(saved)) {
-    console.log(`${email}: otpauth://totp/Cleo%20dev:${encodeURIComponent(email)}?secret=${secret}&issuer=Cleo%20dev`);
+    console.log(`${email}: otpauth://totp/Cleo%20dev:${encodeURIComponent(email)}?secret=${secret}&issuer=NAVA%20dev`);
   }
 }

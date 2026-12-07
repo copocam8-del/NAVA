@@ -1,4 +1,4 @@
-# Backup diario de Cleo (Sprint 10 · §11): base + archivos de Storage, cifrado en un .7z con
+# Backup diario de NAVA (Sprint 10 · §11): base + archivos de Storage, cifrado en un .7z con
 # contraseña, a Telegram y a Google Drive, y después el chequeo de producción.
 # Secretos: entorno «production» de GitHub (Settings → Environments). Ver docs/backups.md y
 # docs/pendientes-dueña.md. Si todavía no están cargados, el workflow avisa y termina sin error.
@@ -35,7 +35,7 @@ jobs:
       RCLONE_DRIVE_TOKEN: ${{ secrets.RCLONE_DRIVE_TOKEN }}
       RCLONE_DRIVE_CLIENT_ID: ${{ secrets.RCLONE_DRIVE_CLIENT_ID }}
       RCLONE_DRIVE_CLIENT_SECRET: ${{ secrets.RCLONE_DRIVE_CLIENT_SECRET }}
-      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER || 'Cleo backups' }}
+      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER || 'NAVA backups' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -72,7 +72,7 @@ jobs:
         run: |
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SECRET_KEY" ]; then node scripts/check-production.mjs; else echo "Sin SUPABASE_URL/SUPABASE_SECRET_KEY: se omite el chequeo"; fi
 
-      - name: Avisar a Cleo Admin (tablero → Salud)
+      - name: Avisar a NAVA Admin (tablero → Salud)
         if: always() && steps.configured.outputs.ok == 'true'
         env:
           APP_URL: ${{ secrets.APP_URL }}
@@ -89,5 +89,5 @@ jobs:
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               -d chat_id="$TELEGRAM_CHAT_ID" \
-              --data-urlencode text="🚨 Cleo: el backup diario FALLÓ. Mirá el detalle: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              --data-urlencode text="🚨 NAVA: el backup diario FALLÓ. Mirá el detalle: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi

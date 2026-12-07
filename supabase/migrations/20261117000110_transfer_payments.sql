@@ -1,9 +1,9 @@
 -- =====================================================================
--- Cleo · Migración 0110 (Sprint 9) · Pagos por transferencia y comprobantes
+-- NAVA · Migración 0110 (Sprint 9) · Pagos por transferencia y comprobantes
 -- docs/sprint-9-plan.md T4–T9, T12, T16
 --
 --   * transfer_payments: cada pago por transferencia de una seña o de un pedido, con el
---     monto fijo y la foto de los datos que vio la clienta (T4).
+--     monto fijo y la foto de los datos que vio el cliente (T4).
 --       awaiting_receipt → verifying → confirmed | rejected
 --       verifying → awaiting_receipt  ("pedir otro comprobante", T7)
 --       awaiting_receipt → expired | cancelled | rejected
@@ -221,8 +221,8 @@ create trigger transfer_payments_log_status after update of status on public.tra
   for each row when (old.status is distinct from new.status) execute function app.log_transfer_status();
 
 -- ---------------------------------------------------------------------
--- Privilegios y RLS: el equipo lee con cash.read o payments.verify; la clienta, solo
--- por funciones. Cleo Admin y anon, nada.
+-- Privilegios y RLS: el equipo lee con cash.read o payments.verify; el cliente, solo
+-- por funciones. NAVA Admin y anon, nada.
 -- ---------------------------------------------------------------------
 revoke all on public.transfer_payments, public.transfer_receipts, public.transfer_events from anon, authenticated;
 grant select on public.transfer_payments, public.transfer_receipts, public.transfer_events to authenticated;
@@ -243,7 +243,7 @@ create policy transfer_events_select on public.transfer_events for select to aut
   using (app.has_permission(tenant_id, 'cash.read') or app.has_permission(tenant_id, 'payments.verify'));
 
 -- ---------------------------------------------------------------------
--- Bucket privado. Sube la clienta dueña del pago (mientras espera comprobante o se
+-- Bucket privado. Sube el cliente dueño del pago (mientras espera comprobante o se
 -- verifica); leen ella y el equipo con cash.read / payments.verify. Nadie cambia ni
 -- borra (no hay políticas de update/delete).
 -- ---------------------------------------------------------------------

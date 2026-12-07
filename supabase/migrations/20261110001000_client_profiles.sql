@@ -1,16 +1,16 @@
 -- =====================================================================
--- Cleo · Migración 1000 · Fichas de clientas por estudio
--- Épica 09 (CRM-01, base) · Épica 02 (clienta solo ve sus datos)
+-- NAVA · Migración 1000 · Fichas de clientes por barbería
+-- Épica 09 (CRM-01, base) · Épica 02 (cliente solo ve sus datos)
 --
--- Cada clienta tiene UNA identidad de login (Google) y una ficha SEPARADA por
--- estudio. Cada estudio ve solo las fichas propias; la clienta ve solo las suyas.
--- Cleo Admin no tiene acceso a las fichas.
+-- Cada cliente tiene UNA identidad de login (Google) y una ficha SEPARADA por
+-- barbería. Cada barbería ve solo las fichas propias; el cliente ve solo las suyas.
+-- NAVA Admin no tiene acceso a las fichas.
 --
--- Esta tabla solo tiene datos que la clienta puede ver. Notas internas, alergias
--- o etiquetas del estudio irán en otra tabla (RLS filtra filas, no columnas).
+-- Esta tabla solo tiene datos que el cliente puede ver. Notas internas, alergias
+-- o etiquetas de la barbería irán en otra tabla (RLS filtra filas, no columnas).
 --
--- Vinculación (D7): si el estudio ya cargó una ficha con el mismo email y sin
--- usuaria, el primer login de la clienta la vincula en vez de crear otra.
+-- Vinculación (D7): si la barbería ya cargó una ficha con el mismo email y sin
+-- usuaria, el primer login del cliente la vincula en vez de crear otra.
 -- =====================================================================
 
 create type public.client_profile_status as enum ('active', 'archived');
@@ -19,7 +19,7 @@ create type public.client_profile_source as enum ('self_signup', 'staff');
 create table public.client_profiles (
   id          uuid primary key default gen_random_uuid(),
   tenant_id   uuid not null references public.tenants (id) on delete restrict,
-  user_id     uuid references auth.users (id) on delete set null,  -- null: ficha cargada por el estudio
+  user_id     uuid references auth.users (id) on delete set null,  -- null: ficha cargada por la barbería
   full_name   text not null,
   email       text,
   phone       text,
@@ -35,7 +35,7 @@ create table public.client_profiles (
   constraint client_profiles_phone check (phone is null or phone ~ '^\+?[0-9 ()-]{6,30}$')
 );
 comment on table public.client_profiles is
-  'Ficha de una clienta en UN estudio. La ve la propia clienta y el equipo con clients.read.';
+  'Ficha de un cliente en UNA barbería. La ve el propio cliente y el equipo con clients.read.';
 
 create unique index client_profiles_tenant_user  on public.client_profiles (tenant_id, user_id) where user_id is not null;
 create unique index client_profiles_tenant_email on public.client_profiles (tenant_id, email) where email is not null;
@@ -62,7 +62,7 @@ begin
   else
     if new.tenant_id <> old.tenant_id or new.source <> old.source
        or (new.user_id is distinct from old.user_id and not app.is_privileged_session()) then
-      raise exception 'No se puede cambiar el estudio, el origen ni la usuaria de una ficha'
+      raise exception 'No se puede cambiar la barbería, el origen ni la usuaria de una ficha'
         using errcode = '42501';
     end if;
   end if;
@@ -77,8 +77,8 @@ create trigger client_profiles_updated_at
   before update on public.client_profiles
   for each row execute function app.set_updated_at();
 
--- Auditoría SIN datos personales: audit_logs lo pueden leer la dueña y Cleo Admin, y
--- Cleo Admin no debe ver datos de clientas. Se registra quién, cuándo y QUÉ campos
+-- Auditoría SIN datos personales: audit_logs lo pueden leer el dueño y NAVA Admin, y
+-- NAVA Admin no debe ver datos de clientes. Se registra quién, cuándo y QUÉ campos
 -- cambiaron, nunca sus valores.
 create or replace function app.audit_client_profile() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -116,13 +116,13 @@ grant all on public.client_profiles to service_role;
 alter table public.client_profiles enable row level security;
 alter table public.client_profiles force row level security;
 
--- La propia clienta (cualquier estudio donde tenga ficha) o el equipo con clients.read.
--- Cleo Admin no: a propósito no hay "or app.is_platform_admin()".
+-- El propio cliente (cualquier barbería donde tenga ficha) o el equipo con clients.read.
+-- NAVA Admin no: a propósito no hay "or app.is_platform_admin()".
 create policy client_profiles_select on public.client_profiles for select to authenticated
   using (user_id = auth.uid() or app.has_permission(tenant_id, 'clients.read'));
 
--- El equipo con clients.manage (y el estudio operativo) carga y edita fichas.
--- La clienta edita lo suyo solo por update_my_client_profile.
+-- El equipo con clients.manage (y la barbería operativa) carga y edita fichas.
+-- El cliente edita lo suyo solo por update_my_client_profile.
 create policy client_profiles_insert on public.client_profiles for insert to authenticated
   with check (app.can(tenant_id, 'clients.manage'));
 create policy client_profiles_update on public.client_profiles for update to authenticated
@@ -130,10 +130,10 @@ create policy client_profiles_update on public.client_profiles for update to aut
   with check (app.can(tenant_id, 'clients.manage'));
 
 -- ---------------------------------------------------------------------
--- RPC de la clienta (sin ids internos)
+-- RPC del cliente (sin ids internos)
 -- ---------------------------------------------------------------------
 
--- Estudio operativo por slug (interno)
+-- Barbería operativa por slug (interno)
 create or replace function app.writable_tenant_by_slug(p_slug text) returns uuid
 language sql stable security definer set search_path = '' as $$
   select t.id from public.tenants t
@@ -141,7 +141,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.writable_tenant_by_slug(text) from public, anon, authenticated;
 
--- Al iniciar sesión en el sitio de un estudio: crea (o vincula) la ficha. Idempotente.
+-- Al iniciar sesión en el sitio de una barbería: crea (o vincula) la ficha. Idempotente.
 create or replace function public.ensure_client_profile(p_slug text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -157,7 +157,7 @@ begin
 
   v_tenant := app.writable_tenant_by_slug(p_slug);
   if v_tenant is null then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
 
   if exists (select 1 from public.client_profiles where tenant_id = v_tenant and user_id = v_uid) then
@@ -169,7 +169,7 @@ begin
     into v_email, v_name
   from auth.users u where u.id = v_uid;
 
-  -- D7: ficha cargada por el estudio con el mismo email y sin usuaria → se vincula.
+  -- D7: ficha cargada por la barbería con el mismo email y sin usuaria → se vincula.
   if v_email is not null then
     update public.client_profiles
        set user_id = v_uid
@@ -181,15 +181,15 @@ begin
 
   v_name := left(coalesce(v_name, split_part(v_email, '@', 1), ''), 120);
   if char_length(v_name) < 2 then
-    v_name := 'Clienta';
+    v_name := 'Cliente';
   end if;
 
   insert into public.client_profiles (tenant_id, user_id, full_name, email, source)
   values (v_tenant, v_uid, v_name, v_email, 'self_signup')
   on conflict do nothing;
 
-  -- Si el email ya está en otra ficha de este estudio (vinculada a otra cuenta),
-  -- se crea la ficha sin email antes que dejar a la clienta sin ficha.
+  -- Si el email ya está en otra ficha de esta barbería (vinculada a otra cuenta),
+  -- se crea la ficha sin email antes que dejar al cliente sin ficha.
   if not exists (select 1 from public.client_profiles where tenant_id = v_tenant and user_id = v_uid) then
     insert into public.client_profiles (tenant_id, user_id, full_name, email, source)
     values (v_tenant, v_uid, v_name, null, 'self_signup')
@@ -199,7 +199,7 @@ end $$;
 revoke execute on function public.ensure_client_profile(text) from public, anon;
 grant execute on function public.ensure_client_profile(text) to authenticated;
 
--- "archived" es para ordenar el listado del estudio: la clienta sigue viendo y
+-- "archived" es para ordenar el listado de la barbería: el cliente sigue viendo y
 -- editando sus datos (si no, quedaría trabada sin poder crear otra ficha).
 create or replace function public.my_client_profile(p_slug text)
 returns table (full_name text, email text, phone text, created_at timestamptz)
@@ -224,7 +224,7 @@ begin
   end if;
   v_tenant := app.writable_tenant_by_slug(p_slug);
   if v_tenant is null then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_full_name is null or char_length(btrim(p_full_name)) not between 2 and 120 then
     raise exception 'Ingresá tu nombre (entre 2 y 120 caracteres)' using errcode = '22023';
@@ -239,7 +239,7 @@ begin
    where tenant_id = v_tenant and user_id = auth.uid();
 
   if not found then
-    raise exception 'No encontramos tu ficha en este estudio' using errcode = 'P0002';
+    raise exception 'No encontramos tu ficha en esta barbería' using errcode = 'P0002';
   end if;
 end $$;
 revoke execute on function public.update_my_client_profile(text, text, text) from public, anon;

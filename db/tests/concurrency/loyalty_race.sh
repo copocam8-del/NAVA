@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Concurrencia de la tarjeta de fidelidad (20261202000200): una clienta con UN premio disponible.
-#   1) 20 sesiones de la dueña le cargan un turno a la vez (cada una en otro horario): un solo turno queda
+# Concurrencia de la tarjeta de fidelidad (20261202000200): un cliente con UN premio disponible.
+#   1) 20 sesiones del dueño le cargan un turno a la vez (cada una en otro horario): un solo turno queda
 #      sin seña con el premio reservado; los demás piden seña.
-#   2) Mientras la dueña cancela ese turno (el premio vuelve), 10 sesiones más le cargan turnos: el premio
+#   2) Mientras el dueño cancela ese turno (el premio vuelve), 10 sesiones más le cargan turnos: el premio
 #      queda, a lo sumo, en un solo turno activo, y cada turno sin seña es el del premio.
 # Lo llama scripts/test-db.sh con una base propia, migrada, con el seed y comprometida.
 #   Uso: loyalty_race.sh <base> <comando psql y sus argumentos (-h, -p, -U)…>
@@ -28,8 +28,8 @@ hh() { printf '%02d:00' "$1"; }
 fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok    $3"; else echo "FAIL  $3 (esperado $2, obtenido $1)"; fails=$((fails + 1)); fi; }
 
-# Una clienta nueva, la tarjeta prendida (3 sellos) y 3 turnos atendidos (sin seña): un premio.
-CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source) values ('$A', 'Clienta Fidelidad', '11 5555-7777', 'staff') returning id")
+# Un cliente nuevo, la tarjeta prendida (3 sellos) y 3 turnos atendidos (sin seña): un premio.
+CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source) values ('$A', 'Cliente Fidelidad', '11 5555-7777', 'staff') returning id")
 q -c "update public.services set requires_deposit = false where id = '$SEMI';
       insert into public.loyalty_programs (tenant_id, enabled, stamps_required, reward_text) values ('$A', true, 3, 'Un esmaltado de regalo')
         on conflict (tenant_id) do update set enabled = true, stamps_required = 3, reward_text = 'Un esmaltado de regalo', stamp_months = null" >/dev/null
@@ -39,9 +39,9 @@ for i in 0 1 2; do
           deposit_outcome = 'none', closed_at = now() where id = '$id'" >/dev/null
 done
 q -c "update public.services set requires_deposit = true where id = '$SEMI'" >/dev/null
-check "$(q -c "select rewards_available from app.loyalty_card('$A', '$CP')")" 1 "la clienta tiene un premio disponible"
+check "$(q -c "select rewards_available from app.loyalty_card('$A', '$CP')")" 1 "el cliente tiene un premio disponible"
 
-session() { # $1 = archivo de salida, stdin = SQL de la dueña
+session() { # $1 = archivo de salida, stdin = SQL del dueño
   "${PSQL[@]}" -d "$DB" -X -q -t -A >"$1" 2>&1 <<SQL
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', '$OWNER', 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true);

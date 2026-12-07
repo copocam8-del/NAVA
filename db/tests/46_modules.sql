@@ -27,7 +27,7 @@ select tests.ok((select array_agg(key) = array['inicial'] from public.plans), 'p
 select tests.ok((select modules @> array['reservas', 'tienda', 'caja', 'transferencias', 'mercadopago']
                         and max_staff = 5 and max_professionals = 5 and max_products = 300 and storage_mb = 500
                  from public.plans where key = 'inicial'), 'plan único: todos los módulos, 5/5/300/500 MB');
-select tests.ok((select count(*) = 0 from public.tenant_plans where plan_key <> 'inicial'), 'plan único: todos los estudios están en Inicial');
+select tests.ok((select count(*) = 0 from public.tenant_plans where plan_key <> 'inicial'), 'plan único: todas las barberías están en Inicial');
 :as_owner_a
 select tests.ok((public.my_plan(:A) -> 'modules') = '["caja", "mercadopago", "reservas", "tienda", "transferencias"]'::jsonb,
                 'plan único: Fresas ve los 5 módulos');
@@ -40,7 +40,7 @@ update public.tenant_plans set modules_off = array['reservas', 'tienda', 'caja',
 select tests.throws(format('select tests.online_appt(%L, now() + interval ''21 days'')', :'cp1'),
                     'sin «reservas»: la base no deja crear reservas online', 'las reservas online');
 select tests.appt6(:'cp1', now() + interval '22 days') as manual \gset
-select tests.ok(:'manual' is not null, 'sin «reservas»: el estudio igual carga turnos a mano');
+select tests.ok(:'manual' is not null, 'sin «reservas»: la barbería igual carga turnos a mano');
 select tests.throws(format($q$insert into public.payment_intents (tenant_id, appointment_id, account_id, amount_minor, currency, expires_at)
                               values (%L, %L, %L, 100, 'ARS', now() + interval '1 hour')$q$, :A, :'manual', '40000000-0000-4000-a000-00000000006a'),
                     'sin «mercadopago»: no se crean links de pago', 'Mercado Pago');
@@ -54,7 +54,7 @@ select tests.ok(not app.can(:A, 'cash.manage') and not app.can(:A, 'cash.expense
 select tests.ok(app.can(:A, 'services.manage'), 'los permisos que no son de un módulo siguen igual');
 select tests.throws(format('select public.open_cash_session(%L, 0, null)', :A), 'sin «caja»: no se abre la caja', 'permiso');
 select (public.my_plan(:A) -> 'modules') as mods \gset
-select tests.ok(:'mods'::jsonb = '[]'::jsonb, 'my_plan: el estudio ve que no tiene módulos');
+select tests.ok(:'mods'::jsonb = '[]'::jsonb, 'my_plan: la barbería ve que no tiene módulos');
 
 -- Volver a prender
 :as_super
@@ -62,14 +62,14 @@ update public.tenant_plans set modules_off = '{}' where tenant_id = :A;
 :as_owner_a
 select tests.ok(app.can(:A, 'shop.manage') and app.can(:A, 'cash.manage'), 'con los módulos prendidos vuelve todo');
 
--- Límites: un plan chico solo de este test (3 profesionales, 3 personas, 0 productos, 500 MB)
+-- Límites: un plan chico solo de este test (3 barberos, 3 personas, 0 productos, 500 MB)
 :as_super
 insert into public.plans (key, name, modules, max_staff, max_professionals, max_products, storage_mb)
 values ('chico_test', 'Chico', array['reservas'], 3, 3, 0, 500);
 update public.tenant_plans set plan_key = 'chico_test' where tenant_id = :A;
 select count(*) as pros from public.professionals where tenant_id = :A and archived_at is null \gset
 select tests.throws(format($q$insert into public.professionals (tenant_id, display_name) select %L, 'Extra ' || g from generate_series(1, 4) g$q$, :A),
-                    'límite: no se pasan los 3 profesionales del plan', 'hasta 3 profesionales');
+                    'límite: no se pasan los 3 barberos del plan', 'hasta 3 barberos');
 select tests.ok((select count(*) from public.memberships where tenant_id = :A and status = 'active') > 3,
                 'límite: bajar de plan no saca a nadie (solo impide sumar)');
 select tests.throws(format($q$insert into public.memberships (tenant_id, user_id, role_id)
@@ -82,7 +82,7 @@ select tests.ok((public.my_plan(:A) -> 'limits' ->> 'staff')::int = 3, 'my_plan:
 select tests.ok(public.storage_allows(:A, 1024), 'espacio: un archivo chico entra');
 select tests.ok(not public.storage_allows(:A, 600::bigint * 1024 * 1024), 'espacio: uno que pasa los 500 MB del plan no');
 :as_owner_b
-select tests.ok(not public.storage_allows(:A, 1), 'espacio: otro estudio no consulta el de Fresas');
+select tests.ok(not public.storage_allows(:A, 1), 'espacio: otra barbería no consulta el de Fresas');
 
 -- Asistente
 :as_owner_a
@@ -92,8 +92,8 @@ select tests.ok((:'sp'::jsonb ->> 'services')::boolean and (:'sp'::jsonb ->> 'pr
 select public.set_setup_done(:A, false);
 select tests.ok(not (public.setup_progress(:A) ->> 'done')::boolean, 'asistente: se puede volver a mostrar');
 :as_pro_a
-select tests.throws(format('select public.set_setup_done(%L, true)', :A), 'asistente: la profesional no lo marca', 'permiso');
+select tests.throws(format('select public.set_setup_done(%L, true)', :A), 'asistente: el barbero no lo marca', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.setup_progress(%L)', :A), 'asistente: otro estudio no lo ve', 'acceso');
+select tests.throws(format('select public.setup_progress(%L)', :A), 'asistente: otra barbería no lo ve', 'acceso');
 
 \ir lib/finish.sql

@@ -35,7 +35,7 @@ export default async function NewMovementPage({ params, searchParams }: PageProp
         ))}
       </nav>
       {tipo === "retiro" && (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Un retiro (de la dueña, al banco) no es un gasto: no baja el resultado del período.</p>
+        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Un retiro (del dueño, al banco) no es un gasto: no baja el resultado del período.</p>
       )}
       {!status.open || status.open.stale ? (
         <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">

@@ -1,11 +1,11 @@
 -- =====================================================================
--- Cleo · Migración 0700 · Renombre de la plataforma (Fresas → Cleo)
+-- NAVA · Migración 0700 · Renombre de la plataforma (Fresas → NAVA)
 --
--- La plataforma se llama Cleo (Cleo Admin / Cleo Manager). Fresas Studio
--- pasa a ser un estudio cliente y usa el slug "fresas".
---   * Reserva los slugs de la marca Cleo y de infraestructura de subdominios.
+-- La plataforma se llama NAVA (NAVA Admin / NAVA Manager). Fresas Studio
+-- pasa a ser una barbería cliente y usa el slug "fresas".
+--   * Reserva los slugs de la marca NAVA y de infraestructura de subdominios.
 --   * Libera "fresas".
---   * Mensajes de error con "Cleo Admin".
+--   * Mensajes de error con "NAVA Admin".
 --   * Rechaza slugs "xn--…" (en un subdominio se leerían como punycode).
 -- Las migraciones anteriores no se modifican: sus comentarios quedan como historia.
 -- =====================================================================
@@ -29,12 +29,12 @@ declare
     'pagos', 'invitacion', 'invite'];
   v_taken text;
 begin
-  -- Si algún estudio ya usa uno de estos slugs, no seguimos: hay que resolverlo a mano.
+  -- Si alguna barbería ya usa uno de estos slugs, no seguimos: hay que resolverlo a mano.
   select string_agg(t.slug, ', ' order by t.slug) into v_taken
   from public.tenants t
   where t.slug = any (v_new);
   if v_taken is not null then
-    raise exception 'Estos estudios usan slugs que se van a reservar: %', v_taken;
+    raise exception 'Estas barberías usan slugs que se van a reservar: %', v_taken;
   end if;
 
   insert into app.reserved_slugs (slug)
@@ -42,11 +42,11 @@ begin
   on conflict (slug) do nothing;
 end $$;
 
--- Fresas Studio es un estudio cliente: puede usar fresas.cleo.com.ar
+-- Fresas Studio es una barbería cliente: puede usar fresas.cleo.com.ar
 delete from app.reserved_slugs where slug = 'fresas';
 
 -- ---------------------------------------------------------------------
--- 2. Validación de estudios: mensaje con Cleo Admin + rechazo de punycode
+-- 2. Validación de barberías: mensaje con NAVA Admin + rechazo de punycode
 -- ---------------------------------------------------------------------
 create or replace function app.validate_tenant() returns trigger
 language plpgsql set search_path = '' as $$
@@ -63,12 +63,12 @@ begin
     raise exception 'La dirección "%" no puede empezar con "xn--". Elegí otra.', new.slug using errcode = '22023';
   end if;
 
-  -- Solo Cleo Admin (o el servidor) cambia URL y estado comercial.
+  -- Solo NAVA Admin (o el servidor) cambia URL y estado comercial.
   if tg_op = 'UPDATE'
      and not app.is_privileged_session()
      and not app.is_platform_admin()
      and (new.id <> old.id or new.slug <> old.slug or new.status <> old.status) then
-    raise exception 'Solo Cleo Admin puede cambiar la dirección o el estado del estudio'
+    raise exception 'Solo NAVA Admin puede cambiar la dirección o el estado de la barbería'
       using errcode = '42501';
   end if;
 
@@ -84,7 +84,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- 3. Funciones de Cleo Admin: mismos cuerpos, mensajes nuevos
+-- 3. Funciones de NAVA Admin: mismos cuerpos, mensajes nuevos
 -- ---------------------------------------------------------------------
 create or replace function public.admin_create_studio(
   p_slug text, p_name text, p_owner_email text,
@@ -97,7 +97,7 @@ declare
   v_token  text;
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Cleo Admin puede crear estudios' using errcode = '42501';
+    raise exception 'Solo NAVA Admin puede crear barberías' using errcode = '42501';
   end if;
 
   insert into public.tenants (slug, name, timezone, currency)
@@ -117,12 +117,12 @@ returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Cleo Admin puede cambiar el estado de un estudio' using errcode = '42501';
+    raise exception 'Solo NAVA Admin puede cambiar el estado de una barbería' using errcode = '42501';
   end if;
   update public.tenants set status = p_status where id = p_tenant;
   if not found then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
 end $$;
 
-comment on schema app is 'Funciones y tablas internas de Cleo. No se exponen por la API.';
+comment on schema app is 'Funciones y tablas internas de NAVA. No se exponen por la API.';

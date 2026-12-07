@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2720 · Saldo a favor y cancelaciones con seña
+-- NAVA · Migración 2720 · Saldo a favor y cancelaciones con seña
 -- Épica 07 (POL-02, POL-03, POL-07, POL-08) · docs/sprint-6-plan.md
 --
 --   * Reservas: columnas para lo que pasa al cerrar un turno (quién canceló, qué
@@ -9,12 +9,12 @@
 --     configurable); lo que se usa sale primero de lo que vence antes.
 --   * El saldo se usa solo en la seña de la próxima reserva (C9); si la reserva
 --     vence o se libera, vuelve a su lote.
---   * Cancelar: la clienta con ≥ 24 h → saldo; con menos → se pierde. El estudio
+--   * Cancelar: el cliente con ≥ 24 h → saldo; con menos → se pierde. La barbería
 --     → saldo o devolución, nunca pierde (C5, C6). Todo decide app.deposit_terms.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Vencimiento del saldo: configurable por estudio y parte de la política aceptada
+-- Vencimiento del saldo: configurable por barbería y parte de la política aceptada
 -- ---------------------------------------------------------------------
 alter table public.tenant_settings
   add column credit_expiry_days smallint not null default 90,
@@ -72,10 +72,10 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Permiso nuevo: ajustar el saldo a mano (C11). Dueña y encargada.
+-- Permiso nuevo: ajustar el saldo a mano (C11). Dueño y encargado.
 -- ---------------------------------------------------------------------
 insert into public.permissions (code, module, description) values
-  ('credits.manage', 'clients', 'Cargar o quitar saldo a favor de una clienta (con motivo)')
+  ('credits.manage', 'clients', 'Cargar o quitar saldo a favor de un cliente (con motivo)')
 on conflict (code) do nothing;
 insert into public.role_permissions (role_id, permission_code)
 select r.id, 'credits.manage' from public.roles r
@@ -135,7 +135,7 @@ alter table public.appointment_events add constraint appointment_events_type che
   'deposit_refunded', 'payment_disputed', 'refunded_offline',
   'checked_in', 'started', 'no_show_corrected', 'rescheduled_in', 'credit_returned'));
 
--- Devoluciones: motivo nuevo (cancela el estudio) y pago tardío sin el saldo que usaba
+-- Devoluciones: motivo nuevo (cancela la barbería) y pago tardío sin el saldo que usaba
 alter table public.payment_refunds drop constraint payment_refunds_reason;
 alter table public.payment_refunds add constraint payment_refunds_reason check (reason in (
   'duplicate', 'late_slot_taken', 'late_released', 'late_past', 'studio_cancelled', 'late_credit_spent'));
@@ -240,7 +240,7 @@ create unique index client_credit_entries_one_credit_per_booking on public.clien
   where kind in ('cancellation_credit', 'studio_cancellation_credit');
 
 comment on table public.client_credit_entries is
-  'Saldo a favor de una clienta en UN estudio. Solo agregado: se corrige con otro movimiento.';
+  'Saldo a favor de un cliente en UNA barbería. Solo agregado: se corrige con otro movimiento.';
 
 create trigger client_credit_entries_append_only before update or delete on public.client_credit_entries
   for each row execute function app.prevent_mutation();
@@ -254,15 +254,15 @@ grant all on public.client_credit_entries to service_role;
 alter table public.client_credit_entries enable row level security;
 alter table public.client_credit_entries force row level security;
 
--- La clienta ve los suyos; el equipo con clients.read, los del estudio. Sin escritura
--- directa (todo por funciones). Cleo Admin, nada.
+-- El cliente ve los suyos; el equipo con clients.read, las de la barbería. Sin escritura
+-- directa (todo por funciones). NAVA Admin, nada.
 create policy client_credit_entries_select on public.client_credit_entries for select to authenticated
   using (app.is_my_client_profile(client_profile_id) or app.has_permission(tenant_id, 'clients.read'));
 
 -- ---------------------------------------------------------------------
 -- Funciones internas del saldo
 -- ---------------------------------------------------------------------
--- Lotes de una clienta con lo que les queda
+-- Lotes de un cliente con lo que les queda
 create or replace function app.credit_lots(p_tenant uuid, p_client uuid)
 returns table (lot_id uuid, kind text, original_minor bigint, remaining_minor bigint, currency char(3),
                expires_at timestamptz, created_at timestamptz, appointment_id uuid)
@@ -315,7 +315,7 @@ end $$;
 revoke execute on function app.add_credit_lot(uuid, uuid, text, bigint, uuid, integer, text) from public, anon, authenticated;
 
 -- Resta saldo (uso en una reserva o ajuste manual), primero de lo que vence antes.
--- Bloquea la ficha de la clienta: dos reservas simultáneas no gastan el mismo saldo.
+-- Bloquea la ficha del cliente: dos reservas simultáneas no gastan el mismo saldo.
 -- Devuelve cuánto pudo restar (<= p_amount).
 create or replace function app.consume_credit(
   p_tenant uuid, p_client uuid, p_amount bigint, p_kind text, p_appointment uuid, p_reason text
@@ -389,7 +389,7 @@ create trigger appointments_return_credit after update of status on public.appoi
   execute function app.return_credit_on_release();
 
 -- Escribe el "vencido" de los lotes que vencieron con saldo (tarea diaria). Bloquea la
--- ficha de cada clienta para no cruzarse con un uso simultáneo.
+-- ficha de cada cliente para no cruzarse con un uso simultáneo.
 create or replace function app.expire_credits()
 returns integer
 language plpgsql security definer set search_path = '' as $$
@@ -418,7 +418,7 @@ begin
 end $$;
 revoke execute on function app.expire_credits() from public, anon, authenticated;
 
--- Lo que falta pagar de la seña (lo cobra Mercado Pago o el estudio)
+-- Lo que falta pagar de la seña (lo cobra Mercado Pago o la barbería)
 create or replace function app.deposit_due_minor(p_appt public.appointments)
 returns bigint
 language sql immutable set search_path = '' as $$
@@ -464,7 +464,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -598,9 +598,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
@@ -661,11 +661,11 @@ begin
     return 'needs_review';
   end if;
 
-  -- Ya pagada (otro pago, cobrada en el estudio o con saldo): se devuelve este.
+  -- Ya pagada (otro pago, cobrada en la barbería o con saldo): se devuelve este.
   if v_appt.deposit_status in ('paid', 'paid_offline', 'credit', 'transferred') then
     return app.request_refund(v_pay, 'duplicate');
   end if;
-  -- La clienta la liberó, el estudio la canceló o ya no está activa.
+  -- El cliente la liberó, la barbería la canceló o ya no está activa.
   if v_appt.status in ('cancelled', 'rescheduled', 'completed', 'no_show') then
     return app.request_refund(v_pay, 'late_released');
   end if;
@@ -688,7 +688,7 @@ begin
     return app.request_refund(v_pay, 'late_past');
   end if;
 
-  -- Tarde con saldo usado: al vencer, el saldo volvió a la clienta. Se vuelve a tomar;
+  -- Tarde con saldo usado: al vencer, el saldo volvió al cliente. Se vuelve a tomar;
   -- si ya no lo tiene (lo usó o venció), no se puede confirmar → devolución.
   if v_appt.credit_applied_minor > 0 then
     perform 1 from public.client_profiles where id = v_appt.client_profile_id for update;
@@ -750,7 +750,7 @@ begin
   select t.name into v_studio from public.tenants t where t.id = v_appt.tenant_id;
   select a.id into v_acc from public.payment_accounts a where a.tenant_id = v_appt.tenant_id and a.status = 'connected';
   if v_acc is null then
-    raise exception 'El estudio todavía no puede cobrar online. Escribile para pagar la seña' using errcode = '22023';
+    raise exception 'La barbería todavía no puede cobrar online. Escribile para pagar la seña' using errcode = '22023';
   end if;
 
   select * into v_intent from public.payment_intents i where i.appointment_id = v_appt.id and i.status = 'open';
@@ -771,7 +771,7 @@ end $$;
 -- Cancelar con seña (núcleo). Quien llama ya validó permisos y bloqueó nada:
 -- acá se bloquea la reserva y se decide con app.deposit_terms.
 --   p_by:          'client' (regla de 24 h) | 'studio' (C5: nunca pierde)
---   p_refund_mode: solo si cancela el estudio: 'credit' | 'refund'
+--   p_refund_mode: solo si cancela la barbería: 'credit' | 'refund'
 --   p_expected:    la consecuencia que vio la pantalla ('credited' | 'forfeited' | 'refunded').
 --                  Si ya no coincide, no se hace nada (C1, §1 del plan).
 -- ---------------------------------------------------------------------
@@ -801,7 +801,7 @@ begin
     raise exception 'Este turno ya está cerrado y no se puede cancelar' using errcode = '22023';
   end if;
   if p_origin = 'site' and v_appt.starts_at <= now() then
-    raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+    raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
   end if;
   if v_reason is not null and char_length(v_reason) > 200 then
     raise exception 'El motivo puede tener hasta 200 caracteres' using errcode = '22023';
@@ -814,10 +814,10 @@ begin
     v_amount := v_terms.amount_minor;
   else
     if v_reason is null or char_length(v_reason) < 3 then
-      raise exception 'Escribí el motivo: la clienta lo va a ver' using errcode = '22023';
+      raise exception 'Escribí el motivo: el cliente lo va a ver' using errcode = '22023';
     end if;
     if p_refund_mode not in ('credit', 'refund') then
-      raise exception 'Elegí si la clienta prefiere saldo a favor o la devolución' using errcode = '22023';
+      raise exception 'Elegí si el cliente prefiere saldo a favor o la devolución' using errcode = '22023';
     end if;
     v_outcome := case when p_refund_mode = 'refund' then 'refunded' else 'credited' end;
     v_amount := v_terms.amount_minor;
@@ -897,7 +897,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.booking_terms(uuid) from public, anon, authenticated;
 
--- Clienta: una reserva suya por código, en el estudio del host.
+-- Cliente: una reserva suya por código, en la barbería del host.
 create or replace function app.my_appointment_id(p_slug text, p_code text)
 returns uuid
 language sql stable security definer set search_path = '' as $$
@@ -940,7 +940,7 @@ begin
   end if;
   select tenant_id into v_tenant from public.appointments where id = v_id;
   if not app.tenant_is_writable(v_tenant) then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   return query select * from app.cancel_appointment(v_id, 'client', null, null, null, p_expected, 'site');
 end $$;
@@ -994,9 +994,9 @@ revoke execute on function public.cancel_booking(uuid, text, text, text, text, t
 grant execute on function public.cancel_booking(uuid, text, text, text, text, text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Saldo a favor: lo que ve la clienta y el equipo
+-- Saldo a favor: lo que ve el cliente y el equipo
 -- ---------------------------------------------------------------------
--- Clienta: lo que le queda, por fecha de vencimiento (C10)
+-- Cliente: lo que le queda, por fecha de vencimiento (C10)
 create or replace function public.my_credit(p_slug text)
 returns table (remaining_minor bigint, original_minor bigint, currency text, expires_at timestamptz,
                kind text, appointment_code text)
@@ -1030,7 +1030,7 @@ $$;
 revoke execute on function public.my_credit_movements(text) from public, anon;
 grant execute on function public.my_credit_movements(text) to authenticated;
 
--- Equipo (clients.read): lotes y movimientos de una clienta del estudio
+-- Equipo (clients.read): lotes y movimientos de un cliente de la barbería
 create or replace function public.client_credit(p_client uuid)
 returns table (lot_id uuid, kind text, original_minor bigint, remaining_minor bigint, currency text,
                expires_at timestamptz, created_at timestamptz, appointment_code text)
@@ -1040,7 +1040,7 @@ declare
 begin
   select tenant_id into v_tenant from public.client_profiles where id = p_client;
   if v_tenant is null or not app.has_permission(v_tenant, 'clients.read') then
-    raise exception 'No encontramos esa clienta' using errcode = 'P0002';
+    raise exception 'No encontramos ese cliente' using errcode = 'P0002';
   end if;
   return query
     select l.lot_id, l.kind, l.original_minor, l.remaining_minor, l.currency::text, l.expires_at, l.created_at, a.code
@@ -1078,7 +1078,7 @@ begin
     perform app.add_credit_lot(v_tenant, p_client, 'manual_credit', p_amount_minor, null, v_days, p_reason);
   else
     if app.credit_available(v_tenant, p_client) < -p_amount_minor then
-      raise exception 'La clienta no tiene ese saldo disponible' using errcode = '22023';
+      raise exception 'El cliente no tiene ese saldo disponible' using errcode = '22023';
     end if;
     perform app.consume_credit(v_tenant, p_client, -p_amount_minor, 'manual_debit', null, p_reason);
   end if;

@@ -19,12 +19,12 @@ async function manager() {
   return ctx;
 }
 
-/** Datos de la profesional (alta o edición), con foto y vínculo opcional a una cuenta. */
+/** Datos del barbero (alta o edición), con foto y vínculo opcional a una cuenta. */
 export async function saveProfessionalAction(_prev: ProState, formData: FormData): Promise<ProState> {
   const ctx = await manager();
-  if (!ctx) return { error: "No tenés permiso para editar profesionales." };
+  if (!ctx) return { error: "No tenés permiso para editar barberos." };
   const id = formData.get("id") ? uuid.safeParse(formData.get("id")) : null;
-  if (id && !id.success) return { error: "Profesional inválida." };
+  if (id && !id.success) return { error: "Barbero inválida." };
 
   const parsed = professionalSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
@@ -33,7 +33,7 @@ export async function saveProfessionalAction(_prev: ProState, formData: FormData
   let previousPhoto: string | null = null;
   if (id) {
     const { data } = await supabase.from("professionals").select("photo_path").eq("id", id.data).eq("tenant_id", ctx.tenantId).maybeSingle();
-    if (!data) return { error: "No encontramos a la profesional." };
+    if (!data) return { error: "No encontramos al barbero." };
     previousPhoto = data.photo_path;
   }
 
@@ -62,9 +62,9 @@ export async function saveProfessionalAction(_prev: ProState, formData: FormData
  */
 export async function saveProfessionalServicesAction(_prev: ProState, formData: FormData): Promise<ProState> {
   const ctx = await manager();
-  if (!ctx) return { error: "No tenés permiso para editar profesionales." };
+  if (!ctx) return { error: "No tenés permiso para editar barberos." };
   const pro = uuid.safeParse(formData.get("professional_id"));
-  if (!pro.success) return { error: "Profesional inválida." };
+  if (!pro.success) return { error: "Barbero inválida." };
 
   const supabase = await serverSupabase();
   const [{ data: services }, { data: current }] = await Promise.all([
@@ -130,7 +130,7 @@ export async function setCommissionAction(_prev: ProState, formData: FormData): 
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "team.manage")) return { error: "No tenés permiso para cargar comisiones." };
   const id = uuid.safeParse(formData.get("professional_id"));
-  if (!id.success) return { error: "Profesional inválida." };
+  if (!id.success) return { error: "Barbero inválida." };
   const raw = String(formData.get("commission_percent") ?? "").trim().replace(",", ".");
   const pct = Number(raw);
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || pct > 100) {
@@ -144,18 +144,18 @@ export async function setCommissionAction(_prev: ProState, formData: FormData): 
   return { ok: `Comisión guardada: ${String(pct).replace(".", ",")} %.` };
 }
 
-/** Cuántas clientas atiende a la vez (services.manage). La base no deja bajarla si hay turnos que la superan. */
+/** Cuántos clientes atiende a la vez (services.manage). La base no deja bajarla si hay turnos que la superan. */
 export async function setCapacityAction(_prev: ProState, formData: FormData): Promise<ProState> {
   const ctx = await manager();
-  if (!ctx) return { error: "No tenés permiso para editar profesionales." };
+  if (!ctx) return { error: "No tenés permiso para editar barberos." };
   const id = uuid.safeParse(formData.get("professional_id"));
   const cap = z.coerce.number().int().min(1).max(3).safeParse(formData.get("max_parallel"));
-  if (!id.success) return { error: "Profesional inválida." };
-  if (!cap.success) return { error: "Elegí de 1 a 3 clientas a la vez." };
+  if (!id.success) return { error: "Barbero inválida." };
+  if (!cap.success) return { error: "Elegí de 1 a 3 clientes a la vez." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("set_professional_capacity", { p_professional: id.data, p_capacity: cap.data });
   if (error) return { error: userFacingDbError(error) };
   revalidatePath(`/admin/profesionales/${id.data}`);
   revalidatePath("/admin/agenda");
-  return { ok: cap.data === 1 ? "Listo: atiende de a una clienta." : `Listo: atiende hasta ${cap.data} clientas a la vez.` };
+  return { ok: cap.data === 1 ? "Listo: atiende de a un cliente." : `Listo: atiende hasta ${cap.data} clientes a la vez.` };
 }

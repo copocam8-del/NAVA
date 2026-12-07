@@ -22,7 +22,7 @@ export default async function BrandPage({ params }: PageProps<"/sites/[site]/adm
       <div className="flex flex-col gap-1">
         <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f6e6dc]">Marca</h1>
         <p className="text-muted-foreground">
-          Cómo se ve {ctx.studio.name}: con la marca Cleo o con la marca propia del estudio.
+          Cómo se ve {ctx.studio.name}: con la marca NAVA o con la marca propia de la barbería.
         </p>
       </div>
       <div className="glass rounded-[1.1rem] p-5">

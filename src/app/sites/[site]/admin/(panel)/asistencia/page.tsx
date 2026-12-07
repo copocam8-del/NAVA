@@ -74,8 +74,8 @@ export default async function AttendancePage({ params, searchParams }: PageProps
           ))}
         </nav>
         {professionals.length > 1 && (
-          <nav aria-label="Profesional" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            <Link href={url({ pro: null })} aria-current={!pro ? "true" : undefined} className={`${chip} shrink-0 ${!pro ? on : off}`}>Todas</Link>
+          <nav aria-label="Barbero" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            <Link href={url({ pro: null })} aria-current={!pro ? "true" : undefined} className={`${chip} shrink-0 ${!pro ? on : off}`}>Todos</Link>
             {professionals.filter((p) => !p.archived_at).map((p) => (
               <Link key={p.id} href={url({ pro: p.id })} aria-current={pro === p.id ? "true" : undefined} className={`${chip} shrink-0 ${pro === p.id ? on : off}`}>
                 {p.display_name}
@@ -96,12 +96,12 @@ export default async function AttendancePage({ params, searchParams }: PageProps
           )}
           {(s.timely_cancels > 0 || s.studio_cancels > 0 || s.reschedules > 0) && (
             <p className="text-sm text-muted-foreground">
-              Además: {[s.timely_cancels && `${s.timely_cancels} cancelaciones a tiempo`, s.studio_cancels && `${s.studio_cancels} canceladas por el estudio`,
+              Además: {[s.timely_cancels && `${s.timely_cancels} cancelaciones a tiempo`, s.studio_cancels && `${s.studio_cancels} canceladas por la barbería`,
                 s.reschedules && `${s.reschedules} reprogramaciones`].filter(Boolean).join(" · ")}. Ninguna cuenta como falta.
             </p>
           )}
           <div className="grid gap-6 xl:grid-cols-2">
-            <GlassCard title="Clientas frecuentes">
+            <GlassCard title="Clientes frecuentes">
               <p className="text-sm text-muted-foreground">3 o más turnos atendidos en el período.</p>
               {s.frequent.length === 0 ? (
                 <p className="text-sm text-foreground/80">Nadie llegó a 3 turnos en este período.</p>

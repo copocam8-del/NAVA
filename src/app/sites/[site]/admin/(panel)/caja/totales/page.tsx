@@ -146,7 +146,7 @@ export default async function CashTotalsPage({ params, searchParams }: PageProps
           {Number(s.extras_minor) > 0 && (<><dt className="text-muted-foreground">Adicionales cobrados al cobrar turnos</dt><dd className="text-right tabular-nums">{fmt(s.extras_minor)}</dd></>)}
           {Number(s.discounts_minor) > 0 && (<><dt className="text-muted-foreground">Descuentos hechos</dt><dd className="text-right tabular-nums">{fmt(s.discounts_minor)}</dd></>)}
           {Number(s.credit_used_minor) !== 0 && (<><dt className="text-muted-foreground">Saldo a favor usado</dt><dd className="text-right tabular-nums">{fmt(s.credit_used_minor)}</dd></>)}
-          <dt className="text-muted-foreground">Saldo a favor de clientas por usar (hoy)</dt><dd className="text-right tabular-nums">{fmt(s.credit_outstanding_minor)}</dd>
+          <dt className="text-muted-foreground">Saldo a favor de clientes por usar (hoy)</dt><dd className="text-right tabular-nums">{fmt(s.credit_outstanding_minor)}</dd>
           <dt className="text-muted-foreground">Turnos que ya pasaron y deben</dt><dd className="text-right tabular-nums">{pendingDone.length} · {fmt(pendingTotal)}</dd>
         </dl>
         {pendingDone.length > 0 && (

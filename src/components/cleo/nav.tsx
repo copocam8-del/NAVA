@@ -25,7 +25,7 @@ function isActive(pathname: string, href: string, exact: boolean) {
 }
 
 /**
- * Barra inferior de la clienta (celular), como la de la referencia: panel con esquinas
+ * Barra inferior del cliente (celular), como la de la referencia: panel con esquinas
  * superiores redondeadas, ícono activo relleno en champagne y raya debajo del texto.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {

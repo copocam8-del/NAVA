@@ -14,11 +14,11 @@ export default async function StudioHoursPage({ params }: PageProps<"/sites/[sit
   return (
     <>
       <PageHeader
-        title="Horario del estudio"
+        title="Horario de la barbería"
         description={
           canEdit
-            ? "Cargá franjas por día. Los huecos entre franjas son descansos. Las profesionales siempre atienden dentro de este horario."
-            : "Solo lectura: no tenés permiso para cambiar el horario del estudio."
+            ? "Cargá franjas por día. Los huecos entre franjas son descansos. Los barberos siempre atienden dentro de este horario."
+            : "Solo lectura: no tenés permiso para cambiar el horario de la barbería."
         }
       />
       <div className="glass rounded-[1.1rem] p-5">

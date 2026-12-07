@@ -58,7 +58,7 @@ export type PaymentRow = {
   refunded_minor: number;
 };
 
-/** Pagos que alguien del estudio tiene que mirar ("Pagos a resolver"). */
+/** Pagos que alguien de la barbería tiene que mirar ("Pagos a resolver"). */
 export function needsAttention(p: Pick<PaymentRow, "status" | "outcome">): boolean {
   return p.outcome === "refund_failed" || p.outcome === "needs_review" || p.status === "charged_back" || p.status === "in_mediation";
 }

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de pagos de la tienda: Mercado Pago verificado, avisos repetidos, monto
--- distinto, pago tardío con y sin stock, devoluciones y cancelación del estudio
+-- distinto, pago tardío con y sin stock, devoluciones y cancelación de la barbería
 -- (Sprint 7 · 2820)
 -- =====================================================================
 \ir lib/setup.sql
@@ -33,11 +33,11 @@ grant execute on function tests.order_id(text) to authenticated;
 select code as o1 from public.create_order('fresas', tests.cart(:'var_s' || ':2'), 'pickup_studio', null, '1155550001', 6000000) \gset
 select * from public.start_order_checkout('fresas', :'o1') \gset ck1_
 select tests.ok(:'ck1_amount_minor'::bigint = 6000000 and :'ck1_title' = 'Corpiño Encaje' and :'ck1_studio_name' = 'Fresas Studio',
-                'pagar: link de pago por el total del pedido, en la cuenta del estudio');
+                'pagar: link de pago por el total del pedido, en la cuenta de la barbería');
 select tests.ok((select intent_id = :'ck1_intent_id' from public.start_order_checkout('fresas', :'o1')),
                 'pagar dos veces: el mismo link de pago');
 :as_cli2
-select tests.throws(format($$select * from public.start_order_checkout('fresas', %L)$$, :'o1'), 'otra clienta no paga un pedido ajeno', 'No encontramos');
+select tests.throws(format($$select * from public.start_order_checkout('fresas', %L)$$, :'o1'), 'otro cliente no paga un pedido ajeno', 'No encontramos');
 
 :as_service
 select tests.ok((select outcome = 'applied' from public.svc_mp_sync_payment(:ACC, tests.mp6('2001', :'ck1_intent_id', 6000000), 'webhook')),
@@ -116,7 +116,7 @@ select tests.ok((select status = 'paid' from public.orders where code = :'o3') a
                 and exists (select 1 from public.order_events where order_id = tests.order_id(:'o3') and kind = 'late_paid'),
                 'tardío con stock: pagado, vendido y "pagó tarde" en el historial');
 
--- Vencido y sin stock (otra clienta lo compró): devolución y cancelado
+-- Vencido y sin stock (otro cliente lo compró): devolución y cancelado
 :as_cli1
 select code as o4 from public.create_order('fresas', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550001', 3000000) \gset
 select intent_id as ck4 from public.start_order_checkout('fresas', :'o4') \gset
@@ -142,10 +142,10 @@ select tests.ok((select payment_status = 'refunded' from public.orders where cod
 :as_cli1
 select tests.ok((select o ->> 'status' = 'cancelled' and o ->> 'payment_status' = 'refunded' and o ->> 'cancel_reason' like 'Pagaste cuando ya no quedaba stock%'
                  from public.my_order('fresas', :'o4') o),
-                'la clienta ve por qué se canceló y que se le devolvió');
+                'el cliente ve por qué se canceló y que se le devolvió');
 
 -- ---------------------------------------------------------------------
--- Cancelar un pedido pagado (el estudio) — T15
+-- Cancelar un pedido pagado (la barbería) — T15
 -- ---------------------------------------------------------------------
 -- Rol propio con pedidos pero sin caja
 :as_super
@@ -160,7 +160,7 @@ select tests.throws(format($$select * from public.cancel_order(%L, 'No hay más'
                     'cancelar con devolución pide permiso de caja', 'permiso de caja');
 :as_pro_a
 select tests.throws(format($$select * from public.cancel_order(%L, 'No hay más')$$, tests.order_id(:'o1')),
-                    'la profesional no cancela pedidos', 'permiso');
+                    'el barbero no cancela pedidos', 'permiso');
 :as_recep
 select tests.throws(format($$select * from public.cancel_order(%L, 'x')$$, tests.order_id(:'o1')), 'cancelar: el motivo es obligatorio', 'motivo');
 select tests.throws(format($$select * from public.cancel_order(%L, 'Sin stock')$$, tests.order_id(:'o5')),
@@ -171,7 +171,7 @@ select tests.ok(:'rf1' is not null, 'cancelar (recepción con caja): pide la dev
 :as_super
 select tests.ok((select status = 'cancelled' and cancelled_by = 'studio' and cancel_reason = 'Se manchó al prepararlo'
                    and payment_status = 'refund_pending' from public.orders where code = :'o1'),
-                'cancelado por el estudio, con motivo y devolución pendiente');
+                'cancelado por la barbería, con motivo y devolución pendiente');
 select tests.ok(tests.stock(:'var_s') = '3/0'
                 and (select count(*) = 1 and sum(quantity) = 2 from public.inventory_movements where kind = 'order_cancelled' and order_id = tests.order_id(:'o1')),
                 'cancelar: las unidades vuelven al stock (una sola vez, en el libro)');
@@ -195,7 +195,7 @@ select tests.ok((select count(*) = 0 from public.cancel_order(tests.order_id(:'o
 select tests.ok(tests.stock(:'var_serum') = '4/0', 'y las unidades vuelven igual');
 :as_cli1
 select tests.throws(format($$select app.confirm_order_payment(%L, 'x', 1)$$, tests.order_id(:'o5')),
-                    'confirm_order_payment: la clienta no la puede llamar', 'permission denied');
+                    'confirm_order_payment: el cliente no la puede llamar', 'permission denied');
 
 -- ---------------------------------------------------------------------
 -- Conciliación y controles finales
@@ -218,6 +218,6 @@ select tests.throws($$insert into public.payment_intents (tenant_id, account_id,
                       values ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-00000000006a', 1, 'ARS', now())$$,
                     'un link de pago es de un turno o de un pedido', 'payment_intents_target');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.payments where tenant_id = :A), 'estudio B: no ve pagos de A');
+select tests.ok((select count(*) = 0 from public.payments where tenant_id = :A), 'barbería B: no ve pagos de A');
 
 \ir lib/finish.sql

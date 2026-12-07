@@ -36,7 +36,7 @@ select tests.ok((select status = 'skipped' from public.email_outbox where appoin
 
 -- La app toma lo que hay que mandar
 :as_owner_a
-select tests.throws($$select public.svc_email_claim(10)$$, 'una dueña no puede tomar emails', 'permission denied');
+select tests.throws($$select public.svc_email_claim(10)$$, 'un dueño no puede tomar emails', 'permission denied');
 :as_service
 select public.svc_email_claim(50) as batch \gset
 :as_super
@@ -45,7 +45,7 @@ select tests.ok((select count(*) from jsonb_array_elements(:'batch'::jsonb) e wh
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'batch'::jsonb) e where e ->> 'kind' = 'booking_reminder'),
                 'los recordatorios no salen antes de tiempo');
 select tests.ok((select bool_and(e -> 'studio' ->> 'slug' = 'fresas' and e ->> 'service' is not null and e ->> 'starts_at' is not null)
-                 from jsonb_array_elements(:'batch'::jsonb) e), 'trae los datos del turno y del estudio');
+                 from jsonb_array_elements(:'batch'::jsonb) e), 'trae los datos del turno y de la barbería');
 select (e ->> 'id') as e1 from jsonb_array_elements(:'batch'::jsonb) e where e ->> 'code' = (select code from public.appointments where id = :'a1') \gset
 :as_service
 select public.svc_email_claim(50) as again \gset
@@ -79,8 +79,8 @@ select tests.appt6(:'cp1', now() + interval '7 days', 'confirmed', 24, :CARO) as
 :as_service
 select public.svc_email_claim(50);
 :as_super
-select tests.ok((select status = 'skipped' and last_error = 'el estudio apagó los emails' from public.email_outbox where appointment_id = :'a5' and kind = 'booking_confirmed'),
-                'estudio con los emails apagados: se descarta');
+select tests.ok((select status = 'skipped' and last_error = 'la barbería apagó los emails' from public.email_outbox where appointment_id = :'a5' and kind = 'booking_confirmed'),
+                'barbería con los emails apagados: se descarta');
 :as_owner_a
 select public.set_emails_enabled(:A, true);
 :as_pro_a
@@ -98,11 +98,11 @@ select tests.ok((select status = 'expired' from public.email_outbox where appoin
 
 -- Quién ve la bandeja
 :as_owner_a
-select tests.ok((select count(*) > 0 from public.email_outbox where tenant_id = :A), 'la dueña ve los envíos de su estudio');
+select tests.ok((select count(*) > 0 from public.email_outbox where tenant_id = :A), 'el dueño ve los envíos de su barbería');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.email_outbox where tenant_id = :A), 'otro estudio no ve los envíos');
+select tests.ok((select count(*) = 0 from public.email_outbox where tenant_id = :A), 'otra barbería no ve los envíos');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.email_outbox), 'la clienta no ve la bandeja');
+select tests.ok((select count(*) = 0 from public.email_outbox), 'el cliente no ve la bandeja');
 select tests.throws(format($$update public.email_outbox set status = 'sent' where appointment_id = %L$$, :'a1'), 'nadie la escribe a mano', 'permission denied');
 
 \ir lib/finish.sql

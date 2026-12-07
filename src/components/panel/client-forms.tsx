@@ -76,7 +76,7 @@ export function PreferencesForm({
           </>
         ) : (
           <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3 text-sm text-foreground">
-            La clienta todavía no dio su consentimiento para guardar datos de salud. Puede darlo en «Mis datos» del sitio, o marcá
+            El cliente todavía no dio su consentimiento para guardar datos de salud. Puede darlo en «Mis datos» del sitio, o marcá
             abajo que lo firmó en papel.
           </p>
         )}
@@ -86,7 +86,7 @@ export function PreferencesForm({
         <textarea id="preferences" name="preferences" maxLength={1000} rows={3} defaultValue={preferences ?? ""} className={textarea} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="preferred_professional">Profesional preferida</Label>
+        <Label htmlFor="preferred_professional">Barbero preferido</Label>
         <select id="preferred_professional" name="preferred_professional" defaultValue={preferredProfessionalId ?? ""} className={select}>
           <option value="">Sin preferencia</option>
           {professionals.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -124,7 +124,7 @@ export function PaperConsentForm({ clientId }: { clientId: string }) {
       <input type="hidden" name="id" value={clientId} />
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
         <input type="checkbox" name="paper" required className="mt-0.5 size-5" />
-        <span>La clienta firmó el consentimiento para datos de salud y lo tengo guardado en el estudio.</span>
+        <span>El cliente firmó el consentimiento para datos de salud y lo tengo guardado en la barbería.</span>
       </label>
       <FormMessage state={state} />
       <SubmitButton variant="outline" pendingText="Guardando…">Registrar el consentimiento firmado</SubmitButton>

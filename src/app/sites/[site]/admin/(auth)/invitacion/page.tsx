@@ -29,10 +29,10 @@ type Preview = {
 
 const STATUS_MESSAGES: Record<Exclude<Preview["status"], "valid">, string> = {
   invalid: "El link de invitación no es válido. Revisá que lo hayas copiado completo.",
-  expired: "La invitación venció. Pedile a la dueña del estudio que te mande una nueva.",
+  expired: "La invitación venció. Pedile al dueño de la barbería que te mande una nueva.",
   used: "Esta invitación ya se usó. Si ya sos parte del equipo, ingresá con tu email y contraseña.",
-  revoked: "La invitación fue anulada. Pedile a la dueña del estudio que te mande una nueva.",
-  unavailable: "Este estudio no está disponible en este momento.",
+  revoked: "La invitación fue anulada. Pedile al dueño de la barbería que te mande una nueva.",
+  unavailable: "Esta barbería no está disponible en este momento.",
 };
 
 export default async function InvitationPage({ params, searchParams }: PageProps<"/sites/[site]/admin/invitacion">) {
@@ -59,7 +59,7 @@ export default async function InvitationPage({ params, searchParams }: PageProps
     return shell(<p className="text-sm text-foreground">{STATUS_MESSAGES[preview.status]}</p>);
   }
   if (preview.studio_slug !== studio.slug) {
-    return shell(<p className="text-sm text-foreground">Esta invitación es de otro estudio. Abrí el link tal cual te llegó.</p>);
+    return shell(<p className="text-sm text-foreground">Esta invitación es de otra barbería. Abrí el link tal cual te llegó.</p>);
   }
 
   const token = parsed.data!;

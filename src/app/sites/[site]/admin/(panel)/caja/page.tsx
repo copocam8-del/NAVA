@@ -22,7 +22,7 @@ const OK: Record<string, string> = {
 
 /**
  * Caja de hoy (K8): estado, lo que falta cobrar de los turnos de hoy, registrar
- * movimientos y cerrar. La recepción ve hoy; los otros días, la dueña y la encargada.
+ * movimientos y cerrar. La recepción ve hoy; los otros días, el dueño y el encargado.
  */
 export default async function CashTodayPage({ params, searchParams }: PageProps<"/sites/[site]/admin/caja">) {
   const { site } = await params;
@@ -43,7 +43,7 @@ export default async function CashTodayPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <PageHeader title="Caja" description="Lo que entra y sale del estudio, día por día." />
+      <PageHeader title="Caja" description="Lo que entra y sale de la barbería, día por día." />
       <CashTabs ctx={ctx} active="hoy" />
       {ok && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">{ok}</p>}
 
@@ -51,7 +51,7 @@ export default async function CashTodayPage({ params, searchParams }: PageProps<
         <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-sm text-status-cancel-foreground">
           La caja del {formatDayShort(open.business_date)} quedó abierta: {can(ctx, "cash.close")
             ? <Link href="/admin/caja/cerrar" className="underline underline-offset-4">cerrala</Link>
-            : "pedile a la dueña o a la encargada que la cierre"} para abrir la de hoy.
+            : "pedile al dueño o al encargado que la cierre"} para abrir la de hoy.
         </p>
       )}
 

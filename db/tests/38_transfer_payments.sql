@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de las tablas de transferencias (Sprint 9 · 0110): forma, estados que solo
--- avanzan, solo agregado, RLS entre estudios, la clienta solo por funciones y el bucket
+-- avanzan, solo agregado, RLS entre barberías, el cliente solo por funciones y el bucket
 -- privado de comprobantes.
 -- =====================================================================
 \ir lib/setup.sql
@@ -39,7 +39,7 @@ select tests.throws(format($$insert into public.transfer_payments (tenant_id, ap
                     'apunta a una reserva o a un pedido', 'transfer_payments_target');
 select tests.throws(format($$insert into public.transfer_payments (tenant_id, appointment_id, client_profile_id, amount_minor, currency, account_snapshot, hold_until, status)
                              values (%L, %L, %L, 750000, 'ARS', '{"holder_name": "x", "alias": "abcdef"}', now(), 'cancelled')$$, :B, :'t1', :'cp1'),
-                    'no se mezclan estudios (claves compuestas)', 'violates foreign key');
+                    'no se mezclan barberías (claves compuestas)', 'violates foreign key');
 
 -- Comprobante: solo agregado
 select tests.receipt(:'tp1', 1) as path1 \gset
@@ -59,45 +59,45 @@ select tests.throws(format($$update public.transfer_payments set status = 'expir
 -- Quién lee
 -- ---------------------------------------------------------------------
 :as_owner_a
-select tests.ok((select count(*) = 1 from public.transfer_payments where id = :'tp1'), 'dueña: ve el pago');
-select tests.ok((select count(*) = 1 from public.transfer_receipts where transfer_payment_id = :'tp1'), 'dueña: ve el comprobante');
+select tests.ok((select count(*) = 1 from public.transfer_payments where id = :'tp1'), 'dueño: ve el pago');
+select tests.ok((select count(*) = 1 from public.transfer_receipts where transfer_payment_id = :'tp1'), 'dueño: ve el comprobante');
 select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'transfer-receipts' and name = :'path1'),
-                'dueña: puede abrir el archivo (bucket)');
+                'dueño: puede abrir el archivo (bucket)');
 select tests.throws(format($$update public.transfer_payments set status = 'confirmed' where id = %L$$, :'tp1'),
-                    'dueña: no escribe directo', 'permission denied');
+                    'dueño: no escribe directo', 'permission denied');
 :as_recep
 select tests.ok((select count(*) = 1 from public.transfer_payments where id = :'tp1'), 'recepción (cash.read): ve el pago');
 select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'transfer-receipts' and name = :'path1'),
                 'recepción: ve el archivo');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.transfer_payments), 'profesional: no ve pagos');
-select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'profesional: no ve archivos');
+select tests.ok((select count(*) = 0 from public.transfer_payments), 'barbero: no ve pagos');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'barbero: no ve archivos');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.transfer_payments), 'dueña B: no ve los pagos de A');
-select tests.ok((select count(*) = 0 from public.transfer_receipts), 'dueña B: no ve los comprobantes de A');
-select tests.ok((select count(*) = 0 from public.transfer_events), 'dueña B: no ve el historial de A');
-select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'dueña B: no ve los archivos de A');
-select tests.throws(format($$select public.list_transfers(%L, 'pending')$$, :A), 'dueña B: no lista las de A', 'permiso');
-select tests.throws(format($$select public.transfer_detail(%L, %L)$$, :B, :'tp1'), 'dueña B: no ve el detalle (con su estudio)', 'No encontramos');
+select tests.ok((select count(*) = 0 from public.transfer_payments), 'dueño B: no ve los pagos de A');
+select tests.ok((select count(*) = 0 from public.transfer_receipts), 'dueño B: no ve los comprobantes de A');
+select tests.ok((select count(*) = 0 from public.transfer_events), 'dueño B: no ve el historial de A');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'dueño B: no ve los archivos de A');
+select tests.throws(format($$select public.list_transfers(%L, 'pending')$$, :A), 'dueño B: no lista las de A', 'permiso');
+select tests.throws(format($$select public.transfer_detail(%L, %L)$$, :B, :'tp1'), 'dueño B: no ve el detalle (con su barbería)', 'No encontramos');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.transfer_payments), 'clienta: no lee la tabla (solo por funciones)');
+select tests.ok((select count(*) = 0 from public.transfer_payments), 'cliente: no lee la tabla (solo por funciones)');
 select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'transfer-receipts' and name = :'path1'),
-                'clienta: ve su archivo');
-select tests.ok((select (public.my_transfer('fresas', 'booking', :'c1') ->> 'status') = 'verifying'), 'clienta: ve su pago por función');
+                'cliente: ve su archivo');
+select tests.ok((select (public.my_transfer('fresas', 'booking', :'c1') ->> 'status') = 'verifying'), 'cliente: ve su pago por función');
 :as_cli2
-select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'otra clienta: no ve el archivo');
-select tests.throws(format($$select public.my_transfer('fresas', 'booking', %L)$$, :'c1'), 'otra clienta: no ve el pago', 'No encontramos');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'otro cliente: no ve el archivo');
+select tests.throws(format($$select public.my_transfer('fresas', 'booking', %L)$$, :'c1'), 'otro cliente: no ve el pago', 'No encontramos');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('transfer-receipts', %L)$$,
                            :A || '/' || :'tp1' || '/0000000a-0000-4000-a000-000000000000.jpg'),
-                    'otra clienta: no sube archivos a un pago ajeno', 'row-level security');
+                    'otro cliente: no sube archivos a un pago ajeno', 'row-level security');
 :as_cli1
 insert into storage.objects (bucket_id, name) values ('transfer-receipts', :A || '/' || :'tp1' || '/0000000b-0000-4000-a000-000000000000.pdf');
-select tests.ok(true, 'clienta: sube un archivo a su pago (mientras se verifica)');
+select tests.ok(true, 'cliente: sube un archivo a su pago (mientras se verifica)');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('transfer-receipts', %L)$$,
                            :A || '/' || :'tp1' || '/../x.jpg'),
-                    'clienta: solo con la forma de ruta esperada', 'row-level security');
+                    'cliente: solo con la forma de ruta esperada', 'row-level security');
 select tests.ok(tests.affected($$update storage.objects set name = name || 'x' where bucket_id = 'transfer-receipts'$$) = 0,
-                'clienta: no cambia archivos');
+                'cliente: no cambia archivos');
 :as_anon
 select tests.throws($$select count(*) from public.transfer_payments$$, 'anon: nada', 'permission denied');
 

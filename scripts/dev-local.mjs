@@ -68,7 +68,7 @@ function stop() {
   console.log("Supabase local y Docker apagados.");
 }
 
-/** Proyecto local: config generada por la CLI con lo que necesita Cleo (sin Studio ni servicios que no usa). */
+/** Proyecto local: config generada por la CLI con lo que necesita NAVA (sin Studio ni servicios que no usa). */
 function ensureProject() {
   if (!existsSync(join(WORKDIR, "supabase"))) {
     mkdirSync(WORKDIR, { recursive: true });
@@ -154,7 +154,7 @@ const env = {
   RECEIPT_SIGNING_KEY: keep("RECEIPT_SIGNING_KEY", () => randomBytes(32).toString("base64url")),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
   RESEND_API_KEY: "re_local_prueba",
-  EMAIL_FROM: "Cleo <turnos@cleo.test>",
+  EMAIL_FROM: "NAVA <turnos@cleo.test>",
   RESEND_API_BASE_URL: "http://localhost:4020",
 };
 for (const [k, v] of Object.entries(env)) if (/URL$/.test(k)) assertLocal(k, v);

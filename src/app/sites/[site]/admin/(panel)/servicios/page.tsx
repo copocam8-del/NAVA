@@ -34,7 +34,7 @@ export default async function ServicesPage({ params }: PageProps<"/sites/[site]/
     <>
       <PageHeader
         title="Servicios"
-        description={canEdit ? "Lo que ofrece el estudio, con su duración y precio." : "Solo lectura: no tenés permiso para editar servicios."}
+        description={canEdit ? "Lo que ofrece la barbería, con su duración y precio." : "Solo lectura: no tenés permiso para editar servicios."}
         action={canEdit ? { href: "/admin/servicios/nuevo", label: "+ Nuevo servicio" } : undefined}
       />
       {canEdit && (
@@ -65,7 +65,7 @@ export default async function ServicesPage({ params }: PageProps<"/sites/[site]/
                       {formatPrice(s.price_minor, s.price_is_from, ctx.studio.currency)}
                       {s.requires_deposit === false ? " · sin seña" : s.deposit_percent !== null && ` · seña ${s.deposit_percent}%`}
                     </span>
-                    <span className="text-sm text-muted-foreground">{whoDoes(s) ? `Lo hacen: ${whoDoes(s)}` : "Ninguna profesional lo tiene asignado"}</span>
+                    <span className="text-sm text-muted-foreground">{whoDoes(s) ? `Lo hacen: ${whoDoes(s)}` : "Ningún barbero lo tiene asignado"}</span>
                     <div className="flex flex-wrap gap-1">
                       {!s.is_active && <Badge tone="warn">Inactivo</Badge>}
                       {!s.show_online && <Badge>No visible en el sitio</Badge>}

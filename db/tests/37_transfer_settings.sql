@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Tests de los medios de pago (Sprint 9 · 0100): Mercado Pago y/o transferencia,
 -- datos de la cuenta (CBU/alias), "al menos un medio listo" para reservas y tienda,
--- permisos y aislamiento entre estudios.
+-- permisos y aislamiento entre barberías.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/cash.sql
@@ -20,22 +20,22 @@ select tests.ok(app.valid_alias('fresas.studio') and app.valid_alias('FRESAS-MP'
                 'alias: de 6 a 20 letras, números, puntos o guiones');
 
 select tests.ok((select mercadopago_enabled and not transfer_enabled from public.tenant_settings where tenant_id = :A),
-                'estudio existente: Mercado Pago prendido y transferencia apagada (T20)');
+                'barbería existente: Mercado Pago prendido y transferencia apagada (T20)');
 select tests.ok((select count(*) = 2 from public.role_permissions rp join public.roles r on r.id = rp.role_id
                  where r.tenant_id is null and rp.permission_code = 'payments.verify' and r.key in ('owner', 'manager')),
-                'payments.verify: dueña y encargada');
+                'payments.verify: dueño y encargado');
 select tests.ok(not exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id
                             where r.tenant_id is null and rp.permission_code = 'payments.verify' and r.key not in ('owner', 'manager')),
-                'payments.verify: ni recepción ni profesional');
+                'payments.verify: ni recepción ni barbero');
 
 -- ---------------------------------------------------------------------
 -- Datos de la cuenta
 -- ---------------------------------------------------------------------
 :as_manager_a
 select tests.throws(format($$select public.save_transfer_account(%L, 'Fresas SRL', 'fresas.studio', null, null)$$, :A),
-                    'encargada: no carga los datos (payments.manage)', 'Solo la dueña');
+                    'encargado: no carga los datos (payments.manage)', 'Solo el dueño');
 select tests.throws(format($$select public.set_payment_methods(%L, true, true)$$, :A),
-                    'encargada: no elige los medios', 'Solo la dueña');
+                    'encargado: no elige los medios', 'Solo el dueño');
 :as_owner_a
 select tests.throws(format($$select public.set_payment_methods(%L, true, true)$$, :A),
                     'transferencia sin datos cargados: no se prende', 'cargá el alias');
@@ -50,7 +50,7 @@ select tests.throws(format($$select public.save_transfer_account(%L, 'Fresas SRL
 select public.save_transfer_account(:A, '  Fresas   Studio SRL ', 'fresas.studio', '2850 5909 4009 0418 1352 01', 'Banco Galicia');
 select tests.ok((select holder_name = 'Fresas Studio SRL' and alias = 'fresas.studio' and cbu = :CBU_OK and bank_name = 'Banco Galicia'
                  from public.transfer_accounts where tenant_id = :A),
-                'dueña: guarda los datos (limpia espacios del titular y del CBU)');
+                'dueño: guarda los datos (limpia espacios del titular y del CBU)');
 select tests.ok(exists (select 1 from public.audit_logs where tenant_id = :A and action = 'payments.transfer_account_saved'),
                 'el cambio de datos queda auditado');
 select public.save_transfer_account(:A, 'Fresas Studio SRL', 'fresas.mp', null, null);
@@ -69,7 +69,7 @@ select tests.throws(format('update public.tenant_settings set transfer_enabled =
 
 select public.set_payment_methods(:A, true, true);
 select tests.ok((select mercadopago_enabled and transfer_enabled from public.tenant_settings where tenant_id = :A),
-                'dueña: ofrece los dos medios');
+                'dueño: ofrece los dos medios');
 select tests.ok((select (get_payment_methods -> 'account' ->> 'alias') = 'fresas.studio' and (get_payment_methods ->> 'ready')::boolean
                  from public.get_payment_methods(:A)), 'get_payment_methods: medios y datos');
 
@@ -81,16 +81,16 @@ select tests.throws($$select count(*) from public.transfer_accounts$$, 'anon: no
 
 -- Aislamiento y permisos de lectura
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.transfer_accounts), 'dueña B: no ve los datos de A');
+select tests.ok((select count(*) = 0 from public.transfer_accounts), 'dueño B: no ve los datos de A');
 select tests.throws(format($$select public.save_transfer_account(%L, 'Otro', 'otro.alias', null, null)$$, :A),
-                    'dueña B: no cambia los datos de A', 'Solo la dueña');
-select tests.throws(format($$select public.get_payment_methods(%L)$$, :A), 'dueña B: no lee los medios de A', 'permiso');
+                    'dueño B: no cambia los datos de A', 'Solo el dueño');
+select tests.throws(format($$select public.get_payment_methods(%L)$$, :A), 'dueño B: no lee los medios de A', 'permiso');
 :as_recep
-select tests.ok((select count(*) = 0 from public.transfer_accounts), 'recepción: no ve la cuenta del estudio');
+select tests.ok((select count(*) = 0 from public.transfer_accounts), 'recepción: no ve la cuenta de la barbería');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.transfer_accounts), 'profesional: no ve la cuenta del estudio');
+select tests.ok((select count(*) = 0 from public.transfer_accounts), 'barbero: no ve la cuenta de la barbería');
 :as_manager_a
-select tests.ok((select count(*) = 1 from public.transfer_accounts), 'encargada (verifica): ve la cuenta');
+select tests.ok((select count(*) = 1 from public.transfer_accounts), 'encargado (verifica): ve la cuenta');
 
 -- ---------------------------------------------------------------------
 -- Al menos un medio listo (T1)
@@ -125,7 +125,7 @@ select tests.ok((select s.online_booking_enabled and sh.shop_enabled from public
                  join public.shop_settings sh on sh.tenant_id = s.tenant_id where s.tenant_id = :A),
                 'solo con transferencia (sin Mercado Pago) se prenden reservas y tienda');
 
--- B: sin cuenta, el estudio nuevo no puede prender transferencia
+-- B: sin cuenta, la barbería nueva no puede prender transferencia
 :as_owner_b
 select tests.throws(format($$select public.set_payment_methods(%L, true, true)$$, :B),
                     'B sin datos: no prende transferencia', 'cargá el alias');

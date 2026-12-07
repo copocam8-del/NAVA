@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2100 · Vista previa de la reserva (resumen antes de confirmar)
+-- NAVA · Migración 2100 · Vista previa de la reserva (resumen antes de confirmar)
 --
 -- preview_booking: con las MISMAS reglas que app.create_appointment (servicio
 -- reservable, horario libre, B4 "cualquiera" = menos turnos ese día, duración y

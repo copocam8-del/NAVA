@@ -4,7 +4,7 @@ import { formatMoney } from "@/lib/money";
 import { formatCbu, REJECT_FOR_CLIENT, type RejectReason, type TransferStatus } from "@/lib/transfer";
 import { CopyButton, ReceiptForm, StartTransferButton } from "./transfer-client";
 
-/** Lo que la clienta ve de su pago por transferencia (public.my_transfer). */
+/** Lo que el cliente ve de su pago por transferencia (public.my_transfer). */
 export type ClientTransfer = {
   id: string;
   status: TransferStatus;
@@ -43,8 +43,8 @@ function Row({ label, value, copy, mono = true }: { label: string; value: string
 
 function WriteStudio({ whatsapp }: { whatsapp?: string }) {
   return whatsapp
-    ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">escribile al estudio por WhatsApp</a>
-    : <>escribile al estudio</>;
+    ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">escribile a la barbería por WhatsApp</a>
+    : <>escribile a la barbería</>;
 }
 
 function Receipts({ t, kind, code }: { t: ClientTransfer; kind: Kind; code: string }) {
@@ -74,7 +74,7 @@ export function PayChoice({ options, kind, code, mp }: { options: PaymentOptions
         </div>
         <div className="flex flex-col gap-1.5">
           <StartTransferButton kind={kind} code={code} label="Pagar por transferencia" variant="outline" />
-          <p className="text-center text-sm text-muted-foreground">El estudio la confirma después de verificarla.</p>
+          <p className="text-center text-sm text-muted-foreground">La barbería la confirma después de verificarla.</p>
         </div>
       </div>
     );
@@ -83,7 +83,7 @@ export function PayChoice({ options, kind, code, mp }: { options: PaymentOptions
     return (
       <div className="flex flex-col gap-1.5">
         <StartTransferButton kind={kind} code={code} label="Ver los datos para transferir" />
-        <p className="text-center text-sm text-muted-foreground">El estudio la confirma después de verificar que la plata entró.</p>
+        <p className="text-center text-sm text-muted-foreground">La barbería la confirma después de verificar que la plata entró.</p>
       </div>
     );
   }
@@ -107,7 +107,7 @@ export function TransferPanel({
       <section aria-labelledby="transfer" className={`${card} !border-[#d7baaa]/70`}>
         <h2 id="transfer" className="font-semibold">Verificando tu transferencia</h2>
         <p>
-          Recibimos tu comprobante de {money(t.amount_minor)}. El estudio va a revisar que la plata haya entrado en su cuenta y te confirma
+          Recibimos tu comprobante de {money(t.amount_minor)}. La barbería va a revisar que la plata haya entrado en su cuenta y te confirma
           {" "}{what(kind)}. {kind === "booking"
             ? (unverified ? "Todavía no la verificó: si llegás al turno, avisá en recepción." : "Tu horario está apartado.")
             : "Tus productos quedan reservados."}
@@ -134,7 +134,7 @@ export function TransferPanel({
         <p className="text-sm text-muted-foreground">Podés transferir desde cualquier banco o billetera (Mercado Pago, Naranja X, Ualá…).</p>
         {t.resubmit_reason && (
           <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-sm text-status-cancel-foreground">
-            El estudio te pide otro comprobante: «{t.resubmit_reason}». Subí uno nuevo antes de que venza el plazo.
+            La barbería te pide otro comprobante: «{t.resubmit_reason}». Subí uno nuevo antes de que venza el plazo.
           </p>
         )}
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
@@ -149,7 +149,7 @@ export function TransferPanel({
           {t.account.cbu && <Row label="CBU/CVU" value={formatCbu(t.account.cbu)} copy={t.account.cbu} />}
           <Row label="Titular" value={t.account.holder_name} mono={false} />
           {t.account.bank_name && <Row label="Banco" value={t.account.bank_name} mono={false} />}
-          <Row label="Concepto (para que el estudio la encuentre)" value={concept} copy={concept} mono={false} />
+          <Row label="Concepto (para que la barbería la encuentre)" value={concept} copy={concept} mono={false} />
         </div>
         {t.hold_until && (
           <p className="text-sm">
@@ -159,7 +159,7 @@ export function TransferPanel({
         )}
         <ReceiptForm kind={kind} code={code} transferId={t.id} label="Comprobante: foto, captura o PDF (el PDF hasta 3 MB)" buttonLabel="Ya transferí: subir comprobante" />
         <p className="text-xs text-muted-foreground">
-          Subir el comprobante no confirma {what(kind)}: la confirma el estudio cuando ve la plata en su cuenta.
+          Subir el comprobante no confirma {what(kind)}: la confirma la barbería cuando ve la plata en su cuenta.
         </p>
         {mp && !t.submitted_at && (
           <details>
@@ -175,7 +175,7 @@ export function TransferPanel({
     const why = t.reject_reason === "other" ? t.reject_note : REJECT_FOR_CLIENT[t.reject_reason ?? "other"] || t.reject_note;
     return (
       <section aria-labelledby="transfer" className={card}>
-        <h2 id="transfer" className="font-semibold">El estudio rechazó tu transferencia</h2>
+        <h2 id="transfer" className="font-semibold">La barbería rechazó tu transferencia</h2>
         {why && <p>{why}</p>}
         <p className="text-sm text-muted-foreground">Si ya transferiste, <WriteStudio whatsapp={whatsapp} /> para resolverlo.</p>
       </section>
@@ -187,10 +187,10 @@ export function TransferPanel({
       <section aria-label="Pago por transferencia" className="glass flex flex-col gap-1 rounded-[1.1rem] p-5 text-sm text-card-foreground">
         <p className="font-semibold">Pagaste {money(t.amount_minor)} por transferencia</p>
         {t.refund_status === "pending" && t.refund_amount_minor && (
-          <p>El estudio te va a devolver {money(t.refund_amount_minor)} por transferencia a tu cuenta.</p>
+          <p>La barbería te va a devolver {money(t.refund_amount_minor)} por transferencia a tu cuenta.</p>
         )}
         {t.refund_status === "done" && t.refund_amount_minor && (
-          <p>El estudio te devolvió {money(t.refund_amount_minor)} por transferencia.</p>
+          <p>La barbería te devolvió {money(t.refund_amount_minor)} por transferencia.</p>
         )}
       </section>
     );

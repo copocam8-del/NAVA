@@ -25,7 +25,7 @@ export function evaluateHealth(r: HealthReport, production: boolean): { ok: bool
     if (e.environment !== "production") problems.push("La base de producción no está marcada como producción");
     if (e.dev_functions.length > 0) problems.push(`Hay funciones de desarrollo en producción: ${e.dev_functions.join(", ")}`);
     if (e.test_accounts > 0) problems.push(`Hay ${e.test_accounts} cuentas de prueba en producción`);
-    if (e.seed_tenants > 0) problems.push("Hay estudios del seed en producción");
+    if (e.seed_tenants > 0) problems.push("Hay barberías del seed en producción");
   } else if (e.environment === "production") {
     problems.push("La app de desarrollo apunta a una base marcada como producción");
   }

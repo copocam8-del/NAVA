@@ -18,7 +18,7 @@ const CRON_SECRET = "e2e-cron-secret-0123456789abcdefghijklmnop";
 const FAKE = `http://localhost:${FAKE_PORT}`;
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const OWNER = "duena@fresasstudio.test";
-const clientEmail = (i) => `clienta${String(i).padStart(2, "0")}@e2e.test`;
+const clientEmail = (i) => `cliente${String(i).padStart(2, "0")}@e2e.test`;
 const clientSession = (i) => login(F, clientEmail(i), "/admin/invitacion?token=x");
 const strip = (h) => h.replace(/<!-- -->/g, "");
 
@@ -95,7 +95,7 @@ if (methodsBefore?.transfer_enabled) {
 const status = async () => (await owner.rpc("get_payments_status", { p_tenant: FRESAS_ID })).data?.[0];
 const booking = async (sb, code) => (await sb.rpc("my_bookings", { p_slug: "fresas" })).data.find((b) => b.code === code);
 
-/** Reserva online de una clienta en el primer horario libre de Esmaltado. */
+/** Reserva online de un cliente en el primer horario libre de Esmaltado. */
 async function book(sb) {
   const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "fresas" });
   const from = new Date().toISOString().slice(0, 10);
@@ -154,18 +154,18 @@ try {
   // Conectar Mercado Pago (OAuth con PKCE)
   // -------------------------------------------------------------------
   let r = await req(F, "/admin/pagos", { cookies: ownerCookies });
-  ok(r.status === 200 && r.html.includes("Mercado Pago no está conectado") && r.html.includes("Conectar Mercado Pago") && r.html.includes('aria-label="Cleo"'),
+  ok(r.status === 200 && r.html.includes("Mercado Pago no está conectado") && r.html.includes("Conectar Mercado Pago") && r.html.includes('aria-label="NAVA"'),
      "panel: Mercado Pago sin conectar, con el botón");
   const manager = await login(F, "encargada@fresasstudio.test");
   r = await req(F, "/admin/pagos", { cookies: manager });
-  ok(r.status === 200 && !r.html.includes(">Conectar Mercado Pago<") && r.html.includes("Solo la dueña"), "encargada: ve el estado pero no puede conectar (P5)");
+  ok(r.status === 200 && !r.html.includes(">Conectar Mercado Pago<") && r.html.includes("Solo el dueño"), "encargado: ve el estado pero no puede conectar (P5)");
 
   const flow = await connectFlow(ownerCookies);
   const auth = new URL(flow.toMp);
   ok(flow.toMp.startsWith(`${FAKE}/authorization`) && auth.searchParams.get("code_challenge_method") === "S256"
      && auth.searchParams.get("state").startsWith("fresas.") && auth.searchParams.get("redirect_uri") === "http://localhost:3000/api/pagos/mp/vuelta",
      "conectar: manda a Mercado Pago con state, PKCE y la URL de vuelta única");
-  ok(flow.toStudio.host === F && flow.toStudio.pathname === "/admin/pagos/vuelta", "la vuelta del dominio raíz reenvía al subdominio del estudio");
+  ok(flow.toStudio.host === F && flow.toStudio.pathname === "/admin/pagos/vuelta", "la vuelta del dominio raíz reenvía al subdominio de la barbería");
   ok(flow.final.endsWith("/admin/pagos?ok=conectado"), "vuelta: conectado");
   let st = await status();
   ok(st?.status === "connected" && st.mp_nickname === "VENDEDOR-PRUEBA-E2E" && st.live_mode === false, "estado: conectada (cuenta de prueba)");
@@ -175,11 +175,11 @@ try {
   r = await req(F, flow.vueltaPath, { cookies: ownerCookies });
   ok((r.location ?? "").endsWith("error=vencido"), "repetir la vuelta (mismo state): no sirve");
   r = await req(F, flow.vueltaPath, { cookies: manager });
-  ok((r.location ?? "").endsWith("error=permiso"), "la encargada no puede completar una conexión");
+  ok((r.location ?? "").endsWith("error=permiso"), "el encargado no puede completar una conexión");
   r = await req("localhost:3000", "/api/pagos/mp/vuelta?code=x&state=..%2F..%2Fevil.com");
   ok(r.status === 400, "vuelta del dominio raíz con un state raro: 400 (no redirige a cualquier lado)");
   const ownerTokens = await owner.from("payment_account_credentials").select("*");
-  ok(ownerTokens.error && /permission denied/.test(ownerTokens.error.message), "la dueña no puede leer los tokens (ni cifrados)");
+  ok(ownerTokens.error && /permission denied/.test(ownerTokens.error.message), "el dueño no puede leer los tokens (ni cifrados)");
 
   await owner.from("tenant_settings").update({ online_booking_enabled: true }).eq("tenant_id", FRESAS_ID);
 
@@ -191,7 +191,7 @@ try {
   const code = await book(sb2);
   const b0 = await booking(sb2, code);
   r = await req(F, `/reserva/${code}`, { cookies: c2 });
-  ok(strip(r.html).includes("Pagar seña") && r.html.includes("con Mercado Pago") && r.html.includes('aria-label="Cleo"'), "reserva: botón «Pagar seña … con Mercado Pago»");
+  ok(strip(r.html).includes("Pagar seña") && r.html.includes("con Mercado Pago") && r.html.includes('aria-label="NAVA"'), "reserva: botón «Pagar seña … con Mercado Pago»");
   const checkout = await payButton(code, c2);
   ok(checkout?.startsWith(`${FAKE}/checkout/`), "pagar seña: manda al Checkout de Mercado Pago");
   const prefId = checkout.split("/checkout/")[1];
@@ -200,10 +200,10 @@ try {
   ok(pref.binary_mode === true && pref.payment_methods.installments === 1
      && pref.payment_methods.excluded_payment_types.map((x) => x.id).join() === "ticket,atm"
      && pref.statement_descriptor === "FRESAS STUDIO" && !("marketplace_fee" in pref),
-     "preferencia: binaria, 1 cuota, sin efectivo, nombre del estudio, sin comisión de Cleo (P1–P3, P10)");
+     "preferencia: binaria, 1 cuota, sin efectivo, nombre de la barbería, sin comisión de NAVA (P1–P3, P10)");
   ok(pref.back_urls.success === `http://${F}/reserva/${code}?pago=volvio` && new Date(pref.expiration_date_to).getTime() === new Date(b0.hold_expires_at).getTime(),
      "preferencia: vuelve a la reserva y vence junto con ella");
-  ok(pref.collector === SELLER, "preferencia: creada con el token del estudio (la plata va a su cuenta)");
+  ok(pref.collector === SELLER, "preferencia: creada con el token de la barbería (la plata va a su cuenta)");
   ok((await payButton(code, c2)) === checkout, "tocar «Pagar seña» de nuevo reutiliza el mismo link");
 
   // Volver de Mercado Pago NO confirma
@@ -223,7 +223,7 @@ try {
   let b = await booking(sb2, code);
   ok(b.status === "confirmed" && b.deposit_status === "paid", "la reserva queda confirmada con la seña pagada");
   r = await req(F, `/reserva/${code}?pago=volvio`, { cookies: c2 });
-  ok(strip(r.html).includes("Confirmado") && !strip(r.html).includes("Estamos verificando"), "la pantalla de la clienta pasa a «Confirmado»");
+  ok(strip(r.html).includes("Confirmado") && !strip(r.html).includes("Estamos verificando"), "la pantalla del cliente pasa a «Confirmado»");
 
   w = await webhook(payId, { requestId: reqId });
   ok(w.status === 200 && w.json.result === "duplicate", "el mismo aviso otra vez: duplicado, no hace nada");
@@ -279,7 +279,7 @@ try {
   const { data: p4 } = await owner.from("payments").select("outcome").eq("provider_payment_id", String(pay4)).single();
   ok(p4?.outcome === "refunded" && (await booking(sb2, code4)).status === "cancelled", "queda devuelto y la reserva no se reactiva");
   r = await req(F, `/reserva/${code4}`, { cookies: c2 });
-  ok(strip(r.html).includes("Te devolvimos") && r.html.includes("se liberó la reserva"), "la clienta ve la devolución explicada");
+  ok(strip(r.html).includes("Te devolvimos") && r.html.includes("se liberó la reserva"), "el cliente ve la devolución explicada");
 
   // -------------------------------------------------------------------
   // Conciliación en el panel
@@ -287,14 +287,14 @@ try {
   r = await req(F, "/admin/pagos/movimientos", { cookies: ownerCookies });
   const mov = strip(r.html);
   ok(r.status === 200 && mov.includes("Pagos recibidos") && mov.includes(String(payId)) && mov.includes("Confirmó la reserva")
-     && mov.includes("Devuelto") && mov.includes("Comisión Mercado Pago") && r.html.includes('aria-label="Cleo"'),
+     && mov.includes("Devuelto") && mov.includes("Comisión Mercado Pago") && r.html.includes('aria-label="NAVA"'),
      "panel: pagos recibidos con resultado, comisión y devoluciones");
   r = await req(F, "/admin/pagos/movimientos/csv", { cookies: ownerCookies });
   ok(r.status === 200 && r.html.includes("Operación Mercado Pago") && r.html.includes(String(payId)) && r.html.includes(String(pay4)),
      "panel: CSV de pagos para cruzar con Mercado Pago");
   const pro = await login(F, "profesional@fresasstudio.test");
   r = await req(F, "/admin/pagos/movimientos/csv", { cookies: pro });
-  ok(r.status === 404, "profesional: no puede bajar el CSV de pagos");
+  ok(r.status === 404, "barbero: no puede bajar el CSV de pagos");
   r = await req(F, `/admin/turnos/${payRow.appointment_id}`, { cookies: ownerCookies });
   ok(strip(r.html).includes("Pagos con Mercado Pago") && strip(r.html).includes(`operación ${payId}`), "detalle del turno: muestra el pago de Mercado Pago");
 
@@ -319,8 +319,8 @@ try {
   ok(again.final.endsWith("ok=conectado") && (await status())?.status === "connected", "volver a conectar: conectada otra vez");
 
   // -------------------------------------------------------------------
-  // Tienda (Sprint 7): pedidos pagados con el Mercado Pago del estudio, pago tardío
-  // sin stock (devolución) y cancelación del estudio con devolución.
+  // Tienda (Sprint 7): pedidos pagados con el Mercado Pago de la barbería, pago tardío
+  // sin stock (devolución) y cancelación de la barbería con devolución.
   // -------------------------------------------------------------------
   const shopBefore = (await owner.from("shop_settings").select("shop_enabled").eq("tenant_id", FRESAS_ID).single()).data;
   await owner.from("shop_settings").update({ shop_enabled: true, pickup_studio_enabled: true }).eq("tenant_id", FRESAS_ID);
@@ -348,11 +348,11 @@ try {
   const o4 = await order(4);
   const c4 = await clientSession(4);
   const shopCheckout = await orderPay(o4.code, c4);
-  ok(shopCheckout?.startsWith(`${FAKE}/checkout/`), "tienda: «Pagar» manda al Checkout de Mercado Pago del estudio");
+  ok(shopCheckout?.startsWith(`${FAKE}/checkout/`), "tienda: «Pagar» manda al Checkout de Mercado Pago de la barbería");
   const shopPrefId = shopCheckout.split("/").pop();
   const shopPref = (await fakeState()).prefs.find((p) => p.id === shopPrefId);
   ok(shopPref.items[0].unit_price * 100 === 1_250_000 && shopPref.back_urls.success === `http://${F}/compras/${o4.code}?pago=volvio`
-     && shopPref.collector === SELLER, "tienda: la preferencia cobra el total del pedido en la cuenta del estudio");
+     && shopPref.collector === SELLER, "tienda: la preferencia cobra el total del pedido en la cuenta de la barbería");
   r = await req(F, `/compras/${o4.code}?pago=volvio`, { cookies: c4 });
   ok(strip(r.html).includes("Estamos verificando tu pago") && (await myOrder(o4.sb, o4.code)).status === "pending_payment",
      "tienda: volver de Mercado Pago no confirma nada");
@@ -363,7 +363,7 @@ try {
   w = await webhook(shopPay);
   ok(w.json.result === "applied" && (await stockOf()).stock_on_hand === 1, "tienda: el aviso repetido no vende dos veces");
 
-  // Pago tardío sin stock: la clienta 5 libera su pedido, la 6 compra la última unidad y
+  // Pago tardío sin stock: el cliente 5 libera su pedido, la 6 compra la última unidad y
   // después llega el pago de la 5 → devolución completa y pedido cancelado sin stock.
   const o5 = await order(5);
   const c5 = await clientSession(5);
@@ -379,13 +379,13 @@ try {
   ok((await stockOf()).stock_reserved === 1, "tienda: la unidad sigue reservada para quien la compró (nunca se vende dos veces)");
   await o6.sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o6.code });
 
-  // El estudio cancela un pedido pagado: devolución del 100% y la unidad vuelve.
+  // La barbería cancela un pedido pagado: devolución del 100% y la unidad vuelve.
   const o4id = (await owner.from("orders").select("id").eq("tenant_id", FRESAS_ID).eq("code", o4.code).single()).data.id;
   const cpage = await req(F, `/admin/pedidos/${o4id}`, { cookies: ownerCookies });
   const cfd = formFields(cpage.html, 'name="reason"');
   cfd.set("reason", "Se manchó al prepararlo"); cfd.set("confirm", "on");
   r = await req(F, `/admin/pedidos/${o4id}`, { method: "POST", body: cfd, cookies: ownerCookies });
-  ok(strip(r.html).includes("pedimos la devolución del dinero"), "tienda: el estudio cancela el pedido pagado");
+  ok(strip(r.html).includes("pedimos la devolución del dinero"), "tienda: la barbería cancela el pedido pagado");
   const can4 = await myOrder(o4.sb, o4.code);
   ok(can4.status === "cancelled" && can4.payment_status === "refunded" && (await fakeState()).refunds.some((x) => x.payment === shopPay),
      "tienda: devolución del 100% hecha en Mercado Pago");

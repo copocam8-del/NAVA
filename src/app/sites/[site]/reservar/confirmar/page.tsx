@@ -76,7 +76,7 @@ export default async function BookConfirm({ params, searchParams }: PageProps<"/
       <section aria-label="Resumen" className="flex flex-col gap-3 glass rounded-[1.1rem] p-5 text-card-foreground">
         <div className="flex flex-col">
           <span className="text-lg font-semibold">{svc.name}</span>
-          <span>{preview.professional_id ? `con ${preview.professional_name}` : "con la profesional que esté libre (Cualquier profesional)"}</span>
+          <span>{preview.professional_id ? `con ${preview.professional_name}` : "con el barbero que esté libre (Cualquier barbero)"}</span>
         </div>
         <p>
           {formatDateTimeLong(startsAt, ctx.timezone)} ({timezoneLabel(ctx.timezone)}) · {formatDuration(preview.duration_minutes)}
@@ -112,7 +112,7 @@ export default async function BookConfirm({ params, searchParams }: PageProps<"/
               <dd className="text-right font-semibold">{formatMoney(preview.deposit_minor, preview.currency)}</dd>
             </>
           )}
-          <dt className="text-muted-foreground">{reward ? "En el estudio (con tu premio)" : noDeposit ? "Se paga en el estudio" : "Resto, en el estudio"}</dt>
+          <dt className="text-muted-foreground">{reward ? "En la barbería (con tu premio)" : noDeposit ? "Se paga en la barbería" : "Resto, en la barbería"}</dt>
           <dd className="text-right text-muted-foreground">
             {preview.price_is_from ? "desde " : ""}{formatMoney(balance, preview.currency)}
           </dd>
@@ -120,13 +120,13 @@ export default async function BookConfirm({ params, searchParams }: PageProps<"/
       </section>
 
       <section aria-labelledby="politica" className="flex flex-col gap-2 glass rounded-[1.1rem] p-5 text-card-foreground">
-        <h2 id="politica" className="font-semibold">Política del estudio</h2>
+        <h2 id="politica" className="font-semibold">Política de la barbería</h2>
         {noDeposit ? (
         <ul className="list-disc pl-5 text-sm">
           <li>{reward ? "Con tu premio, este turno no paga seña" : "Este servicio no pide seña"}: el turno queda confirmado apenas reservás.</li>
-          {reward && <li>Tu premio se aplica en el estudio. Si cancelás o no venís, el premio te queda para otro turno.</li>}
+          {reward && <li>Tu premio se aplica en la barbería. Si cancelás o no venís, el premio te queda para otro turno.</li>}
           <li>Si no podés venir, cancelá o cambiá el día desde tu reserva: no tiene ningún costo.</li>
-          <li>Si no venís sin avisar, queda anotado en el estudio.</li>
+          <li>Si no venís sin avisar, queda anotado en la barbería.</li>
         </ul>
         ) : (
         <ul className="list-disc pl-5 text-sm">
@@ -134,7 +134,7 @@ export default async function BookConfirm({ params, searchParams }: PageProps<"/
           <li>Con la seña pagada, el turno queda confirmado.{creditUsed > 0 && toPay === 0 ? " Como tu saldo la cubre, queda confirmado al instante." : ""}</li>
           <li>Si cancelás o reprogramás con {ctx.cancellation_window_hours} horas o más de anticipación, la seña se conserva.</li>
           <li>Con menos de {ctx.cancellation_window_hours} horas, la seña se pierde. Si no venís al turno, también.</li>
-          <li>Si cancelás a tiempo, la seña queda como saldo a favor en el estudio y vence a los {ctx.credit_expiry_days} días.</li>
+          <li>Si cancelás a tiempo, la seña queda como saldo a favor en la barbería y vence a los {ctx.credit_expiry_days} días.</li>
         </ul>
         )}
         {ctx.policy_text && <p className="whitespace-pre-line text-sm text-muted-foreground">{ctx.policy_text}</p>}

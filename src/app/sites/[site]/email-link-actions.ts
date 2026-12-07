@@ -22,7 +22,7 @@ function linkParams(formData: FormData): URLSearchParams {
   return p;
 }
 
-/** Clientas: abre la sesión, crea o vincula la ficha en ESTE estudio (el del host) y sigue a `next`. */
+/** Clientes: abre la sesión, crea o vincula la ficha en ESTA barbería (el del host) y sigue a `next`. */
 export async function confirmClientEmailLinkAction(formData: FormData): Promise<void> {
   const studio = await currentStudio();
   if (!studio) redirect("/");
@@ -36,7 +36,7 @@ export async function confirmClientEmailLinkAction(formData: FormData): Promise<
   redirect(next);
 }
 
-/** Equipo del estudio: abre la sesión y sigue a `next`; si el link no sirve, al login con el aviso. */
+/** Equipo de la barbería: abre la sesión y sigue a `next`; si el link no sirve, al login con el aviso. */
 export async function confirmStaffEmailLinkAction(formData: FormData): Promise<void> {
   const next = safeNext(formData.get("next"), "/admin");
   const supabase = await serverSupabase();

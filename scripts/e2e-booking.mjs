@@ -6,8 +6,8 @@ import { done, ensureCashOpen, F, formFields, login, ok, req, submit, supabaseAs
 
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const SOFI = "32000000-0000-4000-a000-000000000001";
-const clientEmail = (i) => `clienta${String(i).padStart(2, "0")}@e2e.test`;
-// Sesión de clienta con contraseña (las del seed de desarrollo). El login del panel deja
+const clientEmail = (i) => `cliente${String(i).padStart(2, "0")}@e2e.test`;
+// Sesión de cliente con contraseña (las del seed de desarrollo). El login del panel deja
 // entrar a quien no es del equipo solo si va a una invitación: se usa ese camino.
 const clientSession = (i) => login(F, clientEmail(i), "/admin/invitacion?token=x");
 
@@ -19,20 +19,20 @@ for (let i = 1; i <= 10; i++) {
 }
 
 // ---------------------------------------------------------------------
-// Flujo de la clienta
+// Flujo del cliente
 // ---------------------------------------------------------------------
 let r = await req(F, "/reservar");
-ok(r.status === 200 && r.html.includes("¿Qué te querés hacer?") && r.html.includes("Esmaltado semipermanente") && r.html.includes('aria-label="Cleo"'),
-   "paso 1: lista de servicios, con la marca Cleo");
+ok(r.status === 200 && r.html.includes("¿Qué te querés hacer?") && r.html.includes("Esmaltado semipermanente") && r.html.includes('aria-label="NAVA"'),
+   "paso 1: lista de servicios, con la marca NAVA");
 r = await req(F, `/reservar/${SEMI}`);
 ok(r.status === 200 && r.html.includes("Cualquiera disponible") && r.html.includes("Sofi") && r.html.includes("Caro"),
-   "paso 2: «Cualquiera disponible» primero y cada profesional");
+   "paso 2: «Cualquiera disponible» primero y cada barbero");
 r = await req(F, `/reservar/${SEMI}?p=${SOFI}`);
 const stepPage = r.html;
 const slotLinks = [...r.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
 ok(r.status === 200 && slotLinks.length > 0, `paso 3: día y horarios libres de Sofi (${slotLinks.length} horarios)`);
 ok(/>1[4-8]:[0-5][05]</.test(r.html.replace(/<!-- -->/g, "")) && !/>0[89]:/.test(r.html.replace(/<!-- -->/g, "")),
-   "paso 3: los horarios de Sofi son de tarde, en la hora del estudio");
+   "paso 3: los horarios de Sofi son de tarde, en la hora de la barbería");
 
 const confirmPath = slotLinks[0];
 r = await req(F, confirmPath);
@@ -42,7 +42,7 @@ const c1 = await clientSession(1);
 r = await req(F, confirmPath, { cookies: c1 });
 const page = r.html.replace(/<!-- -->/g, "");
 ok(r.status === 200 && page.includes("Revisá y confirmá") && page.includes("con Sofi") && /Seña a pagar ahora/.test(page),
-   "paso 4: resumen con profesional, precio total y seña");
+   "paso 4: resumen con barbero, precio total y seña");
 ok(/\$\s15\.000/.test(page) && /\$\s7\.500/.test(page) && page.includes("24 horas"), "resumen: $ 15.000, seña $ 7.500 y política de 24 h");
 
 r = await submit(F, confirmPath, 'name="policy_version"', { phone: "11 5000-0001", note: "" }, c1);
@@ -89,7 +89,7 @@ r = await req(F, `/reserva/${code}`, { cookies: c1 });
 ok(r.html.includes("Turno confirmado"), "pago verificado (simulado) → reserva confirmada");
 
 // ---------------------------------------------------------------------
-// Carrera: 10 clientas confirman el MISMO horario a la vez contra la app real
+// Carrera: 10 clientes confirman el MISMO horario a la vez contra la app real
 // ---------------------------------------------------------------------
 const raceSlot = otherSlot; // libre: el intento de B7 se rechazó y no lo ocupó
 const sessions = await Promise.all([...Array(10)].map((_, i) => clientSession(i + 1)));
@@ -102,7 +102,7 @@ const forms = pages.map((p) => {
 const results = await Promise.all(forms.map((fd, i) => req(F, "/reservar/confirmar", { method: "POST", body: fd, cookies: sessions[i] })));
 const wins = results.filter((x) => x.status === 303 && /\/reserva\//.test(x.location ?? "")).length;
 const clear = results.filter((x) => /se acaba de ocupar|no está disponible|Ya tenés una reserva/.test(x.html)).length;
-ok(wins === 1, `10 clientas a la vez por el mismo horario: exactamente 1 reserva (${wins})`);
+ok(wins === 1, `10 clientes a la vez por el mismo horario: exactamente 1 reserva (${wins})`);
 ok(clear === 9, `las otras 9 ven un mensaje claro (${clear})`);
 
 // ---------------------------------------------------------------------
@@ -112,21 +112,21 @@ const staff = await login(F, "duena@fresasstudio.test");
 const day = new URL("http://x" + confirmPath).searchParams.get("t");
 const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(day));
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: staff });
-ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Confirmado"), "panel: la dueña ve los turnos del día");
+ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Confirmado"), "panel: el dueño ve los turnos del día");
 const pro = await login(F, "profesional@fresasstudio.test");
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: pro });
-ok(r.status === 200 && !/Caro ·/.test(r.html), "panel: la profesional (Sofi) ve solo los suyos");
+ok(r.status === 200 && !/Caro ·/.test(r.html), "panel: el barbero (Sofi) ve solo los suyos");
 
 // Los turnos manuales confirmados no se pueden cancelar (B13): para poder repetir el e2e,
 // cada corrida usa un día distinto y lejano (entre 70 y 370 días adelante).
 const manualYmd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" })
   .format(new Date(Date.now() + (70 + (Math.floor(Date.now() / 60_000) % 300)) * 86_400_000));
 r = await submit(F, "/admin/turnos/nuevo", "Guardar turno", {
-  client_mode: "new", new_name: "Clienta WhatsApp E2E", new_phone: "11 5000-9999", professional: SOFI, service: SEMI,
+  client_mode: "new", new_name: "Cliente WhatsApp E2E", new_phone: "11 5000-9999", professional: SOFI, service: SEMI,
   date: manualYmd, time: "03:00", payment: "pending", note: "" }, staff);
 ok(r.html.includes("no está disponible"), "turno manual a las 3 AM sin el tilde: no disponible");
 r = await submit(F, "/admin/turnos/nuevo", "Guardar turno", {
-  client_mode: "new", new_name: "Clienta WhatsApp E2E", new_phone: "11 5000-9999", professional: SOFI, service: SEMI,
+  client_mode: "new", new_name: "Cliente WhatsApp E2E", new_phone: "11 5000-9999", professional: SOFI, service: SEMI,
   date: manualYmd, time: "07:00", force: "on", payment: "pending", note: "" }, staff);
 const manualId = /\/admin\/turnos\/([0-9a-f-]{36})$/.exec(r.location ?? "")?.[1];
 ok(r.status === 303 && Boolean(manualId), "turno manual forzado fuera de horario: se crea esperando pago");
@@ -134,10 +134,10 @@ r = await req(F, `/admin/turnos/${manualId}`, { cookies: staff });
 ok(r.html.includes("Marcar cobrada") && r.html.includes("Cancelar turno") && r.html.includes("Reserva creada"), "detalle: acciones e historial");
 r = await req(F, `/admin/turnos/${manualId}`, { method: "POST", body: (() => { const fd = formFields(r.html, "Marcar cobrada"); fd.set("method", "transfer"); return fd; })(), cookies: staff });
 r = await req(F, `/admin/turnos/${manualId}`, { cookies: staff });
-ok(r.html.includes("Confirmado") && r.html.replace(/<!-- -->/g, "").includes("Seña cobrada en el estudio (transferencia)"), "marcar seña cobrada por transferencia → confirmado, con el medio en el historial");
+ok(r.html.includes("Confirmado") && r.html.replace(/<!-- -->/g, "").includes("Seña cobrada en la barbería (transferencia)"), "marcar seña cobrada por transferencia → confirmado, con el medio en el historial");
 
 r = await submit(F, "/admin/turnos/nuevo", "Guardar turno", {
-  client_mode: "new", new_name: "Clienta Cancela E2E", new_phone: "11 5000-8888", professional: SOFI, service: SEMI,
+  client_mode: "new", new_name: "Cliente Cancela E2E", new_phone: "11 5000-8888", professional: SOFI, service: SEMI,
   date: manualYmd, time: "05:00", force: "on", payment: "pending", note: "" }, staff); // 05:00–06:10: no pisa el de las 07:00
 const cancelId = /\/admin\/turnos\/([0-9a-f-]{36})$/.exec(r.location ?? "")?.[1];
 r = await req(F, `/admin/turnos/${cancelId}`, { cookies: staff });

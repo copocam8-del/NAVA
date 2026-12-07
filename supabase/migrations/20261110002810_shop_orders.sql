@@ -1,20 +1,20 @@
 -- =====================================================================
--- Cleo · Migración 2810 · Tienda: pedidos, reserva de stock y entrega
+-- NAVA · Migración 2810 · Tienda: pedidos, reserva de stock y entrega
 -- Épica 12 (SHOP-03, SHOP-04 sin pago, SHOP-05, SHOP-06) · docs/sprint-7-plan.md T6–T15
 --
 --   * El carrito vive en el navegador y no reserva nada (T6). quote_cart calcula el
 --     total en la base (la pantalla nunca suma). create_order vuelve a calcular con
 --     las variantes bloqueadas (en orden de id, sin deadlocks), rechaza si el total
---     que vio la clienta no coincide o si falta stock (T9), crea el pedido "esperando
+--     que vio el cliente no coincide o si falta stock (T9), crea el pedido "esperando
 --     pago" y RESERVA las unidades por 30 min. Si no paga, vuelven solas: el pedido se
 --     trata como vencido aunque el cron no haya pasado, y cada compra libera antes los
 --     vencidos de las variantes que toca.
---   * Un solo pedido esperando pago por clienta (T8): uno nuevo libera el anterior.
+--   * Un solo pedido esperando pago por cliente (T8): uno nuevo libera el anterior.
 --   * Estado del pedido separado del estado del pago (T14). Lo comprado (ítems,
 --     montos, entrega) no cambia: foto de lo acordado.
 --   * Retiro en el próximo turno (T13): el pedido sigue al turno si se reprograma; si
---     se cancela o la clienta falta, pasa a retiro en el estudio con "coordinar retiro".
---   * La clienta ve sus pedidos solo por funciones; el equipo con shop.orders.
+--     se cancela o el cliente falta, pasa a retiro en la barbería con "coordinar retiro".
+--   * El cliente ve sus pedidos solo por funciones; el equipo con shop.orders.
 -- =====================================================================
 
 create type public.order_status as enum (
@@ -70,7 +70,7 @@ create table public.orders (
   constraint orders_cancel check ((cancelled_by is null or cancelled_by in ('client', 'studio', 'system'))
     and (cancel_reason is null or char_length(cancel_reason) between 3 and 200))
 );
--- T8: un solo pedido esperando pago por clienta y estudio.
+-- T8: un solo pedido esperando pago por cliente y barbería.
 create unique index orders_one_pending on public.orders (tenant_id, client_profile_id) where status = 'pending_payment';
 create index orders_tenant_status on public.orders (tenant_id, status, created_at desc);
 create index orders_pending_expires on public.orders (expires_at) where status = 'pending_payment';
@@ -236,7 +236,7 @@ revoke execute on function app.order_note(uuid, text, jsonb, text) from public, 
 
 -- ---------------------------------------------------------------------
 -- Privilegios y RLS: el equipo con shop.orders lee; nadie escribe directo.
--- La clienta, solo por funciones. Cleo Admin y anon, nada.
+-- El cliente, solo por funciones. NAVA Admin y anon, nada.
 -- ---------------------------------------------------------------------
 revoke all on public.orders, public.order_items, public.order_events from anon, authenticated;
 grant select on public.orders, public.order_items, public.order_events to authenticated;
@@ -440,7 +440,7 @@ declare
   v_client uuid;
 begin
   if v_tenant is null then
-    raise exception 'La tienda de este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'La tienda de esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if auth.uid() is not null then
     select id into v_client from public.client_profiles where tenant_id = v_tenant and user_id = auth.uid();
@@ -511,13 +511,13 @@ begin
   end if;
   v_tenant := app.shop_tenant(p_slug);
   if v_tenant is null or not (select payments_connected from public.tenant_settings where tenant_id = v_tenant) then
-    raise exception 'La tienda de este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'La tienda de esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_delivery is null or p_delivery not in ('pickup_studio', 'pickup_appointment', 'shipping') then
     raise exception 'Elegí cómo querés recibir tu pedido' using errcode = '22023';
   end if;
   if v_phone is null or v_phone !~ '^\+?[0-9 ()-]{6,30}$' then
-    raise exception 'Ingresá un teléfono válido para que el estudio pueda avisarte' using errcode = '22023';
+    raise exception 'Ingresá un teléfono válido para que la barbería pueda avisarte' using errcode = '22023';
   end if;
   if p_delivery = 'shipping' then
     v_addr := app.clean_address(p_address);
@@ -525,7 +525,7 @@ begin
 
   perform public.ensure_client_profile(p_slug);
   select id into v_profile from public.client_profiles where tenant_id = v_tenant and user_id = auth.uid();
-  perform 1 from public.client_profiles where id = v_profile for update;   -- ordena las compras de la misma clienta
+  perform 1 from public.client_profiles where id = v_profile for update;   -- ordena las compras del mismo cliente
   update public.client_profiles set phone = v_phone where id = v_profile and phone is distinct from v_phone;
 
   -- T8: el pedido anterior sin pagar se libera (y sus unidades vuelven).
@@ -598,7 +598,7 @@ end $$;
 revoke execute on function public.create_order(text, jsonb, text, jsonb, text, bigint) from public, anon;
 grant execute on function public.create_order(text, jsonb, text, jsonb, text, bigint) to authenticated;
 
--- Liberar un pedido sin pagar (la clienta)
+-- Liberar un pedido sin pagar (el cliente)
 create or replace function public.release_my_pending_order(p_slug text, p_code text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -728,7 +728,7 @@ end $$;
 revoke execute on function public.advance_order(uuid, public.order_status, text, text) from public, anon;
 grant execute on function public.advance_order(uuid, public.order_status, text, text) to authenticated;
 
--- Pedidos del estudio (shop.orders), con la clienta.
+-- Pedidos de la barbería (shop.orders), con el cliente.
 create or replace function public.list_orders(p_tenant uuid)
 returns table (
   id uuid, code text, status public.order_status, payment_status text, delivery_method text,
@@ -781,7 +781,7 @@ end $$;
 create trigger appointments_orders_follow after insert on public.appointments
   for each row when (new.rescheduled_from is not null) execute function app.orders_follow_reschedule();
 
--- Cancelado o faltó: retiro en el estudio, marcado para coordinar.
+-- Cancelado o faltó: retiro en la barbería, marcado para coordinar.
 create or replace function app.orders_pickup_fallback() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare

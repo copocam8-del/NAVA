@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Pedido" };
 const EVENT_LABEL: Record<string, string> = {
   created: "Pedido creado (esperando pago)", paid: "Pagado", late_paid: "Pagado (pago tardío)", preparing: "En preparación",
   ready: "Listo para retirar", shipped: "Enviado", delivered: "Entregado", cancelled: "Cancelado", expired: "Venció sin pagarse",
-  released: "La clienta lo liberó", refund_requested: "Devolución pedida", refunded: "Devolución hecha",
+  released: "El cliente lo liberó", refund_requested: "Devolución pedida", refunded: "Devolución hecha",
   appointment_moved: "El turno se reprogramó: el retiro lo sigue", pickup_coordination: "El turno se canceló: coordinar el retiro",
   payment_review: "Pago a revisar",
 };
@@ -84,7 +84,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/sites/[sit
           )}
           {o.status === "pending_payment" && tr?.status === "verifying" && (
             <p className="glass flex flex-wrap items-center gap-2 rounded-[1.1rem] !border-[#d4b59d]/70 p-4 text-sm text-foreground">
-              La clienta pagó por transferencia y mandó el comprobante: las unidades quedan reservadas hasta que se verifique.
+              El cliente pagó por transferencia y mandó el comprobante: las unidades quedan reservadas hasta que se verifique.
               {(can(ctx, "cash.read") || can(ctx, "payments.verify")) && (
                 <Link href={`/admin/caja/transferencias/${tr.transfer_id}`} className="font-medium underline underline-offset-4">Verificar la transferencia</Link>
               )}
@@ -92,12 +92,12 @@ export default async function OrderDetailPage({ params }: PageProps<"/sites/[sit
           )}
           {o.status === "pending_payment" && tr?.status !== "verifying" && (
             <p className="glass rounded-[1.1rem] p-4 text-sm text-foreground">
-              Esperando el pago de la clienta (hasta las {formatDateTimeLong(o.expires_at, tz)}). Si no paga, vence solo y las unidades vuelven al stock.
+              Esperando el pago del cliente (hasta las {formatDateTimeLong(o.expires_at, tz)}). Si no paga, vence solo y las unidades vuelven al stock.
             </p>
           )}
           {o.status === "cancelled" && (
             <p className="glass rounded-[1.1rem] p-4 text-sm text-foreground">
-              Cancelado {o.cancelled_by === "studio" ? "por el estudio" : o.cancelled_by === "system" ? "porque pagó cuando ya no había stock" : ""}.
+              Cancelado {o.cancelled_by === "studio" ? "por la barbería" : o.cancelled_by === "system" ? "porque pagó cuando ya no había stock" : ""}.
               {o.cancel_reason ? ` Motivo: ${o.cancel_reason}.` : ""}
               {o.payment_status === "refund_pending" ? (tr?.refund_status === "pending" ? " Pagó por transferencia: hay que devolverle la plata desde el banco (Caja → Transferencias)." : " Devolución en curso.") : o.payment_status === "refunded" ? " Dinero devuelto." : ""}
             </p>
@@ -121,7 +121,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/sites/[sit
             )}
           </GlassCard>
 
-          <GlassCard title="Clienta">
+          <GlassCard title="Cliente">
             <p className="text-foreground">
               {client && can(ctx, "clients.read")
                 ? <Link href={`/admin/clientas/${client.id}`} className="underline underline-offset-4">{client.full_name}</Link>

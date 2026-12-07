@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Seguridad de mi cuenta" };
 /**
  * Seguridad de mi cuenta (Sprint 10 · §5): celulares para los dos pasos (hasta dos: el suyo y
  * uno de respaldo, D4) y cerrar la sesión en otros dispositivos. Para todo el equipo; para
- * dueña y encargada los dos pasos son obligatorios.
+ * dueño y encargado los dos pasos son obligatorios.
  */
 export default async function SecurityPage({ params, searchParams }: PageProps<"/sites/[site]/admin/seguridad">) {
   const { site } = await params;
@@ -28,7 +28,7 @@ export default async function SecurityPage({ params, searchParams }: PageProps<"
       <GlassCard title="Verificación en dos pasos">
         <p className="text-sm text-foreground">
           {ctx.mfaRequired
-            ? "Tu rol maneja la plata y los datos del estudio, así que al entrar te pedimos un código de tu celular (y de nuevo cada 30 días)."
+            ? "Tu rol maneja la plata y los datos de la barbería, así que al entrar te pedimos un código de tu celular (y de nuevo cada 30 días)."
             : "Es opcional para tu rol, pero protege tu cuenta si alguien consigue tu contraseña."}
         </p>
         {factors.length > 0 ? (
@@ -55,7 +55,7 @@ export default async function SecurityPage({ params, searchParams }: PageProps<"
         )}
         {adding && <MfaEnroll next="/admin/seguridad" first={factors.length === 0} />}
         <p className="text-sm text-muted-foreground">
-          ¿Perdiste todos tus celulares? Escribile a Cleo por WhatsApp: después de verificar que sos vos, te reiniciamos los dos pasos.
+          ¿Perdiste todos tus celulares? Escribile a NAVA por WhatsApp: después de verificar que sos vos, te reiniciamos los dos pasos.
         </p>
       </GlassCard>
 

@@ -7,39 +7,39 @@
 -- Sin consentimiento, no se guardan alergias
 :as_owner_a
 select tests.throws(format($$select public.set_client_preferences(%L, 'Alergia al látex', null, null)$$, :'cp1'),
-                    'sin consentimiento: el estudio no puede guardar alergias', 'consentimiento');
+                    'sin consentimiento: la barbería no puede guardar alergias', 'consentimiento');
 select public.set_client_preferences(:'cp1', null, 'Música baja', null);
 select tests.ok((select preferences = 'Música baja' and allergies is null from public.client_preferences where client_profile_id = :'cp1'),
                 'sin consentimiento: el resto de las preferencias sí se guarda');
 :as_pro_a
 select tests.throws(format($$select public.record_paper_consent(%L, %L, 'salud-v1')$$, :A, :'cp1'),
-                    'consentimiento en papel: la profesional no lo puede marcar', 'permiso');
+                    'consentimiento en papel: el barbero no lo puede marcar', 'permiso');
 
--- La clienta lo da desde «Mi ficha»
+-- El cliente lo da desde «Mi ficha»
 :as_cli1
-select tests.ok((public.my_health_consent('fresas') ->> 'active')::boolean = false, 'clienta: todavía no lo dio');
+select tests.ok((public.my_health_consent('fresas') ->> 'active')::boolean = false, 'cliente: todavía no lo dio');
 select public.give_health_consent('fresas', 'salud-2026-11-18');
 select public.give_health_consent('fresas', 'salud-2026-11-18');
-select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'client_online', 'clienta: lo dio online');
+select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'client_online', 'cliente: lo dio online');
 select tests.ok((select count(*) = 1 from public.client_consents where client_profile_id = :'cp1' and revoked_at is null),
-                'clienta: darlo dos veces deja uno solo vigente');
+                'cliente: darlo dos veces deja uno solo vigente');
 :as_owner_a
 select public.set_client_preferences(:'cp1', 'Alergia al látex', 'Música baja', null);
 select tests.ok((select allergies = 'Alergia al látex' from public.client_preferences where client_profile_id = :'cp1'),
-                'con consentimiento: el estudio guarda las alergias');
+                'con consentimiento: la barbería guarda las alergias');
 select tests.ok((select count(*) = 1 from public.client_consents where client_profile_id = :'cp1'),
-                'el estudio ve el consentimiento de su clienta');
+                'la barbería ve el consentimiento de su cliente');
 :as_cli1
-select tests.ok((public.my_health_consent('fresas') ->> 'allergies') = 'Alergia al látex', 'clienta: ve qué alergias tiene guardadas');
+select tests.ok((public.my_health_consent('fresas') ->> 'allergies') = 'Alergia al látex', 'cliente: ve qué alergias tiene guardadas');
 
 -- Aislamiento
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otro estudio no ve el consentimiento');
+select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otra barbería no ve el consentimiento');
 select tests.throws(format($$select public.record_paper_consent(%L, %L, 'salud-v1')$$, :A, :'cp2'),
-                    'otro estudio no puede marcar un consentimiento de Fresas', 'permiso');
+                    'otra barbería no puede marcar un consentimiento de Fresas', 'permiso');
 :as_cli2
-select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otra clienta no ve el consentimiento ajeno');
-select tests.ok(public.my_health_consent('estudio-prueba') is null, 'clienta sin ficha en ese estudio: nada');
+select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otro cliente no ve el consentimiento ajeno');
+select tests.ok(public.my_health_consent('estudio-prueba') is null, 'cliente sin ficha en esa barbería: nada');
 
 -- Solo agregado
 :as_super
@@ -49,7 +49,7 @@ select tests.throws(format($$update public.client_consents set via = 'staff_pape
                     'consentimientos: no se modifican', 'solo agregado');
 :as_owner_a
 select tests.throws(format($$update public.client_consents set revoked_at = now() where client_profile_id = %L$$, :'cp1'),
-                    'consentimientos: el estudio no puede retirarlo por su cuenta (sin grants)', 'permission denied');
+                    'consentimientos: la barbería no puede retirarlo por su cuenta (sin grants)', 'permission denied');
 
 -- Retirarlo borra las alergias
 :as_cli1
@@ -65,14 +65,14 @@ select tests.throws(format($$update public.client_consents set revoked_at = now(
                     'retirado: no se puede volver a tocar', 'solo agregado');
 :as_owner_a
 select tests.throws(format($$select public.set_client_preferences(%L, 'Látex', null, null)$$, :'cp1'),
-                    'retirado: el estudio ya no puede guardar alergias', 'consentimiento');
+                    'retirado: la barbería ya no puede guardar alergias', 'consentimiento');
 
 -- En papel
 :as_owner_a
 select public.record_paper_consent(:A, :'cp2', 'salud-2026-11-18');
 select public.set_client_preferences(:'cp2', 'Nueces', null, null);
 :as_cli2
-select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'staff_paper', 'en papel: la clienta lo ve si después entra');
+select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'staff_paper', 'en papel: el cliente lo ve si después entra');
 
 -- Términos y privacidad
 :as_cli1

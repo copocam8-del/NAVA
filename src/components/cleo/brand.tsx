@@ -2,10 +2,10 @@ import { cn } from "cn";
 import { CleoLogo, CleoMark } from "@/components/cleo/cleo-logo";
 
 /*
- * Marca que se ve en el sitio y el panel de cada estudio (regla definitiva):
- *   - Por defecto, el logo completo de Cleo.
- *   - Si el estudio activó su marca propia (/admin/marca): su logo O su nombre en letra grande
- *     (lo que eligió en «Qué se muestra», nunca los dos), con el logo de Cleo chiquito debajo.
+ * Marca que se ve en el sitio y el panel de cada barbería (regla definitiva):
+ *   - Por defecto, el logo completo de NAVA.
+ *   - Si la barbería activó su marca propia (/admin/marca): su logo O su nombre en letra grande
+ *     (lo que eligió en «Qué se muestra», nunca los dos), con el logo de NAVA chiquito debajo.
  */
 
 /** `logoSrc` solo cuando se muestra el logo (studioBrand): con logo, no va el nombre. */
@@ -14,11 +14,11 @@ export type BrandInfo = { name: string; ownBrand: boolean; logoSrc: string | nul
 function ByCleo({ small = false }: { small?: boolean }) {
   return small ? (
     <span className="flex items-center gap-1 text-[0.6rem] tracking-[0.2em] text-[#cdbab0] uppercase">
-      by <CleoLogo title="Cleo" className="h-[0.95rem] drop-shadow-none" />
+      by <CleoLogo title="NAVA" className="h-[0.95rem] drop-shadow-none" />
     </span>
   ) : (
     <span className="mt-2 flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] text-[#cdbab0] uppercase">
-      by <CleoLogo title="Cleo" className="h-[1.35rem] drop-shadow-none" />
+      by <CleoLogo title="NAVA" className="h-[1.35rem] drop-shadow-none" />
     </span>
   );
 }
@@ -36,7 +36,7 @@ function nameSize(name: string) {
 
 /**
  * Con `fit`, la marca entra en el ancho que tiene (la caja es un contenedor de tamaño): el nombre
- * achica la letra para que su palabra más larga quepa (cqi) y el logo de Cleo se achica.
+ * achica la letra para que su palabra más larga quepa (cqi) y el logo de NAVA se achica.
  * Así un encabezado puede reservarle lugar a la seda sin que el nombre pase por debajo.
  */
 function fitFontSize(name: string, max: string): string {
@@ -45,7 +45,7 @@ function fitFontSize(name: string, max: string): string {
   return `min(${max}, ${(100 / (longest * 0.62)).toFixed(2)}cqi)`;
 }
 
-/** Marca grande (inicio de la clienta, menú lateral del panel). */
+/** Marca grande (inicio del cliente, menú lateral del panel). */
 export function BrandLarge({
   brand,
   align = "start",
@@ -63,7 +63,7 @@ export function BrandLarge({
   fit?: boolean;
   /** Con `fit`: tamaño máximo del nombre (CSS, p. ej. un clamp); por defecto, el de su largo. */
   fitMax?: string;
-  /** Tamaño del logo del estudio (cuando se muestra el logo en vez del nombre). */
+  /** Tamaño del logo de la barbería (cuando se muestra el logo en vez del nombre). */
   logoClass?: string;
 }) {
   if (!brand.ownBrand) {

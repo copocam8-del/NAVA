@@ -15,12 +15,12 @@ function detail(d: Record<string, unknown> | null): string {
   }).join(" · ");
 }
 
-/** Registro de todo lo que hizo Cleo Admin (Sprint 11 · A7): los últimos 200. */
+/** Registro de todo lo que hizo NAVA Admin (Sprint 11 · A7): los últimos 200. */
 export default async function AuditPage() {
   const rows = await adminAuditLog(200);
   return (
     <>
-      <PageTitle title="Registro" description="Todo lo que hizo Cleo Admin: cambios y también qué estudios se miraron y qué se buscó." />
+      <PageTitle title="Registro" description="Todo lo que hizo NAVA Admin: cambios y también qué barberías se miraron y qué se buscó." />
       <GlassCard>
         {rows.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay nada.</p> : (
           <ol className="flex flex-col gap-2 text-sm">

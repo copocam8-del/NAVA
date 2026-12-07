@@ -1,16 +1,16 @@
 -- =====================================================================
--- Cleo · Migración 2710 · La regla de la seña (POL-01, Épica 07)
+-- NAVA · Migración 2710 · La regla de la seña (POL-01, Épica 07)
 --
 -- UNA sola función decide si cancelar o reprogramar conserva la seña:
 -- app.deposit_terms(reserva, momento). La usan la pantalla (para mostrar la
 -- consecuencia), las acciones del sitio y las del panel.
 --
---   * El plazo es "la misma hora, N horas antes" en el RELOJ DEL ESTUDIO (C1),
---     con N = la ventana guardada en la reserva (la política que aceptó la clienta),
+--   * El plazo es "la misma hora, N horas antes" en el RELOJ DE LA BARBERÍA (C1),
+--     con N = la ventana guardada en la reserva (la política que aceptó el cliente),
 --     no la vigente.
 --   * Conserva si el momento es <= al plazo: a exactamente 24:00:00 conserva; un
 --     segundo después, pierde.
---   * Monto: la seña menos lo que ya se le devolvió a la clienta (C7).
+--   * Monto: la seña menos lo que ya se le devolvió al cliente (C7).
 -- =====================================================================
 
 -- Plazo: hora local del turno menos N horas, de vuelta a un instante.
@@ -21,7 +21,7 @@ language sql stable set search_path = '' as $$
 $$;
 revoke execute on function app.deposit_deadline(timestamptz, integer, text) from public, anon, authenticated;
 
--- Lo que ya volvió a la clienta de los pagos de esta seña (devoluciones y contracargos).
+-- Lo que ya volvió al cliente de los pagos de esta seña (devoluciones y contracargos).
 create or replace function app.deposit_refunded_minor(p_appointment uuid)
 returns bigint
 language sql stable security definer set search_path = '' as $$
@@ -37,7 +37,7 @@ returns table (
   deadline        timestamptz,   -- hasta cuándo se conserva la seña
   keeps_deposit   boolean,       -- p_at <= deadline
   deposit_minor   bigint,        -- la seña acordada
-  refunded_minor  bigint,        -- lo que ya volvió a la clienta
+  refunded_minor  bigint,        -- lo que ya volvió al cliente
   amount_minor    bigint         -- lo que se acredita o se pierde
 )
 language plpgsql stable security definer set search_path = '' as $$

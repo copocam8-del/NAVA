@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2000 · Turnos del panel y confirmación de la seña
+-- NAVA · Migración 2000 · Turnos del panel y confirmación de la seña
 -- Épica 05 (BOOK-07) · Épica 08 (CAL-06, parte)
 --
 --   * create_manual_booking (agenda.manage): turno de WhatsApp. Siempre con seña
@@ -15,7 +15,7 @@
 
 -- ---------------------------------------------------------------------
 -- Disponibilidad para el PANEL: el servicio entra completo en una franja de la
--- profesional y servicio + tiempo extra no pisan otro turno activo. Múltiplos de 5.
+-- barbero y servicio + tiempo extra no pisan otro turno activo. Múltiplos de 5.
 -- ---------------------------------------------------------------------
 create or replace function app.staff_slot_ok(
   p_tenant uuid, p_professional uuid, p_starts_at timestamptz, p_duration integer, p_buffer integer
@@ -35,7 +35,7 @@ revoke execute on function app.staff_slot_ok(uuid, uuid, timestamptz, integer, i
 
 -- ---------------------------------------------------------------------
 -- app.create_appointment (redefinida; la 1900 no se modifica): chequeo propio para
--- el panel (staff_slot_ok) y mensaje claro si la profesional no hace el servicio.
+-- el panel (staff_slot_ok) y mensaje claro si el barbero no hace el servicio.
 -- ---------------------------------------------------------------------
 create or replace function app.create_appointment(
   p_tenant uuid,
@@ -69,7 +69,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -128,7 +128,7 @@ begin
                                                     p_starts_at + interval '1 minute', true) f
                       where f.starts_at = p_starts_at);
     else
-      -- Panel: dentro del horario de la profesional y sin pisar otro turno (no exige que
+      -- Panel: dentro del horario del barbero y sin pisar otro turno (no exige que
       -- el servicio se ofrezca online ni el intervalo de horarios del sitio).
       v_ok := app.staff_slot_ok(p_tenant, v_cand.id, p_starts_at, v_cand.duration_minutes, v_service.buffer_after_minutes);
     end if;
@@ -196,9 +196,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
@@ -233,21 +233,21 @@ begin
     end if;
   end if;
   if p_professional is null then
-    raise exception 'Elegí la profesional' using errcode = '22023';
+    raise exception 'Elegí el barbero' using errcode = '22023';
   end if;
 
   if v_profile is null then
     if p_new_client_name is null or char_length(btrim(p_new_client_name)) not between 2 and 120 then
-      raise exception 'Ingresá el nombre de la clienta' using errcode = '22023';
+      raise exception 'Ingresá el nombre del cliente' using errcode = '22023';
     end if;
     if p_new_client_phone is null or btrim(p_new_client_phone) !~ '^\+?[0-9 ()-]{6,30}$' then
-      raise exception 'Ingresá un teléfono válido de la clienta' using errcode = '22023';
+      raise exception 'Ingresá un teléfono válido del cliente' using errcode = '22023';
     end if;
     insert into public.client_profiles (tenant_id, full_name, phone, source, created_by)
     values (p_tenant, btrim(p_new_client_name), btrim(p_new_client_phone), 'staff', auth.uid())
     returning id into v_profile;
   elsif not exists (select 1 from public.client_profiles where id = v_profile and tenant_id = p_tenant) then
-    raise exception 'La clienta no es de este estudio' using errcode = 'P0002';
+    raise exception 'El cliente no es de esta barbería' using errcode = 'P0002';
   end if;
 
   v_row := app.create_appointment(p_tenant, v_profile, p_service, p_professional, p_starts_at, 'staff',

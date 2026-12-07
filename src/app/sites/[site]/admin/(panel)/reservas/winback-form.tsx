@@ -14,9 +14,9 @@ export function WinbackForm({ enabled, days }: { enabled: boolean; days: number 
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="checkbox" name="winback_enabled" defaultChecked={enabled} className="mt-0.5 size-5" />
           <span>
-            Escribirle a las clientas que hace tiempo no vienen
+            Escribirle a los clientes que hace tiempo no vienen
             <span className="block text-muted-foreground">
-              Le llega una sola vez a cada clienta con email que no tiene turno hace esa cantidad de días ni uno reservado,
+              Le llega una sola vez a cada cliente con email que no tiene turno hace esa cantidad de días ni uno reservado,
               con un botón para reservar y un link para darse de baja.
             </span>
           </span>

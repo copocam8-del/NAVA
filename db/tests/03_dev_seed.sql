@@ -8,7 +8,7 @@
 select tests.ok((select count(*) = 8 from auth.users where email like '%.test' and email not like '%@e2e.test'),
                 'seed: crea las 8 usuarias de prueba');
 select tests.ok((select count(*) = 10 from auth.users where email like '%@e2e.test'),
-                'seed: crea las 10 clientas del e2e de reservas');
+                'seed: crea las 10 clientes del e2e de reservas');
 select tests.ok(not exists (select 1 from auth.users where email like '%.test'
                             and encrypted_password is distinct from extensions.crypt(current_setting('cleo.seed_password'), encrypted_password)),
                 'seed: todas tienen la contraseña de SEED_PASSWORD (hash bcrypt válido)');

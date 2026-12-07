@@ -4,14 +4,14 @@
 -- Bandeja `email_outbox`: la base anota qué email hay que mandar y cuándo (triggers sobre los
 -- turnos); la app los manda con Resend (/api/interno/emails, que llama pg_cron cada 5 minutos).
 --   * Confirmación: al confirmarse una reserva (seña pagada, transferencia confirmada o turno
---     cargado por el estudio), una sola vez por turno.
+--     cargado por la barbería), una sola vez por turno.
 --   * Recordatorio: para `inicio − 24 h`, solo si falta más de 24 h. Reprogramar lo mueve;
 --     cancelar, atender o marcar falta lo descarta.
 --   * Al mandar se vuelve a mirar que el turno siga confirmado, que la ficha tenga email y que el
---     estudio tenga los emails prendidos.
+--     barbería tenga los emails prendidos.
 --   * Lo que espera más de 6 h sin poder salir (por ejemplo, sin Resend configurado) vence: al
 --     activar Resend no sale una catarata de emails viejos.
--- Solo la clave de servidor escribe y lee lo que hay que mandar; el estudio ve sus envíos.
+-- Solo la clave de servidor escribe y lee lo que hay que mandar; la barbería ve sus envíos.
 -- =====================================================================
 
 alter table public.tenant_settings add column if not exists emails_enabled boolean not null default true;
@@ -97,11 +97,11 @@ begin
   update public.email_outbox set status = 'expired', updated_at = now()
   where status = 'pending' and scheduled_for < now() - interval '6 hours';
 
-  -- Los que ya no corresponden (turno no confirmado, sin email, estudio con emails apagados).
+  -- Los que ya no corresponden (turno no confirmado, sin email, barbería con emails apagados).
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when a.status <> 'confirmed' then 'el turno ya no está confirmado'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           else 'el estudio apagó los emails' end
+                           else 'la barbería apagó los emails' end
   from public.appointments a
   join public.client_profiles cp on cp.id = a.client_profile_id
   join public.tenant_settings ts on ts.tenant_id = a.tenant_id
@@ -161,7 +161,7 @@ revoke execute on function public.svc_email_result(uuid, boolean, text, text) fr
 grant execute on function public.svc_email_result(uuid, boolean, text, text) to service_role;
 
 -- ---------------------------------------------------------------------
--- Interruptor del estudio (Ajustes de reservas)
+-- Interruptor de la barbería (Ajustes de reservas)
 -- ---------------------------------------------------------------------
 create or replace function public.set_emails_enabled(p_tenant uuid, p_enabled boolean)
 returns void

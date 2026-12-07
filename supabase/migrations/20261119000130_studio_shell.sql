@@ -1,8 +1,8 @@
 -- =====================================================================
--- Sprint 11 · estudio suspendido (A4): su equipo tiene que poder entrar al panel y ver el aviso con
+-- Sprint 11 · barbería suspendida (A4): su equipo tiene que poder entrar al panel y ver el aviso con
 -- el motivo (solo lectura). get_public_studio sigue mostrando solo los que operan (el sitio público
--- de un estudio suspendido no se ve); get_studio_shell devuelve los mismos datos públicos también
--- de un estudio suspendido, más su estado. El motivo solo lo ve su equipo.
+-- de una barbería suspendida no se ve); get_studio_shell devuelve los mismos datos públicos también
+-- de una barbería suspendida, más su estado. El motivo solo lo ve su equipo.
 -- =====================================================================
 
 create or replace function public.get_studio_shell(p_slug text)

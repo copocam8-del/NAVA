@@ -7,7 +7,7 @@ import { publicSupabase } from "@/lib/supabase/public";
 
 /**
  * Baja de los emails «Te extrañamos» (se toca el botón; abrir el link no da de baja, así los
- * antivirus de correo que abren los links solos no la hacen). El estudio sale del host.
+ * antivirus de correo que abren los links solos no la hacen). La barbería sale del host.
  */
 export async function unsubscribeWinbackAction(formData: FormData): Promise<void> {
   const studio = await currentStudio();

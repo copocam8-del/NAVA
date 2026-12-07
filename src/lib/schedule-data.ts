@@ -14,7 +14,7 @@ export type Block = {
   note: string | null;
 };
 
-/** Franjas de un horario (estudio si professionalId es null). */
+/** Franjas de un horario (barbería si professionalId es null). */
 export async function loadHours(ctx: StaffContext, professionalId: string | null): Promise<HoursRow[]> {
   const supabase = await serverSupabase();
   let q = supabase.from("working_hours").select("weekday, start_minute, end_minute").eq("tenant_id", ctx.tenantId);
@@ -24,7 +24,7 @@ export async function loadHours(ctx: StaffContext, professionalId: string | null
   return (data ?? []).map((r) => ({ weekday: r.weekday, start: r.start_minute, end: r.end_minute }));
 }
 
-/** Bloqueos que todavía no terminaron (opcionalmente de una profesional, incluidos los del estudio). */
+/** Bloqueos que todavía no terminaron (opcionalmente de un barbero, incluidos las de la barbería). */
 export async function loadUpcomingBlocks(ctx: StaffContext, professionalId?: string): Promise<Block[]> {
   const supabase = await serverSupabase();
   let q = supabase.from("schedule_blocks").select("id, professional_id, kind, period, all_day, note").eq("tenant_id", ctx.tenantId);
@@ -49,7 +49,7 @@ export async function loadUpcomingBlocks(ctx: StaffContext, professionalId?: str
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 }
 
-/** Hoy en la zona del estudio, como YYYY-MM-DD (para los campos de fecha). */
+/** Hoy en la zona de la barbería, como YYYY-MM-DD (para los campos de fecha). */
 export function todayIn(timezone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }

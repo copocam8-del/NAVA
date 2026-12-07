@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cambiar el servicio de un turno (20261202000300): cancela como estudio (la seña queda como saldo a
+-- Cambiar el servicio de un turno (20261202000300): cancela como barbería (la seña queda como saldo a
 -- favor) y crea el turno nuevo en el mismo horario, usando el saldo para la seña. Todo o nada.
 -- D = un lunes entre 8 y 14 días adelante (Sofi atiende de 14 a 19 y hace semipermanente, kapping
 -- y perfilado de cejas; no hace lifting).
@@ -19,7 +19,7 @@ language sql stable as $$ select coalesce(sum(remaining_minor), 0)::bigint from 
                           where expires_at > now() $$;
 :as_owner_a
 select public.open_cash_session(:A, 0, null);
--- Semipermanente con Sofi a las 14, seña cobrada en el estudio ($ 7.500)
+-- Semipermanente con Sofi a las 14, seña cobrada en la barbería ($ 7.500)
 select * from public.create_manual_booking(:A, :'cp1', null, null, :SEMI, :SOFI, tests.at(:'d', '14:00'), false, 'cash') \gset x_
 :as_super
 select deposit_minor as x_dep from public.appointments where id = :'x_appointment_id' \gset
@@ -27,13 +27,13 @@ select tests.saldo(:'cp1') as credit0 \gset
 
 -- Permisos y casos que no se pueden
 :as_pro_a
-select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :KAPPING), 'una profesional no cambia el servicio', 'permiso');
+select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :KAPPING), 'un barbero no cambia el servicio', 'permiso');
 :as_owner_b
-select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :KAPPING), 'otro estudio tampoco', 'permiso');
+select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :KAPPING), 'otra barbería tampoco', 'permiso');
 :as_owner_a
 select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :SEMI), 'tiene que ser otro servicio', 'distinto');
 select tests.throws(format('select * from public.change_appointment_service(%L, %L, 0)', :'x_appointment_id', :LIFTING),
-                    'si la profesional no hace el servicio nuevo, no se hace nada', 'no hace ese servicio');
+                    'si el barbero no hace el servicio nuevo, no se hace nada', 'no hace ese servicio');
 :as_super
 select tests.ok((select status = 'confirmed' and deposit_outcome is null from public.appointments where id = :'x_appointment_id')
                 and tests.saldo(:'cp1') = :credit0, 'todo o nada: el turno sigue igual y no se creó saldo');
@@ -49,7 +49,7 @@ select tests.ok((select status = 'confirmed' and deposit_outcome is null from pu
                 and not exists (select 1 from public.appointments where client_profile_id = :'cp1' and service_id = :KAPPING),
                 'la vista previa no cambia nada');
 :as_pro_a
-select tests.throws(format('select * from public.preview_change_service(%L, %L)', :'x_appointment_id', :KAPPING), 'una profesional no ve la vista previa', 'permiso');
+select tests.throws(format('select * from public.preview_change_service(%L, %L)', :'x_appointment_id', :KAPPING), 'un barbero no ve la vista previa', 'permiso');
 -- Con un total distinto del que se mostró, no se hace nada
 :as_owner_a
 select tests.throws(format('select * from public.change_appointment_service(%L, %L, %s)', :'x_appointment_id', :KAPPING, :kp_price_minor - 100),
@@ -65,11 +65,11 @@ select * from public.change_appointment_service(:'x_appointment_id', :KAPPING, :
 :as_super
 select tests.ok((select status = 'cancelled' and cancelled_by = 'studio' and deposit_outcome = 'credited' and deposit_outcome_minor = :x_dep
                  from public.appointments where id = :'x_appointment_id'),
-                'el turno original queda cancelado por el estudio y la seña pasa al saldo (no se pierde)');
+                'el turno original queda cancelado por la barbería y la seña pasa al saldo (no se pierde)');
 select tests.ok((select service_id = :KAPPING and professional_id = :SOFI and starts_at = tests.at(:'d', '14:00')
                         and credit_applied_minor = :x_dep and status = 'pending_payment' and deposit_minor > :x_dep
                  from public.appointments where id = :'k_appointment_id'),
-                'el turno nuevo: mismo horario y profesional, servicio nuevo, el saldo va a la seña y espera el resto');
+                'el turno nuevo: mismo horario y barbero, servicio nuevo, el saldo va a la seña y espera el resto');
 select tests.ok(tests.saldo(:'cp1') = :credit0, 'el saldo se usó entero en la seña nueva');
 
 -- A uno más barato (perfilado $ 9.000, seña $ 4.500): el saldo alcanza y sobra
@@ -85,7 +85,7 @@ select tests.ok((select status = 'confirmed' and deposit_status = 'credit' and s
                  from public.appointments where id = :'c_appointment_id'),
                 'si el saldo cubre la seña nueva, el turno nuevo queda confirmado');
 select tests.ok(tests.saldo(:'cp2') = :c2before + :x_dep - (select deposit_minor from public.appointments where id = :'c_appointment_id'),
-                'lo que sobra queda como saldo a favor de la clienta');
+                'lo que sobra queda como saldo a favor del cliente');
 
 -- Un turno esperando pago no se cambia así
 :as_owner_a

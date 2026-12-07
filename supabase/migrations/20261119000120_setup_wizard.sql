@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Sprint 11 · asistente de primera configuración (docs/sprint-11-plan.md, A10).
--- Cada paso se calcula con datos reales; la dueña puede marcarlo como terminado.
+-- Cada paso se calcula con datos reales; el dueño puede marcarlo como terminado.
 -- =====================================================================
 
 create or replace function public.setup_progress(p_tenant uuid)
@@ -10,7 +10,7 @@ declare
   v_s public.tenant_settings;
 begin
   if not app.is_member(p_tenant) then
-    raise exception 'No tenés acceso a este estudio' using errcode = '42501';
+    raise exception 'No tenés acceso a esta barbería' using errcode = '42501';
   end if;
   select * into v_s from public.tenant_settings where tenant_id = p_tenant;
   return jsonb_build_object(

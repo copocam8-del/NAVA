@@ -1,15 +1,15 @@
 /**
  * Clasificación del host de cada request (función pura, sin acceso a la base).
  *
- *   cleosuite.com.ar · www.cleosuite.com.ar · <servicio>.onrender.com → sitio de Cleo
- *   admin.cleosuite.com.ar                             → Cleo Admin (plataforma)
- *   {slug}.cleosuite.com.ar                            → sitio del estudio (y su panel en /admin)
- *   cualquier otro dominio válido                 → posible dominio propio de un estudio
+ *   cleosuite.com.ar · www.cleosuite.com.ar · <servicio>.onrender.com → sitio de NAVA
+ *   admin.cleosuite.com.ar                             → NAVA Admin (plataforma)
+ *   {slug}.cleosuite.com.ar                            → sitio de la barbería (y su panel en /admin)
+ *   cualquier otro dominio válido                 → posible dominio propio de una barbería
  *
  * En local el dominio raíz es "localhost" (NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000):
  * fresas.localhost:3000, admin.localhost:3000, etc.
  *
- * Esto solo decide A DÓNDE va la request. Que el estudio exista, esté activo o que
+ * Esto solo decide A DÓNDE va la request. Que la barbería exista, esté activo o que
  * la persona tenga permisos se verifica siempre en el servidor.
  */
 
@@ -27,7 +27,7 @@ const LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TLD_RE = /^[a-z]{2,63}$/;
 const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 
-/** Subdominio de la plataforma para Cleo Admin. */
+/** Subdominio de la plataforma para NAVA Admin. */
 export const PLATFORM_SUBDOMAIN = "admin";
 
 /**
@@ -51,7 +51,7 @@ export function isValidSlug(slug: string): boolean {
 }
 
 /**
- * Otros nombres del sitio de Cleo: la dirección propia del Web Service en Render
+ * Otros nombres del sitio de NAVA: la dirección propia del Web Service en Render
  * (`RENDER_EXTERNAL_HOSTNAME`, que Render carga solo). Solo ese nombre exacto: otro
  * `*.onrender.com` no es nuestro (Sprint 10 · S17).
  */
@@ -76,7 +76,7 @@ export function classifyHost(
 
   if (host.endsWith(`.${root}`)) {
     const sub = host.slice(0, -(root.length + 1));
-    // Un solo nivel: a.b.cleosuite.com.ar no es un estudio.
+    // Un solo nivel: a.b.cleosuite.com.ar no es una barbería.
     if (sub.includes(".") || !isValidSlug(sub)) return { kind: "invalid" };
     return { kind: "site", slug: sub };
   }
@@ -110,7 +110,7 @@ export function isInternalPath(pathname: string): boolean {
 
 /**
  * Ruta interna a la que se reescribe la request, o null si debe dar 404.
- * Los sitios de estudios (subdominio o dominio propio) van a /sites/{host}/...
+ * Los sitios de barberías (subdominio o dominio propio) van a /sites/{host}/...
  */
 export function rewritePath(kind: HostKind, pathname: string): string | null {
   if (isInternalPath(pathname)) return null;
@@ -131,7 +131,7 @@ export function rewritePath(kind: HostKind, pathname: string): string | null {
 }
 
 /**
- * Del segmento [site] de /sites/[site] a qué estudio buscar. Un slug (sin puntos)
+ * Del segmento [site] de /sites/[site] a qué barbería buscar. Un slug (sin puntos)
  * viene de un subdominio; un dominio (con puntos) es un dominio propio.
  */
 export function siteKeyFromParam(param: string):

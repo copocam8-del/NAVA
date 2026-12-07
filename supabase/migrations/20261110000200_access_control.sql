@@ -4,15 +4,15 @@
 --
 -- Modelo:
 --   permissions        catálogo fijo de permisos (código "modulo.accion")
---   roles              roles de sistema (tenant_id NULL) o propios del estudio
+--   roles              roles de sistema (tenant_id NULL) o propias de la barbería
 --   role_permissions   qué permisos tiene cada rol
---   memberships        usuaria ↔ estudio ↔ rol
+--   memberships        usuaria ↔ barbería ↔ rol
 --
 -- Reglas que se validan en la base (no solo en la interfaz):
---   * Un rol propio de un estudio no se puede usar en otro.
+--   * Un rol propio de una barbería no se puede usar en otro.
 --   * Nadie puede dar un rol con más permisos que los suyos.
 --   * Nadie puede modificar su propio acceso.
---   * Un estudio no puede quedarse sin dueña activa.
+--   * Una barbería no puede quedarse sin dueño activo.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -27,18 +27,18 @@ create table public.permissions (
 );
 
 insert into public.permissions (code, module, description) values
-  ('settings.manage',     'settings',    'Editar datos, horarios y políticas del estudio'),
+  ('settings.manage',     'settings',    'Editar datos, horarios y políticas de la barbería'),
   ('payments.manage',     'payments',    'Conectar y desconectar la cuenta de Mercado Pago'),
-  ('team.read',           'team',        'Ver el equipo del estudio'),
+  ('team.read',           'team',        'Ver el equipo de la barbería'),
   ('team.manage',         'team',        'Invitar, cambiar roles y dar de baja al equipo'),
-  ('team.assign_owner',   'team',        'Dar el rol de dueña'),
+  ('team.assign_owner',   'team',        'Dar el rol de dueño'),
   ('audit.read',          'audit',       'Ver el historial de auditoría'),
   ('services.manage',     'services',    'Administrar servicios, categorías y precios'),
-  ('agenda.read_all',     'agenda',      'Ver la agenda de todas las profesionales'),
+  ('agenda.read_all',     'agenda',      'Ver la agenda de todos los barberos'),
   ('agenda.read_own',     'agenda',      'Ver la agenda propia'),
   ('agenda.manage',       'agenda',      'Crear, mover y cancelar turnos; bloquear horarios'),
-  ('clients.read',        'clients',     'Ver fichas de clientas'),
-  ('clients.manage',      'clients',     'Crear y editar fichas de clientas'),
+  ('clients.read',        'clients',     'Ver fichas de clientes'),
+  ('clients.manage',      'clients',     'Crear y editar fichas de clientes'),
   ('cash.read',           'cash',        'Ver caja y movimientos'),
   ('cash.manage',         'cash',        'Registrar cobros, gastos y cierres de caja'),
   ('commissions.read',    'commissions', 'Ver comisiones'),
@@ -75,10 +75,10 @@ create table public.role_permissions (
 
 -- Roles de sistema
 insert into public.roles (tenant_id, key, name) values
-  (null, 'owner',        'Dueña'),
-  (null, 'manager',      'Encargada'),
+  (null, 'owner',        'Dueño'),
+  (null, 'manager',      'Encargado'),
   (null, 'receptionist', 'Recepción'),
-  (null, 'professional', 'Profesional');
+  (null, 'professional', 'Barbero');
 
 insert into public.role_permissions (role_id, permission_code)
 select r.id, p.code
@@ -139,7 +139,7 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
--- Un estudio suspendido o cancelado se puede consultar pero no modificar.
+-- Una barbería suspendida o cancelado se puede consultar pero no modificar.
 create or replace function app.tenant_is_writable(p_tenant uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -148,7 +148,7 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
--- Permiso para ESCRIBIR: tener el permiso y que el estudio esté operativo.
+-- Permiso para ESCRIBIR: tener el permiso y que la barbería esté operativo.
 create or replace function app.can(p_tenant uuid, p_permission text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select app.has_permission(p_tenant, p_permission) and app.tenant_is_writable(p_tenant)
@@ -167,7 +167,7 @@ language sql stable security definer set search_path = '' as $$
   select r.tenant_id from public.roles r where r.id = p_role
 $$;
 
--- ¿La usuaria actual tiene TODOS los permisos de ese rol en ese estudio?
+-- ¿La usuaria actual tiene TODOS los permisos de ese rol en esa barbería?
 create or replace function app.holds_role_permissions(p_tenant uuid, p_role uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select not exists (
@@ -192,7 +192,7 @@ language sql stable security definer set search_path = '' as $$
   select r.id from public.roles r where r.tenant_id is null and r.key = 'owner'
 $$;
 
--- ¿Puedo ver el perfil de esta persona? (comparte un estudio donde tengo team.read)
+-- ¿Puedo ver el perfil de esta persona? (comparte una barbería donde tengo team.read)
 create or replace function app.can_see_profile(p_user uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -218,19 +218,19 @@ $$;
 create or replace function app.guard_membership() returns trigger
 language plpgsql as $$
 begin
-  -- 1. El rol tiene que ser de sistema o del mismo estudio. Siempre.
+  -- 1. El rol tiene que ser de sistema o de la misma barbería. Siempre.
   if not app.role_belongs_to(new.role_id, new.tenant_id) then
-    raise exception 'Ese rol no pertenece a este estudio' using errcode = '42501';
+    raise exception 'Ese rol no pertenece a esta barbería' using errcode = '42501';
   end if;
 
   if tg_op = 'UPDATE' and (new.tenant_id <> old.tenant_id or new.user_id <> old.user_id) then
-    raise exception 'Una membresía no se puede mover de estudio ni de persona' using errcode = '42501';
+    raise exception 'Una membresía no se puede mover de barbería ni de persona' using errcode = '42501';
   end if;
 
   -- 2. Reglas para usuarias de la API (no para el servidor ni Fresas Admin)
   if not app.is_privileged_session() and not app.is_platform_admin() then
     if new.user_id = auth.uid() then
-      raise exception 'No podés modificar tu propio acceso. Pedíselo a otra persona del estudio.'
+      raise exception 'No podés modificar tu propio acceso. Pedíselo a otra persona de la barbería.'
         using errcode = '42501';
     end if;
 
@@ -244,13 +244,13 @@ begin
     end if;
   end if;
 
-  -- 3. Siempre tiene que quedar al menos una dueña activa
+  -- 3. Siempre tiene que quedar al menos un dueño activo
   if tg_op = 'UPDATE'
      and old.status = 'active'
      and old.role_id = app.owner_role_id()
      and (new.status <> 'active' or new.role_id <> old.role_id)
      and app.other_active_owners(old.tenant_id, old.id) = 0 then
-    raise exception 'El estudio tiene que tener al menos una dueña activa' using errcode = '23514';
+    raise exception 'La barbería tiene que tener al menos un dueño activo' using errcode = '23514';
   end if;
 
   return new;
@@ -306,7 +306,7 @@ create or replace function app.guard_invitation_role() returns trigger
 language plpgsql as $$
 begin
   if not app.role_belongs_to(new.role_id, new.tenant_id) then
-    raise exception 'Ese rol no pertenece a este estudio' using errcode = '42501';
+    raise exception 'Ese rol no pertenece a esta barbería' using errcode = '42501';
   end if;
   return new;
 end $$;

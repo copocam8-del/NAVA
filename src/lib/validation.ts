@@ -38,7 +38,7 @@ export const phoneSchema = z
   .trim()
   .regex(/^\+?[0-9 ()-]{6,30}$/, "Ese teléfono no parece válido.");
 
-/** Registro de una clienta con email: nombre, email, WhatsApp (obligatorio) y contraseña. */
+/** Registro de un cliente con email: nombre, email, WhatsApp (obligatorio) y contraseña. */
 export const clientSignUpSchema = z.object({
   full_name: fullNameSchema,
   email: emailSchema,

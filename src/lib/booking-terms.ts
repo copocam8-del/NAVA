@@ -28,7 +28,7 @@ export type BookingTerms = {
 export type CancelExpected = "credited" | "forfeited" | "none";
 export type RescheduleExpected = "transferred" | "forfeited" | "none";
 
-/** "miércoles 13 de noviembre a las 10:00" (hora del estudio). */
+/** "miércoles 13 de noviembre a las 10:00" (hora de la barbería). */
 export function formatDeadline(instant: string | Date, timezone: string): string {
   const day = new Intl.DateTimeFormat("es-AR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" })
     .format(new Date(instant))
@@ -49,7 +49,7 @@ export function rescheduleExpected(terms: Pick<BookingTerms, "keeps_deposit" | "
 
 const NO_DEPOSIT = "Este turno no pide seña: cancelar o cambiar el día no tiene ningún costo.";
 
-/** Cartel del plazo en el detalle de la reserva (clienta). */
+/** Cartel del plazo en el detalle de la reserva (cliente). */
 export function deadlineNotice(terms: BookingTerms, timezone: string): string {
   if (terms.requires_deposit === false) return NO_DEPOSIT;
   const amount = formatMoney(terms.amount_minor, terms.currency);
@@ -59,14 +59,14 @@ export function deadlineNotice(terms: BookingTerms, timezone: string): string {
   return `Ya pasó el plazo de ${terms.cancellation_window_hours} horas: si cancelás o cambiás el día, perdés la seña de ${amount}.`;
 }
 
-/** Qué pasa si cancela (clienta, o el estudio cargando la cancelación de la clienta). */
+/** Qué pasa si cancela (cliente, o la barbería cargando la cancelación del cliente). */
 export function cancelConsequence(terms: BookingTerms, who: "client" | "staff" = "client"): string {
   if (terms.requires_deposit === false) return "Este turno no pide seña: se cancela sin ningún costo.";
   const amount = formatMoney(terms.amount_minor, terms.currency);
   const sub = who === "client" ? "Tu" : "Su";
   if (terms.keeps_deposit) {
     return terms.amount_minor > 0
-      ? `${sub} seña de ${amount} queda como saldo a favor para ${who === "client" ? "tu" : "su"} próximo turno en el estudio.`
+      ? `${sub} seña de ${amount} queda como saldo a favor para ${who === "client" ? "tu" : "su"} próximo turno en la barbería.`
       : "No hay seña para acreditar (ya se devolvió).";
   }
   return `Faltan menos de ${terms.cancellation_window_hours} horas: ${sub.toLowerCase()} seña de ${amount} se pierde.`;
@@ -82,7 +82,7 @@ export function rescheduleConsequence(terms: BookingTerms, who: "client" | "staf
   return `Faltan menos de ${terms.cancellation_window_hours} horas: se pierde la seña de ${formatMoney(terms.amount_minor, terms.currency)} y el turno nuevo pide una seña nueva de ${deposit}.`;
 }
 
-/** Estados de un turno para la clienta. */
+/** Estados de un turno para el cliente. */
 export const CLIENT_STATUS: Record<string, string> = {
   pending_payment: "Esperando el pago de la seña",
   confirmed: "Confirmado",
@@ -102,12 +102,12 @@ export type ClosedBooking = {
   currency: string;
 };
 
-/** Explicación de un turno cerrado, en palabras simples (clienta). */
+/** Explicación de un turno cerrado, en palabras simples (cliente). */
 export function closedExplanation(b: ClosedBooking): string | null {
   const amount = formatMoney(b.deposit_outcome_minor ?? 0, b.currency);
   if (b.deposit_outcome === "none") {
     if (b.status === "cancelled" && b.cancelled_by === "studio") {
-      return `El estudio canceló tu turno.${b.cancel_reason ? ` Motivo: ${b.cancel_reason}.` : ""}`;
+      return `La barbería canceló tu turno.${b.cancel_reason ? ` Motivo: ${b.cancel_reason}.` : ""}`;
     }
     if (b.status === "cancelled") return "Cancelaste el turno.";
     if (b.status === "rescheduled") return "Cambiaste el día del turno.";
@@ -116,8 +116,8 @@ export function closedExplanation(b: ClosedBooking): string | null {
   }
   if (b.status === "cancelled" && b.cancelled_by === "studio") {
     const why = b.cancel_reason ? ` Motivo: ${b.cancel_reason}.` : "";
-    if (b.deposit_outcome === "refunded") return `El estudio canceló tu turno.${why} Te devolvemos ${amount}.`;
-    return `El estudio canceló tu turno.${why} Sumamos ${amount} a tu saldo a favor.`;
+    if (b.deposit_outcome === "refunded") return `La barbería canceló tu turno.${why} Te devolvemos ${amount}.`;
+    return `La barbería canceló tu turno.${why} Sumamos ${amount} a tu saldo a favor.`;
   }
   if (b.status === "cancelled" && b.cancelled_by === "client") {
     if (b.deposit_outcome === "credited") {
@@ -134,7 +134,7 @@ export function closedExplanation(b: ClosedBooking): string | null {
   }
   if (b.status === "no_show") {
     return b.deposit_outcome === "credited"
-      ? `No asististe. El estudio sumó ${amount} a tu saldo a favor.`
+      ? `No asististe. La barbería sumó ${amount} a tu saldo a favor.`
       : `No asististe al turno: la seña de ${amount} se perdió.`;
   }
   return null;
@@ -153,11 +153,11 @@ export function daysUntil(expiresAt: string | Date, now: Date = new Date()): num
 
 export const CREDIT_KIND: Record<string, string> = {
   cancellation_credit: "Cancelaste con tiempo",
-  studio_cancellation_credit: "El estudio canceló un turno",
-  manual_credit: "Carga del estudio",
+  studio_cancellation_credit: "La barbería canceló un turno",
+  manual_credit: "Carga de la barbería",
   no_show_credit: "Seña de un turno al que no asististe",
   used_in_booking: "Usado en una reserva",
   returned_from_booking: "Vuelve: la reserva no se pagó",
-  manual_debit: "Ajuste del estudio",
+  manual_debit: "Ajuste de la barbería",
   expired: "Venció",
 };

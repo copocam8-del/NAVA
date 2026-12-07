@@ -1,7 +1,7 @@
-// Pruebas de punta a punta del acceso de clientas con email y contraseña
+// Pruebas de punta a punta del acceso de clientes con email y contraseña
 // (docs/acceso-clientas-plan.md): pantalla con Google y «o con tu email», registro
 // (validaciones y «ya tenés cuenta»), confirmar el email, ingresar, contraseña
-// incorrecta y bloqueo, olvidé mi contraseña y la misma cuenta en otro estudio.
+// incorrecta y bloqueo, olvidé mi contraseña y la misma cuenta en otra barbería.
 // Links de email: sirven en otro navegador (token_hash, sin cookies del registro); con error
 // (vencido, inválido, ya usado) muestran «Reenviarme el link» y nunca siguen de largo; si había
 // otra sesión abierta, la cierran y entran con la cuenta del link.
@@ -31,7 +31,7 @@ const apply = (jar, set) => {
 
 /**
  * Abre un link de email como lo arma la plantilla (supabase/templates/): la dirección de vuelta
- * del estudio + `&token_hash=…&type=…`. Por defecto, en un navegador SIN nada del registro
+ * de la barbería + `&token_hash=…&type=…`. Por defecto, en un navegador SIN nada del registro
  * (otro navegador, la app de Gmail, el celular); `cookies` = lo que ese navegador ya tenía.
  */
 async function openEmailLink(host, tokenHash, type, next, cookies = {}) {
@@ -88,7 +88,7 @@ ok(strip(r.html).includes("tenés que aceptar los términos y la política de pr
 r = await req(F, "/ingresar/registro");
 ok(r.html.includes('href="/terminos"') && r.html.includes('href="/privacidad"'), "registro: links a los términos y la privacidad");
 r = await reg({ full_name: "Otra Persona", email: "clienta01@e2e.test", phone: "11 5000-1234", password: PASS1 });
-ok(strip(r.html).includes("Ya tenés una cuenta de Cleo con clienta01@e2e.test") && strip(r.html).includes("Iniciar sesión")
+ok(strip(r.html).includes("Ya tenés una cuenta de NAVA con clienta01@e2e.test") && strip(r.html).includes("Iniciar sesión")
    && !strip(r.html).includes("Fresas Studio ·"), "registro con un email que ya tiene cuenta: lo dice y guía a iniciar sesión, sin datos de la cuenta");
 r = await reg({ full_name: "Prueba Mail", email: EMAIL, phone: "11 5000-1234", password: PASS1 });
 // En desarrollo el SMTP de Supabase no envía a direcciones de prueba y tiene un tope de pocos
@@ -148,7 +148,7 @@ r = await req(F, "/ingresar/link?tipo=recovery&motivo=otro_navegador");
 ok(strip(r.html).includes("abrilo en ese mismo navegador") && strip(r.html).includes("Reenviarme el link"),
   "link viejo de contraseña en otro navegador: pide uno nuevo");
 
-// Caso 3: en ESTE navegador ya había otra sesión abierta (la dueña del estudio).
+// Caso 3: en ESTE navegador ya había otra sesión abierta (el dueño de la barbería).
 const ownerJar = await login(F, "duena@fresasstudio.test");
 r = await req(F, "/mi-ficha?error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired", { cookies: ownerJar });
 ok(r.status === 303 && r.location?.endsWith("/auth/confirm?error_code=otp_expired"), "error de Supabase en la URL de «Mis datos»: no muestra la página, va a cerrar la sesión");
@@ -165,7 +165,7 @@ ok(r.location?.endsWith("/admin/login?error=link") && Object.keys(r.cookies).len
   "panel: link con error vuelve al login con el aviso y sin la sesión que había");
 
 // Caso 1 + 3: el link de confirmación se abre en un navegador donde nunca se registró (sin el
-// verificador del registro) y que tenía la sesión de la dueña: entra con la cuenta del link.
+// verificador del registro) y que tenía la sesión del dueño: entra con la cuenta del link.
 const { data: link1 } = await admin.auth.admin.generateLink({ type: "signup", email: EMAIL, password: PASS1 });
 const ownerJar2 = await login(F, "duena@fresasstudio.test");
 // El antivirus del correo lo abre 2 veces antes que ella: no lo gasta.
@@ -173,7 +173,7 @@ const confirmed = await pressConfirm(F, `/auth/confirm?next=%2Fmi-ficha&token_ha
 ok(confirmed.location?.endsWith("/mi-ficha") && Object.keys(confirmed.cookies).length > 0, "link de confirmación en otro navegador: abre la sesión y va a «Mis datos»");
 r = await req(F, "/mi-ficha", { cookies: confirmed.cookies });
 ok(strip(r.html).includes("Prueba Mail") && strip(r.html).includes("11 5000-1234") && !strip(r.html).includes("duena@fresasstudio.test"),
-  "entra con la cuenta del link (no la de la dueña): ficha con el nombre y el WhatsApp del registro");
+  "entra con la cuenta del link (no la del dueño): ficha con el nombre y el WhatsApp del registro");
 const again = await openEmailLink(F, link1.properties.hashed_token, "signup", "/mi-ficha", confirmed.cookies);
 ok(again.location?.includes("/ingresar/link?tipo=signup") && Object.keys(again.cookies).length === 0,
   "el mismo link otra vez (ya usado): pantalla del link, sin sesión");
@@ -216,20 +216,20 @@ r = await req(F, "/mi-ficha?clave=1", { cookies: sessionF });
 ok(strip(r.html).includes("Guardamos tu contraseña nueva"), "«Mis datos» confirma el cambio");
 
 // ---------------------------------------------------------------------
-// 6) La misma cuenta en otro estudio: su propia ficha, sin ver la de Fresas
+// 6) La misma cuenta en otra barbería: su propia ficha, sin ver la de Fresas
 // ---------------------------------------------------------------------
 await clearThrottle();
 r = await signIn(E, EMAIL, PASS2);
-ok(r.status === 303 && r.location === "/mi-ficha", "la misma cuenta entra en otro estudio");
+ok(r.status === 303 && r.location === "/mi-ficha", "la misma cuenta entra en otra barbería");
 const sessionE = merge({}, r.set);
 r = await req(E, "/mi-ficha", { cookies: sessionE });
-ok(strip(r.html).includes("Prueba Mail") && !strip(r.html).includes("Fresas"), "otro estudio: su ficha, sin datos de Fresas");
+ok(strip(r.html).includes("Prueba Mail") && !strip(r.html).includes("Fresas"), "otra barbería: su ficha, sin datos de Fresas");
 const owner = await supabaseAs("duena@fresasstudio.test");
 const ownerB = await supabaseAs("duena@estudioprueba.test");
 const inF = (await owner.from("client_profiles").select("id").eq("tenant_id", FRESAS_ID).eq("email", EMAIL)).data ?? [];
 const inBseenByB = (await ownerB.from("client_profiles").select("id, tenant_id").eq("email", EMAIL)).data ?? [];
 ok(inF.length === 1 && inBseenByB.length === 1 && inBseenByB[0].tenant_id !== FRESAS_ID,
-  "una ficha por estudio, y cada estudio ve solo la suya");
+  "una ficha por barbería, y cada barbería ve solo la suya");
 
 await clearThrottle();
 done();

@@ -4,7 +4,7 @@ import { type LoyaltyCardData, myLoyaltyCard } from "@/lib/loyalty";
 
 /**
  * Los sellos de la tarjeta y el premio (20261202000200). Lo usan el sitio («Mis datos», inicio) y la ficha
- * de la clienta en el panel (`who`: «Te faltan» / «Le faltan»).
+ * del cliente en el panel (`who`: «Te faltan» / «Le faltan»).
  */
 export function LoyaltyCardView({ c, timezone, who = "client", headingId = "fidelidad" }: {
   c: LoyaltyCardData;
@@ -54,7 +54,7 @@ export function LoyaltyCardView({ c, timezone, who = "client", headingId = "fide
   );
 }
 
-/** Tarjeta de la clienta en este estudio. No se muestra si el estudio no la tiene prendida (o no hay migración). */
+/** Tarjeta del cliente en esta barbería. No se muestra si la barbería no la tiene prendida (o no hay migración). */
 export async function LoyaltyCard({ slug, timezone }: { slug: string; timezone: string }) {
   const c = await myLoyaltyCard(slug);
   if (!c) return null;

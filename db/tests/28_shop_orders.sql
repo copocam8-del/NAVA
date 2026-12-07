@@ -36,7 +36,7 @@ select tests.ok((:'q'::jsonb ->> 'subtotal_minor')::bigint = 2 * 3000000 + 24990
                 'cotizar: subtotal, envío y total los calcula la base');
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'q'::jsonb -> 'delivery_options') o where o ->> 'method' = 'pickup_appointment')
                 and exists (select 1 from jsonb_array_elements(:'q'::jsonb -> 'delivery_options') o where o ->> 'method' = 'pickup_studio'),
-                'cotizar sin sesión: retiro en el estudio y envío, sin retiro en el turno');
+                'cotizar sin sesión: retiro en la barbería y envío, sin retiro en el turno');
 select tests.ok((public.quote_cart('fresas', tests.cart(:'var_s' || ':3', :'var_xxl' || ':1'), 'shipping') ->> 'shipping_minor')::bigint = 0,
                 'envío gratis desde $ 100.000 (T12)');
 select public.quote_cart('fresas', tests.cart(:'var_l' || ':1', :'var_m' || ':2'), null) as q2 \gset
@@ -58,7 +58,7 @@ select tests.throws(format($$select * from public.create_order('fresas', tests.c
 :as_cli1
 select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L, %L), 'pickup_studio', null, '1155550000', 1)$$,
                            :'var_s' || ':2', :'var_serum' || ':1'),
-                    'el total que vio la clienta no coincide: no se crea nada (T9)', 'Cambió el precio');
+                    'el total que vio el cliente no coincide: no se crea nada (T9)', 'Cambió el precio');
 :as_super
 select tests.ok((select count(*) = 0 from public.orders) and tests.reserved(:'var_s') = 0, 'total distinto: ni pedido ni reserva');
 :as_cli1
@@ -80,7 +80,7 @@ select tests.ok((select v -> 'availability' = '{"state": "out"}' from jsonb_arra
                  where v ->> 'option1_value' = 'M'),
                 'tienda pública: lo reservado no está disponible para otras');
 
--- Otra clienta no puede comprar lo reservado
+-- Otro cliente no puede comprar lo reservado
 :as_cli2
 select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L), 'pickup_studio', null, '1155550002', 3000000)$$, :'var_m' || ':1'),
                     'lo reservado no se vende dos veces', 'Ya no queda');
@@ -119,8 +119,8 @@ select tests.ok(not exists (select 1 from public.product_variants v where v.stoc
 :as_cli2
 select code as o4 from public.create_order('fresas', tests.cart(:'var_xxl' || ':2'), 'pickup_studio', null, '1155550002', 7000000) \gset
 :as_cli1
-select tests.throws(format($$select public.release_my_pending_order('fresas', %L)$$, :'o4'), 'otra clienta no puede liberar un pedido ajeno', 'No encontramos');
-select tests.ok(public.my_order('fresas', :'o4') is null, 'otra clienta no ve un pedido ajeno');
+select tests.throws(format($$select public.release_my_pending_order('fresas', %L)$$, :'o4'), 'otro cliente no puede liberar un pedido ajeno', 'No encontramos');
+select tests.ok(public.my_order('fresas', :'o4') is null, 'otro cliente no ve un pedido ajeno');
 :as_cli2
 select public.release_my_pending_order('fresas', :'o4');
 :as_super
@@ -148,13 +148,13 @@ select tests.ok((select shipping_minor = 150000 and shipping_address = '{"street
 select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L), 'pickup_appointment', null, '1155550002', 2499000)$$, :'var_serum' || ':1'),
                     'retiro en el turno sin turno confirmado: rechazado', 'turno confirmado');
 
--- Estudio sin envíos
+-- Barbería sin envíos
 :as_super
 update public.shop_settings set shipping_enabled = false where tenant_id = :A;
 :as_cli1
 select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L), 'shipping',
                              '{"street": "Av. Siempreviva 742", "city": "CABA", "province": "Buenos Aires", "postal_code": "C1425"}', '1155550001', 2649000)$$, :'var_serum' || ':1'),
-                    'envío apagado por el estudio: rechazado', 'no está disponible');
+                    'envío apagado por la barbería: rechazado', 'no está disponible');
 :as_super
 update public.shop_settings set shipping_enabled = true where tenant_id = :A;
 
@@ -181,13 +181,13 @@ select appointment_id as ap1_new from public.reschedule_booking(:'ap1', :SOFI, d
 select tests.ok((select appointment_id = :'ap1_new' and delivery_method = 'pickup_appointment' from public.orders where code = :'o6')
                 and exists (select 1 from public.order_events e join public.orders o on o.id = e.order_id where o.code = :'o6' and e.kind = 'appointment_moved'),
                 'turno reprogramado: el pedido lo sigue');
--- Cancelado: pasa a retiro en el estudio, "coordinar retiro"
+-- Cancelado: pasa a retiro en la barbería, "coordinar retiro"
 :as_owner_a
-select * from public.cancel_booking(:'ap1_new', 'studio', 'Se enfermó la profesional', 'credit', null, 'credited');
+select * from public.cancel_booking(:'ap1_new', 'studio', 'Se enfermó el barbero', 'credit', null, 'credited');
 :as_super
 select tests.ok((select delivery_method = 'pickup_studio' and appointment_id is null and needs_pickup_coordination from public.orders where code = :'o6')
                 and exists (select 1 from public.order_events e join public.orders o on o.id = e.order_id where o.code = :'o6' and e.kind = 'pickup_coordination'),
-                'turno cancelado: el pedido pasa a retiro en el estudio para coordinar');
+                'turno cancelado: el pedido pasa a retiro en la barbería para coordinar');
 select tests.throws(format($$update public.orders set delivery_method = 'shipping' where code = %L$$, :'o6'),
                     'la forma de entrega no se cambia por fuera del enganche con turnos', 'no se puede modificar');
 
@@ -227,7 +227,7 @@ select tests.ok((select status = 'shipped' and carrier = 'Andreani' and tracking
 :as_cli2
 select tests.ok((select o ->> 'status' = 'shipped' and o ->> 'tracking_code' = 'AND123' and o -> 'items' -> 0 ->> 'product_name' = 'Sérum Facial'
                  from public.my_order('fresas', :'o5') o),
-                'la clienta sigue su pedido en "Mis compras"');
+                'el cliente sigue su pedido en "Mis compras"');
 
 -- ---------------------------------------------------------------------
 -- Lo comprado no cambia; historial de solo agregado
@@ -243,21 +243,21 @@ select tests.throws(format($$update public.orders set status = 'pending_payment'
 -- Quién ve qué
 -- ---------------------------------------------------------------------
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.orders) and (select count(*) = 0 from public.order_items), 'profesional: no ve pedidos');
-select tests.throws(format('select * from public.list_orders(%L)', :A), 'profesional: no lista pedidos', 'permiso');
-select tests.throws(format($$select public.advance_order((select id from public.orders limit 1), 'delivered')$$), 'profesional: no mueve pedidos', 'permiso');
+select tests.ok((select count(*) = 0 from public.orders) and (select count(*) = 0 from public.order_items), 'barbero: no ve pedidos');
+select tests.throws(format('select * from public.list_orders(%L)', :A), 'barbero: no lista pedidos', 'permiso');
+select tests.throws(format($$select public.advance_order((select id from public.orders limit 1), 'delivered')$$), 'barbero: no mueve pedidos', 'permiso');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.orders), 'clienta: no lee la tabla de pedidos (solo sus pedidos por funciones)');
+select tests.ok((select count(*) = 0 from public.orders), 'cliente: no lee la tabla de pedidos (solo sus pedidos por funciones)');
 select tests.ok((select bool_and(o ->> 'code' in (:'o1', :'o1b', :'o3', :'o6')) and count(*) = 4 from jsonb_array_elements(public.my_orders('fresas')) o),
-                'clienta: "Mis compras" muestra solo los suyos');
+                'cliente: "Mis compras" muestra solo los suyos');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.orders where tenant_id = :A) and (select count(*) = 0 from public.order_events where tenant_id = :A),
-                'estudio B: no ve pedidos de A');
+                'barbería B: no ve pedidos de A');
 select tests.throws(format($$select public.advance_order((select o.id from public.orders o where o.code = %L limit 1), 'delivered')$$, :'o5'),
-                    'estudio B: no mueve pedidos de A', 'permiso');
+                    'barbería B: no mueve pedidos de A', 'permiso');
 :as_admin
-select tests.ok((select count(*) = 0 from public.orders), 'Cleo Admin: no ve pedidos');
+select tests.ok((select count(*) = 0 from public.orders), 'NAVA Admin: no ve pedidos');
 :as_clib
-select tests.ok(jsonb_array_length(public.my_orders('fresas')) = 0, 'clienta de otro estudio: no ve pedidos de Fresas');
+select tests.ok(jsonb_array_length(public.my_orders('fresas')) = 0, 'cliente de otra barbería: no ve pedidos de Fresas');
 
 \ir lib/finish.sql

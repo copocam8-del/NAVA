@@ -9,7 +9,7 @@ export type Surcharge = { id: string; name: string | null; percent: number; week
 
 const SHORT = ["", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-/** «Sábados de 9:00 a 13:00» (como lo arma la base para la clienta). */
+/** «Sábados de 9:00 a 13:00» (como lo arma la base para el cliente). */
 export function surchargeText(s: Surcharge): string {
   const days = s.weekdays.length === 7 ? "Todos los días"
     : s.weekdays.length === 5 && [1, 2, 3, 4, 5].every((d) => s.weekdays.includes(d)) ? "Lunes a viernes"
@@ -43,7 +43,7 @@ function SurchargeFields({ s }: { s?: Surcharge }) {
       <Field label="Recargo (%)" name="percent" type="number" inputMode="numeric" min={1} max={100}
         defaultValue={s?.percent} required />
       <Field label="Nombre (opcional)" name="name" defaultValue={s?.name ?? ""} maxLength={60}
-        hint="Lo ve la clienta. Si lo dejás vacío, se muestran los días y el horario." />
+        hint="Lo ve el cliente. Si lo dejás vacío, se muestran los días y el horario." />
     </>
   );
 }
@@ -72,14 +72,14 @@ function SurchargeItem({ s }: { s: Surcharge }) {
 
 /**
  * Recargos por día y horario. Un turno lleva el recargo si empieza dentro de la franja; si cae en
- * varios, el mayor. Lo calcula la base al reservar y la clienta lo ve antes de confirmar.
+ * varios, el mayor. Lo calcula la base al reservar y el cliente lo ve antes de confirmar.
  */
 function RescheduleSurchargeForm({ mode }: { mode: "none" | "in_studio" }) {
   const [state, action] = useActionState<SettingsState, FormData>(saveRescheduleSurchargeAction, undefined);
   return (
     <form action={action} className="flex flex-col gap-3 rounded-xl border border-border/70 p-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold">Si una clienta cambia a un horario con recargo</legend>
+        <legend className="mb-1 text-sm font-semibold">Si un cliente cambia a un horario con recargo</legend>
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="radio" name="reschedule_surcharge" value="none" defaultChecked={mode === "none"} className="mt-0.5 size-5" />
           <span>No cobrarlo<span className="block text-muted-foreground">El turno conserva el precio que se acordó al reservar.</span></span>
@@ -87,9 +87,9 @@ function RescheduleSurchargeForm({ mode }: { mode: "none" | "in_studio" }) {
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="radio" name="reschedule_surcharge" value="in_studio" defaultChecked={mode === "in_studio"} className="mt-0.5 size-5" />
           <span>
-            Cobrar el recargo en el estudio
+            Cobrar el recargo en la barbería
             <span className="block text-muted-foreground">
-              Se suma al turno y se paga en el estudio; la seña ya pagada no cambia. La clienta lo ve antes de confirmar el cambio.
+              Se suma al turno y se paga en la barbería; la seña ya pagada no cambia. El cliente lo ve antes de confirmar el cambio.
             </span>
           </span>
         </label>
@@ -108,7 +108,7 @@ export function SurchargesSection({ items, rescheduleMode }: { items: Surcharge[
         <h2 id="recargos" className="font-semibold">Recargos por día y horario</h2>
         <p className="text-sm text-muted-foreground">
           Por ejemplo: sábados de 9 a 13, 20 %; lunes a viernes desde las 19, 15 %. Se suma al precio del turno que empieza en esa
-          franja y la seña se calcula sobre el total. Si un turno cae en más de un recargo, se aplica el mayor. La clienta lo ve
+          franja y la seña se calcula sobre el total. Si un turno cae en más de un recargo, se aplica el mayor. El cliente lo ve
           antes de confirmar; las reservas ya hechas no cambian.
         </p>
       </div>

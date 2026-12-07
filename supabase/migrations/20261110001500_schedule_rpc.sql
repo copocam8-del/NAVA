@@ -1,14 +1,14 @@
 -- =====================================================================
--- Cleo · Migración 1500 · Guardar horarios y crear bloqueos (para el panel)
+-- NAVA · Migración 1500 · Guardar horarios y crear bloqueos (para el panel)
 --
 -- Ambas funciones son SECURITY INVOKER: corren con los permisos de quien llama,
 -- así que la RLS y los triggers de 1300 siguen decidiendo (settings.manage para el
--- estudio, agenda.manage para profesionales y bloqueos).
+-- barbería, agenda.manage para barberos y bloqueos).
 --
 --   * set_working_hours: reemplaza TODAS las franjas de la semana de un horario
---     (estudio o profesional) en una sola transacción: si una franja es inválida,
+--     (barbería o barbero) en una sola transacción: si una franja es inválida,
 --     no queda nada a medias.
---   * create_schedule_block: recibe fechas/horas LOCALES del estudio y las
+--   * create_schedule_block: recibe fechas/horas LOCALES de la barbería y las
 --     convierte con su zona horaria (la app no hace cuentas de husos horarios).
 -- =====================================================================
 
@@ -59,7 +59,7 @@ declare
 begin
   select t.timezone into v_tz from public.tenants t where t.id = p_tenant;
   if v_tz is null then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
   if p_from_local is null or p_to_local is null then
     raise exception 'Indicá desde y hasta cuándo' using errcode = '22023';

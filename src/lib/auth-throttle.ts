@@ -7,7 +7,7 @@ import { throttleKey, clientIpFrom, FAIL_CLOSED_SECONDS, LIMITS, type ThrottleKi
 import { reportError } from "@/lib/monitoring";
 
 /**
- * Límite de intentos de acceso de las clientas (docs/acceso-clientas-plan.md A7).
+ * Límite de intentos de acceso de los clientes (docs/acceso-clientas-plan.md A7).
  * Los contadores viven en la base (auth_rate_limits) y solo se tocan con las funciones
  * svc_auth_* y la clave de servidor: no es un flujo de usuaria que saltee RLS, es un
  * contador sin datos personales (solo hashes).

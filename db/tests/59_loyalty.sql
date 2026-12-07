@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Tarjeta de fidelidad (20261202000200).
 --   * Un sello por turno ATENDIDO (nunca faltas ni cancelados), solo con la tarjeta prendida.
---   * Con N sellos válidos la base arma un premio (texto de la dueña) y la tarjeta vuelve a empezar.
+--   * Con N sellos válidos la base arma un premio (texto del dueño) y la tarjeta vuelve a empezar.
 --   * Al sacar un turno con un premio disponible, el turno va sin seña y el premio queda reservado
 --     (app.create_appointment). Atendido: el premio se usa. Cancelado o falta: vuelve. Reprogramado: pasa.
---   * Libros de solo agregado; permisos y aislamiento entre estudios.
+--   * Libros de solo agregado; permisos y aislamiento entre barberías.
 -- D = un lunes entre 8 y 14 días adelante (Sofi atiende de 14 a 19).
 -- =====================================================================
 \ir lib/setup.sql
@@ -45,16 +45,16 @@ select tests.ok(not exists (select 1 from public.loyalty_stamps where appointmen
 -- Cargar la tarjeta: permisos y valores
 -- ---------------------------------------------------------------------
 :as_pro_a
-select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'una profesional no la cambia', 'permiso');
+select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'un barbero no la cambia', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'otro estudio no cambia la de Fresas', 'permiso');
+select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'otra barbería no cambia la de Fresas', 'permiso');
 :as_owner_a
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 1, 'Un esmaltado de regalo', null)$$, :A), 'de 2 a 50 turnos', '2 a 50');
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, '  ', null)$$, :A), 'el premio se escribe', 'Escribí el premio');
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un premio', 40)$$, :A), 'los sellos vencen de 1 a 36 meses', '36 meses');
 select public.set_loyalty_program(:A, true, 3, '  Un esmaltado de regalo ', null);
 :as_super
-select tests.ok((select reward_text = 'Un esmaltado de regalo' from public.loyalty_programs where tenant_id = :A), 'el premio queda con el texto de la dueña');
+select tests.ok((select reward_text = 'Un esmaltado de regalo' from public.loyalty_programs where tenant_id = :A), 'el premio queda con el texto del dueño');
 select tests.ok(exists (select 1 from public.audit_logs where entity_type = 'loyalty_programs' and tenant_id = :A), 'queda en la auditoría');
 
 -- ---------------------------------------------------------------------
@@ -78,7 +78,7 @@ select tests.ok(tests.tarjeta(:'cp1') = '1/0', 'el tercer turno atendido complet
 select tests.ok((select count(*) = 3 from public.loyalty_stamp_uses u join public.loyalty_rewards r on r.id = u.reward_id
                  where r.client_profile_id = :'cp1'), 'el premio usa los 3 sellos');
 select tests.ok((select reward_text = 'Un esmaltado de regalo' and status = 'available' from public.loyalty_rewards where client_profile_id = :'cp1'),
-                'el premio guarda el texto que ve la clienta');
+                'el premio guarda el texto que ve el cliente');
 
 -- Solo agregado
 select tests.throws($$update public.loyalty_stamps set created_at = now()$$, 'los sellos no se modifican', 'solo agregado');
@@ -91,18 +91,18 @@ select tests.throws($$update public.loyalty_rewards set status = 'used'$$, 'un p
 -- Quién la ve
 :as_cli1
 select tests.ok((select rewards_available = 1 and reward_text = 'Un esmaltado de regalo' and stamps_required = 3 from public.my_loyalty('fresas')),
-                'la clienta ve su tarjeta con el premio');
+                'el cliente ve su tarjeta con el premio');
 :as_cli2
-select tests.ok((select rewards_available = 0 and stamps = 0 from public.my_loyalty('fresas')), 'otra clienta ve la suya (vacía)');
-select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'una clienta no lee la tabla de premios');
+select tests.ok((select rewards_available = 0 and stamps = 0 from public.my_loyalty('fresas')), 'otro cliente ve la suya (vacía)');
+select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'un cliente no lee la tabla de premios');
 :as_owner_a
-select tests.ok((select rewards_available = 1 from public.loyalty_card(:A, :'cp1')), 'la dueña ve la tarjeta de la clienta');
+select tests.ok((select rewards_available = 1 from public.loyalty_card(:A, :'cp1')), 'el dueño ve la tarjeta del cliente');
 :as_pro_a
-select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp1'), 'una profesional no ve la tarjeta', 'permiso');
-select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'una profesional no lee los premios');
+select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp1'), 'un barbero no ve la tarjeta', 'permiso');
+select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'un barbero no lee los premios');
 :as_owner_b
-select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp1'), 'otro estudio no ve la tarjeta', 'permiso');
-select tests.ok((select count(*) = 0 from public.loyalty_rewards) and (select count(*) = 0 from public.loyalty_stamps), 'otro estudio no lee nada de Fresas');
+select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp1'), 'otra barbería no ve la tarjeta', 'permiso');
+select tests.ok((select count(*) = 0 from public.loyalty_rewards) and (select count(*) = 0 from public.loyalty_stamps), 'otra barbería no lee nada de Fresas');
 
 -- ---------------------------------------------------------------------
 -- El premio al reservar: sin seña y reservado para ese turno
@@ -120,7 +120,7 @@ select tests.ok((select status = 'confirmed' and not requires_deposit and deposi
 select tests.ok(tests.premio(:'r1') = 'reserved' and tests.tarjeta(:'cp1') = '0/0', 'el premio queda reservado para ese turno');
 :as_cli1
 select tests.ok((select reserved_starts_at = tests.at(:'d'::date + 7, '15:00') from public.my_loyalty('fresas')),
-                'la clienta ve para qué turno está reservado');
+                'el cliente ve para qué turno está reservado');
 select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 7, '17:00'), :pv, '11 5555-0001') \gset r2_
 :as_super
 select tests.ok((select status = 'pending_payment' and requires_deposit and deposit_minor > 0 from public.appointments where code = :'r2_code')
@@ -128,20 +128,20 @@ select tests.ok((select status = 'pending_payment' and requires_deposit and depo
                 'el premio se usa en un solo turno: el siguiente pide seña');
 update public.appointments set status = 'expired', closed_at = now() where code = :'r2_code';
 
--- Cancelado (por la clienta): el premio vuelve
+-- Cancelado (por el cliente): el premio vuelve
 :as_cli1
 select * from public.cancel_my_booking('fresas', :'r1_code', 'none');
 :as_super
-select tests.ok(tests.premio(:'r1') is null and tests.tarjeta(:'cp1') = '1/0', 'si la clienta cancela, el premio vuelve a estar disponible');
+select tests.ok(tests.premio(:'r1') is null and tests.tarjeta(:'cp1') = '1/0', 'si el cliente cancela, el premio vuelve a estar disponible');
 
--- Desde el panel con la seña cobrada en el estudio, el premio no se toca
+-- Desde el panel con la seña cobrada en la barbería, el premio no se toca
 :as_owner_a
 select public.open_cash_session(:A, 0, null);
 select tests.turno(:'cp1', :'d'::date + 1, '10:00', 'cash') as paid1 \gset
 :as_super
 select tests.ok((select requires_deposit and deposit_status = 'paid_offline' from public.appointments where id = :'paid1')
                 and tests.premio(:'paid1') is null and tests.tarjeta(:'cp1') = '1/0',
-                'si el estudio cobró la seña al cargar el turno, el premio queda para otro');
+                'si la barbería cobró la seña al cargar el turno, el premio queda para otro');
 
 -- Desde el panel sin cobrar: también se usa el premio
 :as_owner_a
@@ -150,18 +150,18 @@ select tests.turno(:'cp1', :'d'::date + 1, '12:00') as p2 \gset
 select tests.ok(tests.premio(:'p2') = 'reserved' and (select not requires_deposit from public.appointments where id = :'p2'),
                 'un turno cargado en el panel también usa el premio');
 
--- Cancelado por el estudio: vuelve
+-- Cancelado por la barbería: vuelve
 :as_owner_a
-select * from public.cancel_booking(:'p2', 'studio', 'Se enfermó la profesional', null, null, 'none');
+select * from public.cancel_booking(:'p2', 'studio', 'Se enfermó el barbero', null, null, 'none');
 :as_super
-select tests.ok(tests.premio(:'p2') is null and tests.tarjeta(:'cp1') = '1/0', 'si cancela el estudio, el premio vuelve');
+select tests.ok(tests.premio(:'p2') is null and tests.tarjeta(:'cp1') = '1/0', 'si cancela la barbería, el premio vuelve');
 
 -- Falta: vuelve
 :as_owner_a
 select tests.turno(:'cp1', :'d'::date + 1, '14:00') as p3 \gset
 :as_super
 update public.appointments set status = 'no_show', deposit_outcome = 'none', closed_at = now() where id = :'p3';
-select tests.ok(tests.premio(:'p3') is null and tests.tarjeta(:'cp1') = '1/0', 'si la clienta falta, el premio vuelve');
+select tests.ok(tests.premio(:'p3') is null and tests.tarjeta(:'cp1') = '1/0', 'si el cliente falta, el premio vuelve');
 
 -- Reprogramado: el premio pasa al turno nuevo
 :as_owner_a
@@ -184,7 +184,7 @@ select tests.ok(exists (select 1 from public.audit_logs where entity_type = 'loy
 -- La agenda y la caja ven el premio del turno
 :as_owner_a
 select tests.ok((select reward_text = 'Un esmaltado de regalo' from public.loyalty_rewards where appointment_id = :'p4n_appointment_id'),
-                'la dueña ve «Premio: <texto>» del turno');
+                'el dueño ve «Premio: <texto>» del turno');
 
 -- ---------------------------------------------------------------------
 -- Vencimiento de los sellos (opcional) y tarjeta apagada
@@ -204,7 +204,7 @@ select public.set_loyalty_program(:A, true, 3, 'Un esmaltado de regalo', null);
 :as_super
 select tests.ok(tests.tarjeta(:'cp2') = '0/1', 'sin vencimiento, vale');
 
--- Apagada: aunque haya premio, no se usa y la clienta no la ve
+-- Apagada: aunque haya premio, no se usa y el cliente no la ve
 insert into public.loyalty_stamps (tenant_id, client_profile_id, appointment_id)
 select :A, :'cp1', a.id from public.appointments a where a.id in (:'paid1') ;
 :as_owner_a
@@ -214,7 +214,7 @@ select tests.turno(:'cp1', :'d'::date + 3, '12:00') as off1 \gset
 select tests.ok(tests.premio(:'off1') is null and (select requires_deposit from public.appointments where id = :'off1'),
                 'con la tarjeta apagada, el turno pide seña como siempre');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.my_loyalty('fresas')), 'apagada, la clienta no ve la tarjeta');
+select tests.ok((select count(*) = 0 from public.my_loyalty('fresas')), 'apagada, el cliente no ve la tarjeta');
 :as_super
 update public.services set requires_deposit = true where id = :SEMI;
 

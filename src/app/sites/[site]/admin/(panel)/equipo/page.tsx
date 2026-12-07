@@ -56,7 +56,7 @@ export default async function TeamPage({ params }: PageProps<"/sites/[site]/admi
 
   return (
     <>
-      <PageTitle title="Equipo" description="Quiénes trabajan en el estudio y qué puede hacer cada una." />
+      <PageTitle title="Equipo" description="Quiénes trabajan en la barbería y qué puede hacer cada una." />
 
       <section aria-labelledby="miembros" className="flex flex-col gap-3">
         <h2 id="miembros" className="text-[1.05rem] font-normal text-foreground">

@@ -13,7 +13,7 @@ export function CleoSvgDefs() {
           <stop offset=".55" stopColor="#d9bfae" />
           <stop offset="1" stopColor="#9c8273" />
         </linearGradient>
-        {/* Estrellas: con marca propia, del color del estudio (--decor-*, en :root; ver brandRootCss) */}
+        {/* Estrellas: con marca propia, del color de la barbería (--decor-*, en :root; ver brandRootCss) */}
         <radialGradient id="cleo-spk" cx="20" cy="20" r="20" gradientUnits="userSpaceOnUse">
           <stop style={{ stopColor: "var(--decor-edge, #fff6ef)" }} />
           <stop offset=".55" style={{ stopColor: "var(--decor-light, #d9bfae)" }} />

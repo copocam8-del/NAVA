@@ -2,8 +2,8 @@
  * Color y contraste (WCAG 2.x).
  *
  * Se usa en dos lugares:
- *  - Tests del tema por defecto de Cleo (globals.css, colores en oklch()).
- *  - Validación en el servidor de los colores de marca de cada estudio (hex).
+ *  - Tests del tema por defecto de NAVA (globals.css, colores en oklch()).
+ *  - Validación en el servidor de los colores de marca de cada barbería (hex).
  *
  * Sin dependencias y sin acceso al DOM: funciona en el servidor y en tests.
  */

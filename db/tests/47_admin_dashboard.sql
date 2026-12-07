@@ -1,6 +1,6 @@
 -- =====================================================================
--- Sprint 12: tablero de Cleo Admin (negocio, movimiento, ranking, actividad, embudo, salud).
--- Solo agregados: ninguna respuesta trae nombres, emails ni teléfonos de clientas.
+-- Sprint 12: tablero de NAVA Admin (negocio, movimiento, ranking, actividad, embudo, salud).
+-- Solo agregados: ninguna respuesta trae nombres, emails ni teléfonos de clientes.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -11,13 +11,13 @@
 :as_super
 select (date_trunc('day', now() at time zone 'America/Argentina/Buenos_Aires') + interval '12 hours') at time zone 'America/Argentina/Buenos_Aires' as noon \gset
 
--- Solo Cleo Admin con el código
+-- Solo NAVA Admin con el código
 :as_owner_a
-select tests.throws($$select public.admin_movement(7, null)$$, 'una dueña no ve el movimiento', 'Solo Cleo Admin');
-select tests.throws($$select public.admin_business(12)$$, 'una dueña no ve el negocio de Cleo', 'Solo Cleo Admin');
-select tests.throws($$select public.admin_health()$$, 'una dueña no ve la salud', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_movement(7, null)$$, 'un dueño no ve el movimiento', 'Solo NAVA Admin');
+select tests.throws($$select public.admin_business(12)$$, 'un dueño no ve el negocio de NAVA', 'Solo NAVA Admin');
+select tests.throws($$select public.admin_health()$$, 'un dueño no ve la salud', 'Solo NAVA Admin');
 :as_admin_aal1
-select tests.throws($$select public.admin_activity(10)$$, 'Cleo Admin sin el código: no', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_activity(10)$$, 'NAVA Admin sin el código: no', 'Solo NAVA Admin');
 
 -- Punto de partida
 :as_admin
@@ -50,9 +50,9 @@ select tests.appt6(:'cp2', :'noon'::timestamptz, 'confirmed', 24, :CARO) as t_ma
 update public.appointments set status = 'cancelled', cancelled_by = 'studio' where id = :'t_manual';
 select tests.appt6(:'cp2', :'noon'::timestamptz + interval '2 hours', 'confirmed', 24, :CARO) as t_noshow \gset
 update public.appointments set status = 'no_show', deposit_outcome = 'forfeited', closed_at = now() where id = :'t_noshow';
--- Una clienta nueva hoy
+-- Un cliente nuevo hoy
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000121', 'nueva12@s12.test', now(), '{"full_name": "Clienta Doce Secreta"}');
+  ('00000000-0000-4000-d000-000000000121', 'nueva12@s12.test', now(), '{"full_name": "Cliente Doce Secreta"}');
 do $x$ begin perform tests.login('nueva12@s12.test'); end $x$;
 set local role authenticated;
 select public.ensure_client_profile('fresas');
@@ -65,18 +65,18 @@ select tests.ok((:'m1'::jsonb -> 'totals' ->> 'appointments')::int - (:'m0'::jso
                 'movimiento: cuenta los turnos del día (sin los vencidos)');
 select tests.ok((:'m1'::jsonb -> 'totals' ->> 'online')::int - (:'m0'::jsonb -> 'totals' ->> 'online')::int = 1
                 and (:'m1'::jsonb -> 'totals' ->> 'manual')::int - (:'m0'::jsonb -> 'totals' ->> 'manual')::int = 2,
-                'movimiento: reservas online contra cargadas por el estudio');
+                'movimiento: reservas online contra cargadas por la barbería');
 select tests.ok((:'m1'::jsonb -> 'totals' ->> 'cancelled')::int - (:'m0'::jsonb -> 'totals' ->> 'cancelled')::int = 1
                 and (:'m1'::jsonb -> 'totals' ->> 'no_shows')::int - (:'m0'::jsonb -> 'totals' ->> 'no_shows')::int = 1,
                 'movimiento: cancelaciones y faltas');
 select tests.ok((:'m1'::jsonb -> 'totals' ->> 'deposits_minor')::bigint - (:'m0'::jsonb -> 'totals' ->> 'deposits_minor')::bigint = 750000,
                 'movimiento: la seña cobrada online suma');
 select tests.ok((:'m1'::jsonb -> 'totals' ->> 'new_clients')::int - (:'m0'::jsonb -> 'totals' ->> 'new_clients')::int = 1,
-                'movimiento: clientas nuevas (solo el número)');
+                'movimiento: clientes nuevos (solo el número)');
 select tests.ok(jsonb_array_length(:'m1'::jsonb -> 'series') = 7 and (:'m1'::jsonb ->> 'days')::int = 7, 'movimiento: una fila por día del período');
 select tests.ok((:'m1'::jsonb -> 'series' -> 6 ->> 'appointments')::int >= 3, 'movimiento: la serie de hoy tiene los turnos');
 select tests.ok(:'m1'::jsonb -> 'previous' ? 'appointments', 'movimiento: trae el período anterior para comparar');
-select tests.ok(:'b1'::jsonb -> 'totals' = :'b0'::jsonb -> 'totals', 'movimiento: el filtro por estudio no mezcla estudios');
+select tests.ok(:'b1'::jsonb -> 'totals' = :'b0'::jsonb -> 'totals', 'movimiento: el filtro por barbería no mezcla barberías');
 select tests.ok(jsonb_array_length(:'all30'::jsonb -> 'series') = 30, 'movimiento: período de 30 días');
 select tests.ok((:'m1'::jsonb -> 'calendar' ->> to_char((now() at time zone 'America/Argentina/Buenos_Aires')::date, 'YYYY-MM-DD'))::int >= 2,
                 'calendario: cuenta los turnos del día (sin cancelados)');
@@ -101,7 +101,7 @@ select tests.ok(jsonb_array_length(:'biz1'::jsonb -> 'months') = 12, 'negocio: 1
 select tests.ok((:'biz1'::jsonb -> 'months' -> 11 ->> 'income_minor')::bigint - (:'biz0'::jsonb -> 'months' -> 11 ->> 'income_minor')::bigint = 2500000,
                 'negocio: el abono suma en los ingresos del mes');
 select tests.ok((select sum(v::int) from jsonb_each_text(:'biz1'::jsonb -> 'status') e(k, v)) = (select count(*) from public.tenants),
-                'negocio: estados de todos los estudios');
+                'negocio: estados de todas las barberías');
 :as_admin
 select (public.admin_create_studio_v2('e2e-tablero', 'E2E Tablero', 'x@e2e12.test') ->> 'tenant_id') as e2e_t \gset
 select public.admin_create_studio_v2('nuevo-tablero', 'Nuevo Tablero', 'y@n12.test') ->> 'tenant_id' as new_t \gset
@@ -141,9 +141,9 @@ select public.admin_activity(50) as act \gset
 select tests.ok(exists (select 1 from jsonb_array_elements(:'act'::jsonb) e where e ->> 'slug' = 'fresas' and e ->> 'kind' like 'booking_%'),
                 'actividad: «Fresas: nueva reserva»');
 select tests.ok(exists (select 1 from jsonb_array_elements(:'act'::jsonb) e where e ->> 'kind' = 'admin.studio_suspended'),
-                'actividad: estudio suspendido');
+                'actividad: barbería suspendida');
 select tests.ok((select bool_and(e ?& array['at', 'kind', 'studio', 'slug'] and (select count(*) from jsonb_object_keys(e)) = 4)
-                 from jsonb_array_elements(:'act'::jsonb) e), 'actividad: solo cuándo, qué y qué estudio');
+                 from jsonb_array_elements(:'act'::jsonb) e), 'actividad: solo cuándo, qué y qué barbería');
 
 -- Embudo
 :as_admin
@@ -151,7 +151,7 @@ select public.admin_setup_funnel(90) as fn \gset
 :as_super
 select tests.ok((:'fn'::jsonb ->> 'studios')::int >= 1 and (:'fn'::jsonb ? 'first_booking') and (:'fn'::jsonb ? 'payments'), 'embudo: pasos y primera reserva');
 select tests.ok((:'fn'::jsonb ->> 'studios')::int = (select count(*) from public.tenants where created_at > now() - interval '90 days' and slug not like 'e2e-%'),
-                'embudo: sin los estudios de prueba de los e2e');
+                'embudo: sin las barberías de prueba de los e2e');
 
 -- Salud: latidos con un hueco, backup fallido, errores agrupados
 :as_super
@@ -163,7 +163,7 @@ select public.svc_ops_record('backup', false, '{"step": "Base de datos", "run_ur
 select public.svc_ops_record('error', true, '{"what": "Webhook de Mercado Pago"}');
 select public.svc_ops_record('error', true, '{"what": "Webhook de Mercado Pago"}');
 :as_owner_a
-select tests.ok((select count(*) = 0 from public.ops_events), 'salud: una dueña no ve los eventos de operación');
+select tests.ok((select count(*) = 0 from public.ops_events), 'salud: un dueño no ve los eventos de operación');
 select tests.throws($$select public.svc_ops_record('error', true, '{}')$$, 'salud: nadie más escribe eventos', 'permission denied');
 :as_admin
 select public.admin_health() as h \gset
@@ -185,13 +185,13 @@ select tests.ok((:'cal'::jsonb ->> to_char((now() at time zone 'America/Argentin
 select tests.ok(not (:'cal_old'::jsonb ? to_char((now() at time zone 'America/Argentina/Buenos_Aires')::date, 'YYYY-MM-DD')),
                 'calendario: otro mes no trae los días de este');
 :as_owner_a
-select tests.throws($$select public.admin_calendar(null, null)$$, 'calendario: solo Cleo Admin', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_calendar(null, null)$$, 'calendario: solo NAVA Admin', 'Solo NAVA Admin');
 
--- Privacidad: nada de clientas en ninguna respuesta
-select tests.ok(concat(:'m1', :'all30', :'biz2', :'rk2', :'act', :'fn', :'h') not like '%Clienta%'
+-- Privacidad: nada de clientes en ninguna respuesta
+select tests.ok(concat(:'m1', :'all30', :'biz2', :'rk2', :'act', :'fn', :'h') not like '%Cliente%'
                 and concat(:'m1', :'all30', :'biz2', :'rk2', :'act', :'fn', :'h') not like '%@s6.test%'
                 and concat(:'m1', :'all30', :'biz2', :'rk2', :'act', :'fn', :'h') not like '%@s12.test%'
                 and concat(:'m1', :'all30', :'biz2', :'rk2', :'act', :'fn', :'h') not like '%5555-0001%',
-                'privacidad: ninguna respuesta del tablero trae nombres, emails ni teléfonos de clientas');
+                'privacidad: ninguna respuesta del tablero trae nombres, emails ni teléfonos de clientes');
 
 \ir lib/finish.sql

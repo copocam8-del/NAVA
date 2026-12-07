@@ -11,19 +11,19 @@
 select tests.ok((select array_agg(r.key order by r.key) = array['manager', 'owner']
                  from public.roles r join public.role_permissions rp on rp.role_id = r.id
                  where r.tenant_id is null and rp.permission_code = 'cash.expenses'),
-                'permisos: gastos e ingresos solo dueña y encargada');
+                'permisos: gastos e ingresos solo dueño y encargado');
 select tests.ok((select array_agg(r.key order by r.key) = array['manager', 'owner']
                  from public.roles r join public.role_permissions rp on rp.role_id = r.id
                  where r.tenant_id is null and rp.permission_code = 'cash.close'),
-                'permisos: cerrar la caja solo dueña y encargada');
+                'permisos: cerrar la caja solo dueño y encargado');
 select tests.ok((select array_agg(r.key order by r.key) = array['manager', 'owner']
                  from public.roles r join public.role_permissions rp on rp.role_id = r.id
                  where r.tenant_id is null and rp.permission_code = 'cash.discount'),
-                'permisos: descuentos solo dueña y encargada');
+                'permisos: descuentos solo dueño y encargado');
 select tests.ok((select array_agg(r.key order by r.key) = array['manager', 'owner', 'receptionist']
                  from public.roles r join public.role_permissions rp on rp.role_id = r.id
                  where r.tenant_id is null and rp.permission_code = 'cash.manage'),
-                'permisos: cobrar dueña, encargada y recepción (la profesional no)');
+                'permisos: cobrar dueño, encargado y recepción (el barbero no)');
 
 -- ---------------------------------------------------------------------
 -- Categorías por defecto (K16)
@@ -31,11 +31,11 @@ select tests.ok((select array_agg(r.key order by r.key) = array['manager', 'owne
 :as_super
 select tests.ok((select count(*) >= 15 from public.cash_categories where tenant_id = :A)
                 and (select count(*) >= 15 from public.cash_categories where tenant_id = :B),
-                'categorías por defecto en los estudios existentes');
+                'categorías por defecto en las barberías existentes');
 insert into public.tenants (id, slug, name) values ('10000000-0000-4000-a000-0000000000c8', 'caja-nueva', 'Caja Nueva');
 select tests.ok((select count(*) >= 15 and count(*) filter (where system_key = 'close_withdrawal') = 1
                  from public.cash_categories where tenant_id = '10000000-0000-4000-a000-0000000000c8'),
-                'un estudio nuevo nace con sus categorías (y la de retiro al cerrar)');
+                'una barbería nueva nace con sus categorías (y la de retiro al cerrar)');
 select tests.throws(format($$update public.cash_categories set name = 'Otro nombre' where id = %L$$, :'cat_close'),
                     'la categoría de retiro al cerrar no se renombra', 'no se puede cambiar');
 select tests.throws(format($$delete from public.cash_categories where id = %L$$, :'cat_insumos'),
@@ -84,7 +84,7 @@ select tests.throws(format($$insert into public.cash_movements (tenant_id, sessi
                     'un gasto es negativo y lleva categoría y descripción', 'check');
 select tests.throws(format($$insert into public.cash_movements (tenant_id, kind, method, amount_minor, category_id, description)
                              values (%L, 'income', 'cash', 500, %L, 'x')$$, :A, :'cat_aporte'),
-                    'lo del estudio siempre va en una caja', 'check');
+                    'lo de la barbería siempre va en una caja', 'check');
 select tests.throws(format($$insert into public.cash_movements (tenant_id, session_id, kind, method, amount_minor, category_id, description)
                              values (%L, %L, 'income', 'mercadopago_online', 500, %L, 'x')$$, :A, :S1, :'cat_aporte'),
                     'Mercado Pago online solo en lo online', 'check');
@@ -93,14 +93,14 @@ select tests.throws(format($$insert into public.cash_movements (tenant_id, sessi
                     'un movimiento nunca es cero', 'check');
 select tests.throws(format($$insert into public.cash_movements (tenant_id, session_id, kind, method, amount_minor, category_id, description)
                              values (%L, %L, 'income', 'cash', 500, %L, 'x')$$, :A, :S1, :'cat_aporte_b'),
-                    'no se usa una categoría de otro estudio (clave compuesta)', 'foreign key');
+                    'no se usa una categoría de otra barbería (clave compuesta)', 'foreign key');
 
 insert into public.cash_movements (id, tenant_id, session_id, kind, method, amount_minor, category_id, description, occurred_at)
 values ('c5000000-0000-4000-a000-0000000000a1', :A, :S1, 'income', 'cash', 500, :'cat_aporte', 'Prueba',
         (current_date::timestamp + time '02:30') at time zone 'UTC');
 select tests.ok((select local_date = ((current_date::timestamp + time '02:30') at time zone 'UTC' at time zone 'America/Argentina/Buenos_Aires')::date
                         and currency = 'ARS' from public.cash_movements where id = 'c5000000-0000-4000-a000-0000000000a1'),
-                'la base pone la fecha del estudio (02:30 UTC = día anterior en Buenos Aires) y la moneda');
+                'la base pone la fecha de la barbería (02:30 UTC = día anterior en Buenos Aires) y la moneda');
 select tests.throws($$update public.cash_movements set amount_minor = 1 where id = 'c5000000-0000-4000-a000-0000000000a1'$$,
                     'libro: no se edita (ni el superusuario)', 'solo agregado');
 select tests.throws($$delete from public.cash_movements where id = 'c5000000-0000-4000-a000-0000000000a1'$$,
@@ -121,17 +121,17 @@ select tests.throws(format($$update public.cash_sessions set closing_note = 'cam
 insert into public.cash_sessions (tenant_id, business_date, currency, opening_cash_minor) values (:A, current_date - 20, 'ARS', 0);
 select tests.throws(format($$insert into public.cash_sessions (tenant_id, business_date, currency, opening_cash_minor, status)
                              values (%L, current_date - 10, 'ARS', 0, 'open')$$, :A),
-                    'una sola caja abierta por estudio', 'duplicate');
+                    'una sola caja abierta por barbería', 'duplicate');
 
 -- ---------------------------------------------------------------------
--- Lectura: cash.read del propio estudio
+-- Lectura: cash.read de la propia barbería
 -- ---------------------------------------------------------------------
 :as_recep
 select tests.ok((select count(*) = 1 from public.cash_movements where tenant_id = :A), 'recepción (cash.read) ve el libro');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.cash_movements), 'la profesional no ve el libro');
-select tests.ok((select count(*) = 0 from public.cash_sessions), 'la profesional no ve las cajas');
-select tests.ok((select count(*) = 0 from public.cash_categories), 'la profesional no ve las categorías');
+select tests.ok((select count(*) = 0 from public.cash_movements), 'el barbero no ve el libro');
+select tests.ok((select count(*) = 0 from public.cash_sessions), 'el barbero no ve las cajas');
+select tests.ok((select count(*) = 0 from public.cash_categories), 'el barbero no ve las categorías');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id = :A)
                 and (select count(*) = 0 from public.cash_sessions where tenant_id = :A)
@@ -139,10 +139,10 @@ select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id 
                 'B no ve el libro, las cajas ni las categorías de A');
 :as_admin
 select tests.ok((select count(*) = 0 from public.cash_movements) and (select count(*) = 0 from public.cash_sessions),
-                'Cleo Admin no ve la caja de los estudios');
+                'NAVA Admin no ve la caja de las barberías');
 
 -- ---------------------------------------------------------------------
--- Comprobantes: bucket privado, carpeta del estudio
+-- Comprobantes: bucket privado, carpeta de la barbería
 -- ---------------------------------------------------------------------
 :as_super
 select tests.ok((select not public and file_size_limit = 2097152 and 'application/pdf' = any (allowed_mime_types)
@@ -151,21 +151,21 @@ select tests.ok((select not public and file_size_limit = 2097152 and 'applicatio
 select tests.ok(app.valid_receipt_path(:A, :A || '/receipts/2026/0a1b2c3d-0000-4000-a000-000000000001.pdf'),
                 'ruta válida de comprobante');
 select tests.ok(not app.valid_receipt_path(:A, :B || '/receipts/2026/0a1b2c3d-0000-4000-a000-000000000001.pdf'),
-                'la ruta tiene que ser de la carpeta del estudio');
+                'la ruta tiene que ser de la carpeta de la barbería');
 insert into storage.objects (bucket_id, name) values ('receipts', :A || '/receipts/2026/0a1b2c3d-0000-4000-a000-000000000001.pdf');
-select tests.ok(true, 'la dueña sube un comprobante a la carpeta de su estudio');
+select tests.ok(true, 'el dueño sube un comprobante a la carpeta de su barbería');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('receipts', %L)$$,
                            :B || '/receipts/2026/0a1b2c3d-0000-4000-a000-000000000002.pdf'),
-                    'no sube a la carpeta de otro estudio', 'row-level security');
+                    'no sube a la carpeta de otra barbería', 'row-level security');
 :as_pro_a
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('receipts', %L)$$,
                            :A || '/receipts/2026/0a1b2c3d-0000-4000-a000-000000000003.pdf'),
-                    'la profesional no sube comprobantes', 'row-level security');
-select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'receipts'), 'la profesional no ve comprobantes');
+                    'el barbero no sube comprobantes', 'row-level security');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'receipts'), 'el barbero no ve comprobantes');
 :as_owner_b
 select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'receipts'), 'B no ve los comprobantes de A');
 :as_owner_a
-select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'receipts'), 'la dueña ve el comprobante');
+select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'receipts'), 'el dueño ve el comprobante');
 select tests.ok(tests.affected(format($$delete from storage.objects where bucket_id = 'receipts' and name like %L$$, :A || '%')) = 0,
                 'nadie borra un comprobante (no hay política de borrado)');
 select tests.ok(tests.affected(format($$update storage.objects set name = name || 'x' where bucket_id = 'receipts' and name like %L$$, :A || '%')) = 0,

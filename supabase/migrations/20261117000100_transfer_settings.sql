@@ -1,18 +1,18 @@
 -- =====================================================================
--- Cleo · Migración 0100 (Sprint 9) · Medios de pago: Mercado Pago y/o transferencia
+-- NAVA · Migración 0100 (Sprint 9) · Medios de pago: Mercado Pago y/o transferencia
 -- docs/sprint-9-plan.md T1–T4, T10, T19, T20
 --
---   * Cada estudio elige qué ofrece: Mercado Pago, transferencia o los dos
+--   * Cada barbería elige qué ofrece: Mercado Pago, transferencia o los dos
 --     (tenant_settings.mercadopago_enabled / transfer_enabled). Solo se cambian con
 --     set_payment_methods (payments.manage).
---   * transfer_accounts: alias/CBU/titular del estudio (uno por estudio). Se escribe solo
---     con save_transfer_account; la clienta nunca lee la tabla (ve la foto guardada en
+--   * transfer_accounts: alias/CBU/titular de la barbería (uno por barbería). Se escribe solo
+--     con save_transfer_account; el cliente nunca lee la tabla (ve la foto guardada en
 --     su pago, migración 0110).
 --   * Las reservas online y la tienda piden "al menos un medio listo" (app.payments_ready):
 --     Mercado Pago prendido y conectado, o transferencia prendida (con datos).
 --     Si se apaga el último medio listo, se apagan solas (como al desconectar MP).
---   * Permiso nuevo payments.verify (confirmar o rechazar transferencias): dueña y encargada.
---   * Los estudios que ya existen quedan con Mercado Pago prendido y transferencia apagada.
+--   * Permiso nuevo payments.verify (confirmar o rechazar transferencias): dueño y encargado.
+--   * Las barberías que ya existen quedan con Mercado Pago prendido y transferencia apagada.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -61,7 +61,7 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Datos para transferir (uno por estudio)
+-- Datos para transferir (uno por barbería)
 -- ---------------------------------------------------------------------
 create table public.transfer_accounts (
   tenant_id    uuid primary key references public.tenants (id) on delete restrict,
@@ -93,7 +93,7 @@ create policy transfer_accounts_select on public.transfer_accounts for select to
          or app.has_permission(tenant_id, 'settings.manage'));
 
 -- ---------------------------------------------------------------------
--- Medios que ofrece el estudio (T1, T20)
+-- Medios que ofrece la barbería (T1, T20)
 -- ---------------------------------------------------------------------
 alter table public.tenant_settings
   add column mercadopago_enabled boolean not null default true,
@@ -176,7 +176,7 @@ declare
   v_bank   text := app.clean_text(p_bank_name);
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede cambiar los datos para transferencias' using errcode = '42501';
+    raise exception 'Solo el dueño puede cambiar los datos para transferencias' using errcode = '42501';
   end if;
   if v_holder is null or char_length(v_holder) not between 2 and 80 then
     raise exception 'Escribí el nombre del titular de la cuenta (de 2 a 80 caracteres)' using errcode = '22023';
@@ -213,7 +213,7 @@ returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede elegir los medios de pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede elegir los medios de pago' using errcode = '42501';
   end if;
   if p_mercadopago is null or p_transfer is null then
     raise exception 'Elegí qué medios de pago ofrecés' using errcode = '22023';
@@ -230,7 +230,7 @@ create or replace function public.get_payment_methods(p_tenant uuid) returns jso
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not (app.has_permission(p_tenant, 'payments.manage') or app.has_permission(p_tenant, 'settings.manage')) then
-    raise exception 'No tenés permiso para ver los pagos del estudio' using errcode = '42501';
+    raise exception 'No tenés permiso para ver los pagos de la barbería' using errcode = '42501';
   end if;
   return (
     select jsonb_build_object(
@@ -245,7 +245,7 @@ end $$;
 revoke execute on function public.get_payment_methods(uuid) from public, anon;
 grant execute on function public.get_payment_methods(uuid) to authenticated;
 
--- Sitio público: qué medios puede elegir la clienta (sin datos de la cuenta).
+-- Sitio público: qué medios puede elegir el cliente (sin datos de la cuenta).
 create or replace function public.get_payment_options(p_slug text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(

@@ -5,7 +5,7 @@ import { leaveWaitlistAction } from "@/app/sites/[site]/waitlist-actions";
 type Entry = { id: string; day: string; service_name: string; professional_name: string | null; notified_count: number };
 
 /**
- * Lista de espera de la clienta en este estudio (en «Mis turnos»). Solo los días que no pasaron.
+ * Lista de espera del cliente en esta barbería (en «Mis turnos»). Solo los días que no pasaron.
  * Si la base todavía no tiene la lista de espera, no se muestra nada.
  */
 export async function MyWaitlist({ slug }: { slug: string }) {

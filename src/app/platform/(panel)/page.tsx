@@ -22,8 +22,8 @@ function delta(cur: number, prev: number): string | undefined {
 }
 
 /**
- * Tablero de Cleo Admin (Sprint 12, estilo de docs/diseno/ref-panel-administrativo.png). Solo números
- * agregados y eventos sin datos de clientas. Filtros en la dirección: ?dias=7|30|90&estudio=<slug>&mes=YYYY-MM.
+ * Tablero de NAVA Admin (Sprint 12, estilo de docs/diseno/ref-panel-administrativo.png). Solo números
+ * agregados y eventos sin datos de clientes. Filtros en la dirección: ?dias=7|30|90&estudio=<slug>&mes=YYYY-MM.
  */
 export default async function PlatformHome({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -55,11 +55,11 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
     <>
       <AutoRefresh seconds={60} />
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title="Panel de Cleo" description="Tu negocio y el movimiento de todos los estudios ✨" />
-        <Link href="/estudios/nuevo" className={buttonVariants({ className: "h-11" })}>Nuevo estudio</Link>
+        <PageTitle title="Panel de NAVA" description="Tu negocio y el movimiento de todas las barberías ✨" />
+        <Link href="/estudios/nuevo" className={buttonVariants({ className: "h-11" })}>Nueva barbería</Link>
       </div>
 
-      {/* Filtros (B2): período y estudio, en la dirección */}
+      {/* Filtros (B2): período y barbería, en la dirección */}
       <div className="flex flex-wrap items-center gap-3">
         <nav aria-label="Período" className="flex gap-1 rounded-full border border-[#4a3f3c] p-1">
           {[7, 30, 90].map((d) => (
@@ -71,9 +71,9 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
         </nav>
         <form method="get" action="/" className="flex items-center gap-2">
           <input type="hidden" name="dias" value={days} />
-          <label htmlFor="estudio" className="sr-only">Estudio</label>
-          <select id="estudio" name="estudio" defaultValue={selected?.slug ?? ""} className="h-11 rounded-full border border-[#4a3f3c] bg-[#141010]/80 px-4 text-sm text-foreground">
-            <option value="">Todos los estudios</option>
+          <label htmlFor="barbería" className="sr-only">Barbería</label>
+          <select id="barbería" name="barbería" defaultValue={selected?.slug ?? ""} className="h-11 rounded-full border border-[#4a3f3c] bg-[#141010]/80 px-4 text-sm text-foreground">
+            <option value="">Todas las barberías</option>
             {studios.filter((s) => !s.slug.startsWith("e2e-")).map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
           </select>
           <button type="submit" className="h-11 rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground hover:bg-white/5">Ver</button>
@@ -85,7 +85,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
         <StatCard icon={CircleDollarSign} value={formatMoney(Number(thisMonth?.income_minor ?? 0))} label="Abonos cobrados este mes"
           hint={lastMonth ? delta(Number(thisMonth.income_minor), Number(lastMonth.income_minor)) : undefined}
           series={biz.months.map((x) => Number(x.income_minor))} />
-        <StatCard icon={Building2} value={String(operating)} label="Estudios operando"
+        <StatCard icon={Building2} value={String(operating)} label="Barberías operando"
           hint={`${biz.status.active} activos · ${biz.status.trial} en prueba · ${biz.status.suspended} suspendidos`} />
         <StatCard icon={CalendarCheck} value={t.appointments.toLocaleString("es-AR")} label={`Turnos, últimos ${days} días${selected ? ` · ${selected.name}` : ""}`}
           hint={delta(t.appointments, p.appointments)} series={mov.series.map((s) => s.appointments)} />
@@ -94,7 +94,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <GlassCard title={`Turnos por día${selected ? ` · ${selected.name}` : " · todos los estudios"}`} className="xl:col-span-2">
+        <GlassCard title={`Turnos por día${selected ? ` · ${selected.name}` : " · todas las barberías"}`} className="xl:col-span-2">
           <LineChart title="Turnos por día" labels={labels} series={[{ name: "Turnos", values: mov.series.map((s) => s.appointments) }]} />
         </GlassCard>
         <GlassCard title="Calendario de turnos">
@@ -113,11 +113,11 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
           <p className="text-sm text-muted-foreground">Ventas del período: {formatMoney(Number(t.sales_minor))}{delta(Number(t.sales_minor), Number(p.sales_minor)) ? ` (${delta(Number(t.sales_minor), Number(p.sales_minor))})` : ""}.</p>
         </GlassCard>
         <GlassCard title="Reservas">
-          <SplitBar a={{ label: "Online", value: t.online }} b={{ label: "Cargadas por el estudio", value: t.manual }} />
+          <SplitBar a={{ label: "Online", value: t.online }} b={{ label: "Cargadas por la barbería", value: t.manual }} />
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div><dt className="text-muted-foreground">Cancelaciones</dt><dd className="text-xl tabular-nums text-foreground">{t.cancelled} <span className="text-sm text-muted-foreground">({pctOf(t.cancelled)}%)</span></dd></div>
             <div><dt className="text-muted-foreground">Faltas</dt><dd className="text-xl tabular-nums text-foreground">{t.no_shows} <span className="text-sm text-muted-foreground">({pctOf(t.no_shows)}%)</span></dd></div>
-            <div className="col-span-2"><dt className="text-muted-foreground">Clientas nuevas</dt>
+            <div className="col-span-2"><dt className="text-muted-foreground">Clientes nuevos</dt>
               <dd className="text-xl tabular-nums text-foreground">{t.new_clients} <span className="text-sm text-muted-foreground">{delta(t.new_clients, p.new_clients) ?? ""}</span></dd></div>
           </dl>
         </GlassCard>
@@ -128,8 +128,8 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
           <BarChart title="Ingresos por abonos por mes" kind="money" labels={biz.months.map((x) => monthLabel(x.month))}
             series={[{ name: "Abonos", values: biz.months.map((x) => Number(x.income_minor)) }]} />
         </GlassCard>
-        <GlassCard title="Altas y bajas de estudios">
-          <BarChart title="Altas y bajas de estudios por mes" labels={biz.months.map((x) => monthLabel(x.month))} series={[
+        <GlassCard title="Altas y bajas de barberías">
+          <BarChart title="Altas y bajas de barberías por mes" labels={biz.months.map((x) => monthLabel(x.month))} series={[
             { name: "Altas", values: biz.months.map((x) => x.new_studios) },
             { name: "Bajas (suspendidos)", values: biz.months.map((x) => x.lost_studios) },
           ]} />
@@ -162,9 +162,9 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
               })}
             </ul>
           )}
-          <p className="text-xs text-muted-foreground">Se actualiza solo cada minuto. Sin datos de clientas.</p>
+          <p className="text-xs text-muted-foreground">Se actualiza solo cada minuto. Sin datos de clientes.</p>
         </GlassCard>
-        <GlassCard title={`Estudios con más uso (${days} días)`}>
+        <GlassCard title={`Barberías con más uso (${days} días)`}>
           <ol className="flex flex-col gap-2">
             {rank.filter((r) => r.status !== "suspended").slice(0, 8).map((r, i) => (
               <li key={r.id}>
@@ -175,7 +175,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
               </li>
             ))}
           </ol>
-          <Link href="/uso" className="text-sm underline underline-offset-4">Ver uso y estudios en riesgo →</Link>
+          <Link href="/uso" className="text-sm underline underline-offset-4">Ver uso y barberías en riesgo →</Link>
         </GlassCard>
       </div>
     </>

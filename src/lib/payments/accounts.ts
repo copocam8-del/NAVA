@@ -5,7 +5,7 @@ import { MpError, refreshTokens } from "@/lib/payments/mp-api";
 import { serviceSupabase } from "@/lib/payments/service-client";
 
 /**
- * Tokens de Mercado Pago de cada estudio: se descifran solo acá, en el servidor, y
+ * Tokens de Mercado Pago de cada barbería: se descifran solo acá, en el servidor, y
  * nunca salen hacia el navegador ni a los logs.
  */
 
@@ -38,7 +38,7 @@ async function readCredentials(accountId: string): Promise<Credentials> {
   return row;
 }
 
-/** Cifra un par de tokens para un estudio (versión de clave actual). */
+/** Cifra un par de tokens para una barbería (versión de clave actual). */
 export function encryptTokens(tenantId: string, access: string, refresh: string) {
   const { keys } = requirePaymentsConfig();
   return {
@@ -106,7 +106,7 @@ async function accessToken(accountId: string): Promise<{ token: string; creds: C
 }
 
 /**
- * Ejecuta una llamada a Mercado Pago con el token del estudio. Si responde 401,
+ * Ejecuta una llamada a Mercado Pago con el token de la barbería. Si responde 401,
  * renueva una vez y reintenta; si el acceso fue revocado, marca la cuenta (P7).
  */
 export async function withAccount<T>(accountId: string, fn: (token: string, creds: Credentials) => Promise<T>): Promise<T> {

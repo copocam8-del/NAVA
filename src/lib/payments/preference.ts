@@ -4,10 +4,10 @@
  * (deposit_minor / total_minor del pedido).
  *
  * Decisiones del plan (docs/sprint-5-plan.md):
- *   P1 sin comisión de Cleo (no hay marketplace_fee)
+ *   P1 sin comisión de NAVA (no hay marketplace_fee)
  *   P2 solo medios instantáneos y modo binario (sin efectivo: Rapipago, Pago Fácil…)
  *   P3 una sola cuota
- *   P10 en el resumen de la tarjeta, el nombre del estudio (nunca "Cleo")
+ *   P10 en el resumen de la tarjeta, el nombre de la barbería (nunca "NAVA")
  */
 
 export type DepositCheckout = {
@@ -29,7 +29,7 @@ export function statementDescriptor(studioName: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .toUpperCase();
-  return (plain || "ESTUDIO").slice(0, 22).trim();
+  return (plain || "BARBERIA").slice(0, 22).trim();
 }
 
 export function buildDepositPreference(c: DepositCheckout) {

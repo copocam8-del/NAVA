@@ -3,9 +3,9 @@ import { Cormorant_Garamond, Geist_Mono, Outfit } from "next/font/google";
 import { CleoSvgDefs } from "@/components/cleo/svg-defs";
 import "./globals.css";
 
-// Tipografías de Cleo (docs/diseno-plan.md §2). next/font las sirve desde el propio
+// Tipografías de NAVA (docs/diseno-plan.md §2). next/font las sirve desde el propio
 // dominio: el navegador no le pide nada a Google.
-// Serif elegante (parecida al logotipo) para títulos, nombres de estudio y números.
+// Serif elegante (parecida al logotipo) para títulos, nombres de barbería y números.
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
@@ -23,8 +23,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Sin título por defecto: cada sección define el suyo. Así nunca se filtra "Cleo"
-// (ni nada genérico) en el título del sitio o el panel de un estudio.
+// Sin título por defecto: cada sección define el suyo. Así nunca se filtra "NAVA"
+// (ni nada genérico) en el título del sitio o el panel de una barbería.
 export const metadata: Metadata = {};
 
 export const viewport: Viewport = { themeColor: "#0d0a09", colorScheme: "dark" };

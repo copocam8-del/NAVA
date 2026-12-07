@@ -1,18 +1,18 @@
 -- =====================================================================
--- Cleo · Migración 1300 · Horarios, descansos y bloqueos
+-- NAVA · Migración 1300 · Horarios, descansos y bloqueos
 -- Épica 04 (SERV-04, SERV-05)
 --
 --   * working_hours: franjas por día de la semana (ISO: 1 = lunes … 7 = domingo),
---     en minutos del día en la hora local del estudio (540 = 9:00, 1440 = 24:00).
---     professional_id null = horario del estudio. Los descansos son los huecos
+--     en minutos del día en la hora local de la barbería (540 = 9:00, 1440 = 24:00).
+--     professional_id null = horario de la barbería. Los descansos son los huecos
 --     entre franjas. La base impide franjas superpuestas (exclusión con btree_gist).
 --   * schedule_blocks: vacaciones, feriados, días libres y horarios puntuales, para
---     todo el estudio (professional_id null) o para una profesional.
---   * app.working_intervals: cuándo atiende una profesional en un período:
---       franjas propias (o las del estudio si no tiene: N4)
---       ∩ franjas del estudio (nunca fuera del horario del estudio: N5)
---       − bloqueos del estudio y de la profesional,
---     convertido a horas reales con la zona horaria del estudio.
+--     todo la barbería (professional_id null) o para un barbero.
+--   * app.working_intervals: cuándo atiende un barbero en un período:
+--       franjas propias (o las de la barbería si no tiene: N4)
+--       ∩ franjas de la barbería (nunca fuera del horario de la barbería: N5)
+--       − bloqueos de la barbería y del barbero,
+--     convertido a horas reales con la zona horaria de la barbería.
 --     El sprint de reservas le va a restar los turnos ocupados.
 -- =====================================================================
 
@@ -44,7 +44,7 @@ create type public.schedule_block_kind as enum ('vacation', 'holiday', 'day_off'
 create table public.schedule_blocks (
   id               uuid primary key default gen_random_uuid(),
   tenant_id        uuid not null references public.tenants (id) on delete restrict,
-  professional_id  uuid,                         -- null = todo el estudio
+  professional_id  uuid,                         -- null = todo la barbería
   kind             public.schedule_block_kind not null,
   period           tstzrange not null,
   all_day          boolean not null default false,
@@ -65,20 +65,20 @@ create index schedule_blocks_lookup on public.schedule_blocks using gist (tenant
 -- Reglas (triggers SECURITY INVOKER)
 -- ---------------------------------------------------------------------
 
--- N5: la franja de una profesional tiene que caer dentro de una franja del estudio.
--- (Si después se achica el horario del estudio, el cálculo recorta igual.)
+-- N5: la franja de un barbero tiene que caer dentro de una franja de la barbería.
+-- (Si después se achica el horario de la barbería, el cálculo recorta igual.)
 create or replace function app.check_working_hours() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' and (new.tenant_id <> old.tenant_id
                            or new.professional_id is distinct from old.professional_id) then
-    raise exception 'No se puede mover una franja a otro estudio o profesional' using errcode = '42501';
+    raise exception 'No se puede mover una franja a otra barbería o barbero' using errcode = '42501';
   end if;
   if new.professional_id is not null and not exists (
        select 1 from public.working_hours s
        where s.tenant_id = new.tenant_id and s.professional_id is null and s.weekday = new.weekday
          and s.start_minute <= new.start_minute and s.end_minute >= new.end_minute) then
-    raise exception 'El horario de la profesional tiene que estar dentro del horario del estudio'
+    raise exception 'El horario del barbero tiene que estar dentro del horario de la barbería'
       using errcode = '23514';
   end if;
   return new;
@@ -87,7 +87,7 @@ end $$;
 create trigger working_hours_check before insert or update on public.working_hours
   for each row execute function app.check_working_hours();
 
--- Bloqueos: normaliza los de todo el día a días completos en la zona del estudio.
+-- Bloqueos: normaliza los de todo el día a días completos en la zona de la barbería.
 create or replace function app.check_schedule_block() returns trigger
 language plpgsql set search_path = '' as $$
 declare
@@ -98,7 +98,7 @@ begin
   if tg_op = 'INSERT' then
     new.created_by := auth.uid();
   elsif new.tenant_id <> old.tenant_id or new.professional_id is distinct from old.professional_id then
-    raise exception 'No se puede mover un bloqueo a otro estudio o profesional' using errcode = '42501';
+    raise exception 'No se puede mover un bloqueo a otra barbería o barbero' using errcode = '42501';
   end if;
   new.note := nullif(btrim(new.note), '');
 
@@ -125,8 +125,8 @@ create trigger audit_schedule_blocks after insert or update or delete on public.
 
 -- ---------------------------------------------------------------------
 -- Privilegios y RLS
---   Ver: el equipo. Horario del estudio: settings.manage.
---   Horario de profesionales y bloqueos: agenda.manage. (N6: las profesionales no.)
+--   Ver: el equipo. Horario de la barbería: settings.manage.
+--   Horario de barberos y bloqueos: agenda.manage. (N6: los barberos no.)
 --   Son configuración (no historia): se pueden borrar.
 -- ---------------------------------------------------------------------
 revoke all on public.working_hours, public.schedule_blocks from anon, authenticated;
@@ -168,7 +168,7 @@ create policy schedule_blocks_delete on public.schedule_blocks for delete to aut
 
 -- ---------------------------------------------------------------------
 -- Cuándo atiende (sin turnos todavía). Interna: la usan las RPC de reservas.
--- p_professional null = horario del estudio.
+-- p_professional null = horario de la barbería.
 -- ---------------------------------------------------------------------
 create or replace function app.working_intervals(
   p_tenant uuid, p_professional uuid, p_from timestamptz, p_to timestamptz
@@ -187,11 +187,11 @@ begin
   end if;
   select t.timezone into v_tz from public.tenants t where t.id = p_tenant;
   if v_tz is null then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
   if p_professional is not null and not exists (
        select 1 from public.professionals p where p.id = p_professional and p.tenant_id = p_tenant) then
-    raise exception 'La profesional no es de este estudio' using errcode = 'P0002';
+    raise exception 'El barbero no es de esta barbería' using errcode = 'P0002';
   end if;
 
   -- Días locales que tocan el período (uno de margen por las franjas que cruzan medianoche)
@@ -217,7 +217,7 @@ begin
       on w.tenant_id = p_tenant and w.professional_id = p_professional and w.weekday = extract(isodow from d);
     v_result := v_own * v_studio;                     -- N5
   else
-    v_result := v_studio;                             -- N4 (o el estudio)
+    v_result := v_studio;                             -- N4 (o la barbería)
   end if;
 
   select coalesce(range_agg(b.period), '{}') into v_blocks

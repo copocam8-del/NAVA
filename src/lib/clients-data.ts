@@ -3,8 +3,8 @@ import type { StaffContext } from "@/lib/auth";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Fichas de clientas (Épica 09). La base decide quién ve qué: clients.read (todas) o
- * clients.read_own (la profesional, solo sus clientas, sin pagos ni saldo).
+ * Fichas de clientes (Épica 09). La base decide quién ve qué: clients.read (todas) o
+ * clients.read_own (el barbero, solo sus clientes, sin pagos ni saldo).
  */
 export type ClientRow = {
   id: string;
@@ -94,7 +94,7 @@ export type ClientPayment = {
 };
 
 export const CLIENT_FILTERS = [
-  { key: "all", label: "Todas" },
+  { key: "all", label: "Todos" },
   { key: "frequent", label: "Frecuentes" },
   { key: "no_shows", label: "Con faltas" },
   { key: "credit", label: "Con saldo" },
@@ -108,7 +108,7 @@ export async function listClients(ctx: StaffContext, search: string, filter: Cli
   const { data, error } = await supabase.rpc("list_clients", {
     p_tenant: ctx.tenantId, p_search: search || null, p_filter: filter, p_limit: PAGE_SIZE, p_offset: page * PAGE_SIZE,
   });
-  if (error) throw new Error(`No se pudieron cargar las clientas: ${error.message}`);
+  if (error) throw new Error(`No se pudieron cargar los clientes: ${error.message}`);
   const rows = (data ?? []) as ClientRow[];
   return { rows, total: Number(rows[0]?.total_count ?? 0) };
 }

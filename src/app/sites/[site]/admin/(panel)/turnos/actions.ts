@@ -13,14 +13,14 @@ import { fullNameSchema, phoneSchema, safeNext } from "@/lib/validation";
 
 export type TurnoState = {
   error?: string;
-  /** Reprogramar: el horario nuevo tiene un recargo que se paga en el estudio; hay que confirmarlo. */
+  /** Reprogramar: el horario nuevo tiene un recargo que se paga en la barbería; hay que confirmarlo. */
   surcharge?: { due: number; text: string };
 } | undefined;
 
 const uuid = z.uuid();
 
 /**
- * Turno manual (WhatsApp). Siempre con seña (B11): cobrada (cualquier medio del estudio,
+ * Turno manual (WhatsApp). Siempre con seña (B11): cobrada (cualquier medio de la barbería,
  * requiere cash.manage y la caja abierta) → confirmado; si no, esperando pago. La base
  * vuelve a validar permisos, horario y superposición.
  */
@@ -31,7 +31,7 @@ export async function createManualBookingAction(_prev: TurnoState, formData: For
   const service = uuid.safeParse(formData.get("service"));
   const pro = uuid.safeParse(formData.get("professional"));
   if (!service.success) return { error: "Elegí el servicio." };
-  if (!pro.success) return { error: "Elegí la profesional." };
+  if (!pro.success) return { error: "Elegí el barbero." };
 
   const startsAt = localToInstant(String(formData.get("date") ?? ""), String(formData.get("time") ?? ""), ctx.studio.timezone);
   if (!startsAt) return { error: "Elegí el día y la hora." };
@@ -45,13 +45,13 @@ export async function createManualBookingAction(_prev: TurnoState, formData: For
   let newPhone: string | null = null;
   if (formData.get("client_mode") === "existing") {
     const c = uuid.safeParse(formData.get("client_id"));
-    if (!c.success) return { error: "Elegí la clienta." };
+    if (!c.success) return { error: "Elegí el cliente." };
     clientId = c.data;
   } else {
     const n = fullNameSchema.safeParse(formData.get("new_name"));
-    if (!n.success) return { error: "Ingresá el nombre de la clienta." };
+    if (!n.success) return { error: "Ingresá el nombre del cliente." };
     const p = phoneSchema.safeParse(formData.get("new_phone"));
-    if (!p.success) return { error: "Ingresá un teléfono válido de la clienta." };
+    if (!p.success) return { error: "Ingresá un teléfono válido del cliente." };
     newName = n.data;
     newPhone = p.data;
   }
@@ -89,7 +89,7 @@ export async function cancelUnpaidAction(formData: FormData): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Sprint 6: asistencia, faltas, cancelaciones y reprogramaciones. El estudio sale de
+// Sprint 6: asistencia, faltas, cancelaciones y reprogramaciones. La barbería sale de
 // la sesión (currentStaff); la base vuelve a validar permisos y decide la seña.
 // ---------------------------------------------------------------------------
 
@@ -102,7 +102,7 @@ function refresh(id: string) {
 }
 
 /**
- * Elegir quién atiende un turno sin profesional (agenda, caja al cobrar, o la profesional a sí misma).
+ * Elegir quién atiende un turno sin barbero (agenda, caja al cobrar, o el barbero a sí misma).
  * La base controla que haga el servicio, que no tenga bloqueo y que tenga un lugar libre a esa hora.
  */
 export async function assignAppointmentAction(_prev: TurnoState, formData: FormData): Promise<TurnoState> {
@@ -119,11 +119,11 @@ export async function assignAppointmentAction(_prev: TurnoState, formData: FormD
   if (error) return { error: userFacingDbError(error) };
   refresh(id.data);
   revalidatePath(`/admin/caja/cobrar/${id.data}`);
-  // Vuelve a la pantalla de donde vino (detalle del turno o caja), ya con la profesional asignada.
+  // Vuelve a la pantalla de donde vino (detalle del turno o caja), ya con el barbero asignado.
   redirect(safeNext(formData.get("next"), `/admin/turnos/${id.data}`));
 }
 
-/** Llegó / empezó / terminó (agenda.manage, o la profesional en sus turnos). */
+/** Llegó / empezó / terminó (agenda.manage, o el barbero en sus turnos). */
 export async function markAttendanceAction(_prev: TurnoState, formData: FormData): Promise<TurnoState> {
   const ctx = await currentStaff();
   const id = uuid.safeParse(formData.get("id"));
@@ -174,8 +174,8 @@ const cancelSchema = z.object({
 });
 
 /**
- * Cancelar un turno confirmado. Si cancela la clienta (avisó por WhatsApp) aplica la
- * regla de 24 h; si cancela el estudio, nunca pierde (saldo o devolución). La pantalla
+ * Cancelar un turno confirmado. Si cancela el cliente (avisó por WhatsApp) aplica la
+ * regla de 24 h; si cancela la barbería, nunca pierde (saldo o devolución). La pantalla
  * manda la consecuencia que mostró; si cambió, la base no hace nada.
  */
 export async function cancelBookingAction(_prev: TurnoState, formData: FormData): Promise<TurnoState> {
@@ -195,7 +195,7 @@ export async function cancelBookingAction(_prev: TurnoState, formData: FormData)
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisá los datos." };
   const p = parsed.data;
-  if (p.by === "studio" && p.reason.length < 3) return { error: "Escribí el motivo: la clienta lo va a ver." };
+  if (p.by === "studio" && p.reason.length < 3) return { error: "Escribí el motivo: el cliente lo va a ver." };
   if (p.refund_mode === "refund" && !can(ctx, "cash.manage")) return { error: "Para devolver el dinero hace falta permiso de caja." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("cancel_booking", {
@@ -209,8 +209,8 @@ export async function cancelBookingAction(_prev: TurnoState, formData: FormData)
 
 const rescheduleSchema = z.object({
   id: z.uuid(),
-  // "" = sin asignar (turno sin profesional, 20261201000700): sigue sin profesional.
-  professional: z.union([z.uuid({ message: "Elegí la profesional." }), z.literal("")]).transform((v) => v || null),
+  // "" = sin asignar (turno sin barbero, 20261201000700): sigue sin barbero.
+  professional: z.union([z.uuid({ message: "Elegí el barbero." }), z.literal("")]).transform((v) => v || null),
   expected: z.enum(["transferred", "forfeited", "none"]),
   payment: z.enum(["pending", "transfer", "cash"]),
   by: z.enum(["client", "studio"], { message: "Elegí quién pide el cambio." }),
@@ -233,13 +233,13 @@ export async function rescheduleBookingAction(_prev: TurnoState, formData: FormD
   if (!startsAt) return { error: "Elegí el día y la hora." };
   if (p.payment !== "pending" && !can(ctx, "cash.manage")) return { error: "No tenés permiso para registrar cobros." };
   const supabase = await serverSupabase();
-  // Recargo del horario nuevo a pagar en el estudio (si el estudio lo cobra): primero se muestra y se
+  // Recargo del horario nuevo a pagar en la barbería (si la barbería lo cobra): primero se muestra y se
   // confirma; la base lo recalcula y, si cambió, no reprograma. Sin la migración, no hay (null).
   const { data: surData, error: surError } = await supabase.rpc("get_reschedule_surcharge", { p_appointment: p.id, p_starts_at: startsAt });
   const sur = surError ? null : ((surData ?? []) as { due_minor: number; label: string | null; currency: string }[])[0] ?? null;
   const due = sur ? Number(sur.due_minor) : null;
   if (sur && due && formData.get("expected_surcharge") !== String(due)) {
-    return { surcharge: { due, text: `Este turno tiene un recargo de ${formatMoney(due, sur.currency)}${sur.label ? ` (${sur.label})` : ""} que se abona en el estudio.` } };
+    return { surcharge: { due, text: `Este turno tiene un recargo de ${formatMoney(due, sur.currency)}${sur.label ? ` (${sur.label})` : ""} que se abona en la barbería.` } };
   }
   const args = {
     p_appointment: p.id, p_professional: p.professional, p_starts_at: startsAt,
@@ -248,10 +248,10 @@ export async function rescheduleBookingAction(_prev: TurnoState, formData: FormD
     p_expected: p.expected,
   };
   // Quién pide el cambio (20261202000100). Con la base anterior la función no lo recibe: lo pide la
-  // clienta funciona como siempre; «lo pide el estudio» no se puede aplicar todavía.
+  // cliente funciona como siempre; «lo pide la barbería» no se puede aplicar todavía.
   let { data, error } = await supabase.rpc("reschedule_booking", { ...args, p_expected_surcharge: due, p_by: p.by });
   if (error?.code === "PGRST202") {
-    if (p.by === "studio") return { error: "«Lo pide el estudio» todavía no está disponible. Mientras tanto, cancelá como estudio y cargá el turno nuevo." };
+    if (p.by === "studio") return { error: "«Lo pide la barbería» todavía no está disponible. Mientras tanto, cancelá como barbería y cargá el turno nuevo." };
     ({ data, error } = await supabase.rpc("reschedule_booking", due === null ? args : { ...args, p_expected_surcharge: due }));
   }
   if (error) return { error: userFacingDbError(error) };
@@ -293,9 +293,9 @@ export async function previewChangeServiceAction(id: string, service: string): P
 }
 
 /**
- * Cambiar el servicio de un turno (agenda.manage): la base cancela como estudio (la seña queda como saldo a
+ * Cambiar el servicio de un turno (agenda.manage): la base cancela como barbería (la seña queda como saldo a
  * favor) y crea el turno nuevo en el mismo horario usando ese saldo para la seña. Todo o nada. Recibe el
- * total que vio la dueña: si cambió, no hace nada.
+ * total que vio el dueño: si cambió, no hace nada.
  */
 export async function changeServiceAction(_prev: TurnoState, formData: FormData): Promise<TurnoState> {
   const ctx = await currentStaff();

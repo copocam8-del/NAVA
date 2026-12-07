@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de disponibilidad (Sprint 4 · migración 1800), con el seed de Fresas:
---   estudio lun–vie 9–13 y 14–19, sáb 9–14 · Sofi lun–vie 14–19 · Caro = estudio
+--   barbería lun–vie 9–13 y 14–19, sáb 9–14 · Sofi lun–vie 14–19 · Caro = barbería
 --   semipermanente 60 min + 10 extra, $ 15.000 · Caro: 75 min, $ 13.000
 -- Fechas relativas a hoy: D = un lunes entre 8 y 14 días adelante.
 -- =====================================================================
@@ -27,7 +27,7 @@ language sql as $$ select count(*)::int from public.get_available_slots('fresas'
 select tests.ok(extract(isodow from :'d'::date) = 1, 'el día de prueba es lunes');
 
 -- ---------------------------------------------------------------------
--- Horarios por profesional
+-- Horarios por barbero
 -- ---------------------------------------------------------------------
 :as_anon
 select tests.ok(tests.slots(:SOFI, :'d') = '14:00, 14:15, 14:30, 14:45, 15:00, 15:15, 15:30, 15:45, 16:00, 16:15, 16:30, 16:45, 17:00, 17:15, 17:30, 17:45, 18:00',
@@ -51,7 +51,7 @@ select tests.ok((select count(*) = 0 from public.get_available_days('fresas', :S
 select tests.ok((select array_agg(display_name || ':' || duration_minutes || ':' || price_minor || ':' || deposit_minor order by display_name)
                  = array['Caro:75:1300000:650000', 'Sofi:60:1500000:750000']
                  from public.get_service_options('fresas', :SEMI)),
-                'opciones: cada profesional con su duración, precio y seña (50%)');
+                'opciones: cada barbero con su duración, precio y seña (50%)');
 select tests.ok((select bool_and(deposit_minor = 750000) from public.get_service_options('fresas', '31000000-0000-4000-a000-000000000004')),
                 'opciones: el lifting usa su seña propia (30% de $ 25.000 = $ 7.500)');
 
@@ -61,7 +61,7 @@ select tests.ok((select bool_and(deposit_minor = 750000) from public.get_service
 :as_super
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-d000-000000000009', 'cli9@gmail.test', now());
 insert into public.client_profiles (id, tenant_id, user_id, full_name, email, source)
-values ('40000000-0000-4000-a000-000000000009', :A, '00000000-0000-4000-d000-000000000009', 'Clienta Nueve', 'cli9@gmail.test', 'self_signup');
+values ('40000000-0000-4000-a000-000000000009', :A, '00000000-0000-4000-d000-000000000009', 'Cliente Nueve', 'cli9@gmail.test', 'self_signup');
 create function tests.put(p_pro uuid, p_local timestamp, p_status public.appointment_status, p_hold interval default interval '2 hours')
 returns uuid language plpgsql as $$
 declare v_id uuid; v_start timestamptz := p_local at time zone 'America/Argentina/Buenos_Aires';
@@ -95,7 +95,7 @@ select tests.ok(tests.slots(:CARO, :'d') like '%, 16:00, %',
                 'bloqueo temporal VENCIDO (Caro 16:00): ya no ocupa, aunque nadie lo haya limpiado');
 
 -- ---------------------------------------------------------------------
--- Reglas del estudio
+-- Reglas de la barbería
 -- ---------------------------------------------------------------------
 :as_super
 update public.tenant_settings set slot_interval_minutes = 30 where tenant_id = :A;
@@ -124,13 +124,13 @@ update public.tenant_settings set booking_min_notice_minutes = 720 where tenant_
 :as_anon
 select tests.ok(tests.nslots(null, '2026-12-08') = 0 or current_date > '2026-12-08', 'feriado del 8/12: no se ofrece nada');
 
--- Servicio o profesional no reservables
+-- Servicio o barbero no reservables
 select tests.ok(tests.slots(null, :'d', :HENNA) = '(nada)', 'un servicio "no visible en el sitio" no se puede reservar online');
 :as_super
 update public.professionals set accepts_online_booking = false where id = :CARO;
 :as_anon
 select tests.ok(tests.nslots(:CARO, :'d') = 0 and tests.nslots(null, :'d') = 8,
-                'profesional que no acepta reservas online: no se ofrece ni entra en "cualquiera"');
+                'barbero que no acepta reservas online: no se ofrece ni entra en "cualquiera"');
 :as_super
 update public.professionals set accepts_online_booking = true where id = :CARO;
 update public.tenant_settings set online_booking_enabled = false where tenant_id = :A;
@@ -140,11 +140,11 @@ select tests.ok(tests.nslots(null, :'d') = 0 and (select count(*) = 0 from publi
 select tests.ok((select (public.get_booking_context('fresas') ->> 'online_booking_enabled')::boolean = false
                         and (public.get_booking_context('fresas') ->> 'cancellation_window_hours')::int = 24),
                 'contexto: indica que están apagadas y la ventana de 24 h');
-select tests.ok(tests.nslots(:SOFI, :'d') = 0, 'reservas apagadas: tampoco por profesional');
+select tests.ok(tests.nslots(:SOFI, :'d') = 0, 'reservas apagadas: tampoco por barbero');
 
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.get_available_slots('estudio-prueba', :SEMI, :SOFI, :'d')),
-                'otro estudio: no puede consultar servicios ni profesionales de Fresas');
+                'otra barbería: no puede consultar servicios ni barberos de Fresas');
 :as_anon
 select tests.throws(format($$select * from app.free_slots(%L, %L, null, now(), now() + interval '1 day')$$, :A, :SEMI),
                     'la función interna no se puede llamar desde la API', 'permission denied');

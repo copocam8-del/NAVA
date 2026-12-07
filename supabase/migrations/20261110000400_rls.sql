@@ -4,8 +4,8 @@
 --
 -- Dos capas:
 --   1. GRANT por columna: qué puede tocar cada rol de PostgreSQL.
---   2. RLS: qué FILAS ve y modifica cada usuaria (por estudio y permiso).
--- Los cambios sensibles (crear estudios, invitar, cambiar estado) solo
+--   2. RLS: qué FILAS ve y modifica cada usuaria (por barbería y permiso).
+-- Los cambios sensibles (crear barberías, invitar, cambiar estado) solo
 -- se hacen con funciones del servidor (migración 0500).
 --
 -- CONVENCIÓN PARA TABLAS NUEVAS: enable + force RLS, revocar a anon,
@@ -108,7 +108,7 @@ create policy platform_admins_select on public.platform_admins for select to aut
 create policy permissions_select on public.permissions for select to authenticated
   using (true);
 
--- roles: los de sistema los ve cualquiera; los propios, solo su estudio
+-- roles: los de sistema los ve cualquiera; los propios, solo su barbería
 create policy roles_select on public.roles for select to authenticated
   using (tenant_id is null or app.is_member(tenant_id) or app.is_platform_admin());
 create policy roles_insert on public.roles for insert to authenticated

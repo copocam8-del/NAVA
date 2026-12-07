@@ -4,7 +4,7 @@
  * pantalla (el vuelto y el contador de billetes). La base decide todo lo demás.
  */
 
-/** Medios que se cobran y se cuentan en el estudio (K2), en el orden de los chips. */
+/** Medios que se cobran y se cuentan en la barbería (K2), en el orden de los chips. */
 export const STUDIO_METHODS = ["cash", "transfer", "debit_card", "credit_card", "mercadopago_studio"] as const;
 export type StudioMethod = (typeof STUDIO_METHODS)[number];
 export type ChargeMethod = StudioMethod | "client_credit";
@@ -14,7 +14,7 @@ export const METHOD_LABEL: Record<string, string> = {
   transfer: "Transferencia",
   debit_card: "Débito",
   credit_card: "Crédito",
-  mercadopago_studio: "Mercado Pago (en el estudio)",
+  mercadopago_studio: "Mercado Pago (en la barbería)",
   mercadopago_online: "Mercado Pago online",
   client_credit: "Saldo a favor",
 };
@@ -40,7 +40,7 @@ export type CashGroup = (typeof GROUPS)[number];
 export const GROUP_LABEL: Record<string, string> = {
   deposit_online: "Señas online",
   deposit_transfer: "Señas por transferencia",
-  deposit_in_studio: "Señas en el estudio",
+  deposit_in_studio: "Señas en la barbería",
   appointment_payment: "Saldos de turnos",
   shop_sale_online: "Ventas de la tienda",
   shop_sale_transfer: "Ventas por transferencia",
@@ -60,8 +60,8 @@ export const KIND_LABEL: Record<string, string> = {
   deposit_transfer: "Seña por transferencia",
   shop_sale_transfer: "Venta de la tienda por transferencia",
   refund_transfer: "Devolución por transferencia",
-  deposit_in_studio: "Seña cobrada en el estudio",
-  refund_in_studio: "Devolución en el estudio",
+  deposit_in_studio: "Seña cobrada en la barbería",
+  refund_in_studio: "Devolución en la barbería",
   appointment_payment: "Cobro del turno",
   credit_used: "Saldo a favor usado en la seña",
   income: "Ingreso",

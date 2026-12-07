@@ -1,8 +1,8 @@
 -- =====================================================================
--- Cleo · Migración 0140 (Sprint 9) · Carpeta del comprobante de la clienta
+-- NAVA · Migración 0140 (Sprint 9) · Carpeta del comprobante del cliente
 --
---   El servidor (con la sesión de la clienta) pide la carpeta de su pago para subir el
---   archivo al bucket privado "<estudio>/<pago>/" y después llama a
+--   El servidor (con la sesión del cliente) pide la carpeta de su pago para subir el
+--   archivo al bucket privado "<barbería>/<pago>/" y después llama a
 --   submit_transfer_receipt. Solo si el pago es suyo y todavía acepta comprobantes.
 --   El resultado no se muestra en pantalla (lleva ids internos).
 -- =====================================================================

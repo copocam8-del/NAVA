@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Reservar" };
 
 const DAYS_PER_PAGE = 14;
 
-// Paso 2 (profesional) y paso 3 (día y horario), según los parámetros de la URL.
+// Paso 2 (barbero) y paso 3 (día y horario), según los parámetros de la URL.
 export default async function BookStep2and3({ params, searchParams }: PageProps<"/sites/[site]/reservar/[service]">) {
   const { site, service: serviceParam } = await params;
   const sp = await searchParams;
@@ -44,7 +44,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
   const options = await getServiceOptions(studio.slug, service.id);
   const pro = parseProChoice(sp.p);
 
-  // ---- Paso 2: profesional --------------------------------------------
+  // ---- Paso 2: barbero --------------------------------------------
   if (!pro) {
     const minPrice = Math.min(...options.map((o) => o.price_minor));
     const varies = new Set(options.map((o) => o.price_minor)).size > 1;
@@ -59,10 +59,10 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
               <li>
                 <Link href={stepUrl(service.id, { pro: "any" })} className="glass flex min-h-16 items-center justify-between gap-3 rounded-[1.1rem] !border-[#d7baaa]/70 p-4 hover:brightness-110">
                   <span className="flex flex-col">
-                    {/* Con turnos sin profesional, el turno queda sin asignar: lo atiende la que esté libre */}
-                    <span className="font-medium text-card-foreground">{ctx.unassigned_enabled ? "Cualquier profesional" : "Cualquiera disponible"}</span>
+                    {/* Con turnos sin barbero, el turno queda sin asignar: lo atiende la que esté libre */}
+                    <span className="font-medium text-card-foreground">{ctx.unassigned_enabled ? "Cualquier barbero" : "Cualquiera disponible"}</span>
                     <span className="text-sm text-muted-foreground">
-                      {ctx.unassigned_enabled ? "Te atiende la profesional que esté libre" : "Te mostramos todos los horarios libres"}
+                      {ctx.unassigned_enabled ? "Te atiende el barbero que esté libre" : "Te mostramos todos los horarios libres"}
                     </span>
                   </span>
                   <span className="font-semibold text-card-foreground">
@@ -122,7 +122,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
   return (
     <BookingShell studio={studio} step={3} title="Elegí día y horario" back={stepUrl(service.id)}>
       <p className="text-muted-foreground">
-        {service.name} · {chosen ? chosen.display_name : ctx.unassigned_enabled ? "Cualquier profesional" : "Cualquiera disponible"}
+        {service.name} · {chosen ? chosen.display_name : ctx.unassigned_enabled ? "Cualquier barbero" : "Cualquiera disponible"}
       </p>
       <TimezoneNote timezone={ctx.timezone} label={timezoneLabel(ctx.timezone)} />
 
@@ -153,7 +153,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
       </nav>
 
       {!selected ? (
-        <p className="text-foreground">No hay horarios libres en estos días. Probá con «Más días» o con otra profesional.</p>
+        <p className="text-foreground">No hay horarios libres en estos días. Probá con «Más días» o con otro barbero.</p>
       ) : slots.length === 0 ? (
         <div className="flex flex-col gap-3">
           <p className="text-foreground">Ese día no quedan horarios libres.</p>

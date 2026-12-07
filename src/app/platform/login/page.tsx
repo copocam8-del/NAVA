@@ -4,7 +4,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { isPlatformAdmin } from "@/lib/auth";
 import { PlatformLoginForm } from "./platform-login-form";
 
-export const metadata: Metadata = { title: "Ingresar · Cleo Admin", robots: { index: false } };
+export const metadata: Metadata = { title: "Ingresar · NAVA Admin", robots: { index: false } };
 
 export default async function PlatformLoginPage() {
   if (await isPlatformAdmin()) redirect("/");

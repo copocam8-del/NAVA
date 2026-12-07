@@ -1,18 +1,18 @@
 -- =====================================================================
--- Cleo · Migración 2820 · Tienda: pagos con Mercado Pago y cancelación
+-- NAVA · Migración 2820 · Tienda: pagos con Mercado Pago y cancelación
 -- Épica 12 (SHOP-04) · docs/sprint-7-plan.md T10, T15
 --
 --   * Mismo camino que las señas (Sprint 5): links de pago, pagos verificados contra
 --     la API de Mercado Pago (svc_mp_sync_payment), avisos idempotentes, revisión
 --     cada 10 min y devoluciones. Un link de pago y un pago son de UN turno O de UN
 --     pedido (nunca de los dos).
---   * El pedido queda pagado SOLO con un pago verificado de la cuenta del estudio, del
---     mismo estudio, por el total y en su moneda. Al pagarse, lo reservado pasa a
+--   * El pedido queda pagado SOLO con un pago verificado de la cuenta de la barbería, del
+--     misma barbería, por el total y en su moneda. Al pagarse, lo reservado pasa a
 --     vendido (movimiento "sale" del libro de stock).
 --   * Pago tardío (T10): si las unidades siguen disponibles, se vuelven a reservar y
 --     el pedido queda pagado; si no, devolución del 100% y el pedido queda cancelado
 --     "sin stock". Nunca se vende una unidad que no existe.
---   * Cancelar un pedido pagado (T15): solo el estudio, con shop.orders + cash.manage y
+--   * Cancelar un pedido pagado (T15): solo la barbería, con shop.orders + cash.manage y
 --     motivo; devolución del 100% por Mercado Pago y las unidades vuelven al stock.
 -- =====================================================================
 
@@ -243,11 +243,11 @@ begin
     return 'needs_review';
   end if;
 
-  -- Ya pagada (otro pago, cobrada en el estudio o con saldo): se devuelve este.
+  -- Ya pagada (otro pago, cobrada en la barbería o con saldo): se devuelve este.
   if v_appt.deposit_status in ('paid', 'paid_offline', 'credit', 'transferred') then
     return app.request_refund(v_pay, 'duplicate');
   end if;
-  -- La clienta la liberó, el estudio la canceló o ya no está activa.
+  -- El cliente la liberó, la barbería la canceló o ya no está activa.
   if v_appt.status in ('cancelled', 'rescheduled', 'completed', 'no_show') then
     return app.request_refund(v_pay, 'late_released');
   end if;
@@ -270,7 +270,7 @@ begin
     return app.request_refund(v_pay, 'late_past');
   end if;
 
-  -- Tarde con saldo usado: al vencer, el saldo volvió a la clienta. Se vuelve a tomar;
+  -- Tarde con saldo usado: al vencer, el saldo volvió al cliente. Se vuelve a tomar;
   -- si ya no lo tiene (lo usó o venció), no se puede confirmar → devolución.
   if v_appt.credit_applied_minor > 0 then
     perform 1 from public.client_profiles where id = v_appt.client_profile_id for update;
@@ -339,11 +339,11 @@ begin
   if v_acc.id is null then
     return query select null::uuid, null::text, null::uuid, 'account'::text; return;
   end if;
-  -- El pago tiene que ser de la cuenta de ESTE estudio…
+  -- El pago tiene que ser de la cuenta de ESTA barbería…
   if (p_payment ->> 'collector_id') is null or (p_payment ->> 'collector_id')::bigint <> v_acc.mp_user_id then
     return query select null::uuid, null::text, null::uuid, 'foreign'::text; return;
   end if;
-  -- …y de un link de pago nuestro de ESTE estudio.
+  -- …y de un link de pago nuestro de ESTA barbería.
   if v_ref is null or v_ref !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
     return query select null::uuid, null::text, null::uuid, 'not_ours'::text; return;
   end if;
@@ -479,7 +479,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- "Pagar" un pedido (la clienta, con su sesión)
+-- "Pagar" un pedido (el cliente, con su sesión)
 -- ---------------------------------------------------------------------
 create or replace function public.start_order_checkout(p_slug text, p_code text)
 returns table (
@@ -510,7 +510,7 @@ begin
   select t.name into v_studio from public.tenants t where t.id = v_o.tenant_id;
   select a.id into v_acc from public.payment_accounts a where a.tenant_id = v_o.tenant_id and a.status = 'connected';
   if v_acc is null then
-    raise exception 'El estudio no puede cobrar online en este momento' using errcode = '22023';
+    raise exception 'La barbería no puede cobrar online en este momento' using errcode = '22023';
   end if;
   select case when count(*) = 1 then min(i.product_name) else 'Pedido ' || v_o.code || ' (' || sum(i.quantity) || ' productos)' end
     into v_title from public.order_items i where i.order_id = v_o.id;
@@ -543,7 +543,7 @@ create trigger orders_close_intents after update of status on public.orders
   for each row when (new.status = 'expired' and old.status = 'pending_payment') execute function app.close_order_intents();
 
 -- ---------------------------------------------------------------------
--- Cancelar un pedido pagado (el estudio) — T15
+-- Cancelar un pedido pagado (la barbería) — T15
 -- ---------------------------------------------------------------------
 create or replace function public.cancel_order(p_order uuid, p_reason text)
 returns table (refund_id uuid, account_id uuid, provider_payment_id text)

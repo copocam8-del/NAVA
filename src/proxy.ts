@@ -7,13 +7,13 @@ import { withSessionRefresh } from "@/lib/supabase/session";
 
 /**
  * Enruta cada request según el host (ver src/lib/host.ts):
- *   {slug}.<raíz>        → /sites/{slug}/…   (sitio del estudio y su panel en /admin)
- *   admin.<raíz>         → /platform/…       (Cleo Admin)
- *   <raíz>, www, render  → /…                (sitio de Cleo)
+ *   {slug}.<raíz>        → /sites/{slug}/…   (sitio de la barbería y su panel en /admin)
+ *   admin.<raíz>         → /platform/…       (NAVA Admin)
+ *   <raíz>, www, render  → /…                (sitio de NAVA)
  *   dominio propio       → /sites/{dominio}/…
  *
  * Las rutas internas (/sites, /platform) dan 404 si se piden directo.
- * En los sitios de estudios y en Cleo Admin además refresca la sesión de Supabase.
+ * En los sitios de barberías y en NAVA Admin además refresca la sesión de Supabase.
  *
  * El proxy NO autoriza: cada página, Server Action y Route Handler vuelve a
  * verificar sesión y permisos.

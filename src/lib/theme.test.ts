@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { AA_LARGE_OR_UI, AA_TEXT, contrast, over, parseColor, parseOklch, type Rgb } from "./color";
 
 /**
- * Contraste del tema de Cleo (src/app/globals.css: tema único oscuro).
+ * Contraste del tema de NAVA (src/app/globals.css: tema único oscuro).
  * Si alguien cambia un color y rompe el contraste, este test falla.
  */
 const css = readFileSync(join(__dirname, "../app/globals.css"), "utf8");
@@ -56,7 +56,7 @@ const UI_PAIRS: [string, string][] = [
 ];
 
 for (const mode of [":root"]) {
-  describe("tema de Cleo", () => {
+  describe("tema de NAVA", () => {
     const vars = block(mode);
     const color = (name: string): Rgb => {
       if (!vars[name]) throw new Error(`Falta --${name} en ${mode}`);

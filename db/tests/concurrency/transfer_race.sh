@@ -33,7 +33,7 @@ SQL
 ACC=$(q -c "select id from public.payment_accounts where tenant_id = '$A' and status = 'connected'")
 MPUSER=$(q -c "select mp_user_id from public.payment_accounts where id = '$ACC'")
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source)
-           values ('$A', 'Clienta Carrera Transferencia', '11 5555-0000', 'staff') returning id" | head -1)
+           values ('$A', 'Cliente Carrera Transferencia', '11 5555-0000', 'staff') returning id" | head -1)
 
 # Reserva esperando pago con una transferencia en verificación → "id_reserva id_pago"
 mk() {  # $1 = días adelante

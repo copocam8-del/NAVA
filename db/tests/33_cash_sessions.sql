@@ -21,8 +21,8 @@ select tests.ok((public.cash_status(:A) #>> '{open,opened_by_name}') = 'Recepci�
 select tests.ok(public.cash_status(:A) -> 'expected' = 'null'::jsonb, 'la recepción no ve lo esperado (no cierra)');
 select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'no se abre dos veces', 'ya está abierta');
 :as_pro_a
-select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'la profesional no abre la caja', 'permiso');
-select tests.throws(format($$select public.cash_status(%L)$$, :A), 'la profesional no ve la caja', 'permiso');
+select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'el barbero no abre la caja', 'permiso');
+select tests.throws(format($$select public.cash_status(%L)$$, :A), 'el barbero no ve la caja', 'permiso');
 :as_owner_b
 select tests.throws(format($$select public.cash_status(%L)$$, :A), 'B no ve la caja de A', 'permiso');
 select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'B no abre la caja de A', 'permiso');
@@ -38,7 +38,7 @@ select tests.throws(format($$select public.record_cash_movement(%L, 'expense', %
 select tests.throws(format($$select public.record_cash_movement(%L, 'withdrawal', %L, 'cash', 1000, null, null)$$, :A, :'cat_close'),
                     'la categoría de retiro al cerrar no se elige a mano', 'categoría');
 select tests.throws(format($$select public.record_cash_movement(%L, 'expense', %L, 'cash', 1000, 'x', null)$$, :A, :'cat_aporte_b'),
-                    'no se usa una categoría de otro estudio', 'categoría');
+                    'no se usa una categoría de otra barbería', 'categoría');
 select tests.throws(format($$select public.record_cash_movement(%L, 'expense', %L, 'cash', 0, 'x', null)$$, :A, :'cat_insumos'),
                     'monto cero', 'mayor a cero');
 select tests.throws(format($$select public.record_cash_movement(%L, 'expense', %L, 'mercadopago_online', 1000, 'x', null)$$, :A, :'cat_insumos'),
@@ -57,7 +57,7 @@ select tests.ok(tests.cash_expected(:A) = 2000000 - 350000, 'esperado en efectiv
 select tests.throws(format($$select public.record_cash_movement(%L, 'withdrawal', %L, 'cash', 2000000, null, null)$$, :A, :'cat_retiro'),
                     'no se retira más efectivo del que hay', 'No alcanza el efectivo');
 select public.record_cash_movement(:A, 'withdrawal', :'cat_retiro', 'cash', 500000, null, null) as w1 \gset
-select tests.ok(tests.cash_expected(:A) = 1150000, 'retiro de la dueña: baja el efectivo');
+select tests.ok(tests.cash_expected(:A) = 1150000, 'retiro del dueño: baja el efectivo');
 
 -- Comprobante (K18)
 insert into storage.objects (bucket_id, name) values ('receipts', :A || '/receipts/2026/0a1b2c3d-0000-4000-a000-0000000000f1.jpg');
@@ -121,7 +121,7 @@ select tests.throws(format($$select public.close_cash_session(%L, '{"cash": 1490
 select tests.throws(format($$select public.close_cash_session(%L, '{"cash": 1490000, "transfer": 0}', 1500000, 'Faltan 100')$$, :A),
                     'no se retira más de lo contado', 'retiro');
 -- Transferencias: el aporte (+10.000) y el alquiler (−250.000) → esperado −240.000; se cuenta 0
--- (el alquiler lo pagó la dueña desde su cuenta): diferencia de +240.000 en transferencias.
+-- (el alquiler lo pagó el dueño desde su cuenta): diferencia de +240.000 en transferencias.
 select tests.throws(format($$select public.close_cash_session(%L, '{"cash": 1490000, "transfer": -1}', 0, 'x')$$, :A),
                     'lo contado no puede ser negativo', 'cero o más');
 select public.close_cash_session(:A, '{"cash": 1490000, "transfer": 0}', 1000000, 'Faltaron $ 100 de cambio') as closed1 \gset
@@ -187,7 +187,7 @@ select tests.ok((select kind = 'adjustment' and session_id = :'s2' and corrects_
                 'ajuste posterior: en la caja de hoy, atado al cierre de ayer');
 select tests.throws(format($$select public.cash_adjustment(%L, %L, 'cash', 100, 'mal')$$, :A, :'s2'),
                     'solo se ajusta una caja cerrada', 'cerrada');
-select public.reverse_cash_movement(:A, :'i1', 'El aporte era de otro estudio') as r2 \gset
+select public.reverse_cash_movement(:A, :'i1', 'El aporte era de otra barbería') as r2 \gset
 select tests.ok((select session_id = :'s2' and corrects_session_id = :'s1' from public.cash_movements where id = :'r2'),
                 'anular un movimiento de una caja cerrada: entra en la de hoy, atado al cierre');
 select tests.throws(format($$select public.reverse_cash_movement(%L, %L, %L)$$, :A,
@@ -213,11 +213,11 @@ select public.close_cash_session(:A, jsonb_build_object('cash', tests.cash_expec
 select tests.ok((select status = 'closed' from public.cash_sessions where id = :'s2'),
                 'la caja de ayer se cierra igual');
 
--- Estudio suspendido: solo lectura
+-- Barbería suspendida: solo lectura
 :as_super
 update public.tenants set status = 'suspended' where id = :A;
 :as_recep
-select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'estudio suspendido: no abre la caja', 'permiso');
+select tests.throws(format($$select public.open_cash_session(%L, 0, null)$$, :A), 'barbería suspendida: no abre la caja', 'permiso');
 :as_super
 update public.tenants set status = 'active' where id = :A;
 

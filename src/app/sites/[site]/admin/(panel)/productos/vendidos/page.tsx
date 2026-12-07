@@ -19,7 +19,7 @@ const dayLabel = (ymd: string) => `${Number(ymd.slice(8, 10))}/${Number(ymd.slic
 
 /**
  * "Productos vendidos" (T20, ref-ventas.png): solo pedidos pagados y no cancelados,
- * por la fecha del pago en la hora del estudio. Sin "% vs. período anterior" (D5);
+ * por la fecha del pago en la hora de la barbería. Sin "% vs. período anterior" (D5);
  * la curva y las categorías se muestran solo si hay datos suficientes.
  */
 export default async function SoldPage({ params, searchParams }: PageProps<"/sites/[site]/admin/productos/vendidos">) {
@@ -133,7 +133,7 @@ export default async function SoldPage({ params, searchParams }: PageProps<"/sit
                     <th className="py-2 pr-3 text-right font-normal">Cantidad</th>
                     <th className="py-2 pr-3 text-right font-normal">Precio</th>
                     <th className="py-2 pr-3 text-right font-normal">Total</th>
-                    <th className="py-2 font-normal">Clienta</th>
+                    <th className="py-2 font-normal">Cliente</th>
                   </tr>
                 </thead>
                 <tbody className="text-foreground">

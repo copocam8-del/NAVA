@@ -3,7 +3,7 @@
  * acciones rápidas se ofrecen. La base vuelve a validar todo al ejecutar.
  */
 
-/** Minutos desde la medianoche local del estudio. */
+/** Minutos desde la medianoche local de la barbería. */
 export function minutesOfDay(instant: string | Date, timezone: string): number {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", { timeZone: timezone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" })
@@ -33,7 +33,7 @@ export function blockBox(start: number, end: number, win: { start: number; end: 
 }
 
 /**
- * Turnos que se superponen (profesional que atiende varias a la vez): columnas lado a lado dentro de
+ * Turnos que se superponen (barbero que atiende varias a la vez): columnas lado a lado dentro de
  * su grupo. Devuelve, por id, la columna y cuántas columnas tiene el grupo. Con turnos que no se
  * pisan, todo queda en una columna (como siempre).
  */
@@ -127,7 +127,7 @@ export function staffTone(a: { status: string; checked_in_at: string | null; unc
   return "neutral";
 }
 
-/** Link de WhatsApp a una clienta (teléfonos argentinos sin código de país → 549…). */
+/** Link de WhatsApp a un cliente (teléfonos argentinos sin código de país → 549…). */
 export function whatsappLink(phone: string | null | undefined, text: string): string | null {
   if (!phone) return null;
   let digits = phone.replace(/\D/g, "");

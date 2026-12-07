@@ -1,15 +1,15 @@
 -- =====================================================================
 -- Sprint 10 · paso 5: verificación en dos pasos (D2–D4).
 --
--- Dueñas y encargadas (roles del sistema `owner` y `manager`) y Cleo Admin necesitan una sesión
+-- Dueños y encargados (roles del sistema `owner` y `manager`) y NAVA Admin necesitan una sesión
 -- que pasó por el código de 6 dígitos (aal2) hace menos de 30 días. Se exige EN LA BASE, así no
 -- se puede saltear con la clave pública:
 --   * app.is_member y app.has_permission (y por lo tanto app.can y todas las políticas RLS)
 --     dan falso para esas personas sin la sesión verificada;
 --   * app.is_platform_admin da falso sin la sesión verificada.
--- Recepción y profesionales siguen igual (los dos pasos son opcionales para ellas).
+-- Recepción y barberos siguen igual (los dos pasos son opcionales para ellas).
 --
--- El reinicio de los dos pasos (celular perdido) lo hace Cleo Admin con
+-- El reinicio de los dos pasos (celular perdido) lo hace NAVA Admin con
 -- scripts/reset-mfa.mjs (API de administración de Auth) y queda en la auditoría con
 -- svc_audit_mfa_reset.
 -- =====================================================================
@@ -29,7 +29,7 @@ $$;
 revoke execute on function app.session_mfa_fresh() from public, anon;
 grant execute on function app.session_mfa_fresh() to authenticated, service_role;
 
--- ¿Ese rol exige los dos pasos? (dueña y encargada del sistema)
+-- ¿Ese rol exige los dos pasos? (dueño y encargado del sistema)
 create or replace function app.role_requires_mfa(p_role uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.roles r where r.id = p_role and r.tenant_id is null and r.key in ('owner', 'manager'))
@@ -66,7 +66,7 @@ language sql stable security definer set search_path = '' as $$
      and exists (select 1 from public.platform_admins pa where pa.user_id = auth.uid())
 $$;
 
--- Para la app: ¿qué le falta a la persona para entrar al panel de este estudio?
+-- Para la app: ¿qué le falta a la persona para entrar al panel de esta barbería?
 --   'ok'       → puede entrar
 --   'enroll'   → su rol exige los dos pasos y todavía no los configuró (lo decide la app con Auth)
 --   'verify'   → su rol los exige y esta sesión no pasó por el código (o pasaron 30 días)
@@ -86,7 +86,7 @@ $$;
 revoke execute on function public.my_mfa_requirement(text) from public, anon;
 grant execute on function public.my_mfa_requirement(text) to authenticated;
 
--- ¿Es superadministradora (sin mirar los dos pasos)? Para que el login de Cleo Admin sepa si
+-- ¿Es superadministradora (sin mirar los dos pasos)? Para que el login de NAVA Admin sepa si
 -- tiene que pedir el código. Solo responde por la propia persona.
 create or replace function public.am_platform_admin() returns boolean
 language sql stable security definer set search_path = '' as $$

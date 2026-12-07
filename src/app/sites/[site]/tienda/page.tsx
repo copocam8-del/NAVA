@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Tienda" };
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Tienda del estudio (SHOP-01): todo de la base, sin stock exacto (T4) ni corazones (SHOP-08). */
+/** Tienda de la barbería (SHOP-01): todo de la base, sin stock exacto (T4) ni corazones (SHOP-08). */
 export default async function ShopPage({ params, searchParams }: PageProps<"/sites/[site]/tienda">) {
   const { site } = await params;
   const sp = await searchParams;

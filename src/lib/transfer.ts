@@ -58,9 +58,9 @@ export const REJECT_REASONS = {
 } as const;
 export type RejectReason = keyof typeof REJECT_REASONS;
 
-/** Lo que lee la clienta cuando el estudio rechaza. */
+/** Lo que lee el cliente cuando la barbería rechaza. */
 export const REJECT_FOR_CLIENT: Record<RejectReason, string> = {
-  not_received: "El estudio no encontró la transferencia en su cuenta.",
+  not_received: "La barbería no encontró la transferencia en su cuenta.",
   amount_mismatch: "El monto de la transferencia no coincide con el que había que pagar.",
   wrong_receipt: "El comprobante no corresponde a esta reserva o pedido.",
   other: "",
@@ -71,10 +71,10 @@ export const rejectSchema = z
     reason: z.enum(["not_received", "amount_mismatch", "wrong_receipt", "other"], { error: "Elegí el motivo del rechazo." }),
     note: optionalText.refine((v) => v === null || (v.length >= 3 && v.length <= 200), "El motivo puede tener de 3 a 200 caracteres."),
   })
-  .refine((v) => v.reason !== "other" || v.note !== null, { message: "Escribí el motivo: la clienta lo va a ver.", path: ["note"] });
+  .refine((v) => v.reason !== "other" || v.note !== null, { message: "Escribí el motivo: el cliente lo va a ver.", path: ["note"] });
 
 export const resubmitSchema = z.object({
-  reason: z.string().trim().min(3, "Contale a la clienta qué pasa con el comprobante (de 3 a 200 caracteres).").max(200, "El motivo puede tener hasta 200 caracteres."),
+  reason: z.string().trim().min(3, "Contale al cliente qué pasa con el comprobante (de 3 a 200 caracteres).").max(200, "El motivo puede tener hasta 200 caracteres."),
 });
 
 export type TransferStatus = "awaiting_receipt" | "verifying" | "confirmed" | "rejected" | "expired" | "cancelled";

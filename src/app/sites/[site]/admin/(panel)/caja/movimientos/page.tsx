@@ -19,7 +19,7 @@ const PAGE = 100;
 const METHODS = ["cash", "transfer", "debit_card", "credit_card", "mercadopago_studio", "mercadopago_online", "client_credit"] as const;
 
 /**
- * Todo lo que entró y salió en un solo lugar (K19): señas online y en el estudio, saldos,
+ * Todo lo que entró y salió en un solo lugar (K19): señas online y en la barbería, saldos,
  * tienda, devoluciones, saldo a favor usado (no suma), gastos, ingresos, retiros y ajustes.
  */
 export default async function MovementsPage({ params, searchParams }: PageProps<"/sites/[site]/admin/caja/movimientos">) {
@@ -78,7 +78,7 @@ export default async function MovementsPage({ params, searchParams }: PageProps<
       <div className="flex flex-wrap items-end gap-2">
         <form method="get" action="/admin/caja/movimientos" className="flex flex-1 flex-wrap items-end gap-2">
           {Object.entries({ ...keep, q: null }).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-          <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm">Buscar (clienta, código o descripción)
+          <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm">Buscar (cliente, código o descripción)
             <input name="q" defaultValue={search} maxLength={60} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base" />
           </label>
           <label className="flex flex-col gap-1 text-sm">Medio

@@ -15,7 +15,7 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
         type="tel"
         defaultValue={phone}
         autoComplete="tel"
-        hint="Para que el estudio pueda avisarte sobre tus turnos."
+        hint="Para que la barbería pueda avisarte sobre tus turnos."
       />
       <FormMessage state={state} />
       <SubmitButton pendingText="Guardando…">Guardar</SubmitButton>

@@ -3,7 +3,7 @@ import type { StaffContext } from "@/lib/auth";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Cuentas del equipo que se pueden vincular a una profesional: activas y no
+ * Cuentas del equipo que se pueden vincular a un barbero: activas y no
  * vinculadas a otra (más la actual). Si quien edita no puede ver el equipo
  * (sin team.read), solo se ofrece la vinculación actual.
  */

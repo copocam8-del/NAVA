@@ -23,7 +23,7 @@ ACC=40000000-0000-4000-a000-0000000000aa
 CARO=32000000-0000-4000-a000-000000000002
 SEMI=31000000-0000-4000-a000-000000000001
 
-# Cuenta conectada, clienta y dos reservas esperando pago con su link (comprometidas)
+# Cuenta conectada, cliente y dos reservas esperando pago con su link (comprometidas)
 q <<SQL >/dev/null
 insert into public.payment_accounts (id, tenant_id, mp_user_id, site_id, live_mode, token_expires_at)
 values ('$ACC', '$A', 4242, 'MLA', false, now() + interval '180 days');

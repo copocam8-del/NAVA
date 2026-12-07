@@ -6,7 +6,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 
 /**
  * Agenda del panel (Épica 08). Todo sale de la base: turnos visibles según permisos
- * (agenda_range), horarios de cada profesional con descansos y bloqueos aplicados
+ * (agenda_range), horarios de cada barbero con descansos y bloqueos aplicados
  * (agenda_hours) y avisos (agenda_alerts).
  */
 export type AgendaAppointment = {
@@ -18,7 +18,7 @@ export type AgendaAppointment = {
   status: string;
   deposit_status: string;
   source: "online" | "staff";
-  /** null = sin profesional («Sin asignar», 20261201000700). */
+  /** null = sin barbero («Sin asignar», 20261201000700). */
   professional_id: string | null;
   professional_name: string;
   service_name: string;
@@ -61,7 +61,7 @@ export async function loadAgenda(ctx: StaffContext, fromYmd: string, days: numbe
   const appointments = (appts.data ?? []) as AgendaAppointment[];
   const workHours = (hours.data ?? []) as AgendaHours[];
 
-  // Profesionales: las que atienden en el rango y las que tienen turnos (aunque hoy no atiendan).
+  // Barberos: las que atienden en el rango y las que tienen turnos (aunque hoy no atiendan).
   const pros = new Map<string, AgendaPro>();
   for (const h of workHours) pros.set(h.professional_id, { id: h.professional_id, name: h.professional_name, order: h.sort_order });
   for (const a of appointments) {

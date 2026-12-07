@@ -3,7 +3,7 @@
 --
 -- tenant_domains_not_platform (20261110000800) solo rechazaba cleo.com.ar: con el dominio
 -- comprado, un dominio propio como «turnos.cleosuite.com.ar» habría pasado. Se rechazan los dos
--- (el viejo no se usa, pero tampoco puede ser de un estudio) y localhost, como antes.
+-- (el viejo no se usa, pero tampoco puede ser de una barbería) y localhost, como antes.
 -- La base no conoce NEXT_PUBLIC_ROOT_DOMAIN: si el dominio cambia otra vez, nueva migración.
 -- =====================================================================
 

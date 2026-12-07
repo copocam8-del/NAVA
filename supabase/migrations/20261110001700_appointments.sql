@@ -1,13 +1,13 @@
 -- =====================================================================
--- Cleo · Migración 1700 · Reservas (appointments) e historial
+-- NAVA · Migración 1700 · Reservas (appointments) e historial
 -- Épica 05 (BOOK-05 a BOOK-10, base de BOOK-11)
 --
---   * La reserva guarda la FOTO de lo acordado (servicio, profesional, precio,
+--   * La reserva guarda la FOTO de lo acordado (servicio, barbero, precio,
 --     duración, tiempo extra, seña y versión de la política): nunca se recalcula.
 --   * El bloqueo temporal es la misma reserva en "pending_payment" con
 --     hold_expires_at (ver docs/sprint-4-plan.md §1).
 --   * Imposible reservar dos veces: restricción de exclusión sobre el tiempo
---     ocupado (servicio + tiempo extra) de cada profesional, para las reservas
+--     ocupado (servicio + tiempo extra) de cada barbero, para las reservas
 --     activas. La base deja pasar una sola aunque lleguen a la vez.
 --   * Estado de la reserva separado del estado de la seña. Toda reserva lleva seña.
 --   * Historial automático y de solo agregado (appointment_events).
@@ -83,7 +83,7 @@ create table public.appointments (
   constraint appointments_pending_has_hold check (status <> 'pending_payment' or (hold_expires_at is not null and deposit_status = 'pending')),
   constraint appointments_confirmed_paid check (status <> 'confirmed' or deposit_status in ('paid', 'paid_offline')),
 
-  -- NO DOBLE RESERVA: dos reservas activas de la misma profesional no se superponen
+  -- NO DOBLE RESERVA: dos reservas activas del mismo barbero no se superponen
   -- (incluye el tiempo extra). Canceladas y vencidas no cuentan.
   constraint appointments_no_overlap exclude using gist (
     tenant_id with =, professional_id with =, occupied with &&)
@@ -201,7 +201,7 @@ $$;
 -- ---------------------------------------------------------------------
 -- Quién ve qué
 -- ---------------------------------------------------------------------
--- La profesional vinculada a la cuenta actual en ese estudio (o null)
+-- El barbero vinculado a la cuenta actual en esa barbería (o null)
 create or replace function app.my_professional_id(p_tenant uuid) returns uuid
 language sql stable security definer set search_path = '' as $$
   select p.id from public.professionals p
@@ -230,8 +230,8 @@ alter table public.appointments force row level security;
 alter table public.appointment_events enable row level security;
 alter table public.appointment_events force row level security;
 
--- Clienta: las suyas. Equipo: todas (agenda.read_all) o las propias (agenda.read_own).
--- Cleo Admin: nada. Sin insert/update/delete directos: todo por funciones.
+-- Cliente: las suyas. Equipo: todas (agenda.read_all) o las propias (agenda.read_own).
+-- NAVA Admin: nada. Sin insert/update/delete directos: todo por funciones.
 create policy appointments_select on public.appointments for select to authenticated
   using (app.can_see_appointment(tenant_id, professional_id, client_profile_id));
 

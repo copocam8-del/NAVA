@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form/form";
 import { setCommissionAction, type ProState } from "./actions";
 
-/** % de comisión de la profesional (team.manage). Se aplica a los turnos que se cierren desde ahora. */
+/** % de comisión del barbero (team.manage). Se aplica a los turnos que se cierren desde ahora. */
 export function CommissionForm({ professionalId, percent }: { professionalId: string; percent: number }) {
   const [state, action] = useActionState<ProState, FormData>(setCommissionAction, undefined);
   return (

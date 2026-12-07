@@ -1,12 +1,12 @@
 -- =====================================================================
--- Cleo · Migración 0900 · Acceso del equipo e invitaciones
+-- NAVA · Migración 0900 · Acceso del equipo e invitaciones
 -- Épica 02 (AUTH-01, AUTH-02, AUTH-03)
 --
---   * get_invitation_preview: qué estudio y rol ofrece un link de invitación,
+--   * get_invitation_preview: qué barbería y rol ofrece un link de invitación,
 --     sin ids ni el email completo (para la página de aceptar).
 --   * accept_invitation: además exige que el email de la cuenta esté confirmado.
 --   * handle_new_user: copia el nombre que entrega Google (metadatos).
---   * team_members: equipo de un estudio con emails (auth.users no se expone).
+--   * team_members: equipo de una barbería con emails (auth.users no se expone).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -86,7 +86,7 @@ begin
   from auth.users u where u.id = v_uid;
 
   -- Sin email confirmado, cualquiera con el link podría registrarse con ese email
-  -- sin ser dueña de la casilla.
+  -- sin ser dueño de la casilla.
   if v_confirmed is null then
     raise exception 'Confirmá tu email antes de aceptar la invitación' using errcode = '42501';
   end if;
@@ -112,7 +112,7 @@ begin
     raise exception 'Esta invitación es para otra dirección de email' using errcode = '42501';
   end if;
   if not exists (select 1 from public.tenants t where t.id = v_inv.tenant_id and t.status <> 'cancelled') then
-    raise exception 'El estudio ya no está disponible' using errcode = '22023';
+    raise exception 'La barbería ya no está disponible' using errcode = '22023';
   end if;
 
   insert into public.memberships (tenant_id, user_id, role_id, status, created_by)
@@ -143,7 +143,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Equipo de un estudio (con email) para quien tiene team.read
+-- Equipo de una barbería (con email) para quien tiene team.read
 -- ---------------------------------------------------------------------
 create or replace function public.team_members(p_tenant uuid)
 returns table (
@@ -158,7 +158,7 @@ returns table (
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not app.has_permission(p_tenant, 'team.read') then
-    raise exception 'No tenés permiso para ver el equipo de este estudio' using errcode = '42501';
+    raise exception 'No tenés permiso para ver el equipo de esta barbería' using errcode = '42501';
   end if;
 
   return query

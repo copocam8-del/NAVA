@@ -5,7 +5,7 @@ import { receiptRedirect } from "@/lib/receipt-links";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Comprobante de transferencia de la clienta: solo el suyo (lo busca en su pago con
+ * Comprobante de transferencia del cliente: solo el suyo (lo busca en su pago con
  * my_transfer) y con una URL firmada de 60 segundos (Storage vuelve a validar la política). Los PDF
  * se descargan (Sprint 10 · §6).
  */

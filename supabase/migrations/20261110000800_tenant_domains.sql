@@ -1,12 +1,12 @@
 -- =====================================================================
--- Cleo · Migración 0800 · Dominios propios de los estudios (preparación)
+-- NAVA · Migración 0800 · Dominios propios de las barberías (preparación)
 -- Épica 01 (ARC-05) · Épica 03 (TEN-07)
 --
--- Cada estudio vive en {slug}.cleo.com.ar. Esta tabla deja preparado el uso
+-- Cada barbería vive en {slug}.cleo.com.ar. Esta tabla deja preparado el uso
 -- de dominios propios (p. ej. turnos.fresasstudio.com):
---   * Solo Cleo Admin da de alta y cambia el estado de un dominio (RPC).
---   * El estudio con settings.manage ve los suyos (para el panel, más adelante).
---   * Un dominio resuelve al estudio solo si está "verified" y el estudio está
+--   * Solo NAVA Admin da de alta y cambia el estado de un dominio (RPC).
+--   * La barbería con settings.manage ve los suyos (para el panel, más adelante).
+--   * Un dominio resuelve a la barbería solo si está "verified" y la barbería está
 --     operativo. La verificación DNS y el alta en Vercel quedan para otro sprint.
 -- =====================================================================
 
@@ -34,7 +34,7 @@ create table public.tenant_domains (
   constraint tenant_domains_verified_at check ((status = 'verified') = (verified_at is not null))
 );
 comment on table public.tenant_domains is
-  'Dominios propios de cada estudio. Solo resuelven si están verificados y el estudio está operativo.';
+  'Dominios propios de cada barbería. Solo resuelven si están verificados y la barbería está operativo.';
 
 create index tenant_domains_tenant_idx on public.tenant_domains (tenant_id);
 create unique index tenant_domains_one_primary on public.tenant_domains (tenant_id) where is_primary;
@@ -48,7 +48,7 @@ create trigger audit_tenant_domains
   for each row execute function app.audit_row();
 
 -- ---------------------------------------------------------------------
--- Privilegios y RLS: lectura para el estudio (settings.manage) y Cleo Admin;
+-- Privilegios y RLS: lectura para la barbería (settings.manage) y NAVA Admin;
 -- ninguna escritura directa (solo por las RPC de abajo).
 -- ---------------------------------------------------------------------
 revoke all on public.tenant_domains from anon, authenticated;
@@ -62,7 +62,7 @@ create policy tenant_domains_select on public.tenant_domains for select to authe
   using (app.has_permission(tenant_id, 'settings.manage') or app.is_platform_admin());
 
 -- ---------------------------------------------------------------------
--- Resolver un dominio propio → slug del estudio (lo usa el sitio público)
+-- Resolver un dominio propio → slug de la barbería (lo usa el sitio público)
 -- ---------------------------------------------------------------------
 create or replace function public.resolve_custom_domain(p_domain text)
 returns text
@@ -78,7 +78,7 @@ revoke execute on function public.resolve_custom_domain(text) from public;
 grant execute on function public.resolve_custom_domain(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Cleo Admin: alta y cambio de estado
+-- NAVA Admin: alta y cambio de estado
 -- ---------------------------------------------------------------------
 create or replace function public.admin_add_tenant_domain(p_tenant uuid, p_domain text)
 returns uuid
@@ -87,10 +87,10 @@ declare
   v_id uuid;
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Cleo Admin puede agregar dominios' using errcode = '42501';
+    raise exception 'Solo NAVA Admin puede agregar dominios' using errcode = '42501';
   end if;
   if not exists (select 1 from public.tenants t where t.id = p_tenant) then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
 
   insert into public.tenant_domains (tenant_id, domain, created_by)
@@ -107,7 +107,7 @@ returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Cleo Admin puede cambiar el estado de un dominio' using errcode = '42501';
+    raise exception 'Solo NAVA Admin puede cambiar el estado de un dominio' using errcode = '42501';
   end if;
 
   update public.tenant_domains

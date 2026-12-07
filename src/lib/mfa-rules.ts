@@ -3,7 +3,7 @@
  * aplica las mismas (app.session_mfa_fresh, app.role_requires_mfa).
  */
 
-/** Roles del sistema que exigen los dos pasos: dueña y encargada. */
+/** Roles del sistema que exigen los dos pasos: dueño y encargado. */
 export const MFA_ROLES = ["owner", "manager"] as const;
 
 /** Cada cuánto se vuelve a pedir el código (D3). */

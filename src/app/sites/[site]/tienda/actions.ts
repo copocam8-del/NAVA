@@ -13,9 +13,9 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { phoneSchema } from "@/lib/validation";
 
 /**
- * Tienda (sitio de la clienta). La pantalla nunca decide montos ni stock: la base
+ * Tienda (sitio del cliente). La pantalla nunca decide montos ni stock: la base
  * cotiza (quote_cart) y, al comprar, vuelve a calcular todo con las variantes
- * bloqueadas y rechaza si el total que vio la clienta cambió (T9).
+ * bloqueadas y rechaza si el total que vio el cliente cambió (T9).
  */
 
 const codeSchema = z.string().regex(/^[2-9A-HJKMNP-Z]{6}$/i);
@@ -25,7 +25,7 @@ export type QuoteResult = { quote: Quote | null; error?: string };
 
 export async function quoteCartAction(items: CartLine[], delivery: string | null): Promise<QuoteResult> {
   const studio = await currentStudio();
-  if (!studio) return { quote: null, error: "Este estudio no está disponible." };
+  if (!studio) return { quote: null, error: "Esta barbería no está disponible." };
   if (!Array.isArray(items) || items.length === 0) return { quote: null };
   const cart = cartSchema.safeParse(items);
   if (!cart.success) return { quote: null, error: "Tu carrito no es válido. Vacialo y volvé a armarlo." };
@@ -53,7 +53,7 @@ const addressSchema = z.object({
 /** Crea el pedido (esperando pago, con las unidades reservadas 30 min) y lleva a pagarlo. */
 export async function createOrderAction(_prev: OrderState, formData: FormData): Promise<OrderState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   let rawCart: unknown;
   try {
     rawCart = JSON.parse(String(formData.get("cart") ?? ""));
@@ -65,7 +65,7 @@ export async function createOrderAction(_prev: OrderState, formData: FormData): 
   const delivery = deliverySchema.safeParse(formData.get("delivery"));
   if (!delivery.success) return { error: "Elegí cómo querés recibir tu pedido." };
   const phone = phoneSchema.safeParse(formData.get("phone"));
-  if (!phone.success) return { error: "Ingresá un teléfono válido para que el estudio pueda avisarte." };
+  if (!phone.success) return { error: "Ingresá un teléfono válido para que la barbería pueda avisarte." };
   const expected = z.coerce.number().int().positive().safeParse(formData.get("expected_total"));
   if (!expected.success) return { error: "Revisá el total y volvé a tocar Pagar." };
 
@@ -92,12 +92,12 @@ export async function createOrderAction(_prev: OrderState, formData: FormData): 
 
 export type PayState = { error?: string } | undefined;
 
-/** "Pagar con Mercado Pago": link de Checkout Pro en la cuenta del estudio por el total. */
+/** "Pagar con Mercado Pago": link de Checkout Pro en la cuenta de la barbería por el total. */
 export async function payOrderAction(_prev: PayState, formData: FormData): Promise<PayState> {
   const studio = await currentStudio();
   const code = codeSchema.safeParse(formData.get("code"));
   if (!studio || !code.success) return { error: "No encontramos tu pedido." };
-  if (!paymentsConfig()) return { error: "El pago online no está disponible en este momento. Escribile al estudio." };
+  if (!paymentsConfig()) return { error: "El pago online no está disponible en este momento. Escribile a la barbería." };
   const result = await createOrderCheckout(studio.slug, code.data, await currentOrigin());
   if ("error" in result) return { error: result.error };
   redirect(result.url);

@@ -72,7 +72,7 @@ const TEXT_RECTS = `(() => {
       out.push({ text: t.slice(0, 40), x: l + scrollX, y: tp + scrollY, w: rt - l, h: bt - tp });
     }
   }
-  // También los logos con texto (el logo de Cleo y el del estudio): no son decoración.
+  // También los logos con texto (el logo de NAVA y la de la barbería): no son decoración.
   for (const el of document.querySelectorAll("[data-brand-text]")) {
     const r = el.getBoundingClientRect();
     if (r.width > 2 && r.height > 2) out.push({ text: "(logo) " + (el.getAttribute("data-brand-text") || ""), x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
@@ -90,7 +90,7 @@ try {
   problems = await forEachBrand(async (marca) => {
     let found = 0;
     for (const p of SELECTED) {
-      // Cleo Admin y la página de Cleo no tienen marca de estudio: una sola vez.
+      // NAVA Admin y la página de NAVA no tienen marca de barbería: una sola vez.
       if (p.noBrand && marca !== "cleo") continue;
       found += await checkPage(p, marca);
     }

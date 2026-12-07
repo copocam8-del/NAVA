@@ -43,9 +43,9 @@ select tests.ok((select sum((c ->> 'total_minor')::bigint) from jsonb_array_elem
                 'vendidos: por categoría suma lo mismo que el total');
 select tests.ok(jsonb_array_length(:'s'::jsonb -> 'by_day') = 1
                 and (:'s'::jsonb -> 'by_day' -> 0 ->> 'day') = to_char(now() at time zone 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD'),
-                'vendidos: el día es el de la hora del estudio');
+                'vendidos: el día es el de la hora de la barbería');
 select tests.ok(jsonb_array_length(:'s'::jsonb -> 'recent') = 4 and (:'s'::jsonb -> 'recent' -> 0 ->> 'client_name') is not null,
-                'vendidos: últimas ventas con la clienta (quien tiene clients.read)');
+                'vendidos: últimas ventas con el cliente (quien tiene clients.read)');
 select tests.ok((public.shop_sales(:A, now() + interval '1 day', now() + interval '2 days') ->> 'orders')::int = 0,
                 'vendidos: un período sin ventas da cero (la pantalla no muestra nada inventado)');
 select tests.throws(format($$select public.shop_sales(%L, now(), now() - interval '1 day')$$, :A), 'vendidos: período inválido', 'período');
@@ -54,13 +54,13 @@ select tests.throws(format($$select public.shop_sales(%L, now(), now() - interva
 select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A),
                     'vendidos: recepción (sin shop.manage ni reportes) no los ve', 'permiso');
 :as_pro_a
-select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: la profesional no', 'permiso');
+select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: el barbero no', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: estudio B no ve los de A', 'permiso');
+select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: barbería B no ve los de A', 'permiso');
 select tests.ok((select (public.shop_sales(:B, now() - interval '1 day', now() + interval '1 day') ->> 'orders')::int = 0),
-                'vendidos: estudio B ve solo los suyos (ninguno)');
+                'vendidos: barbería B ve solo los suyos (ninguno)');
 :as_admin
-select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: Cleo Admin no', 'permiso');
+select tests.throws(format($$select public.shop_sales(%L, now() - interval '1 day', now())$$, :A), 'vendidos: NAVA Admin no', 'permiso');
 
 -- Controles finales: stock y reservas coherentes después de todo
 :as_super
@@ -71,9 +71,9 @@ select tests.ok(not exists (
 select tests.ok((select stock_on_hand || '/' || stock_reserved from public.product_variants where id = :'var_s') = '1/1'
                 and (select stock_on_hand || '/' || stock_reserved from public.product_variants where id = :'var_m') = '1/0',
                 'stock: vendido descontado, cancelado devuelto y lo pendiente reservado');
--- La ficha de la clienta en el panel: sus compras (shop.orders)
+-- La ficha del cliente en el panel: sus compras (shop.orders)
 :as_recep
 select tests.ok((select count(*) = 3 from public.orders where client_profile_id = :'cp2'),
-                'ficha de la clienta: el equipo con pedidos ve sus compras');
+                'ficha del cliente: el equipo con pedidos ve sus compras');
 
 \ir lib/finish.sql

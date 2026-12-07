@@ -13,27 +13,27 @@
 update public.tenant_settings set payments_connected = false where tenant_id = :A;
 
 -- ---------------------------------------------------------------------
--- Empezar: solo payments.manage (la dueña), solo en su estudio
+-- Empezar: solo payments.manage (el dueño), solo en su barbería
 -- ---------------------------------------------------------------------
 :as_owner_a
 select public.begin_mp_connection(:A, :H1, 'v1.verif.icador');
-select tests.ok(true, 'dueña: empieza la conexión de Mercado Pago');
+select tests.ok(true, 'dueño: empieza la conexión de Mercado Pago');
 :as_manager_a
 select tests.throws(format('select public.begin_mp_connection(%L, %L, %L)', :A, :H2, 'v1.x.y'),
-                    'encargada: no puede conectar Mercado Pago (P5)', 'Solo la dueña');
+                    'encargado: no puede conectar Mercado Pago (P5)', 'Solo el dueño');
 :as_owner_b
 select tests.throws(format('select public.begin_mp_connection(%L, %L, %L)', :A, :H2, 'v1.x.y'),
-                    'dueña de B: no puede empezar una conexión en A', 'Solo la dueña');
+                    'dueño de B: no puede empezar una conexión en A', 'Solo el dueño');
 :as_anon
 select tests.throws(format('select public.begin_mp_connection(%L, %L, %L)', :A, :H2, 'v1.x.y'),
                     'anon: no puede empezar una conexión', 'permission denied');
 
 -- ---------------------------------------------------------------------
--- Reclamar el state: misma usuaria y estudio, un solo uso, 10 minutos
+-- Reclamar el state: misma usuaria y barbería, un solo uso, 10 minutos
 -- ---------------------------------------------------------------------
 :as_owner_b
 select tests.throws(format('select public.claim_mp_connection(%L, %L)', :A, :H1),
-                    'state: la dueña de B no puede usar un state de A', 'Solo la dueña');
+                    'state: el dueño de B no puede usar un state de A', 'Solo el dueño');
 :as_owner_a
 select tests.throws(format('select public.claim_mp_connection(%L, %L)', :A, :H2),
                     'state: uno inexistente no sirve', 'venció o ya se usó');
@@ -72,44 +72,44 @@ select public.claim_mp_connection(:A, :H1);
 select public.save_mp_connection(:A, :H1, 555, 'FRESAS.STUDIO', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
 select tests.ok((select status = 'connected' and mp_user_id = 555 and not live_mode
                  from public.payment_accounts where tenant_id = :A),
-                'dueña: conecta la cuenta y la ve como conectada');
+                'dueño: conecta la cuenta y la ve como conectada');
 select tests.ok((select payments_connected from public.tenant_settings where tenant_id = :A),
-                'conectar: el estudio queda con pagos conectados');
+                'conectar: la barbería queda con pagos conectados');
 select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'X', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :A, :H1, :ENC, :ENC),
                     'guardar: el mismo state no se puede usar dos veces', 'venció o ya se usó');
 select tests.ok((select status = 'connected' and mp_nickname = 'FRESAS.STUDIO' and pending_online >= 0
                  from public.get_payments_status(:A)),
-                'dueña: ve el estado de la conexión (sin secretos)');
+                'dueño: ve el estado de la conexión (sin secretos)');
 
 -- Nadie lee secretos ni conexiones en curso
-select tests.throws('select * from public.payment_account_credentials', 'dueña: no puede leer los tokens cifrados', 'permission denied');
-select tests.throws('select * from public.payment_oauth_states', 'dueña: no puede leer las conexiones en curso', 'permission denied');
+select tests.throws('select * from public.payment_account_credentials', 'dueño: no puede leer los tokens cifrados', 'permission denied');
+select tests.throws('select * from public.payment_oauth_states', 'dueño: no puede leer las conexiones en curso', 'permission denied');
 select tests.throws(format($$update public.payment_accounts set mp_user_id = 1 where tenant_id = %L$$, :A),
-                    'dueña: no puede modificar la cuenta directo', 'permission denied');
+                    'dueño: no puede modificar la cuenta directo', 'permission denied');
 select tests.throws(format($$insert into public.payment_accounts (tenant_id, mp_user_id, site_id, live_mode, token_expires_at) values (%L, 1, 'MLA', false, now())$$, :A),
-                    'dueña: no puede insertar cuentas directo', 'permission denied');
+                    'dueño: no puede insertar cuentas directo', 'permission denied');
 select tests.throws(format('select * from public.svc_mp_credentials((select id from public.payment_accounts where tenant_id = %L))', :A),
-                    'dueña: no puede ejecutar las funciones del servidor', 'permission denied');
+                    'dueño: no puede ejecutar las funciones del servidor', 'permission denied');
 
 :as_manager_a
-select tests.ok((select count(*) = 1 from public.payment_accounts), 'encargada (settings.manage): ve el estado de la cuenta');
+select tests.ok((select count(*) = 1 from public.payment_accounts), 'encargado (settings.manage): ve el estado de la cuenta');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.payment_accounts), 'profesional: no ve la cuenta de Mercado Pago');
-select tests.throws(format('select * from public.get_payments_status(%L)', :A), 'profesional: no ve el estado de pagos', 'No tenés permiso');
+select tests.ok((select count(*) = 0 from public.payment_accounts), 'barbero: no ve la cuenta de Mercado Pago');
+select tests.throws(format('select * from public.get_payments_status(%L)', :A), 'barbero: no ve el estado de pagos', 'No tenés permiso');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.payment_accounts), 'dueña de B: no ve la cuenta de A');
-select tests.throws(format('select public.disconnect_mp(%L)', :A), 'dueña de B: no puede desconectar a A', 'Solo la dueña');
+select tests.ok((select count(*) = 0 from public.payment_accounts), 'dueño de B: no ve la cuenta de A');
+select tests.throws(format('select public.disconnect_mp(%L)', :A), 'dueño de B: no puede desconectar a A', 'Solo el dueño');
 :as_admin
-select tests.ok((select count(*) = 0 from public.payment_accounts), 'Cleo Admin: no ve cuentas de Mercado Pago');
+select tests.ok((select count(*) = 0 from public.payment_accounts), 'NAVA Admin: no ve cuentas de Mercado Pago');
 
--- La misma cuenta de Mercado Pago no se conecta en dos estudios
+-- La misma cuenta de Mercado Pago no se conecta en dos barberías
 :as_owner_b
 select public.begin_mp_connection(:B, :HB, 'v1.x.y');
 select public.claim_mp_connection(:B, :HB);
 select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'FRESAS', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :B, :HB, :ENC, :ENC),
-                    'una cuenta de Mercado Pago no se conecta a dos estudios', 'otro estudio');
+                    'una cuenta de Mercado Pago no se conecta a dos barberías', 'otra barbería');
 
 -- ---------------------------------------------------------------------
 -- Servidor: credenciales, bloqueo de renovación, revocación
@@ -161,7 +161,7 @@ select tests.ok((select count(*) = 1 and bool_and(status = 'connected' and id = 
 :as_super
 update public.tenant_settings set online_booking_enabled = true where tenant_id = :A;
 :as_manager_a
-select tests.throws(format('select public.disconnect_mp(%L)', :A), 'encargada: no puede desconectar', 'Solo la dueña');
+select tests.throws(format('select public.disconnect_mp(%L)', :A), 'encargado: no puede desconectar', 'Solo el dueño');
 :as_owner_a
 select public.disconnect_mp(:A);
 :as_super
@@ -174,7 +174,7 @@ select tests.ok((select not payments_connected and not online_booking_enabled fr
 :as_owner_a
 select tests.throws(format('select public.disconnect_mp(%L)', :A), 'desconectar dos veces: avisa que no hay cuenta', 'No hay una cuenta');
 
--- Ahora la cuenta 555 queda libre para otro estudio
+-- Ahora la cuenta 555 queda libre para otra barbería
 :as_owner_b
 select public.save_mp_connection(:B, :HB, 555, 'OTRA', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
 select tests.ok((select count(*) = 1 from public.payment_accounts where tenant_id = :B and status = 'connected'),

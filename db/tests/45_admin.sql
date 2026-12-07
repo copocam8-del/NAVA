@@ -1,16 +1,16 @@
 -- =====================================================================
--- Sprint 11: Cleo Admin (lista, detalle, alta, suspender, plan, abonos, buscador, auditoría).
+-- Sprint 11: NAVA Admin (lista, detalle, alta, suspender, plan, abonos, buscador, auditoría).
 -- =====================================================================
 \ir lib/setup.sql
 
 \set as_admin_aal1 'reset role; do $x$ begin perform tests.login_mfa(''admin@cleo.test'', ''aal1''); end $x$; set local role authenticated;'
 
--- Solo Cleo Admin con el código
+-- Solo NAVA Admin con el código
 :as_owner_a
-select tests.throws($$select public.admin_overview()$$, 'una dueña no ve la lista de estudios', 'Solo Cleo Admin');
-select tests.throws(format('select public.admin_studio_detail(%L)', :A), 'una dueña no ve el detalle (ni el de su estudio)', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_overview()$$, 'un dueño no ve la lista de barberías', 'Solo NAVA Admin');
+select tests.throws(format('select public.admin_studio_detail(%L)', :A), 'un dueño no ve el detalle (ni el de su barbería)', 'Solo NAVA Admin');
 :as_admin_aal1
-select tests.throws($$select public.admin_overview()$$, 'Cleo Admin sin el código: no', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_overview()$$, 'NAVA Admin sin el código: no', 'Solo NAVA Admin');
 :as_anon
 select tests.throws($$select public.admin_overview()$$, 'anon: no', 'permission denied');
 
@@ -18,35 +18,35 @@ select tests.throws($$select public.admin_overview()$$, 'anon: no', 'permission 
 :as_admin
 select public.admin_overview() as ov \gset
 :as_super
-select tests.ok(jsonb_array_length(:'ov'::jsonb) >= 2, 'lista: ve todos los estudios');
+select tests.ok(jsonb_array_length(:'ov'::jsonb) >= 2, 'lista: ve todas las barberías');
 select tests.ok((select bool_and(e ? 'month' and e -> 'month' ? 'appointments' and e -> 'month' ? 'deposits_minor' and e ? 'plan_name' and e ? 'billing')
                  from jsonb_array_elements(:'ov'::jsonb) e), 'lista: estado, plan, abono y números del mes');
 select tests.ok(:'ov' not like '%@e2e.test%' and :'ov' not like '%"full_name"%' and :'ov' not like '%client_profile%',
-                'lista: sin datos de clientas');
+                'lista: sin datos de clientes');
 
 -- Detalle: equipo, uso, medios de pago, alertas; queda registrado que se miró
 :as_admin
 select public.admin_studio_detail(:A) as det \gset
 :as_super
 select tests.ok(jsonb_array_length(:'det'::jsonb -> 'team') >= 4 and (:'det'::jsonb -> 'team' -> 0 ->> 'role_key') = 'owner',
-                'detalle: el equipo, con la dueña primero');
+                'detalle: el equipo, con el dueño primero');
 select tests.ok((:'det'::jsonb -> 'usage') ? 'storage_bytes' and (:'det'::jsonb -> 'limits') ? 'storage_mb', 'detalle: uso contra límites');
 select tests.ok((:'det'::jsonb -> 'payments') ? 'transfer_enabled' and :'det'::jsonb ? 'alerts', 'detalle: medios de pago y alertas');
-select tests.ok(:'det' not like '%@e2e.test%' and :'det' not like '%allergies%', 'detalle: sin datos de clientas');
+select tests.ok(:'det' not like '%@e2e.test%' and :'det' not like '%allergies%', 'detalle: sin datos de clientes');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.studio_viewed' and tenant_id = :A), 'detalle: queda registrado que se miró');
 
--- Alta con invitación para la dueña
+-- Alta con invitación para el dueño
 :as_admin
 select tests.throws($$select public.admin_create_studio_v2('Mal Slug!', 'X', 'a@b.co')$$, 'alta: dirección inválida', 'no es válida');
 select tests.throws($$select public.admin_create_studio_v2('fresas', 'Otra', 'a@b.co')$$, 'alta: dirección ocupada', 'Ya existe');
-select public.admin_create_studio_v2('nuevo-estudio', 'Nuevo Estudio', 'duena@nuevo.test', 'inicial', 14) as alta \gset
+select public.admin_create_studio_v2('nuevo-estudio', 'Nueva Barbería', 'duena@nuevo.test', 'inicial', 14) as alta \gset
 :as_super
 select (:'alta'::jsonb ->> 'tenant_id') as nt \gset
 select tests.ok(length(:'alta'::jsonb ->> 'token') = 64, 'alta: devuelve el link de invitación (una sola vez)');
 select tests.ok((select status = 'trial' from public.tenants where id = :'nt'), 'alta: queda en prueba');
 select tests.ok((select plan_key = 'inicial' and trial_until = current_date + 14 from public.tenant_plans where tenant_id = :'nt'), 'alta: plan y días de prueba');
 select tests.ok(exists (select 1 from public.invitations where tenant_id = :'nt' and email = 'duena@nuevo.test' and role_id = app.owner_role_id()),
-                'alta: invitación de dueña');
+                'alta: invitación de dueño');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.studio_created' and tenant_id = :'nt'), 'alta: auditada');
 
 -- Suspender y reactivar
@@ -84,17 +84,17 @@ select public.admin_record_payment(:'nt', current_date - 40, 2500000, 'efectivo'
 :as_super
 select tests.ok((app.billing_state(:'nt') ->> 'paid_until')::date = current_date + 3, 'abono: vale el «cubre hasta» más alto');
 :as_owner_a
-select tests.ok((select count(*) = 0 from public.tenant_payments where tenant_id = :'nt'), 'abonos: otro estudio no los ve');
+select tests.ok((select count(*) = 0 from public.tenant_payments where tenant_id = :'nt'), 'abonos: otra barbería no los ve');
 select tests.throws(format('select public.admin_record_payment(%L, current_date, 1, %L, current_date, null)', :A, 'efectivo'),
-                    'abonos: una dueña no puede cargarlos', 'Solo Cleo Admin');
+                    'abonos: un dueño no puede cargarlos', 'Solo NAVA Admin');
 
 -- Buscador: solo equipo
 :as_admin
 select public.admin_search_staff('fresasstudio') as found \gset
 select public.admin_search_staff('e2e.test') as clients \gset
 :as_super
-select tests.ok(jsonb_array_length(:'found'::jsonb) >= 4 and (:'found'::jsonb -> 0) ? 'studios', 'buscador: encuentra al equipo con sus estudios y roles');
-select tests.ok(jsonb_array_length(:'clients'::jsonb) = 0, 'buscador: nunca devuelve clientas');
+select tests.ok(jsonb_array_length(:'found'::jsonb) >= 4 and (:'found'::jsonb -> 0) ? 'studios', 'buscador: encuentra al equipo con sus barberías y roles');
+select tests.ok(jsonb_array_length(:'clients'::jsonb) = 0, 'buscador: nunca devuelve clientes');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.staff_searched'), 'buscador: queda registrado');
 :as_admin
 select tests.throws($$select public.admin_search_staff('ab')$$, 'buscador: al menos 3 letras', '3 letras');
@@ -102,12 +102,12 @@ select tests.throws($$select public.admin_search_staff('ab')$$, 'buscador: al me
 -- Reinicio de dos pasos
 :as_admin
 select tests.throws($$select public.admin_mfa_reset_check('00000000-0000-4000-a000-000000000001')$$,
-                    'dos pasos: no se reinicia a Cleo Admin desde acá', 'Supabase');
-select tests.ok((public.admin_mfa_reset_check(:'uid_owner_a') ->> 'email') = 'duena@fresasstudio.test', 'dos pasos: chequea a la dueña');
+                    'dos pasos: no se reinicia a NAVA Admin desde acá', 'Supabase');
+select tests.ok((public.admin_mfa_reset_check(:'uid_owner_a') ->> 'email') = 'duena@fresasstudio.test', 'dos pasos: chequea al dueño');
 select public.admin_log_mfa_reset(:'uid_owner_a', 'Perdió el celular (verificado por videollamada)');
 :as_super
 select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.mfa_reset' and entity_id = :'uid_owner_a' and tenant_id = :A),
-                'dos pasos: el reinicio queda en la auditoría del estudio');
+                'dos pasos: el reinicio queda en la auditoría de la barbería');
 
 -- Registro
 :as_admin
@@ -115,11 +115,11 @@ select public.admin_audit_log(50) as audit \gset
 :as_super
 select tests.ok((select bool_and(e ->> 'action' like 'admin.%' or e ->> 'action' in ('studio.created', 'mfa.reset'))
                  from jsonb_array_elements(:'audit'::jsonb) e) and jsonb_array_length(:'audit'::jsonb) >= 5,
-                'registro: solo lo que hizo Cleo Admin');
+                'registro: solo lo que hizo NAVA Admin');
 :as_owner_a
-select tests.throws($$select public.admin_audit_log(10)$$, 'registro: una dueña no lo ve', 'Solo Cleo Admin');
+select tests.throws($$select public.admin_audit_log(10)$$, 'registro: un dueño no lo ve', 'Solo NAVA Admin');
 
--- Estudio suspendido: el sitio público no se ve; el equipo entra al panel y ve el motivo
+-- Barbería suspendida: el sitio público no se ve; el equipo entra al panel y ve el motivo
 :as_admin
 select public.admin_suspend_studio(:A, 'Abono vencido: escribinos por WhatsApp');
 :as_anon
@@ -128,7 +128,7 @@ select tests.ok((select status = 'suspended' and status_reason is null from publ
                 'suspendido: el login sabe que existe, sin mostrar el motivo a cualquiera');
 :as_owner_a
 select tests.ok((select status_reason = 'Abono vencido: escribinos por WhatsApp' from public.get_studio_shell('fresas')),
-                'suspendido: la dueña ve el motivo');
+                'suspendido: el dueño ve el motivo');
 select tests.ok((select count(*) > 0 from public.services where tenant_id = :A), 'suspendido: el equipo sigue viendo sus datos');
 select tests.ok(tests.affected(format($q$update public.services set name = 'X' where tenant_id = %L$q$, :A)) = 0,
                 'suspendido: no puede modificar nada (la RLS no deja tocar ninguna fila)');

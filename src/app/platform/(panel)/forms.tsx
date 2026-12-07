@@ -17,14 +17,14 @@ function InviteLink({ s }: { s: CreateStudioState }) {
   if (!s?.url) return null;
   return (
     <div role="status" className="flex flex-col gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
-      <p className="text-sm font-semibold text-foreground">Link para la dueña (se muestra una sola vez, vence en 14 días)</p>
+      <p className="text-sm font-semibold text-foreground">Link para el dueño (se muestra una sola vez, vence en 14 días)</p>
       <code className="block select-all break-all rounded-xl bg-[#141010]/80 p-3 text-sm text-foreground">{s.url}</code>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="min-h-11 rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground"
           onClick={async () => { await navigator.clipboard.writeText(s.url!); setCopied(true); }}>
           {copied ? "¡Copiado!" : "Copiar link"}
         </button>
-        <a href={whatsappInvite(s.url, s.name ?? "tu estudio", s.phone)} target="_blank" rel="noopener noreferrer"
+        <a href={whatsappInvite(s.url, s.name ?? "tu barbería", s.phone)} target="_blank" rel="noopener noreferrer"
           className="flex min-h-11 items-center rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground">
           Mandar por WhatsApp
         </a>
@@ -42,19 +42,19 @@ export function NewStudioForm({ plans }: { plans: { key: string; name: string }[
       <div className="flex flex-col gap-4">
         <FormMessage state={{ ok: `Listo: creamos «${state.name}» (${state.slug}).` }} />
         <InviteLink s={state} />
-        <a href="/estudios" className="text-sm underline underline-offset-4">Volver a los estudios</a>
+        <a href="/estudios" className="text-sm underline underline-offset-4">Volver a las barberías</a>
       </div>
     );
   }
   return (
     <form action={action} className="flex flex-col gap-4">
-      <Field label="Nombre del estudio" name="name" required maxLength={120}
+      <Field label="Nombre de la barbería" name="name" required maxLength={120}
         onChange={(e) => { if (!touched) setSlug(suggestSlug(e.currentTarget.value)); }} />
       <Field label="Dirección" name="slug" required maxLength={63} value={slug}
         onChange={(e) => { setTouched(true); setSlug(e.currentTarget.value.toLowerCase()); }}
         hint={`El sitio va a ser ${slug || "direccion"}.<tu dominio>. Solo minúsculas, números y guiones.`} />
-      <Field label="Email de la dueña" name="owner_email" type="email" required hint="Con ese email crea su cuenta desde el link." />
-      <Field label="WhatsApp de la dueña (opcional)" name="owner_phone" type="tel" hint="Para mandarle el link directo." />
+      <Field label="Email del dueño" name="owner_email" type="email" required hint="Con ese email crea su cuenta desde el link." />
+      <Field label="WhatsApp del dueño (opcional)" name="owner_phone" type="tel" hint="Para mandarle el link directo." />
       <div className="flex flex-col gap-2">
         <Label htmlFor="plan">Plan</Label>
         <select id="plan" name="plan" defaultValue="inicial" className={select}>
@@ -63,7 +63,7 @@ export function NewStudioForm({ plans }: { plans: { key: string; name: string }[
       </div>
       <Field label="Días de prueba" name="trial_days" type="number" min={0} max={90} defaultValue={14} />
       <FormMessage state={state} />
-      <SubmitButton pendingText="Creando…">Crear estudio</SubmitButton>
+      <SubmitButton pendingText="Creando…">Crear barbería</SubmitButton>
     </form>
   );
 }
@@ -75,7 +75,7 @@ export function NewInvitationForm({ id, slug, name }: { id: string; slug: string
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="name" value={name} />
-      <Field label="Email de la dueña" name="email" type="email" required />
+      <Field label="Email del dueño" name="email" type="email" required />
       <FormMessage state={state?.url ? undefined : state} />
       <InviteLink s={state} />
       {!state?.url && <SubmitButton variant="outline" pendingText="Generando…">Generar link nuevo</SubmitButton>}
@@ -90,15 +90,15 @@ export function SuspendForm({ id, suspended }: { id: string; suspended: boolean 
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="mode" value={suspended ? "reactivate" : "suspend"} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="reason">{suspended ? "Motivo de la reactivación" : "Motivo (el estudio lo ve)"}</Label>
+        <Label htmlFor="reason">{suspended ? "Motivo de la reactivación" : "Motivo (la barbería lo ve)"}</Label>
         <textarea id="reason" name="reason" required minLength={3} maxLength={300} className={textarea}
           placeholder={suspended ? "Por ejemplo: pagó noviembre" : "Por ejemplo: abono de noviembre vencido, escribinos por WhatsApp"} />
       </div>
       {!suspended && (
-        <p className="text-sm text-muted-foreground">El estudio queda en solo lectura: su equipo ve todo pero no puede operar, y el sitio no toma reservas. No se borra nada.</p>
+        <p className="text-sm text-muted-foreground">La barbería queda en solo lectura: su equipo ve todo pero no puede operar, y el sitio no toma reservas. No se borra nada.</p>
       )}
       <FormMessage state={state} />
-      <SubmitButton variant="outline" pendingText="Guardando…">{suspended ? "Reactivar el estudio" : "Suspender el estudio"}</SubmitButton>
+      <SubmitButton variant="outline" pendingText="Guardando…">{suspended ? "Reactivar la barbería" : "Suspender la barbería"}</SubmitButton>
     </form>
   );
 }
@@ -176,7 +176,7 @@ export function ResetMfaForm({ userId, email }: { userId: string; email: string 
       <Field label="Motivo" name="reason" required minLength={3} maxLength={200} placeholder="Perdió el celular" />
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
         <input type="checkbox" name="verified" required className="mt-0.5 size-5" />
-        <span>Verifiqué que es ella (videollamada o WhatsApp con su número de siempre).</span>
+        <span>Verifiqué que es él (videollamada o WhatsApp con su número de siempre).</span>
       </label>
       <FormMessage state={state} />
       <SubmitButton variant="outline" pendingText="Reiniciando…">Reiniciar</SubmitButton>

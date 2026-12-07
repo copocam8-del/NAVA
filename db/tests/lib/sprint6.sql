@@ -2,7 +2,7 @@
 -- Datos comunes de los tests del Sprint 6 (cancelaciones, saldo, agenda, fichas).
 -- Uso: \ir lib/setup.sql y después \ir lib/sprint6.sql
 --
--- Crea dos clientas de Fresas (cli1, cli2) y una de Estudio Prueba (clib), y el
+-- Crea dos clientes de Fresas (cli1, cli2) y una de Barbería Prueba (clib), y el
 -- helper tests.appt6 que inserta una reserva coherente como superusuario.
 -- =====================================================================
 \set SOFI '''32000000-0000-4000-a000-000000000001'''
@@ -11,9 +11,9 @@
 
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000061', 'cli1@s6.test', now(), '{"full_name": "Clienta Uno"}'),
-  ('00000000-0000-4000-d000-000000000062', 'cli2@s6.test', now(), '{"full_name": "Clienta Dos"}'),
-  ('00000000-0000-4000-d000-000000000063', 'clib@s6.test', now(), '{"full_name": "Clienta Be"}');
+  ('00000000-0000-4000-d000-000000000061', 'cli1@s6.test', now(), '{"full_name": "Cliente Uno"}'),
+  ('00000000-0000-4000-d000-000000000062', 'cli2@s6.test', now(), '{"full_name": "Cliente Dos"}'),
+  ('00000000-0000-4000-d000-000000000063', 'clib@s6.test', now(), '{"full_name": "Cliente Be"}');
 \set as_cli1 'reset role; do $x$ begin perform tests.login(''cli1@s6.test''); end $x$; set local role authenticated;'
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''cli2@s6.test''); end $x$; set local role authenticated;'
 \set as_clib 'reset role; do $x$ begin perform tests.login(''clib@s6.test''); end $x$; set local role authenticated;'
@@ -31,7 +31,7 @@ update public.client_profiles set phone = '+54 11 5555-0001' where id in (:'cp1'
 
 -- Reserva coherente de Fresas (Semipermanente con Sofi por defecto).
 --   p_window: ventana de cancelación guardada en la reserva (la política aceptada).
---   Las confirmadas quedan con la seña pagada en el estudio (paid_offline).
+--   Las confirmadas quedan con la seña pagada en la barbería (paid_offline).
 create function tests.appt6(
   p_client uuid, p_start timestamptz,
   p_status public.appointment_status default 'confirmed',
@@ -80,7 +80,7 @@ returns jsonb language sql as $$
 $$;
 grant execute on function tests.mp6(text, uuid, bigint, text, bigint) to service_role;
 
--- Saldo disponible de una clienta (atajo para los tests)
+-- Saldo disponible de un cliente (atajo para los tests)
 create function tests.credit(p_client uuid) returns bigint language sql as $$
   select app.credit_available('10000000-0000-4000-a000-000000000001', p_client)
 $$;

@@ -14,7 +14,7 @@ select tests.ok(not (public.svc_environment_report() ->> 'marked')::boolean, 'ma
 -- Por la API no se puede marcar ni leer
 :as_owner_a
 select tests.throws($$insert into app.environment_mark (environment) values ('production')$$,
-                    'marca: una dueña no puede marcar producción', 'permission denied');
+                    'marca: un dueño no puede marcar producción', 'permission denied');
 :as_service
 select tests.throws($$select * from app.environment_mark$$,
                     'marca: la clave de servidor no lee la tabla directo', 'permission denied');
@@ -31,7 +31,7 @@ select tests.ok((public.svc_environment_report() ->> 'marked')::boolean
                 and public.svc_environment_report() ->> 'environment' = 'production',
                 'marca: el reporte dice producción y marcada');
 
--- Las funciones de desarrollo se niegan (como dueña, con la marca de la tabla, sin parámetro)
+-- Las funciones de desarrollo se niegan (como dueño, con la marca de la tabla, sin parámetro)
 :as_owner_a
 select tests.ok(app.environment() = 'production', 'marca: una sesión de la app ve producción');
 select tests.throws($$select public.dev_simulate_deposit_payment('fresas', 'AAAAAA')$$,

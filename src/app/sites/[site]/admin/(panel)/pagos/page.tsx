@@ -35,8 +35,8 @@ type Status = {
 const ERRORS: Record<string, string> = {
   cancelado: "No se completó la conexión en Mercado Pago. Podés probar de nuevo cuando quieras.",
   vencido: "La conexión venció o ya se usó. Tocá «Conectar Mercado Pago» de nuevo.",
-  permiso: "Solo la dueña puede conectar Mercado Pago.",
-  otra_cuenta: "Esa cuenta de Mercado Pago ya está conectada a otro estudio. Usá la cuenta de este estudio.",
+  permiso: "Solo el dueño puede conectar Mercado Pago.",
+  otra_cuenta: "Esa cuenta de Mercado Pago ya está conectada a otra barbería. Usá la cuenta de esta barbería.",
   pais: "La cuenta de Mercado Pago tiene que ser de Argentina.",
   sin_renovacion: "Mercado Pago no dio permiso para mantener la conexión activa. Probá de nuevo; si sigue, avisanos.",
   mercadopago: "Mercado Pago no respondió bien. Probá de nuevo en unos minutos.",
@@ -68,7 +68,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader
         title="Medios de pago"
-        description="Cómo te pagan las clientas la seña de las reservas online y las compras de la tienda."
+        description="Cómo te pagan los clientes la seña de las reservas online y las compras de la tienda."
         action={can(ctx, "cash.read") ? { href: "/admin/pagos/movimientos", label: "Ver pagos de Mercado Pago" } : undefined}
       />
       {errorMsg && <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-status-cancel-foreground text-sm text-destructive">{errorMsg}</p>}
@@ -81,9 +81,9 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
             mpConnected={m.payments_connected} hasAccount={Boolean(m.account)} />
         ) : (
           <p className="text-sm text-card-foreground">
-            {m.mercadopago_enabled && m.transfer_enabled ? "Mercado Pago y transferencia (la clienta elige)."
+            {m.mercadopago_enabled && m.transfer_enabled ? "Mercado Pago y transferencia (el cliente elige)."
               : m.mercadopago_enabled ? "Solo Mercado Pago." : m.transfer_enabled ? "Solo transferencia." : "Ninguno: las reservas online y la tienda están apagadas."}
-            {" "}Solo la dueña puede cambiarlos.
+            {" "}Solo el dueño puede cambiarlos.
           </p>
         )}
         {!m.ready && (
@@ -137,16 +137,16 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
             <div className="flex flex-col gap-2 text-sm text-card-foreground">
               <p className="font-semibold">Mercado Pago no está conectado</p>
               <ul className="list-disc pl-5 text-muted-foreground">
-                <li>La plata de cada seña va directo a la cuenta de Mercado Pago del estudio.</li>
+                <li>La plata de cada seña va directo a la cuenta de Mercado Pago de la barbería.</li>
                 <li>Mercado Pago cobra su comisión de cada pago, como en cualquier cobro con su cuenta.</li>
                 <li>Las reservas se confirman solas cuando Mercado Pago aprueba el pago.</li>
-                <li>Te va a pedir que inicies sesión con la cuenta del estudio y que autorices la conexión.</li>
+                <li>Te va a pedir que inicies sesión con la cuenta de la barbería y que autorices la conexión.</li>
               </ul>
             </div>
             {canManage ? (
               <ConnectButton disabled={!available} label="Conectar Mercado Pago" />
             ) : (
-              <p className="text-sm text-muted-foreground">Solo la dueña puede conectar la cuenta.</p>
+              <p className="text-sm text-muted-foreground">Solo el dueño puede conectar la cuenta.</p>
             )}
             {canManage && !available && (
               <p className="text-sm text-muted-foreground">Mercado Pago todavía no está disponible. Avisanos y lo activamos.</p>
@@ -166,10 +166,10 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
             {m.account.bank_name && (<><dt className="text-muted-foreground">Banco</dt><dd>{m.account.bank_name}</dd></>)}
           </dl>
         ) : (
-          <p className="text-sm text-muted-foreground">Todavía no se cargaron. Solo la dueña puede cargarlos.</p>
+          <p className="text-sm text-muted-foreground">Todavía no se cargaron. Solo el dueño puede cargarlos.</p>
         )}
         <ul className="list-disc pl-5 text-sm text-muted-foreground">
-          <li>La clienta ve el monto exacto y estos datos, transfiere y sube el comprobante (foto o PDF).</li>
+          <li>El cliente ve el monto exacto y estos datos, transfiere y sube el comprobante (foto o PDF).</li>
           <li>Su horario queda apartado mientras verificás. Te avisamos en el inicio del panel y en Caja → Transferencias.</li>
           <li>Antes de confirmar, entrá a tu banco y fijate que la plata esté acreditada. El comprobante solo no alcanza.</li>
         </ul>

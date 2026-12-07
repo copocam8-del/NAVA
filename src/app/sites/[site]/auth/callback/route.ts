@@ -4,9 +4,9 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/validation";
 
 /**
- * Vuelta del login con Google en el sitio de un estudio. Abre la sesión (PKCE: el
+ * Vuelta del login con Google en el sitio de una barbería. Abre la sesión (PKCE: el
  * verificador quedó en una cookie de ESTE host) y crea o vincula la ficha de la
- * clienta en este estudio.
+ * cliente en esta barbería.
  */
 export async function GET(request: NextRequest) {
   const origin = await currentOrigin();

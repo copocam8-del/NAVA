@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Seña por servicio (2/2) — 30/11/2026
---   * services.requires_deposit (por defecto sí, con el % del estudio o el propio del servicio).
+--   * services.requires_deposit (por defecto sí, con el % de la barbería o el propio del servicio).
 --   * appointments.requires_deposit: foto de «pidió seña o no» (parte de lo acordado, no cambia).
 --   * Sin seña: el turno queda confirmado al reservar (deposit_status 'not_required', 0 %, $0), no usa
 --     saldo a favor ni pasa por Mercado Pago o transferencia. Cancelar, cambiar de día, atenderse o
@@ -11,7 +11,7 @@
 
 alter table public.services add column requires_deposit boolean not null default true;
 comment on column public.services.requires_deposit is
-  'Si las reservas de este servicio piden seña (deposit_percent propio o el del estudio). Sin seña: confirmado al reservar.';
+  'Si las reservas de este servicio piden seña (deposit_percent propio o la de la barbería). Sin seña: confirmado al reservar.';
 -- Privilegios por columna, como las demás del servicio (la RLS sigue exigiendo services.manage).
 grant insert (requires_deposit) on public.services to authenticated;
 grant update (requires_deposit) on public.services to authenticated;
@@ -101,7 +101,7 @@ returns table (
   deadline        timestamptz,   -- hasta cuándo se conserva la seña
   keeps_deposit   boolean,       -- p_at <= deadline
   deposit_minor   bigint,        -- la seña acordada
-  refunded_minor  bigint,        -- lo que ya volvió a la clienta
+  refunded_minor  bigint,        -- lo que ya volvió al cliente
   amount_minor    bigint         -- lo que se acredita o se pierde
 )
 language plpgsql stable security definer set search_path = '' as $$
@@ -162,7 +162,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -238,7 +238,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null and v_service.requires_deposit
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -311,9 +311,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
@@ -328,7 +328,7 @@ create or replace function public.create_manual_booking(
   p_professional uuid,
   p_starts_at timestamptz,
   p_force_outside_hours boolean,
-  p_paid_offline_method text,   -- null = esperando pago; un medio del estudio = ya cobrada
+  p_paid_offline_method text,   -- null = esperando pago; un medio de la barbería = ya cobrada
   p_note text default null
 ) returns table (appointment_id uuid, code text, status public.appointment_status, hold_expires_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
@@ -353,21 +353,21 @@ begin
     perform app.lock_open_session(p_tenant);
   end if;
   if p_professional is null then
-    raise exception 'Elegí la profesional' using errcode = '22023';
+    raise exception 'Elegí el barbero' using errcode = '22023';
   end if;
 
   if v_profile is null then
     if p_new_client_name is null or char_length(btrim(p_new_client_name)) not between 2 and 120 then
-      raise exception 'Ingresá el nombre de la clienta' using errcode = '22023';
+      raise exception 'Ingresá el nombre del cliente' using errcode = '22023';
     end if;
     if p_new_client_phone is null or btrim(p_new_client_phone) !~ '^\+?[0-9 ()-]{6,30}$' then
-      raise exception 'Ingresá un teléfono válido de la clienta' using errcode = '22023';
+      raise exception 'Ingresá un teléfono válido del cliente' using errcode = '22023';
     end if;
     insert into public.client_profiles (tenant_id, full_name, phone, source, created_by)
     values (p_tenant, btrim(p_new_client_name), btrim(p_new_client_phone), 'staff', auth.uid())
     returning id into v_profile;
   elsif not exists (select 1 from public.client_profiles where id = v_profile and tenant_id = p_tenant) then
-    raise exception 'La clienta no es de este estudio' using errcode = 'P0002';
+    raise exception 'El cliente no es de esta barbería' using errcode = 'P0002';
   end if;
 
   v_row := app.create_appointment(p_tenant, v_profile, p_service, p_professional, p_starts_at, 'staff',
@@ -409,17 +409,17 @@ begin
   end if;
   if p_origin = 'site' then
     if v_old.starts_at <= now() then
-      raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+      raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
     end if;
     if v_old.reschedule_count >= 1 then
-      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile al estudio.' using errcode = '22023';
+      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile a la barbería.' using errcode = '22023';
     end if;
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
   end if;
   if p_starts_at = v_old.starts_at and p_professional is not distinct from v_old.professional_id then
-    raise exception 'Elegí un día, horario o profesional distinto' using errcode = '22023';
+    raise exception 'Elegí un día, horario o barbero distinto' using errcode = '22023';
   end if;
   if p_paid_offline_method is not null and p_paid_offline_method not in ('transfer', 'cash') then
     raise exception 'Medio de pago inválido' using errcode = '22023';
@@ -436,10 +436,10 @@ begin
     where id = v_old.service_id and tenant_id = v_old.tenant_id and is_active and archived_at is null;
   end if;
   if v_service.id is null then
-    raise exception 'Ese servicio ya no se ofrece. Escribile al estudio.' using errcode = 'P0002';
+    raise exception 'Ese servicio ya no se ofrece. Escribile a la barbería.' using errcode = 'P0002';
   end if;
 
-  -- Profesional: una que haga el servicio (la misma si no se elige otra).
+  -- Barbero: una que haga el servicio (la misma si no se elige otra).
   select p.id, p.display_name,
          coalesce(ps.duration_minutes_override, v_service.duration_minutes) as duration_minutes
     into v_pro
@@ -450,7 +450,7 @@ begin
     and p.is_active and p.archived_at is null
     and (p_origin <> 'site' or p.accepts_online_booking);
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
 
   if p_origin = 'site' then
@@ -621,7 +621,7 @@ begin
     raise exception 'Este turno ya está cerrado y no se puede cancelar' using errcode = '22023';
   end if;
   if p_origin = 'site' and v_appt.starts_at <= now() then
-    raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+    raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
   end if;
   if v_reason is not null and char_length(v_reason) > 200 then
     raise exception 'El motivo puede tener hasta 200 caracteres' using errcode = '22023';
@@ -631,9 +631,9 @@ begin
   v_paid := app.deposit_paid_status(v_appt.id);
 
   if not v_appt.requires_deposit then
-    -- Sin seña: nada que acreditar, devolver ni perder. Si cancela el estudio, igual se pide el motivo.
+    -- Sin seña: nada que acreditar, devolver ni perder. Si cancela la barbería, igual se pide el motivo.
     if p_by = 'studio' and (v_reason is null or char_length(v_reason) < 3) then
-      raise exception 'Escribí el motivo: la clienta lo va a ver' using errcode = '22023';
+      raise exception 'Escribí el motivo: el cliente lo va a ver' using errcode = '22023';
     end if;
     v_outcome := 'none';
     v_amount := 0;
@@ -642,10 +642,10 @@ begin
     v_amount := v_terms.amount_minor;
   else
     if v_reason is null or char_length(v_reason) < 3 then
-      raise exception 'Escribí el motivo: la clienta lo va a ver' using errcode = '22023';
+      raise exception 'Escribí el motivo: el cliente lo va a ver' using errcode = '22023';
     end if;
     if p_refund_mode is null or p_refund_mode not in ('credit', 'refund') then
-      raise exception 'Elegí si la clienta prefiere saldo a favor o la devolución' using errcode = '22023';
+      raise exception 'Elegí si el cliente prefiere saldo a favor o la devolución' using errcode = '22023';
     end if;
     v_outcome := case when p_refund_mode = 'refund' then 'refunded' else 'credited' end;
     v_amount := v_terms.amount_minor;
@@ -843,7 +843,7 @@ begin
     raise exception 'La falta se marca desde la hora del turno' using errcode = '22023';
   end if;
   if v_appt.checked_in_at is not null then
-    raise exception 'Figura que la clienta llegó: no puede ser una falta' using errcode = '22023';
+    raise exception 'Figura que el cliente llegó: no puede ser una falta' using errcode = '22023';
   end if;
 
   select * into v_terms from app.deposit_terms(v_appt.id, now());
@@ -888,7 +888,7 @@ begin
     raise exception 'Pasaron más de 7 días: la falta ya no se puede corregir' using errcode = '22023';
   end if;
   if v_appt.deposit_outcome not in ('forfeited', 'none') then
-    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo de la clienta' using errcode = '22023';
+    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo del cliente' using errcode = '22023';
   end if;
   if v_reason is null or char_length(v_reason) not between 3 and 200 then
     raise exception 'Escribí el motivo de la corrección (de 3 a 200 caracteres)' using errcode = '22023';
@@ -906,7 +906,7 @@ begin
            closed_at = now(), closed_by = auth.uid()
      where id = v_appt.id;
   exception when exclusion_violation then
-    raise exception 'No se puede corregir: en ese horario ya se cargó otro turno de la misma profesional' using errcode = '22023';
+    raise exception 'No se puede corregir: en ese horario ya se cargó otro turno del mismo barbero' using errcode = '22023';
   end;
   perform set_config('app.event_detail', '', true);
   perform set_config('app.no_show_correction', '', true);

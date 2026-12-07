@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Carrito de la tienda (T6): vive en el navegador de la clienta (localStorage del
- * subdominio: cada estudio tiene el suyo) y NO reserva nada. Guarda solo variantes y
+ * Carrito de la tienda (T6): vive en el navegador del cliente (localStorage del
+ * subdominio: cada barbería tiene el suyo) y NO reserva nada. Guarda solo variantes y
  * cantidades; precios, stock y totales los calcula siempre la base (quote_cart).
  * Lo que no se pueda leer o no sea válido se descarta.
  */

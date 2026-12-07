@@ -15,7 +15,7 @@ export const LIMITS: Record<ThrottleKind, { email: number; ip: number; windowSec
   recover: { email: 3, ip: 10, windowSeconds: 60 * 60 },
   // Comprobantes de transferencia (Sprint 9 · T9): por cuenta y por IP
   receipt: { email: 12, ip: 40, windowSeconds: 60 * 60 },
-  // Sprint 10 (S1): panel, Cleo Admin, recuperación del panel, código de dos pasos,
+  // Sprint 10 (S1): panel, NAVA Admin, recuperación del panel, código de dos pasos,
   // invitaciones y subidas del panel.
   staff_login: { email: 5, ip: 30, windowSeconds: 15 * 60 },
   staff_recover: { email: 3, ip: 10, windowSeconds: 60 * 60 },

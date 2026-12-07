@@ -66,7 +66,7 @@ describe("encabezados", () => {
     expect(h["Cross-Origin-Opener-Policy"]).toBe("same-origin");
   });
 
-  it("HSTS con subdominios en Cleo, sin subdominios en dominios propios, nada en localhost", () => {
+  it("HSTS con subdominios en NAVA, sin subdominios en dominios propios, nada en localhost", () => {
     expect(securityHeaders(base)["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
     expect(securityHeaders({ ...base, hostKind: "platform" })["Strict-Transport-Security"]).toContain("includeSubDomains");
     expect(securityHeaders({ ...base, hostKind: "custom" })["Strict-Transport-Security"]).toBe("max-age=63072000");

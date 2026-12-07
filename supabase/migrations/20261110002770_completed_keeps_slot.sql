@@ -1,10 +1,10 @@
 -- =====================================================================
--- Cleo · Migración 2770 · Un turno ATENDIDO sigue ocupando su horario
+-- NAVA · Migración 2770 · Un turno ATENDIDO sigue ocupando su horario
 --
 -- Corrección (encontrada con el e2e): "Terminó" se puede marcar desde 2 h antes, y al
 -- pasar a "completed" el turno dejaba de contar para la restricción anti doble reserva:
 -- la base aceptaba otro turno encima. Ahora ocupan su horario los turnos esperando pago,
--- confirmados y ATENDIDOS. Una FALTA libera el horario a propósito (el estudio puede
+-- confirmados y ATENDIDOS. Una FALTA libera el horario a propósito (la barbería puede
 -- atender a alguien sin turno en ese hueco); si después se corrige la falta y el hueco
 -- ya se usó, la corrección se rechaza con un mensaje claro.
 -- =====================================================================
@@ -168,7 +168,7 @@ begin
     raise exception 'Pasaron más de 7 días: la falta ya no se puede corregir' using errcode = '22023';
   end if;
   if v_appt.deposit_outcome <> 'forfeited' then
-    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo de la clienta' using errcode = '22023';
+    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo del cliente' using errcode = '22023';
   end if;
   if v_reason is null or char_length(v_reason) not between 3 and 200 then
     raise exception 'Escribí el motivo de la corrección (de 3 a 200 caracteres)' using errcode = '22023';
@@ -185,7 +185,7 @@ begin
            closed_at = now(), closed_by = auth.uid()
      where id = v_appt.id;
   exception when exclusion_violation then
-    raise exception 'No se puede corregir: en ese horario ya se cargó otro turno de la misma profesional' using errcode = '22023';
+    raise exception 'No se puede corregir: en ese horario ya se cargó otro turno del mismo barbero' using errcode = '22023';
   end;
   perform set_config('app.event_detail', '', true);
   perform set_config('app.no_show_correction', '', true);

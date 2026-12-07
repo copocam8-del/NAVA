@@ -24,7 +24,7 @@ import { payOrderAction, releaseOrderAction, simulateOrderPaymentAction } from "
 export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
 
 /**
- * Estado de un pedido de la clienta. Volver de Mercado Pago no confirma nada: la
+ * Estado de un pedido del cliente. Volver de Mercado Pago no confirma nada: la
  * página lee el estado de la base y, mientras no llegue el pago verificado, muestra
  * "verificando".
  */
@@ -118,7 +118,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/si
           <p className="text-sm text-muted-foreground">{o.delivery_snapshot.pickup_text}</p>
         )}
         {o.needs_pickup_coordination && active && (
-          <p className="text-sm">Tu turno se canceló: el estudio te va a escribir para coordinar el retiro.</p>
+          <p className="text-sm">Tu turno se canceló: la barbería te va a escribir para coordinar el retiro.</p>
         )}
         {(o.carrier || o.tracking_code) && (
           <p className="text-sm">Envío: {[o.carrier, o.tracking_code && `código de seguimiento ${o.tracking_code}`].filter(Boolean).join(" · ")}</p>
@@ -152,7 +152,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/si
           {options.mercadopago || options.transfer ? (
             <PayChoice options={options} kind="order" code={o.code} mp={mpButton} />
           ) : (
-            <p className="text-sm text-muted-foreground">El pago online no está disponible en este momento. Escribile al estudio.</p>
+            <p className="text-sm text-muted-foreground">El pago online no está disponible en este momento. Escribile a la barbería.</p>
           )}
           {devPayments && (
             <form action={simulateOrderPaymentAction}>
@@ -175,7 +175,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/si
       {o.status === "cancelled" && (
         <section aria-label="Pedido cancelado" className="glass flex flex-col gap-1 rounded-[1.1rem] p-5 text-card-foreground">
           <p className="font-semibold">
-            {o.cancelled_by === "studio" ? "El estudio canceló tu pedido." : "Tu pedido se canceló."}
+            {o.cancelled_by === "studio" ? "La barbería canceló tu pedido." : "Tu pedido se canceló."}
           </p>
           {o.cancel_reason && <p>{o.cancelled_by === "studio" ? `Motivo: ${o.cancel_reason}` : o.cancel_reason}</p>}
           {o.payment_status === "refund_pending" && <p>Estamos devolviéndote {formatMoney(o.total_minor, o.currency)}.</p>}
@@ -184,14 +184,14 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/si
             <p className="text-sm text-muted-foreground">La devolución vuelve al mismo medio de pago. Según tu banco, puede tardar unos días en verse.</p>
           )}
           {o.payment_status === "refund_pending" && transfer?.status === "confirmed" && (
-            <p className="text-sm text-muted-foreground">Pagaste por transferencia: el estudio te devuelve la plata por transferencia a tu cuenta.</p>
+            <p className="text-sm text-muted-foreground">Pagaste por transferencia: la barbería te devuelve la plata por transferencia a tu cuenta.</p>
           )}
         </section>
       )}
       {active && (
         <p className="text-sm text-muted-foreground">
           ¿Querés cancelar o cambiar algo?{" "}
-          {whatsapp ? <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">Escribile al estudio</a> : "Escribile al estudio"}.
+          {whatsapp ? <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">Escribile a la barbería</a> : "Escribile a la barbería"}.
         </p>
       )}
 

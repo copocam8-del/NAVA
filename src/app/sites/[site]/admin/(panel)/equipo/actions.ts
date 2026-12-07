@@ -16,7 +16,7 @@ const inviteSchema = z.object({
 
 /**
  * Crea una invitación y devuelve el link UNA sola vez (en la base queda solo el hash
- * del token). La base vuelve a validar permisos, rol del estudio y anti-escalada.
+ * del token). La base vuelve a validar permisos, rol de la barbería y anti-escalada.
  */
 export async function createInvitationAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
   const ctx = await currentStaff();

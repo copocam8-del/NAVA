@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { publicEnv } from "@/lib/env";
 
 /**
- * Cliente sin sesión para lecturas públicas (página pública de un estudio).
+ * Cliente sin sesión para lecturas públicas (página pública de una barbería).
  * Usa la clave publishable: solo puede lo que la base permite a "anon" (las RPC
  * públicas). No guarda ni refresca sesiones.
  */

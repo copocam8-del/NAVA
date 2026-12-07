@@ -22,7 +22,7 @@ const schema = z.object({
   credit_expiry_days: int(30, 365, "El saldo a favor tiene que vencer entre 30 y 365 días."),
 });
 
-/** Reglas de reservas del estudio (settings.manage). La base vuelve a validar todo. */
+/** Reglas de reservas de la barbería (settings.manage). La base vuelve a validar todo. */
 export async function saveBookingSettingsAction(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar estas reglas." };
@@ -58,13 +58,13 @@ export async function saveWinbackAction(_prev: SettingsState, formData: FormData
   revalidatePath("/admin/reservas");
   return {
     ok: parsed.data.winback_enabled
-      ? `Listo: le vamos a escribir una vez a cada clienta que no venga hace ${parsed.data.winback_days} días y no tenga turno reservado.`
+      ? `Listo: le vamos a escribir una vez a cada cliente que no venga hace ${parsed.data.winback_days} días y no tenga turno reservado.`
       : "Listo: «Te extrañamos» quedó apagado.",
   };
 }
 
 /**
- * Horarios fijos del estudio y cómo se ofrecen los horarios (settings.manage). La base valida
+ * Horarios fijos de la barbería y cómo se ofrecen los horarios (settings.manage). La base valida
  * todo (set_fixed_start_times, set_slot_mode) y decide qué horarios se ofrecen.
  * Al pasar a fijos primero se guardan las horas (la base pide al menos una); al volver a «cada X
  * minutos», primero el modo (así se pueden dejar las horas vacías).
@@ -93,17 +93,17 @@ export async function saveFixedScheduleAction(_prev: SettingsState, formData: Fo
   revalidatePath("/", "layout");
   return {
     ok: mode === "fixed"
-      ? "Listo: las clientas ven solo los horarios fijos. Los turnos ya reservados no cambian."
+      ? "Listo: los clientes ven solo los horarios fijos. Los turnos ya reservados no cambian."
       : "Listo: los horarios se ofrecen cada X minutos dentro del horario de atención.",
   };
 }
 
-/** Horarios fijos propios de una profesional (agenda.manage, como su horario). Vacíos = los del estudio. */
+/** Horarios fijos propios de un barbero (agenda.manage, como su horario). Vacíos = las de la barbería. */
 export async function saveProfessionalFixedAction(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "agenda.manage")) return { error: "No tenés permiso para cambiar los horarios de las profesionales." };
+  if (!ctx || !can(ctx, "agenda.manage")) return { error: "No tenés permiso para cambiar los horarios de los barberos." };
   const pro = z.uuid().safeParse(formData.get("professional_id"));
-  if (!pro.success) return { error: "Elegí una profesional." };
+  if (!pro.success) return { error: "Elegí un barbero." };
   const week = parseWeek((k) => formData.get(k));
   if ("error" in week) return { error: week.error };
   const supabase = await serverSupabase();
@@ -112,8 +112,8 @@ export async function saveProfessionalFixedAction(_prev: SettingsState, formData
   revalidatePath("/", "layout");
   return {
     ok: week.times.length > 0
-      ? "Listo: esta profesional usa sus propios horarios fijos."
-      : "Listo: esta profesional usa los horarios fijos del estudio.",
+      ? "Listo: este barbero usa sus propios horarios fijos."
+      : "Listo: este barbero usa los horarios fijos de la barbería.",
   };
 }
 
@@ -164,7 +164,7 @@ export async function archiveSurchargeAction(formData: FormData): Promise<void> 
   revalidatePath("/admin/reservas");
 }
 
-/** Si una clienta cambia a un horario con recargo: cobrarlo en el estudio o no (settings.manage). */
+/** Si un cliente cambia a un horario con recargo: cobrarlo en la barbería o no (settings.manage). */
 export async function saveRescheduleSurchargeAction(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar los recargos." };
@@ -176,7 +176,7 @@ export async function saveRescheduleSurchargeAction(_prev: SettingsState, formDa
   revalidatePath("/admin/reservas");
   return {
     ok: mode === "in_studio"
-      ? "Listo: si una clienta pasa su turno a un horario con recargo, el recargo se suma y se paga en el estudio."
+      ? "Listo: si un cliente pasa su turno a un horario con recargo, el recargo se suma y se paga en la barbería."
       : "Listo: cambiar de horario no suma recargos.",
   };
 }
@@ -211,7 +211,7 @@ export async function saveCapacityAction(_prev: SettingsState, formData: FormDat
   return { ok: general === null && days.length === 0 ? "Listo: sin máximo de turnos por horario." : "Listo: guardamos el máximo de turnos por horario." };
 }
 
-/** «Turnos sin profesional» (settings.manage). La base pide un máximo de turnos por horario para prenderlo. */
+/** «Turnos sin barbero» (settings.manage). La base pide un máximo de turnos por horario para prenderlo. */
 export async function saveUnassignedAction(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar estas reglas." };
@@ -222,8 +222,8 @@ export async function saveUnassignedAction(_prev: SettingsState, formData: FormD
   revalidatePath("/", "layout");
   return {
     ok: enabled
-      ? "Listo: las clientas pueden elegir «Cualquier profesional»; esos turnos se asignan en la agenda."
-      : "Listo: ya no se toman turnos sin profesional. Los que ya están siguen valiendo.",
+      ? "Listo: los clientes pueden elegir «Cualquier barbero»; esos turnos se asignan en la agenda."
+      : "Listo: ya no se toman turnos sin barbero. Los que ya están siguen valiendo.",
   };
 }
 

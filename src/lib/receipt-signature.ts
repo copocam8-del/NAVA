@@ -21,4 +21,4 @@ export function signReceipt(message: string, key = process.env.RECEIPT_SIGNING_K
   return createHmac("sha256", key).update(message, "utf8").digest("hex");
 }
 
-export const SIGNING_MISSING = "No pudimos registrar el comprobante en este momento. Avisale al estudio.";
+export const SIGNING_MISSING = "No pudimos registrar el comprobante en este momento. Avisale a la barbería.";

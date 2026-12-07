@@ -59,10 +59,10 @@
 }
 
 /*
- * Tema de Cleo (único, oscuro): negro cálido, champagne / rosado dorado, seda y vidrio.
+ * Tema de NAVA (único, oscuro): negro cálido, champagne / rosado dorado, seda y vidrio.
  * Colores medidos sobre docs/diseno/ref-*.png (ver docs/diseno-plan.md §1).
  *
- * Cada estudio puede reemplazar --primary, --accent y --background con su marca
+ * Cada barbería puede reemplazar --primary, --accent y --background con su marca
  * (tenant_settings.brand); lo que no define usa estos valores.
  *
  * Contraste (lo verifica src/lib/theme.test.ts):
@@ -159,7 +159,7 @@
     box-shadow: inset 0 1px 0 rgb(255 240 230 / 0.08), 0 20px 40px -24px rgb(0 0 0 / 0.9);
   }
   /* Botón con el degradé champagne de las referencias. Sale de --primary, así respeta
-     el color principal de cada estudio (el texto encima sigue siendo legible: ±10%). */
+     el color principal de cada barbería (el texto encima sigue siendo legible: ±10%). */
   /* Ítem activo del menú: degradé horizontal fuerte (ref #D7BAAA → #7F6559). */
   .champagne-x {
     background: linear-gradient(90deg,

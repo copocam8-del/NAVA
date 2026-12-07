@@ -26,7 +26,7 @@ $$;
 grant execute on function tests.cart(text[]) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Empezar: medios del estudio, monto, idempotencia
+-- Empezar: medios de la barbería, monto, idempotencia
 -- ---------------------------------------------------------------------
 :as_super
 select tests.appt6(:'cp1', date_trunc('hour', now()) + interval '3 days', 'pending_payment') as t1 \gset
@@ -37,7 +37,7 @@ select tests.intent6(:'t1') as i1 \gset
 select public.set_payment_methods(:A, true, false);
 :as_cli1
 select tests.throws(format($$select public.start_transfer_payment('fresas', 'booking', %L)$$, :'c1'),
-                    'el estudio sin transferencia: no se puede elegir', 'no recibe transferencias');
+                    'la barbería sin transferencia: no se puede elegir', 'no recibe transferencias');
 :as_owner_a
 select public.set_payment_methods(:A, true, true);
 :as_cli1
@@ -45,12 +45,12 @@ select (public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') as t
 select tests.ok((select (j ->> 'amount_minor')::bigint = 750000 and j ->> 'status' = 'awaiting_receipt'
                         and j -> 'account' ->> 'alias' = 'fresas.studio' and (j ->> 'can_upload')::boolean
                  from public.my_transfer('fresas', 'booking', :'c1') j),
-                'la clienta ve el monto exacto y el alias');
+                'el cliente ve el monto exacto y el alias');
 select tests.ok((public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') = :'tp1',
                 'volver a tocar «Pagar por transferencia» devuelve el mismo pago');
 :as_cli2
 select tests.throws(format($$select public.start_transfer_payment('fresas', 'booking', %L)$$, :'c1'),
-                    'otra clienta: no puede pagar una reserva ajena', 'No encontramos');
+                    'otro cliente: no puede pagar una reserva ajena', 'No encontramos');
 
 -- ---------------------------------------------------------------------
 -- Subir el comprobante
@@ -78,7 +78,7 @@ select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'imag
                     'archivo que no está en el bucket: rechazado', 'No encontramos el archivo');
 select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1',
                            :B || '/' || :'tp1' || '/00000001-0000-4000-a000-000000000000.jpg', tests.sha(1)),
-                    'ruta de otro estudio: rechazada', 'no es válido');
+                    'ruta de otra barbería: rechazada', 'no es válido');
 select tests.ok((tests.submit_receipt('fresas', :'tp1', :'p1', 'image/jpeg', 120000, tests.sha(1)) ->> 'status') = 'verifying',
                 'comprobante subido: «Verificando transferencia»');
 :as_super
@@ -98,7 +98,7 @@ select tests.ok((select r.reason = 'duplicate' from public.payment_refunds r joi
 select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'c1'),
                     'con comprobante subido no se abre Mercado Pago', 'Ya mandaste el comprobante');
 select tests.throws(format($$select public.release_my_pending_booking('fresas', %L)$$, :'c1'),
-                    'mientras se verifica, la clienta no libera desde la web (T14)', 'Esperá que el estudio');
+                    'mientras se verifica, el cliente no libera desde la web (T14)', 'Esperá que la barbería');
 select tests.throws($$select * from public.create_online_booking('fresas', '31000000-0000-4000-a000-000000000001', null, now() + interval '5 days', 1, '1155550001', null)$$,
                     'con una transferencia en revisión no reserva otra (B7)', 'transferencia en revisión');
 :as_owner_a
@@ -135,11 +135,11 @@ select tests.throws(format($$select public.confirm_transfer(%L, %L, 750000)$$, :
                     'recepción: no confirma (payments.verify)', 'permiso');
 :as_owner_b
 select tests.throws(format($$select public.confirm_transfer(%L, %L, 750000)$$, :B, :'tp1'),
-                    'dueña B: no confirma una de A', 'No encontramos');
+                    'dueño B: no confirma una de A', 'No encontramos');
 :as_manager_a
 select tests.throws(format($$select public.confirm_transfer(%L, %L, 700000)$$, :A, :'tp1'),
                     'confirmar con otro monto: no hace nada', 'El monto cambió');
-select tests.ok(public.confirm_transfer(:A, :'tp1', 750000) = 'confirmed', 'encargada: confirma');
+select tests.ok(public.confirm_transfer(:A, :'tp1', 750000) = 'confirmed', 'encargado: confirma');
 :as_super
 select tests.ok((select status = 'confirmed' and deposit_status = 'paid' from public.appointments where id = :'t1'),
                 'la reserva queda confirmada con la seña pagada');
@@ -187,10 +187,10 @@ select tests.ok((select t.status = 'awaiting_receipt' and t.resubmit_reason = 'L
                                                   and now() + make_interval(mins => s.booking_hold_minutes)
                  from public.transfer_payments t join public.appointments a on a.id = t.appointment_id
                  join public.tenant_settings s on s.tenant_id = a.tenant_id where t.id = :'tp2'),
-                'pedir otro: el horario sigue apartado el «tiempo para pagar» del estudio');
+                'pedir otro: el horario sigue apartado el «tiempo para pagar» de la barbería');
 :as_cli2
 select tests.ok((select j ->> 'status' = 'awaiting_receipt' and j ->> 'resubmit_reason' = 'La foto está cortada'
-                 from public.my_transfer('fresas', 'booking', :'c2') j), 'la clienta ve el motivo');
+                 from public.my_transfer('fresas', 'booking', :'c2') j), 'el cliente ve el motivo');
 select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'c2'),
                     'después de mandar un comprobante no se pasa a Mercado Pago', 'Ya mandaste');
 select tests.throws(format($$select public.release_my_pending_booking('fresas', %L)$$, :'c2'),
@@ -246,9 +246,9 @@ select tests.ok((select a.status = 'cancelled' and a.cancelled_by = 'studio' and
                 'rechazar: la reserva se cancela y queda el motivo');
 :as_cli2
 select tests.ok((select j ->> 'status' = 'rejected' and j ->> 'reject_reason' = 'not_received'
-                 from public.my_transfer('fresas', 'booking', :'c3') j), 'la clienta ve que se rechazó y por qué');
+                 from public.my_transfer('fresas', 'booking', :'c3') j), 'el cliente ve que se rechazó y por qué');
 select tests.ok((select status = 'cancelled' and cancel_reason = 'No llegó la transferencia' from public.my_bookings('fresas') where code = :'c3'),
-                'y su reserva aparece cancelada por el estudio');
+                'y su reserva aparece cancelada por la barbería');
 :as_owner_a
 select tests.throws(format($$select public.reject_transfer(%L, %L, 'not_received', null)$$, :A, :'tp3'),
                     'rechazar dos veces: no', 'ya se rechazó');
@@ -304,7 +304,7 @@ select tests.ok((select status = 'pending_payment' from public.orders where code
                 'con el comprobante subido, el pedido no vence y el stock sigue reservado');
 :as_cli1
 select tests.ok((select status = 'pending_payment' from jsonb_to_record(public.my_order('fresas', :'o1')) as x(status text)),
-                'la clienta lo sigue viendo esperando (no vencido)');
+                'el cliente lo sigue viendo esperando (no vencido)');
 :as_service
 select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('9102', :'oi1', 2499000), 'webhook');
 :as_super
@@ -312,7 +312,7 @@ select tests.ok((select p.outcome = 'refund_pending' from public.payments p wher
                 and (select payment_status = 'pending' from public.orders where code = :'o1'),
                 'Mercado Pago encima de una transferencia en verificación: se devuelve');
 
--- Un pedido nuevo NO libera el que tiene el comprobante subido (uno esperando por clienta)
+-- Un pedido nuevo NO libera el que tiene el comprobante subido (uno esperando por cliente)
 :as_cli1
 select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L), 'pickup_studio', null, '1155550001', 3000000)$$,
                            :'var_s' || ':1'),
@@ -352,18 +352,18 @@ select tests.ok((select status = 'cancelled' and cancelled_by = 'studio' and can
 -- Devoluciones pendientes (T16)
 -- ---------------------------------------------------------------------
 :as_owner_a
-select outcome from public.cancel_booking(:'t1', 'studio', 'Se enfermó la profesional', 'refund', null, 'refunded');
+select outcome from public.cancel_booking(:'t1', 'studio', 'Se enfermó el barbero', 'refund', null, 'refunded');
 :as_super
 select tests.ok((select refund_status = 'pending' and refund_amount_minor = 750000 from public.transfer_payments where id = :'tp1'),
-                'el estudio cancela con devolución: queda «Devolución pendiente»');
+                'la barbería cancela con devolución: queda «Devolución pendiente»');
 select tests.ok((select count(*) = 0 from public.payment_refunds r join public.payments p on p.id = r.payment_id
                  where p.appointment_id = :'t1' and r.reason = 'studio_cancelled'),
-                'no se le pide nada a Mercado Pago (la transferencia la devuelve el estudio)');
+                'no se le pide nada a Mercado Pago (la transferencia la devuelve la barbería)');
 :as_owner_a
 select tests.ok((select (public.transfers_home(:A) ->> 'refunds')::int = 1), 'aviso: 1 devolución pendiente');
 :as_pro_a
 select tests.throws(format($$select public.mark_transfer_refund_done(%L, %L)$$, :A, :'tp1'),
-                    'la profesional no marca devoluciones', 'permiso');
+                    'el barbero no marca devoluciones', 'permiso');
 :as_recep
 select public.mark_transfer_refund_done(:A, :'tp1');
 :as_super

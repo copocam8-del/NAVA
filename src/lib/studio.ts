@@ -3,7 +3,7 @@ import { cache } from "react";
 import { siteKeyFromParam } from "@/lib/host";
 import { publicSupabase } from "@/lib/supabase/public";
 
-/** Datos públicos de un estudio (lo que devuelve public.get_public_studio). */
+/** Datos públicos de una barbería (lo que devuelve public.get_public_studio). */
 export type PublicStudio = {
   slug: string;
   name: string;
@@ -22,7 +22,7 @@ export type PublicStudio = {
 };
 
 /**
- * Resuelve el estudio a partir del segmento [site] de /sites/[site] (un slug o un
+ * Resuelve la barbería a partir del segmento [site] de /sites/[site] (un slug o un
  * dominio propio). Devuelve null si no existe, está suspendido o el valor es inválido.
  * Se cachea por request: layout, metadata y página comparten una sola consulta.
  */
@@ -47,7 +47,7 @@ export const getStudio = cache(async (siteParam: string): Promise<PublicStudio |
   }
 
   const { data, error } = await supabase.rpc("get_public_studio", { p_slug: slug });
-  if (error) throw new Error(`No se pudo cargar el estudio: ${error.message}`);
+  if (error) throw new Error(`No se pudo cargar la barbería: ${error.message}`);
   const row = Array.isArray(data) ? data[0] : null;
   return (row as PublicStudio | undefined) ?? null;
 });
@@ -77,7 +77,7 @@ export const getPublicCatalog = cache(async (slug: string): Promise<PublicCatalo
 });
 
 /**
- * Como getStudio, pero también devuelve un estudio SUSPENDIDO (Sprint 11 · A4): su equipo entra al
+ * Como getStudio, pero también devuelve una barbería SUSPENDIDA (Sprint 11 · A4): su equipo entra al
  * panel (solo lectura) y ve el aviso con el motivo. El sitio público sigue usando getStudio.
  * Usa la sesión de la persona (el motivo solo se devuelve a su equipo).
  */
@@ -95,7 +95,7 @@ export const getStudioShell = cache(async (siteParam: string): Promise<PublicStu
     slug = data;
   }
   const { data, error } = await supabase.rpc("get_studio_shell", { p_slug: slug });
-  if (error) throw new Error(`No se pudo cargar el estudio: ${error.message}`);
+  if (error) throw new Error(`No se pudo cargar la barbería: ${error.message}`);
   const row = Array.isArray(data) ? data[0] : null;
   return (row as PublicStudio | undefined) ?? null;
 });

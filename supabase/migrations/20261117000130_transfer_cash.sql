@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 0130 (Sprint 9) · Las transferencias en el libro de caja
+-- NAVA · Migración 0130 (Sprint 9) · Las transferencias en el libro de caja
 -- docs/sprint-9-plan.md T15, T16
 --
 --   * Al confirmar una transferencia, el libro anota solo la plata con medio
@@ -23,7 +23,7 @@ alter table public.cash_movements add constraint cash_movements_kind check (kind
   'income', 'expense', 'withdrawal', 'cash_difference', 'adjustment', 'reversal',
   'deposit_transfer', 'shop_sale_transfer', 'refund_transfer'));
 
--- Lo del estudio va en una caja, salvo lo importado (K20) y las transferencias online.
+-- Lo de la barbería va en una caja, salvo lo importado (K20) y las transferencias online.
 alter table public.cash_movements drop constraint cash_movements_studio_session;
 alter table public.cash_movements add constraint cash_movements_studio_session check (
   not app.is_studio_method(method) or session_id is not null or before_cash

@@ -238,7 +238,7 @@ export function ProductForm({
       </fieldset>
 
       <Field label="Aviso de stock bajo (unidades)" name="low_stock_threshold" type="number" inputMode="numeric" min={0} max={999}
-        defaultValue={initial.low_stock_threshold} hint="Con esta cantidad o menos, la opción aparece en «Stock bajo» y la clienta ve «Últimas unidades»." />
+        defaultValue={initial.low_stock_threshold} hint="Con esta cantidad o menos, la opción aparece en «Stock bajo» y el cliente ve «Últimas unidades»." />
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input type="checkbox" name="is_visible" defaultChecked={initial.is_visible} className="size-5" />
         Visible en la tienda

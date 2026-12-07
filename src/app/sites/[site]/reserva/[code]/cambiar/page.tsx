@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Cambiar día u horario", robots: { i
 const DAYS_PER_PAGE = 14;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// Mismo servicio y mismo precio (C3): se elige profesional (por defecto la misma), día y
+// Mismo servicio y mismo precio (C3): se elige barbero (por defecto la misma), día y
 // horario. Los horarios salen de la base, igual que al reservar.
 export default async function ChangeBooking({ params, searchParams }: PageProps<"/sites/[site]/reserva/[code]/cambiar">) {
   const { site, code } = await params;
@@ -38,7 +38,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
   if (!chosen) {
     return (
       <BookingShell studio={studio} title="Cambiar día u horario" back={`/reserva/${b.code}`}>
-        <p className="text-foreground">Este servicio ya no se puede reservar online. Escribile al estudio para cambiar el turno.</p>
+        <p className="text-foreground">Este servicio ya no se puede reservar online. Escribile a la barbería para cambiar el turno.</p>
       </BookingShell>
     );
   }
@@ -66,7 +66,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
       </p>
 
       {options.length > 1 && (
-        <nav aria-label="Profesional" className="flex flex-wrap gap-2">
+        <nav aria-label="Barbero" className="flex flex-wrap gap-2">
           {options.map((o) => {
             const active = o.professional_id === chosen.professional_id;
             return (
@@ -114,7 +114,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
       </nav>
 
       {!selected ? (
-        <p className="text-foreground">No hay horarios libres en estos días. Probá con «Más días» o con otra profesional.</p>
+        <p className="text-foreground">No hay horarios libres en estos días. Probá con «Más días» o con otro barbero.</p>
       ) : slots.length === 0 ? (
         <p className="text-foreground">Ese día no quedan horarios libres.</p>
       ) : (

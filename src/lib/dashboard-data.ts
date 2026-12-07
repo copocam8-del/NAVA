@@ -171,7 +171,7 @@ export async function loadDashboard(ctx: StaffContext, monthParam?: unknown): Pr
   };
 }
 
-/** "Jue, 12 de noviembre de 2026" en la zona del estudio. */
+/** "Jue, 12 de noviembre de 2026" en la zona de la barbería. */
 export function todayLabel(timezone: string): string {
   const s = new Intl.DateTimeFormat("es-AR", { timeZone: timezone, weekday: "short", day: "numeric", month: "long", year: "numeric" })
     .format(new Date()).replace(".", "");

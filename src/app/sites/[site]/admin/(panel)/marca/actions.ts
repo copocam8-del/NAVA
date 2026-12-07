@@ -11,15 +11,15 @@ import { serverSupabase } from "@/lib/supabase/server";
 export type BrandState = { error?: string; ok?: string } | undefined;
 
 /**
- * Guarda colores, qué se muestra (logo o nombre), logo e ícono de la app del estudio del HOST actual. Valida acá para dar mensajes
+ * Guarda colores, qué se muestra (logo o nombre), logo e ícono de la app de la barbería del HOST actual. Valida acá para dar mensajes
  * claros; la base vuelve a validar todo (app.validate_brand) y Storage solo deja
- * escribir en la carpeta del estudio con settings.manage.
+ * escribir en la carpeta de la barbería con settings.manage.
  */
 export async function saveBrandAction(_prev: BrandState, formData: FormData): Promise<BrandState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar la marca." };
 
-  // Marca propia: sin esto el estudio se ve con la marca Cleo (se guarda igual lo cargado).
+  // Marca propia: sin esto la barbería se ve con la marca NAVA (se guarda igual lo cargado).
   const brand: Brand = { enabled: formData.get("enabled") === "on" };
   for (const key of ["primary", "accent", "background"] as const) {
     const raw = String(formData.get(key) ?? "").trim();
@@ -73,9 +73,9 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
     const { data: fits } = await supabase.rpc("storage_allows", { p_tenant: ctx.tenantId, p_bytes: out.bytes.length });
     if (fits === false) {
       await discard();
-      return { error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a Cleo para ampliarlo." };
+      return { error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a NAVA para ampliarlo." };
     }
-    // Siempre en la carpeta del estudio del host (la base y Storage lo vuelven a exigir).
+    // Siempre en la carpeta de la barbería del host (la base y Storage lo vuelven a exigir).
     const path = `${ctx.tenantId}/${kind}-${crypto.randomUUID()}.${out.ext}`;
     const { error } = await supabase.storage.from("brand").upload(path, out.bytes, { contentType: out.mime, upsert: false });
     if (error) {
@@ -98,7 +98,7 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
     await discard();
     // Base sin la migración 20261202000400 (Render publica el código antes del db push).
     if (error.code === "22023" && /desconocido/.test(error.message)) {
-      return { error: "Todavía no se puede guardar esta opción: falta una actualización de Cleo. Probá de nuevo en un rato." };
+      return { error: "Todavía no se puede guardar esta opción: falta una actualización de NAVA. Probá de nuevo en un rato." };
     }
     if (error.code === "22023") return { error: error.message };
     console.error("update brand", error.code, error.message);

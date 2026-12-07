@@ -6,8 +6,8 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
  * backup de la base, los tokens no sirven sin la clave (que vive solo en Render).
  *
  * Formato: "v{versión}.{iv base64url}.{texto cifrado + tag base64url}".
- * El "dato asociado" (aad) ata el texto cifrado a su dueño (estudio + cuenta): un
- * token cifrado copiado a otra fila o a otro estudio no se puede descifrar.
+ * El "dato asociado" (aad) ata el texto cifrado a su dueño (barbería + cuenta): un
+ * token cifrado copiado a otra fila o a otra barbería no se puede descifrar.
  *
  * Módulo puro (sin "server-only") para poder testearlo; solo lo importan módulos
  * server-only (config.ts, flujos de pagos).

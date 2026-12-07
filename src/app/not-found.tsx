@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-// 404 neutra: puede mostrarse en el sitio de cualquier estudio, así que no lleva
-// ninguna marca (ni Cleo ni de un estudio).
+// 404 neutra: puede mostrarse en el sitio de cualquier barbería, así que no lleva
+// ninguna marca (ni NAVA ni de una barbería).
 export const metadata: Metadata = { title: "Página no encontrada" };
 
 export default function NotFound() {

@@ -27,7 +27,7 @@ function refresh() {
 /** "Ya vi la plata en mi cuenta: confirmar". Manda el monto que mostró la pantalla. */
 export async function confirmTransferAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo la dueña o la encargada confirman transferencias." };
+  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo el dueño o el encargado confirman transferencias." };
   const id = uuid.safeParse(fd.get("id"));
   const amount = z.coerce.number().int().positive().safeParse(fd.get("expected_amount"));
   if (!id.success || !amount.success) return { error: "No encontramos esa transferencia." };
@@ -39,10 +39,10 @@ export async function confirmTransferAction(_prev: FormState, fd: FormData): Pro
   redirect("/admin/caja/transferencias?ok=confirmada");
 }
 
-/** "Pedir otro comprobante": la clienta ve el motivo y vuelve a tener el tiempo para pagar. */
+/** "Pedir otro comprobante": el cliente ve el motivo y vuelve a tener el tiempo para pagar. */
 export async function requestReceiptAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo la dueña o la encargada piden otro comprobante." };
+  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo el dueño o el encargado piden otro comprobante." };
   const id = uuid.safeParse(fd.get("id"));
   const parsed = resubmitSchema.safeParse({ reason: String(fd.get("reason") ?? "") });
   if (!id.success) return { error: "No encontramos esa transferencia." };
@@ -57,7 +57,7 @@ export async function requestReceiptAction(_prev: FormState, fd: FormData): Prom
 /** "Rechazar": cancela la reserva o el pedido (libera horario o stock). */
 export async function rejectTransferAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo la dueña o la encargada rechazan transferencias." };
+  if (!ctx || !can(ctx, "payments.verify")) return { error: "Solo el dueño o el encargado rechazan transferencias." };
   const id = uuid.safeParse(fd.get("id"));
   const parsed = rejectSchema.safeParse({ reason: fd.get("reason"), note: String(fd.get("note") ?? "") });
   if (!id.success) return { error: "No encontramos esa transferencia." };
@@ -71,7 +71,7 @@ export async function rejectTransferAction(_prev: FormState, fd: FormData): Prom
   redirect("/admin/caja/transferencias?ok=rechazada");
 }
 
-/** "Ya devolví": el estudio transfirió la devolución desde su banco. */
+/** "Ya devolví": la barbería transfirió la devolución desde su banco. */
 export async function refundDoneAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "cash.manage")) return { error: "No tenés permiso para registrar devoluciones." };

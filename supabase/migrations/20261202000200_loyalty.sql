@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Tarjeta de fidelidad (02/12/2026)
---   * loyalty_programs: una fila por estudio (sin fila = apagada). «Cada N turnos atendidos» (2 a 50), el
---     premio escrito por la dueña con sus palabras (reward_text, 3 a 120 letras: es lo que ve la clienta) y
+--   * loyalty_programs: una fila por barbería (sin fila = apagada). «Cada N turnos atendidos» (2 a 50), el
+--     premio escrito por el dueño con sus palabras (reward_text, 3 a 120 letras: es lo que ve el cliente) y
 --     el vencimiento opcional de los sellos (1 a 36 meses). Solo con set_loyalty_program (settings.manage).
 --   * loyalty_stamps (solo agregado): un sello por turno ATENDIDO (único por turno), escrito por un trigger
 --     cuando el turno pasa a «atendido» y la tarjeta está prendida. Faltas y cancelados nunca suman.
@@ -9,16 +9,16 @@
 --     viejos (loyalty_stamp_uses, solo agregado: un sello, un solo premio) y la tarjeta vuelve a empezar.
 --     El premio ya ganado no vence.
 --   * El premio (estado available → reserved → used, o reserved → available):
---       - app.create_appointment, con la ficha bloqueada: si la clienta tiene un premio disponible (y la
---         seña no se cobró en el estudio), el turno va sin seña (requires_deposit = false en la foto) y el
+--       - app.create_appointment, con la ficha bloqueada: si el cliente tiene un premio disponible (y la
+--         seña no se cobró en la barbería), el turno va sin seña (requires_deposit = false en la foto) y el
 --         premio queda reservado para ese turno. Un premio apunta a un solo turno (y un turno a un solo
 --         premio, índice único): nunca se usa en dos.
 --       - Atendido: el premio queda usado (ese turno no suma sello).
 --       - Cancelado (por quien sea), falta o vencido: el premio vuelve a estar disponible.
 --       - Reprogramado: el premio pasa al turno nuevo.
---   * La dueña aplica el premio al cobrar como quiera (descuento o adicional en la caja). La agenda, el
+--   * El dueño aplica el premio al cobrar como quiera (descuento o adicional en la caja). La agenda, el
 --     detalle del turno y la caja muestran «Premio: <texto>».
---   * La clienta ve su tarjeta con my_loyalty(slug); el equipo, con loyalty_card(tenant, ficha).
+--   * El cliente ve su tarjeta con my_loyalty(slug); el equipo, con loyalty_card(tenant, ficha).
 --   * Orden de bloqueo: capacidad → caja → turno → ficha → premio.
 -- =====================================================================
 
@@ -33,7 +33,7 @@ create table public.loyalty_programs (
   constraint loyalty_programs_reward check (char_length(btrim(reward_text)) between 3 and 120),
   constraint loyalty_programs_months check (stamp_months is null or stamp_months between 1 and 36)
 );
-comment on table public.loyalty_programs is 'Tarjeta de fidelidad del estudio. Solo con set_loyalty_program.';
+comment on table public.loyalty_programs is 'Tarjeta de fidelidad de la barbería. Solo con set_loyalty_program.';
 
 create table public.loyalty_stamps (
   id                 bigint generated always as identity primary key,
@@ -298,7 +298,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.loyalty_card(uuid, uuid) from public, anon, authenticated;
 
--- La clienta: su tarjeta en este estudio (vacío si el estudio no tiene la tarjeta prendida).
+-- El cliente: su tarjeta en esta barbería (vacío si la barbería no tiene la tarjeta prendida).
 create or replace function public.my_loyalty(p_slug text)
 returns table (stamps_required smallint, reward_text text, stamps integer, rewards_available integer,
                reserved_starts_at timestamptz, next_expiry timestamptz)
@@ -312,7 +312,7 @@ $$;
 revoke execute on function public.my_loyalty(text) from public, anon;
 grant execute on function public.my_loyalty(text) to authenticated;
 
--- El equipo (fichas o caja): la tarjeta de una clienta.
+-- El equipo (fichas o caja): la tarjeta de un cliente.
 create or replace function public.loyalty_card(p_tenant uuid, p_client uuid)
 returns table (enabled boolean, stamps_required smallint, reward_text text, stamps integer, rewards_available integer,
                reserved_starts_at timestamptz, next_expiry timestamptz)
@@ -323,7 +323,7 @@ begin
     raise exception 'No tenés permiso para ver la tarjeta de fidelidad' using errcode = '42501';
   end if;
   if not exists (select 1 from public.client_profiles c where c.id = p_client and c.tenant_id = p_tenant) then
-    raise exception 'La clienta no es de este estudio' using errcode = 'P0002';
+    raise exception 'El cliente no es de esta barbería' using errcode = 'P0002';
   end if;
   return query select * from app.loyalty_card(p_tenant, p_client);
 end $$;
@@ -376,7 +376,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -410,11 +410,11 @@ begin
     raise exception 'Este servicio no pide seña: no hay nada que cobrar al reservar' using errcode = '22023';
   end if;
 
-  -- «Cualquier profesional» con turnos sin profesional (20261201000700): un solo candidato, sin
-  -- profesional, con el precio y la duración del servicio.
+  -- «Cualquier barbero» con turnos sin barbero (20261201000700): un solo candidato, sin
+  -- barbero, con el precio y la duración del servicio.
   v_unassigned := p_professional is null and coalesce(v_settings.unassigned_enabled, false);
   for v_cand in
-    select null::uuid as id, 'Cualquier profesional'::text as display_name,
+    select null::uuid as id, 'Cualquier barbero'::text as display_name,
            v_service.duration_minutes as duration_minutes, v_service.price_minor as price_minor
     where v_unassigned
     union all
@@ -451,7 +451,7 @@ begin
 
     v_dur := v_cand.duration_minutes;
     -- Recargo (20261201000500): el mayor de los que tocan el día y la hora de inicio, sobre el precio
-    -- de la profesional. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
+    -- del barbero. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
     select * into v_sur from app.surcharge_at(p_tenant, p_starts_at);
     v_sur_minor := case when v_sur.percent is null then 0
                         else (round(v_cand.price_minor * v_sur.percent / 10000.0) * 100)::bigint end;
@@ -465,8 +465,8 @@ begin
       v_deposit_minor := 0;
     end if;
 
-    -- Máximo de turnos por horario del estudio (20261201000700), bajo el candado del estudio: el
-    -- total de turnos a la vez (con y sin profesional) no lo supera. Siempre antes que la ficha.
+    -- Máximo de turnos por horario de la barbería (20261201000700), bajo el candado de la barbería: el
+    -- total de turnos a la vez (con y sin barbero) no lo supera. Siempre antes que la ficha.
     perform app.lock_studio_capacity(p_tenant);
     if not app.studio_capacity_ok(p_tenant,
              tstzrange(p_starts_at, p_starts_at + make_interval(mins => v_dur + v_service.buffer_after_minutes), '[)')) then
@@ -476,7 +476,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Tarjeta de fidelidad (20261202000200): con un premio disponible (y la seña sin cobrar en el estudio),
+    -- Tarjeta de fidelidad (20261202000200): con un premio disponible (y la seña sin cobrar en la barbería),
     -- el turno va sin seña y el premio queda reservado para este turno (ficha bloqueada → premio bloqueado).
     v_reqdep := v_service.requires_deposit;
     v_reward := case when p_paid_offline_method is null then app.loyalty_take_reward(p_tenant, p_client_profile) end;
@@ -485,7 +485,7 @@ begin
       v_pct := 0;
       v_deposit_minor := 0;
     end if;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null and v_reqdep
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -575,9 +575,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;

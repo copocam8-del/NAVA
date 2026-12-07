@@ -171,7 +171,7 @@ export function ChargeForm({
   );
 }
 
-/** Seña cobrada en el estudio (turno esperando pago). */
+/** Seña cobrada en la barbería (turno esperando pago). */
 export function MarkDepositPaidForm({ id, amountLabel }: { id: string; amountLabel: string }) {
   const [state, action] = useActionState<FormState, FormData>(markDepositPaidAction, undefined);
   const [method, setMethod] = useState<string>("transfer");
@@ -179,7 +179,7 @@ export function MarkDepositPaidForm({ id, amountLabel }: { id: string; amountLab
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
-      <Chips name="method" label={`La clienta pagó la seña (${amountLabel}) con`} value={method}
+      <Chips name="method" label={`El cliente pagó la seña (${amountLabel}) con`} value={method}
         options={STUDIO_METHODS.map((m) => ({ value: m, label: METHOD_SHORT[m] }))} onChange={setMethod} />
       <FormMessage state={state} />
       {state?.error?.startsWith("Abrí la caja") && <a href="/admin/caja" className="text-sm underline underline-offset-4">Ir a la caja</a>}
@@ -212,7 +212,7 @@ export function MovementForm({
         options={STUDIO_METHODS.map((m) => ({ value: m, label: METHOD_SHORT[m] }))} onChange={setMethod} />
       {method === "cash" && kind !== "income" && <p className={box}>Sale del efectivo de la caja.</p>}
       <Field label={kind === "withdrawal" ? "Descripción (opcional)" : "Descripción"} name="description" maxLength={200} required={kind !== "withdrawal"}
-        placeholder={kind === "expense" ? "Algodón y acetona" : kind === "income" ? "Cambio para la caja" : "Lo lleva la dueña"} />
+        placeholder={kind === "expense" ? "Algodón y acetona" : kind === "income" ? "Cambio para la caja" : "Lo lleva el dueño"} />
       {kind !== "withdrawal" && <Field label="Fecha del comprobante (opcional)" name="receipt_date" type="date" max={today} />}
       <ReceiptInput />
       <FormMessage state={state} />
@@ -349,7 +349,7 @@ export function CloseCashForm({
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">3. Retiro y cierre</h2>
         <Field label="Efectivo que se retira ($)" name="withdrawn" inputMode="decimal" value={withdrawn} onChange={(e) => setWithdrawn(e.target.value)}
-          hint="Lo que lleva la dueña o va al banco. Lo demás queda para mañana." />
+          hint="Lo que lleva el dueño o va al banco. Lo demás queda para mañana." />
         {counted != null && w <= counted && <p className="text-foreground">Retirás <strong className="tabular-nums">{fmt(w)}</strong> · quedan <strong className="tabular-nums">{fmt(counted - w)}</strong> para mañana</p>}
         <Field label={needsNote ? "Motivo de la diferencia" : "Nota (obligatoria si hay diferencia)"} name="note" maxLength={200} required={needsNote} />
         <p className={box}>Después de cerrar no se puede editar: las correcciones van como ajuste en la caja del día.</p>

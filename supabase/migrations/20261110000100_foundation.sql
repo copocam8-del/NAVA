@@ -5,7 +5,7 @@
 -- Tablas: tenants, tenant_settings, tenant_policy_versions,
 --         profiles, platform_admins
 -- Convenciones:
---   * Toda tabla con datos de un estudio lleva tenant_id NOT NULL.
+--   * Toda tabla con datos de una barbería lleva tenant_id NOT NULL.
 --   * Nada se borra en cascada desde tenants: suspender ≠ eliminar.
 --   * Funciones SECURITY DEFINER siempre con search_path = ''.
 -- =====================================================================
@@ -37,7 +37,7 @@ language sql stable as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- URLs reservadas (no pueden usarse como slug de estudio)
+-- URLs reservadas (no pueden usarse como slug de barbería)
 -- ---------------------------------------------------------------------
 
 create table app.reserved_slugs (slug text primary key);
@@ -49,7 +49,7 @@ insert into app.reserved_slugs (slug) values
 grant select on app.reserved_slugs to authenticated, service_role;
 
 -- ---------------------------------------------------------------------
--- Estudios (tenants)
+-- Barberías (tenants)
 -- ---------------------------------------------------------------------
 
 create type public.tenant_status as enum ('trial', 'active', 'past_due', 'suspended', 'cancelled');
@@ -68,7 +68,7 @@ create table public.tenants (
   constraint tenants_name_length check (char_length(btrim(name)) between 2 and 120),
   constraint tenants_currency_format check (currency ~ '^[A-Z]{3}$')
 );
-comment on table public.tenants is 'Cada estudio de belleza que usa Fresas. Nunca se borra: se suspende o cancela.';
+comment on table public.tenants is 'Cada barbería que usa Fresas. Nunca se borra: se suspende o cancela.';
 
 create or replace function app.validate_tenant() returns trigger
 language plpgsql as $$
@@ -86,7 +86,7 @@ begin
      and not app.is_privileged_session()
      and not app.is_platform_admin()
      and (new.id <> old.id or new.slug <> old.slug or new.status <> old.status) then
-    raise exception 'Solo Fresas Admin puede cambiar la dirección o el estado del estudio'
+    raise exception 'Solo Fresas Admin puede cambiar la dirección o el estado de la barbería'
       using errcode = '42501';
   end if;
 
@@ -110,7 +110,7 @@ create trigger tenants_updated_at
   for each row execute function app.set_updated_at();
 
 -- ---------------------------------------------------------------------
--- Configuración de cada estudio
+-- Configuración de cada barbería
 -- ---------------------------------------------------------------------
 
 create table public.tenant_settings (
@@ -185,7 +185,7 @@ create trigger tenant_settings_version_policy
   before insert or update on public.tenant_settings
   for each row execute function app.version_tenant_policy();
 
--- Cada estudio nuevo nace con su configuración por defecto
+-- Cada barbería nueva nace con su configuración por defecto
 create or replace function app.create_tenant_settings() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin

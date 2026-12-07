@@ -5,8 +5,8 @@ import { serverSupabase } from "@/lib/supabase/server";
 import type { BillingState } from "@/lib/platform";
 
 /**
- * Datos de Cleo Admin (Sprint 11). Todo sale de funciones de la base que exigen superadministradora
- * con el código de dos pasos y devuelven solo números agregados y datos del equipo de los estudios.
+ * Datos de NAVA Admin (Sprint 11). Todo sale de funciones de la base que exigen superadministradora
+ * con el código de dos pasos y devuelven solo números agregados y datos del equipo de las barberías.
  */
 export type Billing = { state: BillingState; paid_until: string | null; last_paid: string | null };
 export type MonthNumbers = { appointments: number; new_clients: number; sales_minor: number; deposits_minor: number };
@@ -67,7 +67,7 @@ export async function listPlans(): Promise<Plan[]> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Tablero (Sprint 12): solo agregados y eventos sin datos de clientas.
+// Tablero (Sprint 12): solo agregados y eventos sin datos de clientes.
 // ---------------------------------------------------------------------------------------------
 export type MovementTotals = {
   appointments: number; online: number; manual: number; cancelled: number; no_shows: number;

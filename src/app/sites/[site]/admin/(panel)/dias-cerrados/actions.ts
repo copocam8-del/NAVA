@@ -48,7 +48,7 @@ export async function saveClosedDaysAction(_prev: ClosedDaysState, formData: For
   revalidatePath("/admin/bloqueos");
   return {
     ok: n > 0
-      ? `Listo, guardamos los días cerrados. Los ${n === 1 ? "turno de esos días sigue" : `${n} turnos de esos días siguen`} en pie: avisale a cada clienta o cancelalos desde la agenda.`
+      ? `Listo, guardamos los días cerrados. Los ${n === 1 ? "turno de esos días sigue" : `${n} turnos de esos días siguen`} en pie: avisale a cada cliente o cancelalos desde la agenda.`
       : "Listo, guardamos los días cerrados.",
   };
 }

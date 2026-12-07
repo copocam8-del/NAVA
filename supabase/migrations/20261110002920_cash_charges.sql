@@ -1,18 +1,18 @@
 -- =====================================================================
--- Cleo · Migración 2920 · Cobrar el turno en el estudio
+-- NAVA · Migración 2920 · Cobrar el turno en la barbería
 -- docs/sprint-8-plan.md K2–K7
 --
 --   * El saldo de un turno sale de UNA función (app.appointment_balance):
 --       precio final  = precio acordado + adicionales − descuentos
---       seña          = la de la reserva, si está pagada (Mercado Pago, en el estudio,
+--       seña          = la de la reserva, si está pagada (Mercado Pago, en la barbería,
 --                       con saldo a favor o transferida); se resta UNA sola vez
 --       cobrado       = cobros del turno en el libro, ya descontadas las anulaciones
 --       saldo         = precio final − seña − cobrado (nunca negativo)
 --   * charge_appointment: cobro total o parcial, en uno o varios medios (K3), con
 --     adicionales (cash.manage) y descuentos (cash.discount, K4), el saldo a favor como
---     medio de pago si la clienta lo pide (K5) y la seña pendiente incluida (K7). Recibe
+--     medio de pago si el cliente lo pide (K5) y la seña pendiente incluida (K7). Recibe
 --     el saldo que mostró la pantalla: si cambió, no hace nada.
---   * La seña cobrada en el estudio y la devolución en el estudio (lo que ya existía)
+--   * La seña cobrada en la barbería y la devolución en la barbería (lo que ya existía)
 --     escriben en el libro y piden la caja abierta (trigger sobre el historial del turno).
 --   * Lo acordado de la reserva no se toca.
 -- =====================================================================
@@ -228,7 +228,7 @@ begin
     end if;
   end loop;
   if v_has_discount and not app.can(p_tenant, 'cash.discount') then
-    raise exception 'Solo la dueña o la encargada pueden hacer descuentos' using errcode = '42501';
+    raise exception 'Solo el dueño o el encargado pueden hacer descuentos' using errcode = '42501';
   end if;
 
   -- Orden de bloqueo: caja → turno → ficha.
@@ -265,7 +265,7 @@ begin
     raise exception 'El monto supera el saldo del turno (%)', app.fmt_money(v_b.due_minor) using errcode = '22023';
   end if;
 
-  -- Seña pendiente (K7): se cobra con el primer medio y queda "cobrada en el estudio".
+  -- Seña pendiente (K7): se cobra con el primer medio y queda "cobrada en la barbería".
   if v_a.status = 'pending_payment' and jsonb_array_length(v_lines) > 0 then
     v_dep_due := v_a.deposit_minor - v_a.credit_applied_minor;
     v_line := v_lines -> 0;
@@ -292,7 +292,7 @@ begin
       perform 1 from public.client_profiles where id = v_a.client_profile_id for update;
       v_avail := app.credit_available(p_tenant, v_a.client_profile_id);
       if v_amount > v_avail then
-        raise exception 'La clienta tiene % de saldo a favor', app.fmt_money(v_avail) using errcode = '22023';
+        raise exception 'El cliente tiene % de saldo a favor', app.fmt_money(v_avail) using errcode = '22023';
       end if;
     end if;
     insert into public.cash_movements (tenant_id, session_id, kind, method, amount_minor, appointment_id,
@@ -316,8 +316,8 @@ revoke execute on function public.charge_appointment(uuid, uuid, jsonb, jsonb, b
 grant execute on function public.charge_appointment(uuid, uuid, jsonb, jsonb, bigint) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Lo que ya existía pasa por la caja: seña cobrada en el estudio y devolución en el
--- estudio. Se engancha en el historial del turno, que registra las dos cosas en todos
+-- Lo que ya existía pasa por la caja: seña cobrada en la barbería y devolución en el
+-- barbería. Se engancha en el historial del turno, que registra las dos cosas en todos
 -- los caminos (turno manual, marcar cobrada, reprogramar tarde, cobrar, cancelar).
 -- Sin el medio en el detalle (filas cargadas a mano antes de la caja) no hay movimiento.
 -- ---------------------------------------------------------------------
@@ -359,7 +359,7 @@ create trigger appointment_events_cash after insert on public.appointment_events
   for each row when (new.event_type in ('deposit_paid_offline', 'refunded_offline'))
   execute function app.cash_from_appointment_event();
 
--- Marcar la seña cobrada (redefinida, 2000): todos los medios del estudio (K2) y la caja
+-- Marcar la seña cobrada (redefinida, 2000): todos los medios de la barbería (K2) y la caja
 -- primero (orden de bloqueo: caja → turno).
 create or replace function public.mark_deposit_paid_offline(p_appointment uuid, p_method text)
 returns void
@@ -386,7 +386,7 @@ begin
 end $$;
 
 -- Turno manual (redefinida, 2000): la seña ya cobrada acepta todos los medios del
--- estudio y necesita la caja abierta.
+-- barbería y necesita la caja abierta.
 create or replace function public.create_manual_booking(
   p_tenant uuid,
   p_client_profile uuid,
@@ -396,7 +396,7 @@ create or replace function public.create_manual_booking(
   p_professional uuid,
   p_starts_at timestamptz,
   p_force_outside_hours boolean,
-  p_paid_offline_method text,   -- null = esperando pago; un medio del estudio = ya cobrada
+  p_paid_offline_method text,   -- null = esperando pago; un medio de la barbería = ya cobrada
   p_note text default null
 ) returns table (appointment_id uuid, code text, status public.appointment_status, hold_expires_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
@@ -418,21 +418,21 @@ begin
     perform app.lock_open_session(p_tenant);
   end if;
   if p_professional is null then
-    raise exception 'Elegí la profesional' using errcode = '22023';
+    raise exception 'Elegí el barbero' using errcode = '22023';
   end if;
 
   if v_profile is null then
     if p_new_client_name is null or char_length(btrim(p_new_client_name)) not between 2 and 120 then
-      raise exception 'Ingresá el nombre de la clienta' using errcode = '22023';
+      raise exception 'Ingresá el nombre del cliente' using errcode = '22023';
     end if;
     if p_new_client_phone is null or btrim(p_new_client_phone) !~ '^\+?[0-9 ()-]{6,30}$' then
-      raise exception 'Ingresá un teléfono válido de la clienta' using errcode = '22023';
+      raise exception 'Ingresá un teléfono válido del cliente' using errcode = '22023';
     end if;
     insert into public.client_profiles (tenant_id, full_name, phone, source, created_by)
     values (p_tenant, btrim(p_new_client_name), btrim(p_new_client_phone), 'staff', auth.uid())
     returning id into v_profile;
   elsif not exists (select 1 from public.client_profiles where id = v_profile and tenant_id = p_tenant) then
-    raise exception 'La clienta no es de este estudio' using errcode = 'P0002';
+    raise exception 'El cliente no es de esta barbería' using errcode = 'P0002';
   end if;
 
   v_row := app.create_appointment(p_tenant, v_profile, p_service, p_professional, p_starts_at, 'staff',

@@ -5,7 +5,7 @@
 -- hace el servidor de la app. Sin esta traba, alguien con la clave pública podía subir directo a
 -- Storage y registrar el comprobante con un hash inventado. Ahora el servidor firma con HMAC
 --     transferencia | ruta | hash | tipo | tamaño      (comprobantes de transferencia)
---     caja | estudio | ruta | tipo | tamaño            (comprobantes de caja)
+--     caja | barbería | ruta | tipo | tamaño            (comprobantes de caja)
 -- con una clave que solo conocen la app (RECEIPT_SIGNING_KEY) y la base (Vault: cleo_receipt_key).
 -- Sin firma válida, no se registra. Sin clave cargada, no se acepta ningún comprobante.
 --

@@ -1,12 +1,12 @@
 -- =====================================================================
--- Cleo · Migración 2600 · Marca propia opcional y tema oscuro
+-- NAVA · Migración 2600 · Marca propia opcional y tema oscuro
 -- docs/diseno-plan.md (D1, D2, D4)
 --
---   * tenant_settings.brand.enabled (boolean): por defecto todos los estudios se ven
---     con la marca Cleo. Solo con enabled = true se muestran el nombre, el logo y los
---     colores propios del estudio (con el logo de Cleo chiquito).
---   * El tema de Cleo pasa a ser oscuro: los colores propios se validan contra el texto
---     claro (el fondo propio tiene que ser oscuro). Ningún estudio tenía colores
+--   * tenant_settings.brand.enabled (boolean): por defecto todas las barberías se ven
+--     con la marca NAVA. Solo con enabled = true se muestran el nombre, el logo y los
+--     colores propias de la barbería (con el logo de NAVA chiquito).
+--   * El tema de NAVA pasa a ser oscuro: los colores propios se validan contra el texto
+--     claro (el fondo propio tiene que ser oscuro). Ninguna barbería tenía colores
 --     guardados al aplicar esta migración, así que no se invalida nada.
 -- =====================================================================
 
@@ -43,7 +43,7 @@ begin
     elsif v_key = 'logo_path' then
       if jsonb_typeof(v_val) <> 'string'
          or (v_val #>> '{}') !~ ('^' || p_tenant::text || '/logo-' || v_uuid || '\.(png|jpg|webp)$') then
-        raise exception 'El logo no es válido para este estudio' using errcode = '22023';
+        raise exception 'El logo no es válido para esta barbería' using errcode = '22023';
       end if;
       v_out := v_out || jsonb_build_object(v_key, v_val #>> '{}');
     elsif v_key = 'enabled' then

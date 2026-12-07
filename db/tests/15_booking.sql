@@ -24,7 +24,7 @@ create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
 
 -- ---------------------------------------------------------------------
--- Reserva con profesional elegida: foto de lo acordado y bloqueo temporal
+-- Reserva con barbero elegido: foto de lo acordado y bloqueo temporal
 -- ---------------------------------------------------------------------
 :as_ana
 select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001', 'Primera vez') \gset ana_
@@ -36,11 +36,11 @@ select tests.ok(:'r_service_name' = 'Esmaltado semipermanente' and :'r_professio
                 and :r_duration_minutes = 60 and :r_buffer_minutes = 10 and :r_price_minor = 1500000
                 and :r_deposit_percent = 50 and :r_deposit_minor = 750000 and :r_policy_version = :pv
                 and :r_cancellation_window_hours = 24 and :'r_currency' = 'ARS',
-                'foto de lo acordado: servicio, profesional, 60+10 min, $ 15.000, seña 50% = $ 7.500, política vigente y 24 h');
+                'foto de lo acordado: servicio, barbero, 60+10 min, $ 15.000, seña 50% = $ 7.500, política vigente y 24 h');
 select tests.ok(abs(extract(epoch from (:'r_hold_expires_at'::timestamptz - now())) - 7200) < 5,
                 'bloqueo temporal: vence a las 2 horas (booking_hold_minutes = 120)');
 select tests.ok((select phone = '11 5555-0001' and full_name = 'Ana' from public.client_profiles where id = :'r_client_profile_id'),
-                'la ficha de la clienta se crea sola y guarda su teléfono (B6)');
+                'la ficha del cliente se crea sola y guarda su teléfono (B6)');
 select tests.ok((select array_agg(event_type) = array['created'] from public.appointment_events where appointment_id = :'r_id'),
                 'historial: "created"');
 
@@ -83,7 +83,7 @@ select tests.throws(format($$select * from public.create_online_booking('fresas'
 select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :CARO, tests.at(:'d', '14:07'), :pv),
                     'horario no alineado al intervalo: no disponible', 'no está disponible');
 select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :CARO, tests.at(:'d', '14:00'), :pv - 1),
-                    'política desactualizada: hay que aceptarla de nuevo', 'La política del estudio cambió');
+                    'política desactualizada: hay que aceptarla de nuevo', 'La política de la barbería cambió');
 select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, 'llamame')$$, :SEMI, :CARO, tests.at(:'d', '14:00'), :pv),
                     'teléfono inválido (B6)', 'teléfono válido');
 select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '')$$, :SEMI, :CARO, tests.at(:'d', '14:00'), :pv),
@@ -117,7 +117,7 @@ select tests.ok((select professional_name = 'Sofi' and status = 'pending_payment
 -- Ana puede volver a reservar (su pendiente venció)
 :as_ana
 select * from public.create_online_booking('fresas', :SEMI, :CARO, tests.at(:'d', '15:00'), :pv, '11 5555-0001') \gset ana2_
-select tests.ok(:'ana2_code' is not null, 'después de vencer, la clienta puede apartar otro horario');
+select tests.ok(:'ana2_code' is not null, 'después de vencer, el cliente puede apartar otro horario');
 
 -- ---------------------------------------------------------------------
 -- Mis turnos y liberar

@@ -6,18 +6,18 @@ import { SilkPanelTop } from "@/components/cleo/silk";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { platformSignOutAction } from "../actions";
 
-export const metadata: Metadata = { title: { default: "Cleo Admin", template: "%s · Cleo Admin" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "NAVA Admin", template: "%s · NAVA Admin" }, robots: { index: false } };
 
 /**
- * Cleo Admin (Sprint 11). Exige superadministradora con el código de dos pasos; cada página y cada
- * acción vuelve a verificar, y la base lo exige en cada función. Nunca muestra datos de clientas.
+ * NAVA Admin (Sprint 11). Exige superadministradora con el código de dos pasos; cada página y cada
+ * acción vuelve a verificar, y la base lo exige en cada función. Nunca muestra datos de clientes.
  */
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePlatformAdmin();
   if (!user) notFound();
   const items: NavItem[] = [
     { href: "/", label: "Inicio", icon: "home" },
-    { href: "/estudios", label: "Estudios", icon: "team" },
+    { href: "/estudios", label: "Barberías", icon: "team" },
     { href: "/uso", label: "Uso", icon: "chart" },
     { href: "/abonos", label: "Abonos", icon: "wallet" },
     { href: "/salud", label: "Salud", icon: "sparkles" },

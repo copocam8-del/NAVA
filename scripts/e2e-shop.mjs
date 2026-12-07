@@ -1,6 +1,6 @@
-// Pruebas de punta a punta del Sprint 7: tienda. La dueña prende la tienda y carga un
-// producto con talles; la clienta lo ve, compra y paga (pago simulado, solo desarrollo);
-// la encargada prepara y entrega; la base no vende stock que no existe (10 compras a la
+// Pruebas de punta a punta del Sprint 7: tienda. El dueño prende la tienda y carga un
+// producto con talles; el cliente lo ve, compra y paga (pago simulado, solo desarrollo);
+// el encargado prepara y entrega; la base no vende stock que no existe (10 compras a la
 // vez por la última unidad), rechaza un total viejo y muestra "Retira pedido" en el turno.
 // Requiere la app compilada (npm run build && npx next start) apuntando al Supabase de
 // DESARROLLO con el seed y NEXT_PUBLIC_ENABLE_SIMULATED_PAYMENTS=true. Uso: node scripts/e2e-shop.mjs
@@ -20,7 +20,7 @@ const settingsBefore = (await owner.from("shop_settings").select("*").eq("tenant
 
 // Limpieza: pedidos sin pagar y productos de corridas anteriores.
 for (let i = 1; i <= 10; i++) {
-  const sb = i === 9 ? cli : await supabaseAs(`clienta${String(i).padStart(2, "0")}@e2e.test`);
+  const sb = i === 9 ? cli : await supabaseAs(`cliente${String(i).padStart(2, "0")}@e2e.test`);
   const { data } = await sb.rpc("my_orders", { p_slug: "fresas" });
   for (const o of data ?? []) if (o.status === "pending_payment") await sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o.code });
 }
@@ -32,13 +32,13 @@ const proC = await login(F, "profesional@fresasstudio.test", "/admin");
 const cliC = await login(F, CLI, "/admin/invitacion?token=x");
 
 // ---------------------------------------------------------------------
-// 1) La dueña prende la tienda y carga un producto con talles
+// 1) El dueño prende la tienda y carga un producto con talles
 // ---------------------------------------------------------------------
 let r = await submit(F, "/admin/productos/ajustes", 'name="pickup_text"', {
   shop_enabled: "on", pickup_studio_enabled: "on", pickup_appointment_enabled: "on", shipping_enabled: "on",
   shipping_cost: "4.500", free_shipping_from: "80.000", shipping_zone_text: "CABA y GBA", pickup_text: "Retirá de 10 a 19 h.",
 }, ownerC);
-ok(r.status === 200 && strip(r.html).includes("La tienda está prendida"), "ajustes: la dueña prende la tienda");
+ok(r.status === 200 && strip(r.html).includes("La tienda está prendida"), "ajustes: el dueño prende la tienda");
 
 const name = `Bata e2e ${tag}`;
 r = await submit(F, "/admin/productos/nuevo", 'name="variants_json"', {
@@ -47,7 +47,7 @@ r = await submit(F, "/admin/productos/nuevo", 'name="variants_json"', {
   variants_json: JSON.stringify([{ option1_value: "S", stock: "3" }, { option1_value: "M", stock: "1" }]),
 }, ownerC);
 const productId = /\/admin\/productos\/([0-9a-f-]{36})\?guardado=1/.exec(r.location ?? "")?.[1];
-ok(r.status === 303 && Boolean(productId), "producto: la dueña lo crea con dos talles y su stock");
+ok(r.status === 303 && Boolean(productId), "producto: el dueño lo crea con dos talles y su stock");
 const { data: variants } = await owner.from("product_variants").select("id, option1_value, stock_on_hand").eq("product_id", productId);
 const vS = variants?.find((v) => v.option1_value === "S"), vM = variants?.find((v) => v.option1_value === "M");
 ok(vS?.stock_on_hand === 3 && vM?.stock_on_hand === 1, "stock inicial por talle (S 3, M 1)");
@@ -56,12 +56,12 @@ const { data: prod } = await owner.from("products").select("slug").eq("id", prod
 r = await req(F, `/admin/productos/${productId}`, { cookies: ownerC });
 ok(strip(r.html).includes("Disponibles 3") && strip(r.html).includes("Sumar mercadería"), "ficha del panel: stock por talle y movimientos");
 r = await req(F, "/admin/productos", { cookies: proC });
-ok(r.status === 404, "la profesional no ve Productos");
+ok(r.status === 404, "el barbero no ve Productos");
 r = await req(F, "/admin/pedidos", { cookies: proC });
-ok(r.status === 404, "la profesional no ve Pedidos");
+ok(r.status === 404, "el barbero no ve Pedidos");
 
 // ---------------------------------------------------------------------
-// 2) La clienta ve la tienda y la ficha (sin stock exacto salvo poco)
+// 2) El cliente ve la tienda y la ficha (sin stock exacto salvo poco)
 // ---------------------------------------------------------------------
 r = await req(F, "/tienda");
 ok(r.status === 200 && strip(r.html).includes(name), "tienda: muestra el producto");
@@ -93,26 +93,26 @@ const sAfter = (await owner.from("product_variants").select("stock_on_hand, stoc
 ok(sAfter.stock_on_hand === 1 && sAfter.stock_reserved === 0, "stock: lo vendido se descuenta (3 − 2 = 1)");
 
 // ---------------------------------------------------------------------
-// 4) La encargada prepara y entrega
+// 4) El encargado prepara y entrega
 // ---------------------------------------------------------------------
 const orderId = (await owner.from("orders").select("id").eq("tenant_id", FRESAS_ID).eq("code", code1).single()).data.id;
 r = await req(F, "/admin/pedidos", { cookies: managerC });
-ok(strip(r.html).includes(`#${code1}`), "pedidos: la encargada lo ve en «Para preparar»");
+ok(strip(r.html).includes(`#${code1}`), "pedidos: el encargado lo ve en «Para preparar»");
 r = await submit(F, `/admin/pedidos/${orderId}`, 'value="preparing"', {}, managerC);
-ok(strip(r.html).includes("Pedido en preparación"), "encargada: empezar a preparar");
+ok(strip(r.html).includes("Pedido en preparación"), "encargado: empezar a preparar");
 r = await submit(F, `/admin/pedidos/${orderId}`, 'value="ready_for_pickup"', {}, managerC);
-ok(strip(r.html).includes("Pedido listo para retirar"), "encargada: listo para retirar");
+ok(strip(r.html).includes("Pedido listo para retirar"), "encargado: listo para retirar");
 r = await req(F, `/admin/pedidos/${orderId}`, { cookies: managerC });
 ok(strip(r.html).includes("Avisar por WhatsApp") && strip(r.html).includes("wa.me"), "detalle: avisar por WhatsApp");
 r = await submit(F, `/admin/pedidos/${orderId}`, 'value="delivered"', {}, managerC);
-ok(strip(r.html).includes("Pedido entregado"), "encargada: entregado");
+ok(strip(r.html).includes("Pedido entregado"), "encargado: entregado");
 r = await req(F, `/compras/${code1}`, { cookies: cliC });
-ok(strip(r.html).includes("Pedido entregado"), "la clienta ve el pedido entregado");
+ok(strip(r.html).includes("Pedido entregado"), "el cliente ve el pedido entregado");
 
 // ---------------------------------------------------------------------
 // 5) Nunca se vende lo que no hay: 10 compras a la vez por la última unidad (M)
 // ---------------------------------------------------------------------
-const buyers = await Promise.all(Array.from({ length: 10 }, (_, i) => supabaseAs(`clienta${String(i + 1).padStart(2, "0")}@e2e.test`)));
+const buyers = await Promise.all(Array.from({ length: 10 }, (_, i) => supabaseAs(`cliente${String(i + 1).padStart(2, "0")}@e2e.test`)));
 await Promise.all(buyers.map((b) => b.rpc("ensure_client_profile", { p_slug: "fresas" })));
 const results = await Promise.all(buyers.map((b) => b.rpc("create_order", {
   p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
@@ -167,7 +167,7 @@ ok(strip(r.html).includes("Retira un pedido de la tienda") && strip(r.html).incl
 const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(apptId.starts_at));
 r = await req(F, `/admin/agenda?dia=${day}`, { cookies: managerC });
 ok(strip(r.html).includes(`Retira pedido #${o2[0].code}`), "agenda: el turno muestra «Retira pedido»");
-// Si el estudio cancela el turno, el pedido pasa a coordinar el retiro.
+// Si la barbería cancela el turno, el pedido pasa a coordinar el retiro.
 await owner.rpc("cancel_booking", { p_appointment: apptId.id, p_by: "studio", p_reason: "Limpieza del e2e", p_refund_mode: "credit", p_refund_method: null, p_expected: "credited" });
 r = await req(F, "/admin/pedidos", { cookies: managerC });
 ok(strip(r.html).includes("Coordinar retiro"), "turno cancelado: el pedido queda para coordinar el retiro");

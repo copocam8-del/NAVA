@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const tz = ctx.studio.timezone;
 
   const lines = [
-    csvLine(["Fecha", "Operación Mercado Pago", "Turno o pedido", "Fecha del turno", "Clienta", "Servicio o producto", "Monto", "Comisión",
+    csvLine(["Fecha", "Operación Mercado Pago", "Turno o pedido", "Fecha del turno", "Cliente", "Servicio o producto", "Monto", "Comisión",
       "Neto", "Devuelto", "Moneda", "Medio", "Estado", "Resultado", "Prueba"]),
     ...rows.map((p) => csvLine([
       formatDateTimeLong(p.approved_at ?? p.created_at, tz), p.provider_payment_id,

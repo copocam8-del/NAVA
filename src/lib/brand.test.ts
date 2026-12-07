@@ -27,7 +27,7 @@ describe("checkBrand", () => {
   it.each(BRAND_VECTORS.invalid)("rechaza $brand en $field", ({ brand, field }) => {
     expect(checkBrand(brand).map((i) => i.field)).toContain(field);
   });
-  it("los colores por defecto de Cleo pasan", () => {
+  it("los colores por defecto de NAVA pasan", () => {
     expect(checkBrand({ primary: THEME.primary, accent: THEME.gold, background: THEME.background })).toEqual([]);
   });
 });
@@ -60,13 +60,13 @@ describe("parseBrand / brandCssVars", () => {
       "--background": "#1a1416",
     });
   });
-  it("sin la marca propia activada, se ve con los colores de Cleo", () => {
+  it("sin la marca propia activada, se ve con los colores de NAVA", () => {
     expect(brandCssVars({ primary: "#e91e63", accent: "#b28324" })).toEqual({});
     expect(brandCssVars({ enabled: false, primary: "#e91e63" })).toEqual({});
     expect(parseBrand({ enabled: true }).enabled).toBe(true);
     expect(parseBrand({ enabled: "si" }).enabled).toBeUndefined();
   });
-  it("si la marca guardada no pasa los controles, usa los colores de Cleo", () => {
+  it("si la marca guardada no pasa los controles, usa los colores de NAVA", () => {
     expect(brandCssVars({ enabled: true, primary: "#141012" })).toEqual({});
     expect(brandCssVars({ enabled: true, background: "#ffffff" })).toEqual({});
   });
@@ -79,7 +79,7 @@ describe("parseBrand / brandCssVars", () => {
     // Sin acento, la decoración sale del principal.
     expect(brandCssVars({ enabled: true, primary: "#e91e63" })["--decor-light"]).toBe("#e91e63");
   });
-  it("sin marca propia no hay variables de decoración ni CSS de :root (todo como Cleo)", () => {
+  it("sin marca propia no hay variables de decoración ni CSS de :root (todo como NAVA)", () => {
     expect(brandRootCss({ primary: "#e91e63", accent: "#b28324" })).toBe("");
     expect(brandRootCss({ enabled: true, primary: "#141012" })).toBe("");
     expect(brandRootCss(null)).toBe("");
@@ -112,7 +112,7 @@ describe("detectImageType", () => {
 });
 
 describe("LOGO_PATH_RE", () => {
-  it("exige <uuid del estudio>/logo-<uuid>.<png|jpg|webp>", async () => {
+  it("exige <uuid de la barbería>/logo-<uuid>.<png|jpg|webp>", async () => {
     const { LOGO_PATH_RE } = await import("./brand");
     const t = "10000000-0000-4000-a000-000000000001";
     const f = "a1b2c3d4-0000-4000-8000-000000000000";
@@ -147,7 +147,7 @@ describe("qué se muestra (logo o nombre) e ícono de la app", () => {
     expect(brandShows({ show: "logo" })).toBe("name");
   });
 
-  it("ICON_PATH_RE exige <uuid del estudio>/icon-<uuid>.<png|jpg|webp>", async () => {
+  it("ICON_PATH_RE exige <uuid de la barbería>/icon-<uuid>.<png|jpg|webp>", async () => {
     const { ICON_PATH_RE, iconUrl } = await import("./brand");
     expect(ICON_PATH_RE.test(icon)).toBe(true);
     for (const bad of [logo, `${t}/icon-${f}.svg`, `${t}/../icon-${f}.png`, `x/${t}/icon-${f}.png`]) expect(ICON_PATH_RE.test(bad)).toBe(false);

@@ -34,7 +34,7 @@ const terms = (keeps: boolean, over: Partial<BookingTerms> = {}): BookingTerms =
 });
 
 describe("plazo de la seña", () => {
-  it("se muestra en la hora del estudio", () => {
+  it("se muestra en la hora de la barbería", () => {
     expect(formatDeadline("2027-03-09T13:00:00Z", BA)).toBe("martes 9 de marzo a las 10:00");
   });
   it("el cartel dice hasta cuándo se conserva", () => {
@@ -50,7 +50,7 @@ describe("plazo de la seña", () => {
 describe("consecuencias", () => {
   it("cancelar a tiempo: saldo a favor", () => {
     expect(cancelExpected(terms(true))).toBe("credited");
-    expect(nbsp(cancelConsequence(terms(true)))).toBe("Tu seña de $ 7.500 queda como saldo a favor para tu próximo turno en el estudio.");
+    expect(nbsp(cancelConsequence(terms(true)))).toBe("Tu seña de $ 7.500 queda como saldo a favor para tu próximo turno en la barbería.");
   });
   it("cancelar tarde: se pierde", () => {
     expect(cancelExpected(terms(false))).toBe("forfeited");
@@ -89,17 +89,17 @@ describe("servicio sin seña", () => {
     expect(closedExplanation({ ...b, status: "cancelled", cancelled_by: "client" })).toBe("Cancelaste el turno.");
     expect(closedExplanation({ ...b, status: "no_show", cancelled_by: null })).toBe("No asististe al turno.");
     expect(closedExplanation({ ...b, status: "cancelled", cancelled_by: "studio", cancel_reason: "Lluvia" }))
-      .toBe("El estudio canceló tu turno. Motivo: Lluvia.");
+      .toBe("La barbería canceló tu turno. Motivo: Lluvia.");
   });
 });
 
 describe("turnos cerrados", () => {
   const base = { deposit_outcome_minor: 750000, currency: "ARS", cancel_reason: null };
-  it("si cancela el estudio, nunca pierde", () => {
-    expect(nbsp(closedExplanation({ ...base, status: "cancelled", cancelled_by: "studio", deposit_outcome: "credited", cancel_reason: "Se enfermó la profesional" })!))
-      .toBe("El estudio canceló tu turno. Motivo: Se enfermó la profesional. Sumamos $ 7.500 a tu saldo a favor.");
+  it("si cancela la barbería, nunca pierde", () => {
+    expect(nbsp(closedExplanation({ ...base, status: "cancelled", cancelled_by: "studio", deposit_outcome: "credited", cancel_reason: "Se enfermó el barbero" })!))
+      .toBe("La barbería canceló tu turno. Motivo: Se enfermó el barbero. Sumamos $ 7.500 a tu saldo a favor.");
     expect(nbsp(closedExplanation({ ...base, status: "cancelled", cancelled_by: "studio", deposit_outcome: "refunded" })!))
-      .toBe("El estudio canceló tu turno. Te devolvemos $ 7.500.");
+      .toBe("La barbería canceló tu turno. Te devolvemos $ 7.500.");
   });
   it("faltas y reprogramaciones", () => {
     expect(nbsp(closedExplanation({ ...base, status: "no_show", cancelled_by: null, deposit_outcome: "forfeited" })!))

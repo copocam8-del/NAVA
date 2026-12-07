@@ -37,7 +37,7 @@ describe("cifrado de tokens", () => {
     expect(() => decryptSecret(`${v}.${iv}.${flipped.toString("base64url")}`, aad, keysV1)).toThrow();
   });
 
-  it("un token cifrado para un estudio no se descifra como de otro", () => {
+  it("un token cifrado para una barbería no se descifra como de otro", () => {
     const enc = encryptSecret("APP_USR-secreto", aad, keysV1);
     expect(() => decryptSecret(enc, tokenAad("10000000-0000-4000-a000-000000000002", "access"), keysV1)).toThrow();
     expect(() => decryptSecret(enc, tokenAad("10000000-0000-4000-a000-000000000001", "refresh"), keysV1)).toThrow();
@@ -150,7 +150,7 @@ describe("preferencia de la seña", () => {
     expect(p).not.toHaveProperty("marketplace_fee");
   });
 
-  it("marca blanca: en ningún lado dice Cleo salvo la URL del estudio", () => {
+  it("marca blanca: en ningún lado dice NAVA salvo la URL de la barbería", () => {
     const p = buildDepositPreference(base);
     expect(JSON.stringify({ ...p, back_urls: null }).toLowerCase()).not.toContain("cleo");
     expect(p.statement_descriptor).toBe("FRESAS STUDIO");
@@ -158,7 +158,7 @@ describe("preferencia de la seña", () => {
 
   it("resumen de tarjeta: sin acentos ni símbolos, hasta 22 caracteres", () => {
     expect(statementDescriptor("Uñas & Pestañas de Ñuñoa Estética")).toBe("UNAS PESTANAS DE NUNOA");
-    expect(statementDescriptor("¡¡¡")).toBe("ESTUDIO");
+    expect(statementDescriptor("¡¡¡")).toBe("BARBERIA");
   });
 
   it("rechaza montos inválidos u otra moneda", () => {

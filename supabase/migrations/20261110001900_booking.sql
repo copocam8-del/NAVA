@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 1900 · Crear reservas, vencer bloqueos y "Mis turnos"
+-- NAVA · Migración 1900 · Crear reservas, vencer bloqueos y "Mis turnos"
 -- Épica 05 (BOOK-04 a BOOK-10)
 --
 -- Toda reserva se crea con app.create_appointment, que recalcula todo en el
@@ -62,7 +62,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -187,13 +187,13 @@ end $$;
 revoke execute on function app.create_appointment(uuid, uuid, uuid, uuid, timestamptz, public.appointment_source, boolean, text, text)
   from public, anon, authenticated;
 
--- B7 en la base: una sola reserva online esperando pago por clienta y estudio
+-- B7 en la base: una sola reserva online esperando pago por cliente y barbería
 create unique index appointments_one_pending_online
   on public.appointments (tenant_id, client_profile_id)
   where status = 'pending_payment' and source = 'online';
 
 -- ---------------------------------------------------------------------
--- Reserva online de la clienta
+-- Reserva online del cliente
 -- ---------------------------------------------------------------------
 create or replace function public.create_online_booking(
   p_slug text,
@@ -217,20 +217,20 @@ begin
   end if;
   v_tenant := app.online_booking_tenant(p_slug);
   if v_tenant is null then
-    raise exception 'Las reservas online no están disponibles en este estudio' using errcode = 'P0002';
+    raise exception 'Las reservas online no están disponibles en esta barbería' using errcode = 'P0002';
   end if;
   if p_accepted_policy_version is distinct from (select policy_version from public.tenant_settings where tenant_id = v_tenant) then
-    raise exception 'La política del estudio cambió. Revisala y aceptala de nuevo.' using errcode = '22023';
+    raise exception 'La política de la barbería cambió. Revisala y aceptala de nuevo.' using errcode = '22023';
   end if;
   if v_phone is null or v_phone !~ '^\+?[0-9 ()-]{6,30}$' then
-    raise exception 'Ingresá un teléfono válido para que el estudio pueda avisarte' using errcode = '22023';
+    raise exception 'Ingresá un teléfono válido para que la barbería pueda avisarte' using errcode = '22023';
   end if;
 
   perform public.ensure_client_profile(p_slug);
   select id into v_profile from public.client_profiles where tenant_id = v_tenant and user_id = auth.uid();
   update public.client_profiles set phone = v_phone where id = v_profile and phone is distinct from v_phone;
 
-  -- B7: una sola reserva esperando pago por clienta y estudio (también garantizado por
+  -- B7: una sola reserva esperando pago por cliente y barbería (también garantizado por
   -- el índice único appointments_one_pending_online). Primero se vencen las suyas viejas.
   perform set_config('app.event_detail', '{"reason": "hold_expired"}', true);
   update public.appointments set status = 'expired'

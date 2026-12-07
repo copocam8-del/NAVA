@@ -9,7 +9,7 @@ import {
 
 /**
  * Pantallas de la verificación en dos pasos (Sprint 10 · §5). Mismas para el panel de los
- * estudios y para Cleo Admin.
+ * barberías y para NAVA Admin.
  */
 
 const codeProps = {
@@ -76,7 +76,7 @@ export function MfaVerify({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
-      <Field label="Código de 6 números" hint="Abrí la app de códigos de tu celular (la de Cleo)." autoFocus {...codeProps} />
+      <Field label="Código de 6 números" hint="Abrí la app de códigos de tu celular (la de NAVA)." autoFocus {...codeProps} />
       <FormMessage state={state} />
       <SubmitButton pendingText="Confirmando…">Confirmar</SubmitButton>
     </form>

@@ -5,10 +5,10 @@ import { getBookingContext } from "@/lib/booking-data";
 import { myOrders, shopVisible } from "@/lib/shop-data";
 
 /**
- * Barra inferior de la clienta (T21), solo con secciones que existen:
+ * Barra inferior del cliente (T21), solo con secciones que existen:
  *   tienda visible → Inicio · Reservar · Tienda · Turnos · Compras
  *   tienda apagada → como antes (Inicio · Reservar · Servicios · Mis turnos), más
- *                    «Mis compras» si la clienta ya compró (T17).
+ *                    «Mis compras» si el cliente ya compró (T17).
  */
 export async function siteNav(slug: string, opts: { hasServices?: boolean } = {}) {
   const [user, ctx, shop] = await Promise.all([getUser(), getBookingContext(slug), shopVisible(slug)]);

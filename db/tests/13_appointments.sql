@@ -10,8 +10,8 @@
 
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000001', 'cli1@gmail.test', now(), '{"full_name": "Clienta Uno"}'),
-  ('00000000-0000-4000-d000-000000000002', 'cli2@gmail.test', now(), '{"full_name": "Clienta Dos"}');
+  ('00000000-0000-4000-d000-000000000001', 'cli1@gmail.test', now(), '{"full_name": "Cliente Uno"}'),
+  ('00000000-0000-4000-d000-000000000002', 'cli2@gmail.test', now(), '{"full_name": "Cliente Dos"}');
 \set as_cli1 'reset role; do $x$ begin perform tests.login(''cli1@gmail.test''); end $x$; set local role authenticated;'
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''cli2@gmail.test''); end $x$; set local role authenticated;'
 :as_cli1
@@ -55,7 +55,7 @@ select tests.throws(format($$select tests.appt(%L, %L, '2027-01-04 18:05Z', 30, 
 select tests.ok(tests.appt(:SOFI, :'cp2', '2027-01-04 18:10Z', 30, 0, 'pending_payment') is not null,
                 'turno pegado al final del tiempo extra (18:10): se acepta');
 select tests.ok(tests.appt(:CARO, :'cp2', '2027-01-04 17:00Z', 60, 0, 'pending_payment') is not null,
-                'otra profesional a la misma hora: se acepta');
+                'otro barbero a la misma hora: se acepta');
 
 select tests.appt(:SOFI, :'cp1', '2027-01-05 17:00Z', 60, 0, 'pending_payment') as a_pend \gset
 update public.appointments set status = 'cancelled' where id = :'a_pend';
@@ -103,7 +103,7 @@ select tests.throws(format($$insert into public.appointments (tenant_id, code, c
   policy_version, cancellation_window_hours, status, deposit_status, hold_expires_at, source)
   values (%L, 'ABCDEJ', %L, %L, %L, '2027-02-01 17:00Z', '2027-02-01 18:00Z', '2027-02-01 18:00Z', 'X servicio', 'Pro', 60, 0, 100000, false, 'ARS', 50, 50000, %s, 24,
   'pending_payment', 'pending', now() + interval '1 hour', 'online')$$, :B, :'cp1', :SOFI, :SEMI, :pv),
-                    'integridad: una reserva de B no puede usar ficha, profesional ni servicio de A', 'appointments_');
+                    'integridad: una reserva de B no puede usar ficha, barbero ni servicio de A', 'appointments_');
 
 -- ---------------------------------------------------------------------
 -- Estados e historial
@@ -131,25 +131,25 @@ select tests.throws($$update public.appointment_events set detail = '{}'$$, 'his
 -- ---------------------------------------------------------------------
 :as_cli1
 select tests.ok((select count(*) > 0 and bool_and(client_profile_id = :'cp1') from public.appointments),
-                'clienta 1: ve solo sus reservas');
-select tests.ok((select count(*) = 0 from public.appointments where client_profile_id = :'cp2'), 'clienta 1: no ve las de la clienta 2');
-select tests.ok((select count(*) > 0 from public.appointment_events), 'clienta 1: ve el historial de sus reservas');
+                'cliente 1: ve solo sus reservas');
+select tests.ok((select count(*) = 0 from public.appointments where client_profile_id = :'cp2'), 'cliente 1: no ve las del cliente 2');
+select tests.ok((select count(*) > 0 from public.appointment_events), 'cliente 1: ve el historial de sus reservas');
 select tests.throws(format($$update public.appointments set status = 'cancelled' where id = %L$$, :'a1'),
-                    'clienta: no puede cambiar reservas directo', 'permission denied');
+                    'cliente: no puede cambiar reservas directo', 'permission denied');
 select tests.throws(format($$insert into public.appointments (tenant_id) values (%L)$$, :A),
-                    'clienta: no puede crear reservas directo', 'permission denied');
+                    'cliente: no puede crear reservas directo', 'permission denied');
 
 :as_pro_a
 select tests.ok((select count(*) > 0 and bool_and(professional_id = :SOFI) from public.appointments),
-                'profesional (Sofi, agenda.read_own): ve solo sus turnos');
+                'barbero (Sofi, agenda.read_own): ve solo sus turnos');
 :as_owner_a
-select tests.ok((select count(distinct professional_id) = 2 from public.appointments), 'dueña: ve los turnos de todas las profesionales');
+select tests.ok((select count(distinct professional_id) = 2 from public.appointments), 'dueño: ve los turnos de todos los barberos');
 select tests.throws(format($$update public.appointments set status = 'cancelled' where id = %L$$, :'a1'),
-                    'dueña: tampoco escribe directo (todo por funciones)', 'permission denied');
+                    'dueño: tampoco escribe directo (todo por funciones)', 'permission denied');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.appointments), 'dueña B: no ve reservas de A');
+select tests.ok((select count(*) = 0 from public.appointments), 'dueño B: no ve reservas de A');
 :as_admin
-select tests.ok((select count(*) = 0 from public.appointments), 'Cleo Admin: no ve reservas');
+select tests.ok((select count(*) = 0 from public.appointments), 'NAVA Admin: no ve reservas');
 :as_anon
 select tests.throws('select * from public.appointments', 'anon: no puede leer reservas', 'permission denied');
 

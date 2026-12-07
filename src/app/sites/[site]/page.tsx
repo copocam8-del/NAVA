@@ -19,8 +19,8 @@ import { LoyaltyCard } from "@/components/site/loyalty-card";
 
 const STATUS: Record<string, string> = { confirmed: "Confirmado", pending_payment: "Pendiente de pago" };
 
-// Página pública de un estudio. Todos los datos son reales (get_public_studio,
-// get_public_catalog y, con sesión, las reservas de la propia clienta).
+// Página pública de una barbería. Todos los datos son reales (get_public_studio,
+// get_public_catalog y, con sesión, las reservas del propio cliente).
 export default async function StudioHome({ params }: PageProps<"/sites/[site]">) {
   const { site } = await params;
   const studio = await getStudio(site);
@@ -31,7 +31,7 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
   const bookingEnabled = Boolean(booking?.online_booking_enabled);
   const firstName = typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.split(" ")[0] : null;
 
-  // Próximo turno de la clienta (solo si tiene sesión y uno activo).
+  // Próximo turno del cliente (solo si tiene sesión y uno activo).
   const next = user ? await myNextBooking(studio.slug) : null;
 
   const hasServices = Boolean(catalog && catalog.services.length > 0);

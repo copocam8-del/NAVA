@@ -10,7 +10,7 @@ import { serverSupabase } from "@/lib/supabase/server";
  */
 const missing = (code?: string) => code === "42P01" || code === "42883" || code === "PGRST202" || code === "PGRST205";
 
-/** % de comisión de una profesional (sin fila = 0). null si la función no está disponible. */
+/** % de comisión de un barbero (sin fila = 0). null si la función no está disponible. */
 export async function professionalCommission(ctx: StaffContext, professionalId: string): Promise<number | null> {
   const supabase = await serverSupabase();
   const { data, error } = await supabase.from("professional_commissions").select("commission_percent")

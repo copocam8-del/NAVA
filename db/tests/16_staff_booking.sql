@@ -3,7 +3,7 @@
 -- =====================================================================
 \ir lib/setup.sql
 
--- Sprint 8: los cobros y devoluciones en el estudio pasan por la caja abierta.
+-- Sprint 8: los cobros y devoluciones en la barbería pasan por la caja abierta.
 :as_owner_a
 select public.open_cash_session(:A, 100000000, null) is not null;
 \set SOFI '''32000000-0000-4000-a000-000000000001'''
@@ -18,7 +18,7 @@ create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
 
 -- ---------------------------------------------------------------------
--- Turno manual (la encargada tiene agenda.manage y cash.manage)
+-- Turno manual (el encargado tiene agenda.manage y cash.manage)
 -- ---------------------------------------------------------------------
 :as_manager_a
 select * from public.create_manual_booking(:A, null, 'Rocío (WhatsApp)', '11 4444-1111', :SEMI, :SOFI,
@@ -29,7 +29,7 @@ select tests.ok((select deposit_status = 'paid_offline' and source = 'staff' and
                  from public.appointments where id = :'m1_appointment_id'),
                 'manual: seña "cobrada sin pago online", origen panel, foto de lo acordado igual que online');
 select tests.ok((select source = 'staff' and phone = '11 4444-1111' from public.client_profiles where full_name = 'Rocío (WhatsApp)'),
-                'manual: la clienta nueva queda cargada como ficha del estudio');
+                'manual: el cliente nuevo queda cargada como ficha de la barbería');
 select tests.ok((select array_agg(event_type order by id) = array['created', 'deposit_paid_offline']
                         and bool_or(detail ->> 'payment_method' = 'transfer')
                  from public.appointment_events where appointment_id = :'m1_appointment_id'),
@@ -42,7 +42,7 @@ select tests.ok(:'m2_status' = 'pending_payment' and abs(extract(epoch from (:'m
                 'manual sin seña cobrada: queda esperando pago con el mismo vencimiento (2 h)');
 select tests.throws(format($$select * from public.create_manual_booking(%L, null, 'Sol', '11 4444-2222', %L, %L, %L, false, null)$$,
                            :A, :HENNA, :CARO, tests.at(:'d', '11:00')),
-                    'manual: si la profesional no hace el servicio, lo dice claro', 'no hace ese servicio');
+                    'manual: si el barbero no hace el servicio, lo dice claro', 'no hace ese servicio');
 :as_super
 insert into public.professional_services (tenant_id, professional_id, service_id) values (:A, :CARO, :HENNA);
 :as_manager_a
@@ -66,17 +66,17 @@ select tests.throws(format($$select * from public.create_manual_booking(%L, null
                     'medio de pago inválido', 'Medio de pago inválido');
 select tests.throws(format($$select * from public.create_manual_booking(%L, null, 'Xime', 'sin tel', %L, %L, %L, false, null)$$,
                            :A, :SEMI, :SOFI, tests.at(:'d', '17:00')),
-                    'clienta nueva sin teléfono válido', 'teléfono válido');
+                    'cliente nuevo sin teléfono válido', 'teléfono válido');
 
 -- Permisos
 :as_pro_a
 select tests.throws(format($$select * from public.create_manual_booking(%L, null, 'X', '11 4444-6666', %L, %L, %L, false, null)$$,
                            :A, :SEMI, :SOFI, tests.at(:'d', '17:00')),
-                    'la profesional no puede cargar turnos', 'No tenés permiso');
+                    'el barbero no puede cargar turnos', 'No tenés permiso');
 :as_owner_b
 select tests.throws(format($$select * from public.create_manual_booking(%L, null, 'X', '11 4444-6666', %L, %L, %L, false, null)$$,
                            :A, :SEMI, :SOFI, tests.at(:'d', '17:00')),
-                    'dueña B: no puede cargar turnos en A', 'No tenés permiso');
+                    'dueño B: no puede cargar turnos en A', 'No tenés permiso');
 :as_super
 -- Un rol con agenda.manage pero SIN cash.manage
 insert into public.roles (id, tenant_id, key, name) values ('50000000-0000-4000-a000-000000000001', :A, 'agenda_solo', 'Solo agenda');
@@ -112,7 +112,7 @@ select * from public.create_manual_booking(:A, null, 'Vale', '11 4444-9999', :SE
   tests.at(:'d', '15:00'), false, null) \gset m4_
 :as_pro_a
 select tests.throws(format($$select public.cancel_unpaid_booking(%L)$$, :'m4_appointment_id'),
-                    'la profesional no puede cancelar', 'No tenés permiso');
+                    'el barbero no puede cancelar', 'No tenés permiso');
 :as_manager_a
 select public.cancel_unpaid_booking(:'m4_appointment_id', 'No confirmó por WhatsApp');
 select tests.ok((select status = 'cancelled' from public.appointments where id = :'m4_appointment_id'),
@@ -138,7 +138,7 @@ select appointment_id as p5 from public.create_manual_booking(:A, null, 'Paz', '
   tests.at(:'d', '17:00'), false, null) \gset
 :as_owner_a
 select tests.throws(format($$select app.confirm_deposit_payment(%L, 'MP-1', 650000)$$, :'p5'),
-                    'nadie puede confirmar un pago desde la API (ni la dueña)', 'permission denied');
+                    'nadie puede confirmar un pago desde la API (ni el dueño)', 'permission denied');
 :as_super
 select tests.throws(format($$select app.confirm_deposit_payment(%L, 'MP-1', 1)$$, :'p5'),
                     'pago con monto distinto a la seña: rechazado', 'no coincide con la seña');
@@ -151,7 +151,7 @@ select tests.ok((select detail ->> 'payment_ref' = 'MP-1' from public.appointmen
 select tests.throws(format($$select app.confirm_deposit_payment(%L, 'MP-2', 750000)$$, :'m4_appointment_id'),
                     'un pago de una reserva cancelada no la reactiva sola', 'ya no está activa');
 
--- Simulación de pago: solo en el seed de desarrollo y solo la dueña de la reserva
+-- Simulación de pago: solo en el seed de desarrollo y solo el dueño de la reserva
 :as_super
 update public.tenant_settings set payments_connected = true, online_booking_enabled = true where tenant_id = :A;
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-f000-000000000002', 'mia@gmail.test', now()),

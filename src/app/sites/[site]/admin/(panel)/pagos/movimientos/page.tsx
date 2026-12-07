@@ -54,7 +54,7 @@ export default async function PaymentsListPage({ params, searchParams }: PagePro
         <Total label="Neto estimado" value={formatMoney(totals.net, currency)} strong />
       </section>
       <p className="-mt-3 text-xs text-muted-foreground">
-        El neto es lo que informa Mercado Pago menos las devoluciones. La fecha es la del pago, en la hora del estudio.
+        El neto es lo que informa Mercado Pago menos las devoluciones. La fecha es la del pago, en la hora de la barbería.
       </p>
 
       {attention.length > 0 && (
@@ -141,6 +141,6 @@ function attentionText(p: PaymentListRow): string {
     return `Había que devolverlo${why ? ` (${why})` : ""}, pero Mercado Pago no lo permitió${p.refund_error === "insufficient_funds" ? ": la cuenta no tiene saldo suficiente" : ""}. Podés reintentar o devolverlo desde Mercado Pago.`;
   }
   if (p.outcome === "needs_review") return "El monto pagado no coincide con la seña. No se confirmó la reserva: revisalo en Mercado Pago.";
-  if (p.status === "charged_back" || p.status === "in_mediation") return "La clienta desconoció el pago con su tarjeta (contracargo). Revisalo en Mercado Pago.";
+  if (p.status === "charged_back" || p.status === "in_mediation") return "El cliente desconoció el pago con su tarjeta (contracargo). Revisalo en Mercado Pago.";
   return "";
 }

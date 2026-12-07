@@ -3,12 +3,12 @@
 --   * tenant_settings.slot_mode: 'interval' (como hasta ahora: un horario cada X minutos dentro del
 --     horario de atención) o 'fixed' (horarios fijos). Se cambia solo con set_slot_mode.
 --   * fixed_start_times: las horas exactas de inicio por día de la semana (ISO: 1 = lunes … 7 =
---     domingo, en minutos del día en la hora del estudio). professional_id null = las del estudio.
---     Si una profesional tiene horarios fijos propios, se usan SOLO los suyos (todos los días); si no,
---     los del estudio. Se guardan con set_fixed_start_times (todo o nada, SECURITY INVOKER).
+--     domingo, en minutos del día en la hora de la barbería). professional_id null = las de la barbería.
+--     Si un barbero tiene horarios fijos propios, se usan SOLO los suyos (todos los días); si no,
+--     las de la barbería. Se guardan con set_fixed_start_times (todo o nada, SECURITY INVOKER).
 --   * Con horarios fijos, la disponibilidad ofrece SOLO esas horas, sin mirar el horario de atención
---     del estudio ni de la profesional. Siguen valiendo los bloqueos (vacaciones, feriados, días
---     libres), los turnos ocupados (con el tiempo extra) y la capacidad de cada profesional; y la
+--     de la barbería ni del barbero. Siguen valiendo los bloqueos (vacaciones, feriados, días
+--     libres), los turnos ocupados (con el tiempo extra) y la capacidad de cada barbero; y la
 --     anticipación mínima y hasta cuántos días se puede reservar.
 --   * Lo decide la base: app.free_slots (sitio, vista previa, reprogramar, lista de espera) y
 --     app.staff_slot_ok (panel: fuera de esas horas, solo con «atender igual»). create_appointment
@@ -36,13 +36,13 @@ create unique index fixed_start_times_unique on public.fixed_start_times
   (tenant_id, coalesce(professional_id, '00000000-0000-0000-0000-000000000000'::uuid), weekday, start_minute);
 create index fixed_start_times_lookup on public.fixed_start_times (tenant_id, professional_id, weekday);
 comment on table public.fixed_start_times is
-  'Horarios fijos de inicio por día de la semana (del estudio, o propios de una profesional). Solo con set_fixed_start_times.';
+  'Horarios fijos de inicio por día de la semana (de la barbería, o propios de un barbero). Solo con set_fixed_start_times.';
 
 create trigger audit_fixed_start_times after insert or update or delete on public.fixed_start_times
   for each row execute function app.audit_row();
 
--- Privilegios y RLS: como el horario semanal (ver: el equipo; los del estudio: settings.manage;
--- los de una profesional: agenda.manage). Son configuración: se reemplazan (borrar + insertar).
+-- Privilegios y RLS: como el horario semanal (ver: el equipo; las de la barbería: settings.manage;
+-- los de un barbero: agenda.manage). Son configuración: se reemplazan (borrar + insertar).
 revoke all on public.fixed_start_times from anon, authenticated;
 grant select, delete on public.fixed_start_times to authenticated;
 grant insert (tenant_id, professional_id, weekday, start_minute) on public.fixed_start_times to authenticated;
@@ -61,9 +61,9 @@ create policy fixed_start_times_delete on public.fixed_start_times for delete to
 -- Guardar (panel)
 -- ---------------------------------------------------------------------
 
--- Reemplaza TODOS los horarios fijos de un horario (estudio o profesional) en una sola transacción.
--- p_times: [{"weekday": 1, "minute": 600}, …]. Lista vacía = sin horarios propios (la profesional
--- vuelve a usar los del estudio). SECURITY INVOKER: la RLS decide quién puede.
+-- Reemplaza TODOS los horarios fijos de un horario (barbería o barbero) en una sola transacción.
+-- p_times: [{"weekday": 1, "minute": 600}, …]. Lista vacía = sin horarios propios (el barbero
+-- vuelve a usar las de la barbería). SECURITY INVOKER: la RLS decide quién puede.
 create or replace function public.set_fixed_start_times(p_tenant uuid, p_professional uuid, p_times jsonb)
 returns void
 language plpgsql security invoker set search_path = '' as $$
@@ -81,7 +81,7 @@ begin
   end if;
   if p_professional is not null and not exists (
        select 1 from public.professionals p where p.id = p_professional and p.tenant_id = p_tenant) then
-    raise exception 'La profesional no es de este estudio' using errcode = 'P0002';
+    raise exception 'El barbero no es de esta barbería' using errcode = 'P0002';
   end if;
 
   delete from public.fixed_start_times
@@ -99,7 +99,7 @@ begin
     end;
   end loop;
 
-  -- Con horarios fijos, el estudio no puede quedarse sin ninguna hora.
+  -- Con horarios fijos, la barbería no puede quedarse sin ninguna hora.
   if (select s.slot_mode from public.tenant_settings s where s.tenant_id = p_tenant) = 'fixed'
      and not exists (select 1 from public.fixed_start_times f where f.tenant_id = p_tenant) then
     raise exception 'Con horarios fijos tiene que quedar al menos un horario cargado. Si no los vas a usar, volvé a «cada X minutos».'
@@ -110,7 +110,7 @@ revoke execute on function public.set_fixed_start_times(uuid, uuid, jsonb) from 
 grant execute on function public.set_fixed_start_times(uuid, uuid, jsonb) to authenticated;
 
 -- Elegir cómo se ofrecen los horarios (settings.manage). Para pasar a fijos tiene que haber al
--- menos uno cargado (del estudio o de alguna profesional).
+-- menos uno cargado (de la barbería o de algún barbero).
 create or replace function public.set_slot_mode(p_tenant uuid, p_mode text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -145,8 +145,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.slot_mode(uuid) from public, anon, authenticated;
 
--- Horarios fijos de inicio de una profesional en un período (horas reales, con la zona del estudio):
--- los suyos si tiene, si no los del estudio. Sin mirar bloqueos ni turnos.
+-- Horarios fijos de inicio de un barbero en un período (horas reales, con la zona de la barbería):
+-- los suyos si tiene, si no las de la barbería. Sin mirar bloqueos ni turnos.
 create or replace function app.fixed_starts(p_tenant uuid, p_professional uuid, p_from timestamptz, p_to timestamptz)
 returns setof timestamptz
 language plpgsql stable security definer set search_path = '' as $$
@@ -176,7 +176,7 @@ begin
 end $$;
 revoke execute on function app.fixed_starts(uuid, uuid, timestamptz, timestamptz) from public, anon, authenticated;
 
--- ¿Hay un bloqueo (del estudio o de la profesional) en ese rango?
+-- ¿Hay un bloqueo (de la barbería o del barbero) en ese rango?
 create or replace function app.blocked(p_tenant uuid, p_professional uuid, p_range tstzrange) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.schedule_blocks b
@@ -249,7 +249,7 @@ begin
   for v_pro in select * from app.eligible_professionals(p_tenant, p_service, p_professional) loop
     v_dur := make_interval(mins => v_pro.duration_minutes);
 
-    -- Ocupado por lugar (capacidad de la profesional): un horario está libre si algún lugar lo está.
+    -- Ocupado por lugar (capacidad del barbero): un horario está libre si algún lugar lo está.
     select array_agg(coalesce((
              select range_agg(a.occupied) from public.appointments a
              where a.tenant_id = p_tenant and a.professional_id = v_pro.professional_id and a.lane = l
@@ -343,7 +343,7 @@ begin
     raise exception 'Ingresá para anotarte en la lista de espera' using errcode = '42501';
   end if;
   if v_tenant is null then
-    raise exception 'Las reservas online no están disponibles en este estudio' using errcode = 'P0002';
+    raise exception 'Las reservas online no están disponibles en esta barbería' using errcode = 'P0002';
   end if;
   select t.timezone, s.booking_horizon_days into v_tz, v_horizon
   from public.tenants t join public.tenant_settings s on s.tenant_id = t.id where t.id = v_tenant;
@@ -352,14 +352,14 @@ begin
   select id into v_client from public.client_profiles
   where tenant_id = v_tenant and user_id = auth.uid() and status = 'active';
   if v_client is null then
-    raise exception 'Completá tus datos en el estudio antes de anotarte' using errcode = 'P0002';
+    raise exception 'Completá tus datos en la barbería antes de anotarte' using errcode = 'P0002';
   end if;
   v_service := app.bookable_service(v_tenant, p_service);
   if v_service.id is null then
     raise exception 'Ese servicio no se puede reservar online' using errcode = 'P0002';
   end if;
   if p_professional is not null and not exists (select 1 from app.eligible_professionals(v_tenant, p_service, p_professional)) then
-    raise exception 'Esa profesional no hace ese servicio online' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio online' using errcode = 'P0002';
   end if;
   if p_day is null or p_day < v_today or p_day > v_today + v_horizon then
     raise exception 'Elegí un día entre hoy y los próximos % días', v_horizon using errcode = '22023';

@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { addToCart, CART_KEY, cartCount, parseCart, type CartLine } from "@/lib/cart";
 
 /**
- * Carrito en el localStorage del subdominio (cada estudio el suyo). Si el navegador no
+ * Carrito en el localStorage del subdominio (cada barbería el suyo). Si el navegador no
  * deja guardar (modo privado, bloqueado), el carrito simplemente queda vacío.
  */
 const EVENT = "cleo-cart";

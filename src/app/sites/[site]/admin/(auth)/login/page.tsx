@@ -26,7 +26,7 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/si
   const error = typeof sp.error === "string" ? LINK_ERRORS[sp.error] : undefined;
 
   return (
-    <AuthShell brand={studioBrand(studio)} title="Ingresar al panel" description="Solo para el equipo del estudio.">
+    <AuthShell brand={studioBrand(studio)} title="Ingresar al panel" description="Solo para el equipo de la barbería.">
       <LoginForm next={next} initialError={error} />
     </AuthShell>
   );

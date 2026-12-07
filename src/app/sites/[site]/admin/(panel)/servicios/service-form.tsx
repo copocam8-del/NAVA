@@ -130,7 +130,7 @@ export function ServiceForm({
           ))}
         </select>
         <p id="buffer-hint" className="text-sm text-muted-foreground">
-          Para limpiar o preparar antes del próximo turno. La clienta no lo ve.
+          Para limpiar o preparar antes del próximo turno. El cliente no lo ve.
         </p>
       </div>
 
@@ -154,7 +154,7 @@ export function ServiceForm({
         />
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" name="price_is_from" checked={isFrom} onChange={(e) => setIsFrom(e.target.checked)} className="size-5" />
-          Es «precio desde» (el final se define en el estudio)
+          Es «precio desde» (el final se define en la barbería)
         </label>
       </fieldset>
 
@@ -162,7 +162,7 @@ export function ServiceForm({
         <legend className="mb-1 text-sm font-medium">Seña</legend>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="radio" name="deposit_mode" value="studio" checked={depositMode === "studio"} onChange={() => setDepositMode("studio")} className="size-5" />
-          La del estudio ({studioDeposit}%)
+          La de la barbería ({studioDeposit}%)
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="radio" name="deposit_mode" value="custom" checked={depositMode === "custom"} onChange={() => setDepositMode("custom")} className="size-5" />
@@ -174,7 +174,7 @@ export function ServiceForm({
         </label>
         {depositMode === "none" && (
           <p className="text-sm text-muted-foreground">
-            El turno queda confirmado apenas se reserva. Si la clienta cancela o cambia el día, no hay seña que pierda; si falta, queda anotado en su ficha.
+            El turno queda confirmado apenas se reserva. Si el cliente cancela o cambia el día, no hay seña que pierda; si falta, queda anotado en su ficha.
           </p>
         )}
         {depositMode === "custom" && (
@@ -201,7 +201,7 @@ export function ServiceForm({
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" name="show_online" defaultChecked={initial.show_online} className="size-5" />
-          Visible en el sitio del estudio
+          Visible en el sitio de la barbería
         </label>
       </fieldset>
 

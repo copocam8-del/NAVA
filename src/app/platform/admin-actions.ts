@@ -14,14 +14,14 @@ import { isPlatformHost } from "@/lib/request";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
- * Acciones de Cleo Admin (Sprint 11). Cada una vuelve a verificar: host de Cleo Admin, sesión de
+ * Acciones de NAVA Admin (Sprint 11). Cada una vuelve a verificar: host de NAVA Admin, sesión de
  * superadministradora con el código de dos pasos. La base además lo exige en cada función
  * (app.require_platform_admin) y deja todo en la auditoría.
  */
 async function guard(): Promise<string | null> {
-  if (!(await isPlatformHost())) return "Esta acción solo existe en Cleo Admin.";
+  if (!(await isPlatformHost())) return "Esta acción solo existe en NAVA Admin.";
   const user = await getUser();
-  if (!user || !(await isPlatformAdmin())) return "Solo Cleo Admin puede hacer esto.";
+  if (!user || !(await isPlatformAdmin())) return "Solo NAVA Admin puede hacer esto.";
   if (!(await sessionMfa()).fresh) return "Volvé a confirmar con el código de tu celular.";
   return null;
 }
@@ -41,7 +41,7 @@ export async function createStudioAction(_prev: CreateStudioState, fd: FormData)
   const trial = Number(fd.get("trial_days") ?? 14);
   if (name.length < 2 || name.length > 120) return { error: "El nombre tiene que tener entre 2 y 120 caracteres." };
   if (!isValidStudioSlug(slug)) return { error: "La dirección solo puede tener minúsculas, números y guiones (3 a 63)." };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "El email de la dueña no es válido." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "El email del dueño no es válido." };
   if (!Number.isInteger(trial) || trial < 0 || trial > 90) return { error: "La prueba tiene que ser de 0 a 90 días." };
   const supabase = await serverSupabase();
   const { data, error } = await supabase.rpc("admin_create_studio_v2", {
@@ -50,7 +50,7 @@ export async function createStudioAction(_prev: CreateStudioState, fd: FormData)
   if (error) return { error: userFacingDbError(error) };
   const r = data as { slug: string; token: string; tenant_id: string };
   revalidatePath("/", "layout");
-  return { ok: "Estudio creado.", url: invitationUrl(r.slug, publicEnv().NEXT_PUBLIC_ROOT_DOMAIN, r.token), slug: r.slug, name, phone };
+  return { ok: "Barbería creada.", url: invitationUrl(r.slug, publicEnv().NEXT_PUBLIC_ROOT_DOMAIN, r.token), slug: r.slug, name, phone };
 }
 
 export async function newInvitationAction(_prev: CreateStudioState, fd: FormData): Promise<CreateStudioState> {
@@ -70,21 +70,21 @@ export async function suspendAction(_prev: FormState, fd: FormData): Promise<For
   const denied = await guard();
   if (denied) return { error: denied };
   const id = uuid.safeParse(fd.get("id"));
-  if (!id.success) return { error: "Estudio inexistente." };
+  if (!id.success) return { error: "Barbería inexistente." };
   const supabase = await serverSupabase();
   const reactivate = fd.get("mode") === "reactivate";
   const { error } = await supabase.rpc(reactivate ? "admin_reactivate_studio" : "admin_suspend_studio",
     { p_tenant: id.data, p_reason: String(fd.get("reason") ?? "") });
   if (error) return { error: userFacingDbError(error) };
   revalidatePath(`/estudios/${id.data}`);
-  return { ok: reactivate ? "Estudio reactivado." : "Estudio suspendido: su equipo ve el aviso y queda en solo lectura." };
+  return { ok: reactivate ? "Barbería reactivada." : "Barbería suspendida: su equipo ve el aviso y queda en solo lectura." };
 }
 
 export async function setPlanAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const denied = await guard();
   if (denied) return { error: denied };
   const id = uuid.safeParse(fd.get("id"));
-  if (!id.success) return { error: "Estudio inexistente." };
+  if (!id.success) return { error: "Barbería inexistente." };
   const on: string[] = [], off: string[] = [];
   for (const m of MODULES) {
     const v = fd.get(`m_${m}`);
@@ -106,7 +106,7 @@ export async function recordPaymentAction(_prev: FormState, fd: FormData): Promi
   const denied = await guard();
   if (denied) return { error: denied };
   const id = uuid.safeParse(fd.get("id"));
-  if (!id.success) return { error: "Estudio inexistente." };
+  if (!id.success) return { error: "Barbería inexistente." };
   const amountText = String(fd.get("amount") ?? "").replace(/\./g, "").replace(",", ".").trim();
   const amount = Math.round(Number(amountText) * 100);
   const paidOn = String(fd.get("paid_on") ?? "");
@@ -125,8 +125,8 @@ export async function recordPaymentAction(_prev: FormState, fd: FormData): Promi
 }
 
 /**
- * Reiniciar los dos pasos de alguien del equipo (A8). La base confirma que quien lo pide es Cleo
- * Admin con el código y que la persona es del equipo de un estudio (no de Cleo Admin); la app borra
+ * Reiniciar los dos pasos de alguien del equipo (A8). La base confirma que quien lo pide es NAVA
+ * Admin con el código y que la persona es del equipo de una barbería (no de NAVA Admin); la app borra
  * sus celulares con la API de administración de Auth y la base lo deja en la auditoría.
  */
 export async function resetMfaAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -145,7 +145,7 @@ export async function resetMfaAction(_prev: FormState, fd: FormData): Promise<Fo
   const admin = createClient(publicEnv().NEXT_PUBLIC_SUPABASE_URL, key, { auth: { persistSession: false } });
   const { data: list, error: listError } = await admin.auth.admin.mfa.listFactors({ userId: user.data });
   if (listError) {
-    reportError("Cleo Admin: listFactors", listError.code ?? null);
+    reportError("NAVA Admin: listFactors", listError.code ?? null);
     return { error: "No pudimos leer sus celulares. Probá de nuevo." };
   }
   for (const f of list?.factors ?? []) {

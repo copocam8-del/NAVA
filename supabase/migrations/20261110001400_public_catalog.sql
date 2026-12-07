@@ -1,13 +1,13 @@
 -- =====================================================================
--- Cleo · Migración 1400 · Catálogo público del estudio
+-- NAVA · Migración 1400 · Catálogo público de la barbería
 -- Épica 04 · sitio público
 --
--- get_public_catalog(slug): lo que el sitio del estudio muestra de servicios y
--- profesionales. Solo lo activo y visible, de estudios operativos.
---   * Precio: el menor entre lo que cobran las profesionales visibles que hacen el
+-- get_public_catalog(slug): lo que el sitio de la barbería muestra de servicios y
+-- barberos. Solo lo activo y visible, de barberías operativas.
+--   * Precio: el menor entre lo que cobran los barberos visibles que hacen el
 --     servicio (o el del servicio si nadie lo tiene asignado). "desde" si el
---     servicio es "precio desde" (N3) o si las profesionales cobran distinto (N2).
---   * Devuelve los ids de servicios y profesionales (el sprint de reservas los usa
+--     servicio es "precio desde" (N3) o si los barberos cobran distinto (N2).
+--   * Devuelve los ids de servicios y barberos (el sprint de reservas los usa
 --     para elegir); nunca membresías, cuentas, tiempo extra, seña ni archivados.
 -- =====================================================================
 
@@ -31,7 +31,7 @@ language sql stable security definer set search_path = '' as $$
     where s.is_active and s.show_online and s.archived_at is null
       and (s.category_id is null or s.category_id in (select id from cats))
   ),
-  offer as (  -- qué profesional visible hace qué servicio visible, con su precio efectivo
+  offer as (  -- qué barbero visible hace qué servicio visible, con su precio efectivo
     select ps.service_id, ps.professional_id,
            coalesce(ps.price_minor_override, s.price_minor) as price_minor
     from public.professional_services ps

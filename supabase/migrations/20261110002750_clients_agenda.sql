@@ -1,10 +1,10 @@
 -- =====================================================================
--- Cleo · Migración 2750 · Fichas de clientas, agenda e indicadores
+-- NAVA · Migración 2750 · Fichas de clientes, agenda e indicadores
 -- Épica 08 (CAL-01 a CAL-04) · Épica 09 (CRM-01 a CRM-04) · Épica 10 (ATT-02 a ATT-05)
 -- docs/sprint-6-plan.md C16–C21
 --
---   * La profesional ve solo SUS clientas (clients.read_own, C19): se le saca
---     clients.read al rol Profesional en todos los estudios.
+--   * El barbero ve solo SUS clientes (clients.read_own, C19): se le saca
+--     clients.read al rol Barbero en todas las barberías.
 --   * client_notes: notas internas, solo para el equipo; no se editan ni se borran
 --     (se ocultan). client_preferences: alergias y preferencias, editables con
 --     clients.manage; la auditoría guarda qué campo cambió, nunca el valor.
@@ -14,22 +14,22 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Permiso nuevo: ver solo las clientas propias (C19)
+-- Permiso nuevo: ver solo los clientes propios (C19)
 -- ---------------------------------------------------------------------
 insert into public.permissions (code, module, description) values
-  ('clients.read_own', 'clients', 'Ver las fichas de las clientas que atendió o va a atender')
+  ('clients.read_own', 'clients', 'Ver las fichas de los clientes que atendió o va a atender')
 on conflict (code) do nothing;
 insert into public.role_permissions (role_id, permission_code)
 select r.id, 'clients.read_own' from public.roles r
--- También dueña, encargada y recepción (ya ven todas con clients.read): así nadie del
--- equipo tiene un permiso que su encargada no tiene (reglas anti-escalada).
+-- También dueño, encargado y recepción (ya ven todas con clients.read): así nadie del
+-- equipo tiene un permiso que su encargado no tiene (reglas anti-escalada).
 where r.tenant_id is null and r.key in ('owner', 'manager', 'receptionist', 'professional')
 on conflict do nothing;
 delete from public.role_permissions rp
 using public.roles r
 where rp.role_id = r.id and r.tenant_id is null and r.key = 'professional' and rp.permission_code = 'clients.read';
 
--- ¿Puede la usuaria actual ver esta clienta?
+-- ¿Puede la usuaria actual ver este cliente?
 create or replace function app.can_read_client(p_tenant uuid, p_client uuid)
 returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -72,7 +72,7 @@ create table public.client_notes (
 );
 create index client_notes_client on public.client_notes (tenant_id, client_profile_id, created_at desc);
 comment on table public.client_notes is
-  'Notas internas del equipo sobre una clienta. La clienta nunca las ve. No se editan ni se borran: se ocultan.';
+  'Notas internas del equipo sobre un cliente. El cliente nunca las ve. No se editan ni se borran: se ocultan.';
 
 -- El texto, la autora y la fecha no cambian; ocultar es una sola vez; no se borra.
 create or replace function app.guard_client_note() returns trigger
@@ -110,7 +110,7 @@ grant select on public.client_notes to authenticated;
 grant all on public.client_notes to service_role;
 alter table public.client_notes enable row level security;
 alter table public.client_notes force row level security;
--- Solo el equipo que puede ver la ficha. La clienta NUNCA (no hay "or es mía").
+-- Solo el equipo que puede ver la ficha. El cliente NUNCA (no hay "or es mía").
 create policy client_notes_select on public.client_notes for select to authenticated
   using (app.can_read_client(tenant_id, client_profile_id));
 
@@ -134,7 +134,7 @@ create table public.client_preferences (
   constraint client_preferences_preferences check (preferences is null or char_length(preferences) between 1 and 1000)
 );
 comment on table public.client_preferences is
-  'Alergias (dato de salud) y preferencias de una clienta. Solo el equipo; la auditoría no guarda valores.';
+  'Alergias (dato de salud) y preferencias de un cliente. Solo el equipo; la auditoría no guarda valores.';
 
 create or replace function app.audit_client_preferences() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -175,7 +175,7 @@ declare
 begin
   select tenant_id into v_tenant from public.client_profiles where id = p_client;
   if v_tenant is null or not app.can_read_client(v_tenant, p_client) or not app.tenant_is_writable(v_tenant) then
-    raise exception 'No tenés permiso para escribir notas de esta clienta' using errcode = '42501';
+    raise exception 'No tenés permiso para escribir notas de este cliente' using errcode = '42501';
   end if;
   if p_body is null or char_length(btrim(p_body)) not between 1 and 1000 then
     raise exception 'La nota tiene que tener entre 1 y 1000 caracteres' using errcode = '22023';
@@ -217,7 +217,7 @@ declare
 begin
   select tenant_id into v_tenant from public.client_profiles where id = p_client;
   if v_tenant is null or not app.can_read_client(v_tenant, p_client) then
-    raise exception 'No encontramos esa clienta' using errcode = 'P0002';
+    raise exception 'No encontramos ese cliente' using errcode = 'P0002';
   end if;
   return query
     select n.id, n.body, coalesce(nullif(btrim(pr.full_name), ''), 'Alguien del equipo'),
@@ -252,7 +252,7 @@ begin
   end if;
   if p_preferred_professional is not null and not exists (
        select 1 from public.professionals where id = p_preferred_professional and tenant_id = v_tenant and archived_at is null) then
-    raise exception 'Esa profesional no es de este estudio' using errcode = '22023';
+    raise exception 'Ese barbero no es de esta barbería' using errcode = '22023';
   end if;
   insert into public.client_preferences (tenant_id, client_profile_id, allergies, preferences, preferred_professional_id, updated_by)
   values (v_tenant, p_client, v_all, v_pref, p_preferred_professional, auth.uid())
@@ -267,8 +267,8 @@ revoke execute on function public.set_client_preferences(uuid, text, text, uuid)
 grant execute on function public.set_client_preferences(uuid, text, text, uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Asistencia de una clienta (o del estudio) en un período. Solo turnos que ya pasaron.
---   atendidas · faltas · canceló tarde · canceló a tiempo · canceló el estudio · reprogramó
+-- Asistencia de un cliente (o de la barbería) en un período. Solo turnos que ya pasaron.
+--   atendidas · faltas · canceló tarde · canceló a tiempo · canceló la barbería · reprogramó
 -- ---------------------------------------------------------------------
 create or replace function app.attendance_counts(
   p_tenant uuid, p_client uuid, p_professional uuid, p_from timestamptz, p_to timestamptz
@@ -289,7 +289,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.attendance_counts(uuid, uuid, uuid, timestamptz, timestamptz) from public, anon, authenticated;
 
--- Etiquetas de una clienta (C17): frecuente (3+ atendidas en 90 días) y faltas en 180 días
+-- Etiquetas de un cliente (C17): frecuente (3+ atendidas en 90 días) y faltas en 180 días
 create or replace function app.client_tags(p_tenant uuid, p_client uuid)
 returns table (attended_90 bigint, no_shows_180 bigint, is_frequent boolean, repeat_no_shows boolean)
 language sql stable security definer set search_path = '' as $$
@@ -319,7 +319,7 @@ declare
   v_digits text := nullif(regexp_replace(coalesce(p_search, ''), '[^0-9]', '', 'g'), '');
 begin
   if not v_all and not v_own then
-    raise exception 'No tenés permiso para ver clientas' using errcode = '42501';
+    raise exception 'No tenés permiso para ver clientes' using errcode = '42501';
   end if;
   if p_filter is null or p_filter not in ('all', 'frequent', 'no_shows', 'credit') then
     raise exception 'Filtro inválido' using errcode = '22023';
@@ -372,7 +372,7 @@ declare
   v_phone text := nullif(btrim(p_phone), '');
 begin
   if not app.can(p_tenant, 'clients.manage') then
-    raise exception 'No tenés permiso para cargar clientas' using errcode = '42501';
+    raise exception 'No tenés permiso para cargar clientes' using errcode = '42501';
   end if;
   if p_full_name is null or char_length(btrim(p_full_name)) not between 2 and 120 then
     raise exception 'Ingresá el nombre (de 2 a 120 caracteres)' using errcode = '22023';
@@ -387,7 +387,7 @@ begin
     raise exception 'El email no es válido' using errcode = '22023';
   end if;
   if v_email is not null and exists (select 1 from public.client_profiles where tenant_id = p_tenant and email = v_email) then
-    raise exception 'Ya hay una clienta con ese email' using errcode = '23505';
+    raise exception 'Ya hay un cliente con ese email' using errcode = '23505';
   end if;
   insert into public.client_profiles (tenant_id, full_name, phone, email, source, created_by)
   values (p_tenant, btrim(p_full_name), v_phone, v_email, 'staff', auth.uid())
@@ -411,7 +411,7 @@ declare
 begin
   select * into v_c from public.client_profiles where id = p_client;
   if v_c.id is null or not app.can_read_client(v_c.tenant_id, v_c.id) then
-    raise exception 'No encontramos esa clienta' using errcode = 'P0002';
+    raise exception 'No encontramos ese cliente' using errcode = 'P0002';
   end if;
   v_all := app.has_permission(v_c.tenant_id, 'clients.read');
   v_pro := case when v_all then null else app.my_professional_id(v_c.tenant_id) end;
@@ -439,7 +439,7 @@ end $$;
 revoke execute on function public.client_file(uuid) from public, anon;
 grant execute on function public.client_file(uuid) to authenticated;
 
--- Historial de turnos de la clienta (la profesional con clients.read_own: solo los suyos)
+-- Historial de turnos del cliente (el barbero con clients.read_own: solo los suyos)
 create or replace function public.client_appointments(p_client uuid)
 returns table (
   id uuid, code text, starts_at timestamptz, service_name text, professional_name text,
@@ -456,7 +456,7 @@ declare
 begin
   select tenant_id into v_tenant from public.client_profiles where id = p_client;
   if v_tenant is null or not app.can_read_client(v_tenant, p_client) then
-    raise exception 'No encontramos esa clienta' using errcode = 'P0002';
+    raise exception 'No encontramos ese cliente' using errcode = 'P0002';
   end if;
   v_all := app.has_permission(v_tenant, 'clients.read') and app.has_permission(v_tenant, 'agenda.read_all');
   v_pro := app.my_professional_id(v_tenant);
@@ -475,7 +475,7 @@ end $$;
 revoke execute on function public.client_appointments(uuid) from public, anon;
 grant execute on function public.client_appointments(uuid) to authenticated;
 
--- Pagos de Mercado Pago de la clienta (caja)
+-- Pagos de Mercado Pago del cliente (caja)
 create or replace function public.client_payments(p_client uuid)
 returns table (created_at timestamptz, appointment_code text, amount_minor bigint, refunded_minor bigint, currency text,
                status text, outcome text, payment_method text, payment_type text)
@@ -486,7 +486,7 @@ declare
 begin
   select tenant_id into v_tenant from public.client_profiles where id = p_client;
   if v_tenant is null or not app.has_permission(v_tenant, 'clients.read') or not app.has_permission(v_tenant, 'cash.read') then
-    raise exception 'No tenés permiso para ver los pagos de esta clienta' using errcode = '42501';
+    raise exception 'No tenés permiso para ver los pagos de este cliente' using errcode = '42501';
   end if;
   return query
     select p.created_at, a.code, p.amount_minor, p.refunded_minor, p.currency::text, p.status, p.outcome,
@@ -550,7 +550,7 @@ end $$;
 revoke execute on function public.agenda_range(uuid, timestamptz, timestamptz) from public, anon;
 grant execute on function public.agenda_range(uuid, timestamptz, timestamptz) to authenticated;
 
--- Cuándo atiende cada profesional en el rango (horario, descansos y bloqueos ya aplicados)
+-- Cuándo atiende cada barbero en el rango (horario, descansos y bloqueos ya aplicados)
 create or replace function public.agenda_hours(p_tenant uuid, p_from timestamptz, p_to timestamptz)
 returns table (professional_id uuid, professional_name text, sort_order integer, starts_at timestamptz, ends_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
@@ -603,7 +603,7 @@ revoke execute on function public.agenda_alerts(uuid) from public, anon;
 grant execute on function public.agenda_alerts(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Indicadores de asistencia del estudio (ATT-03 a ATT-05): reports.read
+-- Indicadores de asistencia de la barbería (ATT-03 a ATT-05): reports.read
 -- ---------------------------------------------------------------------
 create or replace function public.attendance_stats(
   p_tenant uuid, p_from timestamptz, p_to timestamptz, p_professional uuid default null
@@ -619,7 +619,7 @@ begin
     raise exception 'Período inválido' using errcode = '22023';
   end if;
   if p_professional is not null and not exists (select 1 from public.professionals where id = p_professional and tenant_id = p_tenant) then
-    raise exception 'Esa profesional no es de este estudio' using errcode = '22023';
+    raise exception 'Ese barbero no es de esta barbería' using errcode = '22023';
   end if;
   select * into v_counts from app.attendance_counts(p_tenant, null, p_professional, p_from, p_to);
   return jsonb_build_object(

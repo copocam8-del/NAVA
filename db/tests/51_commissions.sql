@@ -1,9 +1,9 @@
 -- =====================================================================
--- Comisiones por profesional (20261201000100). Solo reporte: no toca la caja.
---   * El % lo carga team.manage (auditado); lo ven team.manage, reports.read y la propia profesional.
+-- Comisiones por barbero (20261201000100). Solo reporte: no toca la caja.
+--   * El % lo carga team.manage (auditado); lo ven team.manage, reports.read y el propio barbero.
 --   * Foto del % al cerrar el turno como atendido; cambiar el % no altera lo pasado.
 --   * Base: precio acordado + adicionales − descuentos de cada turno ATENDIDO.
---   * reports.read ve todo el estudio; la profesional, solo lo suyo; otro estudio, nada.
+--   * reports.read ve todo la barbería; el barbero, solo lo suyo; otra barbería, nada.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -13,11 +13,11 @@
 -- Cargar el %
 -- ---------------------------------------------------------------------
 :as_pro_a
-select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'una profesional no carga su %', 'permiso');
+select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'un barbero no carga su %', 'permiso');
 :as_recep
 select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'recepción (sin team.manage) no carga %', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'otro estudio no carga % en Fresas', 'permiso');
+select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'otra barbería no carga % en Fresas', 'permiso');
 :as_owner_a
 select tests.throws(format('select public.set_professional_commission(%L, 120)', :SOFI), 'más de 100 % no', 'de 0 a 100');
 select tests.throws(format('select public.set_professional_commission(%L, 10.555)', :SOFI), 'más de dos decimales no', 'de 0 a 100');
@@ -28,18 +28,18 @@ select public.set_professional_commission(:CARO, 25.5);
 :as_super
 select tests.ok((select commission_percent = 40 from public.professional_commissions where professional_id = :SOFI)
                 and (select commission_percent = 25.5 from public.professional_commissions where professional_id = :CARO),
-                'la dueña carga 40 % (Sofi) y 25,5 % (Caro)');
+                'el dueño carga 40 % (Sofi) y 25,5 % (Caro)');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'professional.commission_changed' and entity_id = :SOFI
                         and (new_data ->> 'commission_percent')::numeric = 40), 'el cambio queda en la auditoría');
 
 -- Quién ve los %
 :as_pro_a
 select tests.ok((select array_agg(professional_id) = array[:SOFI]::uuid[] from public.professional_commissions),
-                'la profesional ve solo su %');
+                'el barbero ve solo su %');
 :as_recep
 select tests.ok((select count(*) = 0 from public.professional_commissions), 'recepción no ve los %');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.professional_commissions), 'otro estudio no ve los % de Fresas');
+select tests.ok((select count(*) = 0 from public.professional_commissions), 'otra barbería no ve los % de Fresas');
 
 -- ---------------------------------------------------------------------
 -- Turnos atendidos: foto del %
@@ -99,7 +99,7 @@ select tests.ok((select commission_minor = 382500 from public.commission_report(
                 'Caro: 25,5 % de 15.000 = 3.825');
 select tests.ok((select count(*) = 4 from public.commission_report(:A, :'d_from', :'d_to')),
                 'el reporte trae solo los 4 turnos atendidos');
-select tests.ok((select count(*) = 3 from public.commission_report(:A, :'d_from', :'d_to', :SOFI)), 'filtrado por profesional');
+select tests.ok((select count(*) = 3 from public.commission_report(:A, :'d_from', :'d_to', :SOFI)), 'filtrado por barbero');
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, '2025-01-01', :'d_to'),
                     'período de más de un año no', 'hasta un año');
 select tests.ok(not exists (select 1 from public.cash_movements where appointment_id in (:'s1', :'c1', :'s2')),
@@ -107,18 +107,18 @@ select tests.ok(not exists (select 1 from public.cash_movements where appointmen
 
 :as_pro_a
 select tests.ok((select bool_and(professional_id = :SOFI) and count(*) = 3 from public.commission_report(:A, :'d_from', :'d_to')),
-                'la profesional ve solo sus turnos');
+                'el barbero ve solo sus turnos');
 select tests.throws(format('select * from public.commission_report(%L, %L, %L, %L)', :A, :'d_from', :'d_to', :CARO),
-                    'la profesional no ve las de otra', 'Solo podés ver tus comisiones');
-select tests.ok((select count(*) = 3 from public.appointment_commissions), 'la profesional lee solo sus fotos');
+                    'el barbero no ve las de otra', 'Solo podés ver tus comisiones');
+select tests.ok((select count(*) = 3 from public.appointment_commissions), 'el barbero lee solo sus fotos');
 :as_recep
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, :'d_from', :'d_to'),
-                    'recepción (sin reports.read ni profesional) no ve el reporte', 'permiso');
+                    'recepción (sin reports.read ni barbero) no ve el reporte', 'permiso');
 select tests.ok((select count(*) = 0 from public.appointment_commissions), 'recepción no lee las fotos');
 :as_owner_b
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, :'d_from', :'d_to'),
-                    'otro estudio no ve el reporte de Fresas', 'permiso');
-select tests.ok((select count(*) = 0 from public.appointment_commissions where tenant_id = :A), 'otro estudio no lee las fotos de Fresas');
+                    'otra barbería no ve el reporte de Fresas', 'permiso');
+select tests.ok((select count(*) = 0 from public.appointment_commissions where tenant_id = :A), 'otra barbería no lee las fotos de Fresas');
 :as_anon
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, :'d_from', :'d_to'),
                     'anon no ve el reporte', 'permission denied');

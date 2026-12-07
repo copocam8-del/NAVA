@@ -9,8 +9,8 @@
 
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-e000-000000000001', 'pago1@gmail.test', now(), '{"full_name": "Clienta Pago"}'),
-  ('00000000-0000-4000-e000-000000000002', 'pago2@gmail.test', now(), '{"full_name": "Otra Clienta"}');
+  ('00000000-0000-4000-e000-000000000001', 'pago1@gmail.test', now(), '{"full_name": "Cliente Pago"}'),
+  ('00000000-0000-4000-e000-000000000002', 'pago2@gmail.test', now(), '{"full_name": "Otro Cliente"}');
 \set as_cli1 'reset role; do $x$ begin perform tests.login(''pago1@gmail.test''); end $x$; set local role authenticated;'
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''pago2@gmail.test''); end $x$; set local role authenticated;'
 :as_cli1
@@ -72,7 +72,7 @@ $$;
 grant execute on function tests.mp(text, uuid, text, bigint, bigint, bigint, text) to service_role;
 
 -- =====================================================================
--- "Pagar seña" (la clienta)
+-- "Pagar seña" (el cliente)
 -- =====================================================================
 select tests.appt(:SOFI, :'cp1', '2027-02-01 13:00Z', 'pending_payment') as a1 \gset
 select code as a1_code from public.appointments where id = :'a1' \gset
@@ -81,12 +81,12 @@ select code as a1_code from public.appointments where id = :'a1' \gset
 select * from public.start_deposit_checkout('fresas', :'a1_code') \gset ck_
 select tests.ok(:'ck_amount_minor'::bigint = 750000 and :'ck_currency' = 'ARS' and :'ck_account_id' = :ACC
                 and :'ck_studio_name' = 'Fresas Studio',
-                'pagar seña: el monto sale de la reserva (7.500) y se cobra en la cuenta del estudio');
+                'pagar seña: el monto sale de la reserva (7.500) y se cobra en la cuenta de la barbería');
 select tests.ok((select intent_id = :'ck_intent_id' from public.start_deposit_checkout('fresas', :'a1_code')),
                 'pagar seña dos veces: reutiliza el mismo link');
 :as_cli2
 select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'a1_code'),
-                    'pagar seña: otra clienta no puede pagar (ni ver) una reserva ajena', 'No encontramos');
+                    'pagar seña: otro cliente no puede pagar (ni ver) una reserva ajena', 'No encontramos');
 :as_anon
 select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'a1_code'),
                     'pagar seña: sin sesión, no', 'permission denied');
@@ -131,7 +131,7 @@ select tests.intent(:'a2') as i2 \gset
 select tests.ok((select ignored_reason = 'foreign' from public.svc_mp_sync_payment(:ACC, tests.mp('2001', :'i2', p_collector => 999), 'webhook')),
                 'pago de otra cuenta de Mercado Pago: se ignora');
 select tests.ok((select ignored_reason = 'not_ours' from public.svc_mp_sync_payment(:ACCB, tests.mp('2002', :'i2', p_collector => 888), 'webhook')),
-                'pago de la cuenta de B con un link de A: se ignora (no cruza estudios)');
+                'pago de la cuenta de B con un link de A: se ignora (no cruza barberías)');
 select tests.ok((select ignored_reason = 'not_ours' from public.svc_mp_sync_payment(:ACC, tests.mp('2003', gen_random_uuid()), 'webhook')),
                 'pago con una referencia que no es nuestra: se ignora');
 select tests.ok((select ignored_reason = 'not_ours' from public.svc_mp_sync_payment(:ACC,
@@ -213,7 +213,7 @@ select tests.ok(:'l3_outcome' = 'refund_pending'
                 and (select reason = 'late_slot_taken' from public.payment_refunds where id = :'l3_refund_id')
                 and (select status = 'expired' from public.appointments where id = :'l3'),
                 'tardío con el horario ocupado: devolución automática (la base impide la superposición)');
--- d) la clienta la liberó → devolución
+-- d) el cliente la liberó → devolución
 select tests.appt(:CARO, :'cp1', '2027-02-04 13:00Z', 'pending_payment') as l4 \gset
 select code as l4_code from public.appointments where id = :'l4' \gset
 select tests.intent(:'l4') as il4 \gset
@@ -250,11 +250,11 @@ select tests.ok((select p.outcome = 'refund_failed' and r.status = 'failed' and 
                 'devolución fallida (sin saldo): queda como pago a resolver');
 select id as p3003 from public.payments where provider_payment_id = '3003' \gset
 :as_pro_a
-select tests.throws(format('select * from public.retry_refund(%L)', :'p3003'), 'profesional: no puede reintentar devoluciones', 'No tenés permiso');
+select tests.throws(format('select * from public.retry_refund(%L)', :'p3003'), 'barbero: no puede reintentar devoluciones', 'No tenés permiso');
 :as_owner_b
-select tests.throws(format('select * from public.retry_refund(%L)', :'p3003'), 'dueña de B: no puede tocar pagos de A', 'No tenés permiso');
+select tests.throws(format('select * from public.retry_refund(%L)', :'p3003'), 'dueño de B: no puede tocar pagos de A', 'No tenés permiso');
 :as_owner_a
-select tests.ok((select refund_id = :'l3_refund_id' from public.retry_refund(:'p3003')), 'dueña: reintenta la devolución');
+select tests.ok((select refund_id = :'l3_refund_id' from public.retry_refund(:'p3003')), 'dueño: reintenta la devolución');
 select tests.throws(format('select * from public.retry_refund(%L)', :'p3003'), 'reintentar una devolución ya pedida: no', 'no tiene una devolución');
 :as_super
 alter table public.payment_refunds disable trigger payment_refunds_updated_at;
@@ -298,29 +298,29 @@ select tests.ok((select attempts = 2 and result = 'applied' from public.payment_
 -- Quién ve qué
 -- =====================================================================
 :as_owner_a
-select tests.ok((select count(*) >= 10 from public.payments), 'dueña: ve los pagos del estudio');
+select tests.ok((select count(*) >= 10 from public.payments), 'dueño: ve los pagos de la barbería');
 select tests.ok((select count(*) >= 10 from public.list_payments(:A, now() - interval '1 day', now() + interval '1 day')),
-                'dueña: conciliación del período');
-select tests.throws('select * from public.payment_notifications', 'dueña: no ve la bandeja de avisos', 'permission denied');
-select tests.throws(format($$update public.payments set outcome = 'applied' where tenant_id = %L$$, :A), 'dueña: no puede cambiar pagos', 'permission denied');
+                'dueño: conciliación del período');
+select tests.throws('select * from public.payment_notifications', 'dueño: no ve la bandeja de avisos', 'permission denied');
+select tests.throws(format($$update public.payments set outcome = 'applied' where tenant_id = %L$$, :A), 'dueño: no puede cambiar pagos', 'permission denied');
 select tests.throws(format($$insert into public.payment_refunds (tenant_id, payment_id, amount_minor, reason) values (%L, %L, 1, 'duplicate')$$, :A, :'p3003'),
-                    'dueña: no puede crear devoluciones directo', 'permission denied');
+                    'dueño: no puede crear devoluciones directo', 'permission denied');
 :as_manager_a
-select tests.ok((select count(*) >= 10 from public.payments), 'encargada: ve los pagos (caja)');
+select tests.ok((select count(*) >= 10 from public.payments), 'encargado: ve los pagos (caja)');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.payments), 'profesional: no ve los pagos');
-select tests.throws(format('select * from public.list_payments(%L, now() - interval ''1 day'', now())', :A), 'profesional: sin conciliación', 'No tenés permiso');
+select tests.ok((select count(*) = 0 from public.payments), 'barbero: no ve los pagos');
+select tests.throws(format('select * from public.list_payments(%L, now() - interval ''1 day'', now())', :A), 'barbero: sin conciliación', 'No tenés permiso');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.payments) and (select count(*) = 0 from public.payment_intents),
-                'dueña de B: no ve pagos ni links de A');
+                'dueño de B: no ve pagos ni links de A');
 :as_admin
-select tests.ok((select count(*) = 0 from public.payments), 'Cleo Admin: no ve pagos');
+select tests.ok((select count(*) = 0 from public.payments), 'NAVA Admin: no ve pagos');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.payments), 'clienta: no lee la tabla de pagos');
+select tests.ok((select count(*) = 0 from public.payments), 'cliente: no lee la tabla de pagos');
 select tests.ok((select outcome = 'applied' and amount_minor = 750000 from public.get_my_booking_payment('fresas', :'a1_code'))
-                is not false, 'clienta: ve el resultado del pago de SU reserva');
+                is not false, 'cliente: ve el resultado del pago de SU reserva');
 :as_cli2
-select tests.ok((select count(*) = 0 from public.get_my_booking_payment('fresas', :'a1_code')), 'otra clienta: no ve ese pago');
+select tests.ok((select count(*) = 0 from public.get_my_booking_payment('fresas', :'a1_code')), 'otro cliente: no ve ese pago');
 
 -- =====================================================================
 -- Reglas de la base

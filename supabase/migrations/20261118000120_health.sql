@@ -4,7 +4,7 @@
 --   * cada tarea de pg_cron: última vez que salió bien y última vez que falló;
 --   * avisos de Mercado Pago sin procesar hace más de 30 minutos;
 --   * el chequeo de entorno (svc_environment_report).
--- Solo la clave de servidor. Sin datos de personas ni de estudios.
+-- Solo la clave de servidor. Sin datos de personas ni de barberías.
 -- =====================================================================
 
 create or replace function public.svc_health()

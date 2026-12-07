@@ -7,7 +7,7 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Página pública: datos visibles de un estudio por su dirección
+-- Página pública: datos visibles de una barbería por su dirección
 -- ---------------------------------------------------------------------
 
 create or replace function public.get_public_studio(p_slug text)
@@ -58,10 +58,10 @@ begin
     join auth.users u on u.id = m.user_id
     where m.tenant_id = p_tenant and lower(u.email) = v_email and m.status = 'active'
   ) then
-    raise exception 'Esa persona ya forma parte del estudio' using errcode = '23505';
+    raise exception 'Esa persona ya forma parte de la barbería' using errcode = '23505';
   end if;
 
-  -- Una sola invitación pendiente por email y estudio: la anterior se anula
+  -- Una sola invitación pendiente por email y barbería: la anterior se anula
   update public.invitations
      set revoked_at = now()
    where tenant_id = p_tenant and email = v_email
@@ -77,7 +77,7 @@ end $$;
 revoke execute on function app.issue_invitation(uuid, text, uuid, interval) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Invitar a alguien al equipo del estudio
+-- Invitar a alguien al equipo de la barbería
 -- ---------------------------------------------------------------------
 
 create or replace function public.create_invitation(p_tenant uuid, p_email text, p_role uuid)
@@ -88,10 +88,10 @@ begin
     raise exception 'Tenés que iniciar sesión' using errcode = '42501';
   end if;
   if not app.can(p_tenant, 'team.manage') then
-    raise exception 'No tenés permiso para invitar personas a este estudio' using errcode = '42501';
+    raise exception 'No tenés permiso para invitar personas a esta barbería' using errcode = '42501';
   end if;
   if not app.role_belongs_to(p_role, p_tenant) then
-    raise exception 'Ese rol no pertenece a este estudio' using errcode = '42501';
+    raise exception 'Ese rol no pertenece a esta barbería' using errcode = '42501';
   end if;
   if not app.holds_role_permissions(p_tenant, p_role) then
     raise exception 'No podés asignar un rol con más permisos que el tuyo' using errcode = '42501';
@@ -160,7 +160,7 @@ begin
     raise exception 'Esta invitación es para otra dirección de email' using errcode = '42501';
   end if;
   if not exists (select 1 from public.tenants t where t.id = v_inv.tenant_id and t.status <> 'cancelled') then
-    raise exception 'El estudio ya no está disponible' using errcode = '22023';
+    raise exception 'La barbería ya no está disponible' using errcode = '22023';
   end if;
 
   insert into public.memberships (tenant_id, user_id, role_id, status, created_by)
@@ -178,7 +178,7 @@ revoke execute on function public.accept_invitation(text) from public, anon;
 grant execute on function public.accept_invitation(text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Fresas Admin: alta de estudio + invitación a su dueña
+-- Fresas Admin: alta de barbería + invitación a su dueño
 -- ---------------------------------------------------------------------
 
 create or replace function public.admin_create_studio(
@@ -192,7 +192,7 @@ declare
   v_token  text;
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Fresas Admin puede crear estudios' using errcode = '42501';
+    raise exception 'Solo Fresas Admin puede crear barberías' using errcode = '42501';
   end if;
 
   insert into public.tenants (slug, name, timezone, currency)
@@ -215,18 +215,18 @@ returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.is_platform_admin() then
-    raise exception 'Solo Fresas Admin puede cambiar el estado de un estudio' using errcode = '42501';
+    raise exception 'Solo Fresas Admin puede cambiar el estado de una barbería' using errcode = '42501';
   end if;
   update public.tenants set status = p_status where id = p_tenant;
   if not found then
-    raise exception 'Estudio inexistente' using errcode = 'P0002';
+    raise exception 'Barbería inexistente' using errcode = 'P0002';
   end if;
 end $$;
 revoke execute on function public.admin_set_tenant_status(uuid, public.tenant_status) from public, anon;
 grant execute on function public.admin_set_tenant_status(uuid, public.tenant_status) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Mis estudios (para el selector de estudio de Fresas Manager)
+-- Mis barberías (para el selector de barbería de Fresas Manager)
 -- ---------------------------------------------------------------------
 
 create or replace function public.my_studios()

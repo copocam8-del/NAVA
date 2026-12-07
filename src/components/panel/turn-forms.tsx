@@ -28,9 +28,9 @@ function useRefreshOnError(state: TurnoState) {
 }
 
 /**
- * Cancelar un turno confirmado (C5, C6): primero, ¿quién cancela? La clienta → regla de
- * 24 h (se muestra la consecuencia exacta). El estudio → motivo obligatorio y saldo a
- * favor o devolución: la clienta nunca pierde la seña.
+ * Cancelar un turno confirmado (C5, C6): primero, ¿quién cancela? El cliente → regla de
+ * 24 h (se muestra la consecuencia exacta). La barbería → motivo obligatorio y saldo a
+ * favor o devolución: el cliente nunca pierde la seña.
  */
 export function CancelTurnForm({
   id,
@@ -63,11 +63,11 @@ export function CancelTurnForm({
         <legend className="mb-1 font-medium">¿Quién cancela?</legend>
         <label className="flex min-h-11 items-center gap-3">
           <input type="radio" name="by" value="client" checked={by === "client"} onChange={() => setBy("client")} className="size-5" />
-          La clienta (avisó que no viene)
+          El cliente (avisó que no viene)
         </label>
         <label className="flex min-h-11 items-center gap-3">
           <input type="radio" name="by" value="studio" checked={by === "studio"} onChange={() => setBy("studio")} className="size-5" />
-          El estudio
+          La barbería
         </label>
       </fieldset>
 
@@ -78,12 +78,12 @@ export function CancelTurnForm({
       {by === "studio" && (
         <div className="flex flex-col gap-3">
           <p className={`${box} border-border bg-[#1d1716]/85`}>
-            {noDeposit ? "Este turno no pide seña: no hay nada que devolver." : `Si cancela el estudio, la clienta nunca pierde la seña (${amountLabel}).`}
+            {noDeposit ? "Este turno no pide seña: no hay nada que devolver." : `Si cancela la barbería, el cliente nunca pierde la seña (${amountLabel}).`}
           </p>
-          <Field label="Motivo (la clienta lo va a ver)" name="reason" required minLength={3} maxLength={200} />
+          <Field label="Motivo (el cliente lo va a ver)" name="reason" required minLength={3} maxLength={200} />
           {!noDeposit && (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 font-medium">¿Qué prefiere la clienta?</legend>
+            <legend className="mb-1 font-medium">¿Qué prefiere el cliente?</legend>
             <label className="flex min-h-11 items-center gap-3">
               <input type="radio" name="refund_mode" value="credit" checked={mode === "credit"} onChange={() => setMode("credit")} className="size-5" />
               Saldo a favor para su próximo turno
@@ -101,7 +101,7 @@ export function CancelTurnForm({
           )}
           {mode === "refund" && maybeOffline && !noDeposit && (
             <div className="flex flex-col gap-2">
-              <Label htmlFor="refund_method">Si la seña se cobró en el estudio, ¿cómo se la devolvés?</Label>
+              <Label htmlFor="refund_method">Si la seña se cobró en la barbería, ¿cómo se la devolvés?</Label>
               <select id="refund_method" name="refund_method" className={select} defaultValue="transfer">
                 <option value="transfer">Transferencia</option>
                 <option value="cash">Efectivo</option>
@@ -114,7 +114,7 @@ export function CancelTurnForm({
       <FormMessage state={state} />
       {by && (
         <SubmitButton pendingText="Cancelando…" variant="destructive">
-          {by === "studio" ? "Cancelar por el estudio"
+          {by === "studio" ? "Cancelar por la barbería"
             : noDeposit ? "Cancelar (sin costo)"
             : keepsDeposit ? "Cancelar (la seña pasa al saldo)" : "Cancelar (la seña se pierde)"}
         </SubmitButton>
@@ -123,7 +123,7 @@ export function CancelTurnForm({
   );
 }
 
-/** Reprogramar desde el panel: profesional, día y hora; la consecuencia sale de la base. */
+/** Reprogramar desde el panel: barbero, día y hora; la consecuencia sale de la base. */
 export function RescheduleTurnForm({
   id,
   professionals,
@@ -151,7 +151,7 @@ export function RescheduleTurnForm({
   const [time, setTime] = useState(defaultTime);
   const [force, setForce] = useState(false);
   const [payment, setPayment] = useState("pending");
-  // ¿Quién pide el cambio? Si lo pide el estudio, la clienta nunca pierde la seña (pasa entera al turno nuevo).
+  // ¿Quién pide el cambio? Si lo pide la barbería, el cliente nunca pierde la seña (pasa entera al turno nuevo).
   const [by, setBy] = useState<"client" | "studio" | "">("");
   const shown = by === "studio" ? (expected === "none" ? "none" : "transferred") : expected;
   return (
@@ -163,11 +163,11 @@ export function RescheduleTurnForm({
         <legend className="mb-1 font-medium">¿Quién pide el cambio?</legend>
         <label className="flex min-h-11 items-center gap-3">
           <input type="radio" name="by" value="client" checked={by === "client"} onChange={() => setBy("client")} className="size-5" required />
-          La clienta
+          El cliente
         </label>
         <label className="flex min-h-11 items-center gap-3">
           <input type="radio" name="by" value="studio" checked={by === "studio"} onChange={() => setBy("studio")} className="size-5" />
-          El estudio
+          La barbería
         </label>
       </fieldset>
       {by === "client" && (
@@ -177,11 +177,11 @@ export function RescheduleTurnForm({
         <p className={`${box} border-border bg-[#1d1716]/85`}>
           {expected === "none"
             ? "Este turno no pide seña: el cambio no tiene consecuencias."
-            : "Lo pide el estudio: la clienta conserva la seña entera, que pasa al turno nuevo. No paga nada de nuevo."}
+            : "Lo pide la barbería: el cliente conserva la seña entera, que pasa al turno nuevo. No paga nada de nuevo."}
         </p>
       )}
       <div className="flex flex-col gap-2">
-        <Label htmlFor="professional">Profesional</Label>
+        <Label htmlFor="professional">Barbero</Label>
         <select id="professional" name="professional" value={pro} onChange={(e) => setPro(e.target.value)} className={select}>
           {professionals.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -222,13 +222,13 @@ export function CorrectNoShowForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <Field label="¿Por qué se corrige? (vino y se marcó mal, por ejemplo)" name="reason" required minLength={3} maxLength={200} />
       <FormMessage state={state} />
-      <SubmitButton pendingText="Corrigiendo…" variant="outline">Corregir: vino y fue atendida</SubmitButton>
+      <SubmitButton pendingText="Corrigiendo…" variant="outline">Corregir: vino y fue atendido</SubmitButton>
     </form>
   );
 }
 
 /**
- * Turno sin profesional: elegir quién la atiende (solo las que están libres a esa hora). Se pide antes de
+ * Turno sin barbero: elegir quién la atiende (solo las que están libres a esa hora). Se pide antes de
  * marcar que llegó o de cobrar; la base vuelve a controlar que esté libre.
  */
 export function AssignTurnForm({ id, options, next }: { id: string; options: { id: string; name: string }[]; next?: string }) {
@@ -237,7 +237,7 @@ export function AssignTurnForm({ id, options, next }: { id: string; options: { i
   if (options.length === 0) {
     return (
       <p className={`${box} border-[#8d4d49] bg-status-cancel/50`}>
-        Ninguna profesional que hace este servicio está libre a esa hora. Liberá un lugar o reprogramá el turno.
+        Ningún barbero que hace este servicio está libre a esa hora. Liberá un lugar o reprogramá el turno.
       </p>
     );
   }
@@ -248,7 +248,7 @@ export function AssignTurnForm({ id, options, next }: { id: string; options: { i
       <div className="flex flex-col gap-2">
         <Label htmlFor={`asignar-${id}`}>¿Quién la atiende?</Label>
         <select id={`asignar-${id}`} name="professional" required defaultValue="" className={select}>
-          <option value="" disabled>Elegí una profesional libre</option>
+          <option value="" disabled>Elegí un barbero libre</option>
           {options.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </div>
@@ -259,7 +259,7 @@ export function AssignTurnForm({ id, options, next }: { id: string; options: { i
 }
 
 /**
- * Cambiar el servicio del turno: se cancela como estudio (la seña queda como saldo a favor) y se crea el
+ * Cambiar el servicio del turno: se cancela como barbería (la seña queda como saldo a favor) y se crea el
  * turno nuevo en el mismo horario, con el saldo para la seña. Lo hace la base, todo o nada. Al elegir el
  * servicio se muestra la vista previa de la base (total con recargo, seña, saldo, premio) y se confirma
  * con ese total: si cambió, la base no hace nada.
@@ -275,7 +275,7 @@ export function ChangeServiceForm({ id, services, depositLabel }: {
   const [preview, setPreview] = useState<{ service: string; data?: ChangePreview; error?: string } | null>(null);
   const [loading, startLoading] = useTransition();
   if (services.length === 0) {
-    return <p className={`${box} border-border bg-[#1d1716]/85`}>No hay otros servicios que se puedan cargar con esta profesional.</p>;
+    return <p className={`${box} border-border bg-[#1d1716]/85`}>No hay otros servicios que se puedan cargar con este barbero.</p>;
   }
   const choose = (value: string) => {
     setService(value);
@@ -294,7 +294,7 @@ export function ChangeServiceForm({ id, services, depositLabel }: {
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="expected_total" value={p ? String(p.price_minor) : ""} />
       <p className={`${box} border-border bg-[#1d1716]/85`}>
-        Se cancela este turno como estudio y se carga el servicio nuevo a la misma hora, con la misma profesional.
+        Se cancela este turno como barbería y se carga el servicio nuevo a la misma hora, con el mismo barbero.
         {depositLabel
           ? ` La seña pagada (${depositLabel}) no se pierde: queda como saldo a favor y se usa para la seña del turno nuevo.`
           : " Este turno no tiene seña pagada."}

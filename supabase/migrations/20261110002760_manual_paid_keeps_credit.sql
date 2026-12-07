@@ -1,10 +1,10 @@
 -- =====================================================================
--- Cleo · Migración 2760 · El saldo a favor no se usa si la seña ya se cobró en el estudio
+-- NAVA · Migración 2760 · El saldo a favor no se usa si la seña ya se cobró en la barbería
 --
 -- Corrección de la 2720/2730 (encontrada con el e2e): en un turno manual (o una
 -- reprogramación tardía del panel) con la seña registrada como YA COBRADA en efectivo o
--- transferencia, se aplicaba igual el saldo a favor de la clienta: se le descontaba el
--- saldo y el cobro en el estudio quedaba sin registrar. Ahora el saldo se usa solo
+-- transferencia, se aplicaba igual el saldo a favor del cliente: se le descontaba el
+-- saldo y el cobro en la barbería quedaba sin registrar. Ahora el saldo se usa solo
 -- cuando la seña queda por pagar (online o turno manual "esperando pago").
 -- =====================================================================
 
@@ -42,7 +42,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -109,7 +109,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -179,9 +179,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
@@ -219,17 +219,17 @@ begin
   end if;
   if p_origin = 'site' then
     if v_old.starts_at <= now() then
-      raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+      raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
     end if;
     if v_old.reschedule_count >= 1 then
-      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile al estudio.' using errcode = '22023';
+      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile a la barbería.' using errcode = '22023';
     end if;
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
   end if;
   if p_starts_at = v_old.starts_at and p_professional is not distinct from v_old.professional_id then
-    raise exception 'Elegí un día, horario o profesional distinto' using errcode = '22023';
+    raise exception 'Elegí un día, horario o barbero distinto' using errcode = '22023';
   end if;
   if p_paid_offline_method is not null and p_paid_offline_method not in ('transfer', 'cash') then
     raise exception 'Medio de pago inválido' using errcode = '22023';
@@ -246,10 +246,10 @@ begin
     where id = v_old.service_id and tenant_id = v_old.tenant_id and is_active and archived_at is null;
   end if;
   if v_service.id is null then
-    raise exception 'Ese servicio ya no se ofrece. Escribile al estudio.' using errcode = 'P0002';
+    raise exception 'Ese servicio ya no se ofrece. Escribile a la barbería.' using errcode = 'P0002';
   end if;
 
-  -- Profesional: una que haga el servicio (la misma si no se elige otra).
+  -- Barbero: una que haga el servicio (la misma si no se elige otra).
   select p.id, p.display_name,
          coalesce(ps.duration_minutes_override, v_service.duration_minutes) as duration_minutes
     into v_pro
@@ -260,7 +260,7 @@ begin
     and p.is_active and p.archived_at is null
     and (p_origin <> 'site' or p.accepts_online_booking);
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
 
   if p_origin = 'site' then

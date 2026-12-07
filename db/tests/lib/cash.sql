@@ -18,9 +18,9 @@ values (:A, '00000000-0000-4000-d000-000000000081', :'role_receptionist');
 select id as cat_close    from public.cash_categories where tenant_id = :A and system_key = 'close_withdrawal' \gset
 select id as cat_insumos  from public.cash_categories where tenant_id = :A and kind = 'expense' and name = 'Insumos' \gset
 select id as cat_alquiler from public.cash_categories where tenant_id = :A and kind = 'expense' and name = 'Alquiler' \gset
-select id as cat_retiro   from public.cash_categories where tenant_id = :A and kind = 'withdrawal' and name = 'Retiro de la dueña' \gset
-select id as cat_aporte   from public.cash_categories where tenant_id = :A and kind = 'income' and name = 'Aporte de la dueña' \gset
-select id as cat_aporte_b from public.cash_categories where tenant_id = :B and kind = 'income' and name = 'Aporte de la dueña' \gset
+select id as cat_retiro   from public.cash_categories where tenant_id = :A and kind = 'withdrawal' and name = 'Retiro del dueño' \gset
+select id as cat_aporte   from public.cash_categories where tenant_id = :A and kind = 'income' and name = 'Aporte del dueño' \gset
+select id as cat_aporte_b from public.cash_categories where tenant_id = :B and kind = 'income' and name = 'Aporte del dueño' \gset
 
 -- Simula que la caja abierta es de un día anterior (para "la de ayer quedó abierta").
 create function tests.age_open_session(p_tenant uuid, p_days int) returns void language plpgsql security definer as $$

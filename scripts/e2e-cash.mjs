@@ -28,7 +28,7 @@ const charge = async (id) => (await owner.rpc("appointment_charge", { p_tenant: 
 const due = async (id) => Number((await charge(id)).balance.due_minor);
 const status = async () => (await owner.rpc("cash_status", { p_tenant: FRESAS_ID })).data;
 
-// Limpieza de corridas anteriores: turnos futuros de este e2e (los cancela el estudio con saldo).
+// Limpieza de corridas anteriores: turnos futuros de este e2e (los cancela la barbería con saldo).
 {
   const { data: left } = await owner.from("appointments").select("id").eq("tenant_id", FRESAS_ID)
     .in("status", ["confirmed", "pending_payment"]).like("client_note", `${NOTE}%`).gt("starts_at", new Date().toISOString());
@@ -107,11 +107,11 @@ const t2Day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Bu
 r = await req(F, `/admin/agenda?dia=${t2Day}`, { cookies: recep });
 ok(strip(r.html).includes("Debe $") && r.html.includes(`/admin/caja/cobrar/${t2}`), "agenda: «Debe» y «Cobrar» en el turno");
 r = await submit(F, `/admin/caja/cobrar/${t2}`, "Saldo a cobrar", { method_0: "mercadopago_studio", amount_0: toInput(D - 100000) }, recep);
-ok(r.status === 303 && (await due(t2)) === 0, "el resto con Mercado Pago en el estudio");
+ok(r.status === 303 && (await due(t2)) === 0, "el resto con Mercado Pago en la barbería");
 
 r = await submit(F, `/admin/caja/cobrar/${t3}`, "Saldo a cobrar",
-  { method_0: "cash", amount_0: toInput(D - 100000), discount_amount: "1.000", discount_reason: "Clienta frecuente" }, recep);
-ok(r.status === 200 && strip(r.html).includes("Solo la dueña o la encargada"), "la recepción no puede hacer descuentos");
+  { method_0: "cash", amount_0: toInput(D - 100000), discount_amount: "1.000", discount_reason: "Cliente frecuente" }, recep);
+ok(r.status === 200 && strip(r.html).includes("Solo el dueño o el encargado"), "la recepción no puede hacer descuentos");
 r = await submit(F, `/admin/caja/cobrar/${t3}`, "Saldo a cobrar", { method_0: "cash", amount_0: toInput(D), expected_due: String(D + 1) }, recep);
 ok(r.status === 200 && strip(r.html).includes("Alguien cobró este turno recién"), "si el saldo cambió, no cobra y avisa");
 await owner.rpc("adjust_client_credit", { p_client: cp, p_amount_minor: 100000, p_reason: "Saldo del e2e de caja" });
@@ -122,7 +122,7 @@ r = await submit(F, `/admin/caja/cobrar/${t3}`, "Saldo a cobrar",
   { method_0: "client_credit", amount_0: toInput(100000), method_1: "cash", amount_1: toInput(D - 100000), extra_amount: "", discount_amount: "" }, recep);
 const creditAfter = await creditOf();
 ok(r.status === 303 && (await due(t3)) === 0 && creditBefore - creditAfter === 100000,
-  "cobro con saldo a favor (lo pidió la clienta) y el resto en efectivo");
+  "cobro con saldo a favor (lo pidió el cliente) y el resto en efectivo");
 
 // ---------------------------------------------------------------------
 // 3) Permisos: la recepción cobra pero no registra gastos, no cierra ni ve totales
@@ -132,16 +132,16 @@ ok((await req(F, "/admin/caja/cerrar", { cookies: recep })).status === 404, "rec
 ok((await req(F, "/admin/caja/totales", { cookies: recep })).status === 404, "recepción: no ve los totales");
 r = await req(F, "/admin/caja/movimientos?p=30", { cookies: recep });
 ok(r.status === 200 && strip(r.html).includes("Todo lo que entró y salió: hoy"), "recepción: en movimientos ve solo hoy");
-ok((await req(F, "/admin/caja", { cookies: pro })).status === 404, "profesional: no ve la caja");
+ok((await req(F, "/admin/caja", { cookies: pro })).status === 404, "barbero: no ve la caja");
 r = await req(F, `/admin/turnos/${t1}`, { cookies: pro });
-ok(!strip(r.html).includes("Cobrado en el estudio"), "profesional: el turno no muestra montos de la caja");
+ok(!strip(r.html).includes("Cobrado en la barbería"), "barbero: el turno no muestra montos de la caja");
 
 // ---------------------------------------------------------------------
-// 4) La dueña: gasto con comprobante, retiro y anular un cobro
+// 4) El dueño: gasto con comprobante, retiro y anular un cobro
 // ---------------------------------------------------------------------
 const cats = (await owner.from("cash_categories").select("id, kind, name").eq("tenant_id", FRESAS_ID).is("archived_at", null)).data;
 const insumos = cats.find((c) => c.kind === "expense" && c.name === "Insumos").id;
-const retiro = cats.find((c) => c.kind === "withdrawal" && c.name === "Retiro de la dueña").id;
+const retiro = cats.find((c) => c.kind === "withdrawal" && c.name === "Retiro del dueño").id;
 const desc = `Algodón y acetona ${Date.now() % 100000}`;
 r = await submit(F, "/admin/caja/movimiento?tipo=gasto", "Guardar el gasto",
   { category: insumos, method: "cash", amount: "1.500", description: desc }, staff,
@@ -152,9 +152,9 @@ ok(g1?.amount_minor === -150000 && (await owner.from("cash_receipts").select("pa
   "el gasto queda negativo y con su comprobante");
 r = await req(F, `/admin/caja/comprobante/${g1.id}`, { cookies: staff });
 ok(r.status === 307 && /\/storage\/v1\/object\/sign\/receipts\//.test(r.location ?? ""), "el comprobante se abre con un link firmado (bucket privado)");
-ok((await req(F, `/admin/caja/comprobante/${g1.id}`, { cookies: pro })).status === 404, "la profesional no abre comprobantes");
+ok((await req(F, `/admin/caja/comprobante/${g1.id}`, { cookies: pro })).status === 404, "el barbero no abre comprobantes");
 r = await submit(F, "/admin/caja/movimiento?tipo=retiro", "Guardar el retiro", { category: retiro, method: "cash", amount: "500", description: "" }, staff);
-ok(r.status === 303, "retiro de la dueña");
+ok(r.status === 303, "retiro del dueño");
 
 const cashCobro = (await charge(t1)).movements.find((m) => m.kind === "appointment_payment" && m.method === "cash");
 r = await req(F, `/admin/caja/movimientos/${cashCobro.id}`, { cookies: staff });

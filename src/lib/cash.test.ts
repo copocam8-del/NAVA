@@ -74,7 +74,7 @@ describe("caja: validación de formularios", () => {
 });
 
 describe("caja: CSV", () => {
-  it("escapa fórmulas en descripciones del estudio", () => {
+  it("escapa fórmulas en descripciones de la barbería", () => {
     expect(csvLine(["=HYPERLINK(\"x\")", "-1500,00", "+54 11"])).toBe(`"'=HYPERLINK(""x"")";-1500,00;'+54 11`);
   });
 });

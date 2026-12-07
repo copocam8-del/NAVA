@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { publicEnv } from "@/lib/env";
 
 /**
- * Eventos de operación para el tablero de Cleo Admin (Sprint 12 · B7): latidos, backups y errores.
- * Se escriben con la clave de servidor en `ops_events` (solo Cleo Admin los lee). Nunca rompen la app.
+ * Eventos de operación para el tablero de NAVA Admin (Sprint 12 · B7): latidos, backups y errores.
+ * Se escriben con la clave de servidor en `ops_events` (solo NAVA Admin los lee). Nunca rompen la app.
  */
 export async function recordOps(kind: "heartbeat" | "backup" | "error", ok: boolean, data: Record<string, unknown> = {}): Promise<boolean> {
   const key = process.env.SUPABASE_SECRET_KEY;

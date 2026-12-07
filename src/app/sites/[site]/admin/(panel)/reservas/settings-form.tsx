@@ -35,7 +35,7 @@ export function BookingSettingsForm({ s, fixedAvailable = false }: { s: BookingS
           <input type="checkbox" name="online_booking_enabled" defaultChecked={s.online_booking_enabled}
             disabled={!s.payments_ready} className="mt-0.5 size-5" />
           <span>
-            Las clientas pueden reservar desde el sitio
+            Los clientes pueden reservar desde el sitio
             {!s.payments_ready && (
               <span className="block text-muted-foreground">
                 Para activarlas primero elegí cómo cobrar la seña en <Link href="/admin/pagos" className="underline">Medios de pago</Link>
@@ -48,8 +48,8 @@ export function BookingSettingsForm({ s, fixedAvailable = false }: { s: BookingS
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="checkbox" name="emails_enabled" defaultChecked={s.emails_enabled} className="mt-0.5 size-5" />
           <span>
-            Emails automáticos a las clientas: turno confirmado y recordatorio 24 h antes
-            <span className="block text-muted-foreground">Solo a las fichas que tienen email. Se activan cuando Cleo tenga su servicio de emails.</span>
+            Emails automáticos a los clientes: turno confirmado y recordatorio 24 h antes
+            <span className="block text-muted-foreground">Solo a las fichas que tienen email. Se activan cuando NAVA tenga su servicio de emails.</span>
           </span>
         </label>
       </fieldset>
@@ -89,7 +89,7 @@ export function BookingSettingsForm({ s, fixedAvailable = false }: { s: BookingS
           hint="Con esta anticipación o más, la seña pasa al saldo a favor; con menos, se pierde." />
         <Field label="El saldo a favor vence a los (días)" name="credit_expiry_days" type="number" inputMode="numeric" min={30} max={365}
           defaultValue={s.credit_expiry_days} required
-          hint="De 30 a 365 días. La clienta ve en «Mis turnos» cuánto le queda y hasta cuándo." />
+          hint="De 30 a 365 días. El cliente ve en «Mis turnos» cuánto le queda y hasta cuándo." />
         <p className="text-sm text-muted-foreground">
           Cambiar la seña, la ventana o el vencimiento del saldo crea una versión nueva de la política. Las reservas ya hechas conservan la que aceptaron.
         </p>

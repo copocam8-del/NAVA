@@ -1,9 +1,9 @@
 -- =====================================================================
--- Cleo · Migración 0120 (Sprint 9) · Flujo de la transferencia
+-- NAVA · Migración 0120 (Sprint 9) · Flujo de la transferencia
 -- docs/sprint-9-plan.md T5–T14, T16
 --
---   Clienta: start_transfer_payment → submit_transfer_receipt (con el archivo ya subido
---   al bucket privado) → espera. Estudio: confirm_transfer (payments.verify, recibe el
+--   Cliente: start_transfer_payment → submit_transfer_receipt (con el archivo ya subido
+--   al bucket privado) → espera. Barbería: confirm_transfer (payments.verify, recibe el
 --   monto mostrado), request_transfer_receipt ("pedir otro comprobante": vuelve el tiempo
 --   para pagar) o reject_transfer (cancela y libera). mark_transfer_refund_done (caja).
 --
@@ -14,14 +14,14 @@
 --   rechazar.
 --
 --   Con un comprobante subido no entra otro pago: Mercado Pago se devuelve como
---   duplicado, no se abre otro link, la caja no cobra la seña y la clienta no libera.
---   Orden de bloqueo: reserva/pedido → pago por transferencia → ficha de la clienta.
+--   duplicado, no se abre otro link, la caja no cobra la seña y el cliente no libera.
+--   Orden de bloqueo: reserva/pedido → pago por transferencia → ficha del cliente.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
 -- Helpers
 -- ---------------------------------------------------------------------
--- ¿Ya mandó un comprobante? (se está verificando o el estudio pidió otro)
+-- ¿Ya mandó un comprobante? (se está verificando o la barbería pidió otro)
 create or replace function app.transfer_submitted(t public.transfer_payments) returns boolean
 language sql immutable set search_path = '' as $$
   select t.status = 'verifying' or (t.status = 'awaiting_receipt' and t.submitted_at is not null)
@@ -44,7 +44,7 @@ $$;
 revoke execute on function app.transfer_account_snapshot(uuid) from public, anon, authenticated;
 
 -- ¿Venció el plazo de un pedido esperando pago? Con un comprobante en verificación,
--- nunca; si el estudio pidió otro, el plazo nuevo del pago.
+-- nunca; si la barbería pidió otro, el plazo nuevo del pago.
 create or replace function app.order_hold_expired(o public.orders) returns boolean
 language sql stable security definer set search_path = '' as $$
   select case
@@ -284,11 +284,11 @@ begin
   join public.client_profiles c on c.id = a.client_profile_id
   where t.slug = lower(btrim(p_slug)) and a.code = upper(btrim(p_code)) and c.user_id = auth.uid();
   if v_id is not null and app.has_submitted_transfer(v_id, null) then
-    raise exception 'Ya mandaste el comprobante de la transferencia: el estudio lo está revisando' using errcode = '22023';
+    raise exception 'Ya mandaste el comprobante de la transferencia: la barbería lo está revisando' using errcode = '22023';
   end if;
   if not coalesce((select s.mercadopago_enabled from public.tenant_settings s
                    join public.tenants t on t.id = s.tenant_id where t.slug = lower(btrim(p_slug))), false) then
-    raise exception 'Este estudio no cobra con Mercado Pago' using errcode = '22023';
+    raise exception 'Esta barbería no cobra con Mercado Pago' using errcode = '22023';
   end if;
   return query select * from app.start_deposit_checkout_base(p_slug, p_code);
 end $$;
@@ -315,11 +315,11 @@ begin
   join public.client_profiles c on c.id = o.client_profile_id
   where t.slug = lower(btrim(p_slug)) and o.code = upper(btrim(p_code)) and c.user_id = auth.uid();
   if v_id is not null and app.has_submitted_transfer(null, v_id) then
-    raise exception 'Ya mandaste el comprobante de la transferencia: el estudio lo está revisando' using errcode = '22023';
+    raise exception 'Ya mandaste el comprobante de la transferencia: la barbería lo está revisando' using errcode = '22023';
   end if;
   if not coalesce((select s.mercadopago_enabled from public.tenant_settings s
                    join public.tenants t on t.id = s.tenant_id where t.slug = lower(btrim(p_slug))), false) then
-    raise exception 'Este estudio no cobra con Mercado Pago' using errcode = '22023';
+    raise exception 'Esta barbería no cobra con Mercado Pago' using errcode = '22023';
   end if;
   return query select * from app.start_order_checkout_base(p_slug, p_code);
 end $$;
@@ -343,7 +343,7 @@ begin
   where t.slug = lower(btrim(p_slug)) and a.code = upper(btrim(p_code)) and c.user_id = auth.uid()
   for update of a;
   if v_id is not null and app.has_submitted_transfer(v_id, null) then
-    raise exception 'Esperá que el estudio confirme tu transferencia; si querés cancelar, escribile al estudio'
+    raise exception 'Esperá que la barbería confirme tu transferencia; si querés cancelar, escribile a la barbería'
       using errcode = '22023';
   end if;
   perform app.release_my_pending_booking_base(p_slug, p_code);
@@ -368,7 +368,7 @@ begin
   where t.slug = lower(btrim(p_slug)) and o.code = upper(btrim(p_code)) and c.user_id = auth.uid()
   for update of o;
   if v_id is not null and app.has_submitted_transfer(null, v_id) then
-    raise exception 'Esperá que el estudio confirme tu transferencia; si querés cancelar, escribile al estudio'
+    raise exception 'Esperá que la barbería confirme tu transferencia; si querés cancelar, escribile a la barbería'
       using errcode = '22023';
   end if;
   perform app.release_my_pending_order_base(p_slug, p_code);
@@ -394,7 +394,7 @@ end $$;
 revoke execute on function public.cancel_unpaid_booking(uuid, text) from public, anon;
 grant execute on function public.cancel_unpaid_booking(uuid, text) to authenticated;
 
--- B7: una sola reserva esperando pago por clienta. Si la que tiene está con la
+-- B7: una sola reserva esperando pago por cliente. Si la que tiene está con la
 -- transferencia en revisión, se lo decimos claro.
 alter function public.create_online_booking(text, uuid, uuid, timestamptz, integer, text, text) set schema app;
 alter function app.create_online_booking(text, uuid, uuid, timestamptz, integer, text, text) rename to create_online_booking_base;
@@ -413,7 +413,7 @@ begin
              join public.transfer_payments tp on tp.appointment_id = a.id
              where t.slug = lower(btrim(p_slug)) and c.user_id = auth.uid()
                and a.status = 'pending_payment' and a.hold_expires_at > now() and app.transfer_submitted(tp)) then
-    raise exception 'Ya tenés una reserva con la transferencia en revisión: esperá que el estudio la confirme para reservar otra'
+    raise exception 'Ya tenés una reserva con la transferencia en revisión: esperá que la barbería la confirme para reservar otra'
       using errcode = '22023';
   end if;
   return query select * from app.create_online_booking_base(p_slug, p_service, p_professional, p_starts_at,
@@ -451,13 +451,13 @@ begin
   end if;
   v_tenant := app.shop_tenant(p_slug);
   if v_tenant is null or not app.payments_ready(v_tenant) then
-    raise exception 'La tienda de este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'La tienda de esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_delivery is null or p_delivery not in ('pickup_studio', 'pickup_appointment', 'shipping') then
     raise exception 'Elegí cómo querés recibir tu pedido' using errcode = '22023';
   end if;
   if v_phone is null or v_phone !~ '^\+?[0-9 ()-]{6,30}$' then
-    raise exception 'Ingresá un teléfono válido para que el estudio pueda avisarte' using errcode = '22023';
+    raise exception 'Ingresá un teléfono válido para que la barbería pueda avisarte' using errcode = '22023';
   end if;
   if p_delivery = 'shipping' then
     v_addr := app.clean_address(p_address);
@@ -465,15 +465,15 @@ begin
 
   perform public.ensure_client_profile(p_slug);
   select id into v_profile from public.client_profiles where tenant_id = v_tenant and user_id = auth.uid();
-  perform 1 from public.client_profiles where id = v_profile for update;   -- ordena las compras de la misma clienta
+  perform 1 from public.client_profiles where id = v_profile for update;   -- ordena las compras del mismo cliente
   update public.client_profiles set phone = v_phone where id = v_profile and phone is distinct from v_phone;
 
-  -- Un solo pedido esperando pago por clienta (orders_one_pending): si el que tiene ya
+  -- Un solo pedido esperando pago por cliente (orders_one_pending): si el que tiene ya
   -- mandó el comprobante, se espera la verificación.
   if exists (select 1 from public.orders o
              where o.tenant_id = v_tenant and o.client_profile_id = v_profile and o.status = 'pending_payment'
                and app.has_submitted_transfer(null, o.id)) then
-    raise exception 'Ya tenés un pedido con la transferencia en revisión: esperá que el estudio la confirme para hacer otro'
+    raise exception 'Ya tenés un pedido con la transferencia en revisión: esperá que la barbería la confirme para hacer otro'
       using errcode = '22023';
   end if;
   -- T8: el pedido anterior sin pagar se libera (y sus unidades vuelven).
@@ -549,9 +549,9 @@ revoke execute on function public.create_order(text, jsonb, text, jsonb, text, b
 grant execute on function public.create_order(text, jsonb, text, jsonb, text, bigint) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Clienta
+-- Cliente
 -- ---------------------------------------------------------------------
--- Lo que ve la clienta de un pago (nunca datos internos del estudio)
+-- Lo que ve el cliente de un pago (nunca datos internos de la barbería)
 create or replace function app.client_transfer_json(t public.transfer_payments) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
@@ -568,7 +568,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.client_transfer_json(public.transfer_payments) from public, anon, authenticated;
 
--- La reserva o el pedido de la clienta (bloqueado) por código
+-- La reserva o el pedido del cliente (bloqueado) por código
 create or replace function app.my_transfer_target(p_slug text, p_kind text, p_code text, p_lock boolean,
   out tenant_id uuid, out appointment_id uuid, out order_id uuid, out client_profile_id uuid)
 language plpgsql security definer set search_path = '' as $$
@@ -630,11 +630,11 @@ begin
   end if;
 
   if not coalesce((select s.transfer_enabled from public.tenant_settings s where s.tenant_id = v_tg.tenant_id), false) then
-    raise exception 'Este estudio no recibe transferencias' using errcode = '22023';
+    raise exception 'Esta barbería no recibe transferencias' using errcode = '22023';
   end if;
   v_snap := app.transfer_account_snapshot(v_tg.tenant_id);
   if v_snap is null then
-    raise exception 'Este estudio no recibe transferencias' using errcode = '22023';
+    raise exception 'Esta barbería no recibe transferencias' using errcode = '22023';
   end if;
 
   if v_tg.appointment_id is not null then
@@ -690,7 +690,7 @@ revoke execute on function public.my_transfer(text, text, text) from public, ano
 grant execute on function public.my_transfer(text, text, text) to authenticated;
 
 -- "Ya transferí: subir comprobante". El archivo ya está en el bucket (lo sube el
--- servidor con la sesión de la clienta; la política del bucket controla que sea suyo).
+-- servidor con la sesión del cliente; la política del bucket controla que sea suyo).
 create or replace function public.submit_transfer_receipt(
   p_slug text, p_transfer uuid, p_path text, p_mime text, p_size integer, p_sha256 text
 ) returns jsonb
@@ -729,7 +729,7 @@ begin
   end if;
   select count(*) into v_n from public.transfer_receipts r where r.transfer_payment_id = v_t.id;
   if v_n >= 5 then
-    raise exception 'Ya subiste 5 comprobantes para este pago: si hay un problema, escribile al estudio' using errcode = '22023';
+    raise exception 'Ya subiste 5 comprobantes para este pago: si hay un problema, escribile a la barbería' using errcode = '22023';
   end if;
   if p_mime is null or p_mime not in ('image/png', 'image/jpeg', 'image/webp', 'application/pdf') then
     raise exception 'El comprobante tiene que ser una foto (JPG, PNG o WEBP) o un PDF' using errcode = '22023';
@@ -751,7 +751,7 @@ begin
        select count(*) from public.transfer_payments o
        where o.client_profile_id = v_t.client_profile_id and o.id <> v_t.id and o.status = 'verifying'
          and (o.appointment_id is not null) = (v_t.appointment_id is not null)) >= 2 then
-    raise exception 'Ya tenés 2 transferencias esperando que el estudio las verifique. Esperá a que las confirme para mandar otra'
+    raise exception 'Ya tenés 2 transferencias esperando que la barbería las verifique. Esperá a que las confirme para mandar otra'
       using errcode = '22023';
   end if;
 
@@ -779,9 +779,9 @@ revoke execute on function public.submit_transfer_receipt(text, uuid, text, text
 grant execute on function public.submit_transfer_receipt(text, uuid, text, text, integer, text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Estudio
+-- Barbería
 -- ---------------------------------------------------------------------
--- Bloquea en orden (reserva/pedido → pago) un pago del estudio con permiso
+-- Bloquea en orden (reserva/pedido → pago) un pago de la barbería con permiso
 create or replace function app.lock_tenant_transfer(p_tenant uuid, p_transfer uuid, p_permission text)
 returns public.transfer_payments
 language plpgsql security definer set search_path = '' as $$
@@ -847,13 +847,13 @@ begin
       perform set_config('app.event_detail', '', true);
     elsif v_appt.status = 'expired' then
       -- "Sin verificar": venció a la hora del turno. Se confirma si el horario sigue libre
-      -- y, si usaba saldo a favor (que volvió al vencer), si la clienta todavía lo tiene.
+      -- y, si usaba saldo a favor (que volvió al vencer), si el cliente todavía lo tiene.
       v_late := true;
       if v_appt.credit_applied_minor > 0 then
         perform 1 from public.client_profiles where id = v_appt.client_profile_id for update;
         if app.credit_available(v_appt.tenant_id, v_appt.client_profile_id) < v_appt.credit_applied_minor then
           perform set_config('app.transfer_confirm', '', true);
-          raise exception 'La clienta ya usó el saldo a favor que cubría parte de la seña: rechazá la transferencia y devolvé la plata'
+          raise exception 'El cliente ya usó el saldo a favor que cubría parte de la seña: rechazá la transferencia y devolvé la plata'
             using errcode = '22023';
         end if;
       end if;
@@ -897,7 +897,7 @@ end $$;
 revoke execute on function public.confirm_transfer(uuid, uuid, bigint) from public, anon;
 grant execute on function public.confirm_transfer(uuid, uuid, bigint) to authenticated;
 
--- "Pedir otro comprobante" (T7): la clienta ve el motivo y vuelve a tener el tiempo
+-- "Pedir otro comprobante" (T7): el cliente ve el motivo y vuelve a tener el tiempo
 -- para pagar (sin pasar la hora del turno). Si no sube nada, vence.
 create or replace function public.request_transfer_receipt(p_tenant uuid, p_transfer uuid, p_reason text)
 returns timestamptz
@@ -911,7 +911,7 @@ begin
   v_t := app.lock_tenant_transfer(p_tenant, p_transfer, 'payments.verify');
   perform app.assert_transfer_open(v_t, false);
   if v_reason is null or char_length(v_reason) not between 3 and 200 then
-    raise exception 'Contale a la clienta qué pasa con el comprobante (de 3 a 200 caracteres)' using errcode = '22023';
+    raise exception 'Contale al cliente qué pasa con el comprobante (de 3 a 200 caracteres)' using errcode = '22023';
   end if;
   if v_t.appointment_id is not null then
     select * into v_appt from public.appointments where id = v_t.appointment_id;
@@ -962,7 +962,7 @@ begin
     raise exception 'Elegí el motivo del rechazo' using errcode = '22023';
   end if;
   if (p_reason = 'other' and v_note is null) or (v_note is not null and char_length(v_note) not between 3 and 200) then
-    raise exception 'Escribí el motivo (de 3 a 200 caracteres): la clienta lo va a ver' using errcode = '22023';
+    raise exception 'Escribí el motivo (de 3 a 200 caracteres): el cliente lo va a ver' using errcode = '22023';
   end if;
   v_text := left(case when p_reason = 'other' then v_note else app.transfer_reject_label(p_reason) end, 200);
 
@@ -1000,7 +1000,7 @@ end $$;
 revoke execute on function public.reject_transfer(uuid, uuid, text, text) from public, anon;
 grant execute on function public.reject_transfer(uuid, uuid, text, text) to authenticated;
 
--- "Ya devolví" (T16): la devolución la hizo el estudio desde su banco.
+-- "Ya devolví" (T16): la devolución la hizo la barbería desde su banco.
 create or replace function public.mark_transfer_refund_done(p_tenant uuid, p_transfer uuid)
 returns void
 language plpgsql security definer set search_path = '' as $$

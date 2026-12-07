@@ -31,7 +31,7 @@ export type PaymentListRow = {
   live_mode: boolean;
 };
 
-/** Período en días del estudio (por defecto, los últimos 30). Hasta un año. */
+/** Período en días de la barbería (por defecto, los últimos 30). Hasta un año. */
 export function paymentPeriod(q: Record<string, string | string[] | undefined>, timezone: string) {
   const today = ymdIn(new Date(), timezone);
   let hasta = typeof q.hasta === "string" && isYmd(q.hasta) ? q.hasta : today;

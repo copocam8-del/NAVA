@@ -3,8 +3,8 @@ import { SilkCorner, SilkSidebar } from "@/components/cleo/silk";
 
 /**
  * Marco de las pantallas de acceso (ingresar, panel, recuperar, invitación, mis datos y
- * Cleo Admin). Marca: la del estudio según su configuración (Cleo por defecto) o, en la
- * plataforma, el logo de Cleo con "Admin".
+ * NAVA Admin). Marca: la de la barbería según su configuración (NAVA por defecto) o, en la
+ * plataforma, el logo de NAVA con "Admin".
  */
 export function AuthShell({
   brand,

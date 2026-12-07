@@ -23,7 +23,7 @@ export default async function CashCategoriesPage({ params }: PageProps<"/sites/[
 
   return (
     <>
-      <PageHeader title="Categorías de la caja" description="Un retiro de la dueña no es un gasto: por eso van en grupos distintos." />
+      <PageHeader title="Categorías de la caja" description="Un retiro del dueño no es un gasto: por eso van en grupos distintos." />
       <CashTabs ctx={ctx} active="categorias" />
       {KINDS.map((k) => {
         const active = all.filter((c) => c.kind === k && !c.archived_at);

@@ -52,7 +52,7 @@ export function confirmScreenPath(base: "" | "/admin", params: URLSearchParams, 
   return `${base}/${base ? "confirmar-link" : "ingresar/confirmar"}?${q.toString()}`;
 }
 
-/** Ruta de la pantalla de link inválido del sitio de un estudio. */
+/** Ruta de la pantalla de link inválido del sitio de una barbería. */
 export function linkErrorPath(kind: LinkKind, reason: string, next: string): string {
   const q = new URLSearchParams({ tipo: kind, motivo: reason.slice(0, 40) });
   if (next !== "/mi-ficha") q.set("next", next);

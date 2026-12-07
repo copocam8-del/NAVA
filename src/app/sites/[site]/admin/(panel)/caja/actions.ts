@@ -18,7 +18,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/validation";
 
 /**
- * Acciones de la caja (Sprint 8). El estudio sale de la sesión (currentStaff), nunca del
+ * Acciones de la caja (Sprint 8). La barbería sale de la sesión (currentStaff), nunca del
  * formulario; cada acción verifica el permiso y la base vuelve a validar y decide.
  */
 
@@ -53,7 +53,7 @@ export async function chargeAction(_prev: FormState, fd: FormData): Promise<Form
   const parsed = parseCharge(Object.fromEntries(fd));
   if (!parsed.ok) return { error: parsed.error };
   if (parsed.data.adjustments.some((a) => a.kind === "discount") && !can(ctx, "cash.discount")) {
-    return { error: "Solo la dueña o la encargada pueden hacer descuentos." };
+    return { error: "Solo el dueño o el encargado pueden hacer descuentos." };
   }
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("charge_appointment", {
@@ -65,7 +65,7 @@ export async function chargeAction(_prev: FormState, fd: FormData): Promise<Form
   redirect(`${safeNext(fd.get("next"), `/admin/turnos/${id.data}`)}${String(fd.get("next") ?? "").includes("?") ? "&" : "?"}cobrado=1`);
 }
 
-/** Marcar la seña cobrada en el estudio (cash.manage): todos los medios del estudio, con la caja abierta. */
+/** Marcar la seña cobrada en la barbería (cash.manage): todos los medios de la barbería, con la caja abierta. */
 export async function markDepositPaidAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "cash.manage")) return { error: "No tenés permiso para registrar cobros." };
@@ -80,7 +80,7 @@ export async function markDepositPaidAction(_prev: FormState, fd: FormData): Pro
 }
 
 /**
- * Sube un comprobante a la carpeta privada del estudio: una foto (hasta 10 MB, se comprime a WebP
+ * Sube un comprobante a la carpeta privada de la barbería: una foto (hasta 10 MB, se comprime a WebP
  * y pierde los metadatos, Sprint 10 · §12) o un PDF de hasta 2 MB (tal cual).
  */
 async function uploadReceipt(tenantId: string, userId: string, file: FormDataEntryValue | null): Promise<{ path: string; mime: string; size: number; signature: string } | { error: string } | null> {
@@ -107,7 +107,7 @@ async function uploadReceipt(tenantId: string, userId: string, file: FormDataEnt
   const supabase = await serverSupabase();
   // Sprint 11 · A3: espacio del plan.
   const { data: fits } = await supabase.rpc("storage_allows", { p_tenant: tenantId, p_bytes: bytes.length });
-  if (fits === false) return { error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a Cleo para ampliarlo." };
+  if (fits === false) return { error: "Se llenó el espacio de tu plan para fotos y comprobantes. Borrá fotos que no uses o escribile a NAVA para ampliarlo." };
   const { error } = await supabase.storage.from("receipts").upload(path, bytes, { contentType: mime, upsert: false });
   if (error) {
     console.error("upload receipt", error.message);

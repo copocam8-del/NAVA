@@ -10,8 +10,8 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/validation";
 
 /**
- * Datos del estudio (Sprint 11 · A10): nombre visible, descripción y contacto. Paso 1 del asistente.
- * La base vuelve a validar (RLS: settings.manage y estudio operativo).
+ * Datos de la barbería (Sprint 11 · A10): nombre visible, descripción y contacto. Paso 1 del asistente.
+ * La base vuelve a validar (RLS: settings.manage y barbería operativa).
  */
 const opt = (max: number, msg: string) => z.string().trim().max(max, msg).optional().transform((v) => v || undefined);
 
@@ -27,7 +27,7 @@ const schema = z.object({
 
 export async function saveStudioDataAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await currentStaff();
-  if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar los datos del estudio." };
+  if (!ctx || !can(ctx, "settings.manage")) return { error: "No tenés permiso para cambiar los datos de la barbería." };
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisá los datos." };
   const d = parsed.data;
@@ -46,7 +46,7 @@ export async function saveStudioDataAction(_prev: FormState, fd: FormData): Prom
   revalidatePath("/", "layout");
   const next = fd.get("next");
   if (typeof next === "string" && next) redirect(safeNext(next, "/admin/estudio"));
-  return { ok: "Guardamos los datos del estudio." };
+  return { ok: "Guardamos los datos de la barbería." };
 }
 
 /** «Listo, no mostrar más» del asistente (o volver a mostrarlo). */

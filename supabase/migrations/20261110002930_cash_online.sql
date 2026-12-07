@@ -1,13 +1,13 @@
 -- =====================================================================
--- Cleo · Migración 2930 · Lo online entra solo al libro de caja
+-- NAVA · Migración 2930 · Lo online entra solo al libro de caja
 -- docs/sprint-8-plan.md K1, K19, K20
 --
 --   * Un pago de Mercado Pago (verificado contra la API por svc_mp_sync_payment) entra
 --     una sola vez al libro como seña online o venta de la tienda, con su comisión,
 --     apenas se lo ve aprobado (también si se devuelve después: entra y sale).
---   * Lo devuelto (por Cleo o desde el panel de Mercado Pago) y los contracargos salen
+--   * Lo devuelto (por NAVA o desde el panel de Mercado Pago) y los contracargos salen
 --     del libro por diferencia: lo que figura devuelto en el pago menos lo que ya salió.
---     Si un contracargo se resuelve a favor del estudio, vuelve a entrar.
+--     Si un contracargo se resuelve a favor de la barbería, vuelve a entrar.
 --   * El saldo a favor usado en la seña de una reserva queda como "saldo a favor usado"
 --     (medio client_credit): se ve, pero no suma a la caja.
 --   * Nada de esto necesita la caja abierta. Idempotente: avisos repetidos no duplican.
@@ -30,7 +30,7 @@ begin
   if v_p.id is null or v_p.status not in ('approved', 'refunded', 'charged_back', 'in_mediation') then
     return;
   end if;
-  -- Un pago en otra moneda queda "a revisar" en Pagos: el libro es en la moneda del estudio.
+  -- Un pago en otra moneda queda "a revisar" en Pagos: el libro es en la moneda de la barbería.
   if v_p.currency is distinct from (select t.currency from public.tenants t where t.id = v_p.tenant_id) then
     return;
   end if;
@@ -119,7 +119,7 @@ join public.appointments a on a.id = e.appointment_id
 where e.kind in ('used_in_booking', 'returned_from_booking')
 order by e.created_at, e.id;
 
--- Señas cobradas y devueltas en el estudio que quedaron en el historial de los turnos
+-- Señas cobradas y devueltas en la barbería que quedaron en el historial de los turnos
 insert into public.cash_movements (tenant_id, kind, method, amount_minor, currency, occurred_at,
                                    appointment_id, client_profile_id, professional_id, before_cash, created_by)
 select distinct on (a.id) a.tenant_id, 'deposit_in_studio', e.detail ->> 'payment_method',

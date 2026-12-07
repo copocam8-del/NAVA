@@ -10,7 +10,7 @@ type State = { error?: string } | undefined;
 /**
  * Formulario de una acción con consecuencias de seña (cancelar, cambiar día). Manda la
  * consecuencia que se mostró; si la base responde que cambió (por ejemplo, pasó el
- * plazo mientras la clienta miraba), muestra el error y vuelve a pedir la página para
+ * plazo mientras el cliente miraba), muestra el error y vuelve a pedir la página para
  * que se vea la consecuencia nueva antes de confirmar otra vez.
  */
 export function TermsForm({

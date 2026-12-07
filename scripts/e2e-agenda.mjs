@@ -1,5 +1,5 @@
 // Pruebas de punta a punta del Sprint 6: cancelaciones y saldo a favor, reprogramar,
-// agenda y asistencia, fichas de clientas y permisos.
+// agenda y asistencia, fichas de clientes y permisos.
 // Requiere la app compilada (npm run build && npx next start) apuntando al Supabase de
 // DESARROLLO con el seed. Uso: node scripts/e2e-agenda.mjs  (E2E_PORT=… si no es el 3000)
 import { readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ const CLI = "clienta07@e2e.test";
 const CLI2 = "clienta08@e2e.test";
 
 const owner = await supabaseAs("duena@fresasstudio.test");
-await ensureCashOpen(owner); // las señas cobradas en el estudio entran en la caja (Sprint 8)
+await ensureCashOpen(owner); // las señas cobradas en la barbería entran en la caja (Sprint 8)
 const cli = await supabaseAs(CLI);
 const cli2 = await supabaseAs(CLI2);
 await cli.rpc("ensure_client_profile", { p_slug: "fresas" });
@@ -32,7 +32,7 @@ for (const sb of [cli, cli2]) {
 }
 
 // Limpieza: turnos futuros que dejaron corridas anteriores de este e2e (los cancela el
-// estudio, así la clienta de prueba conserva la seña y el horario queda libre).
+// barbería, así el cliente de prueba conserva la seña y el horario queda libre).
 {
   const { data: leftovers } = await owner.from("appointments").select("id").eq("tenant_id", FRESAS_ID)
     .eq("status", "confirmed").like("client_note", "e2e sprint 6%").gt("starts_at", new Date().toISOString());
@@ -87,7 +87,7 @@ async function pastTurn(client, minutesAgo) {
 const hourFromNow = (h) => { const d = new Date(Date.now() + h * 3600_000); d.setUTCMinutes(0, 0, 0); return d; };
 
 // ---------------------------------------------------------------------
-// 1) La clienta cancela con más de 24 h: la seña pasa a su saldo
+// 1) El cliente cancela con más de 24 h: la seña pasa a su saldo
 // ---------------------------------------------------------------------
 const c1 = await clientSession(CLI);
 const creditBefore = ((await cli.rpc("my_credit", { p_slug: "fresas" })).data ?? []).reduce((s, l) => s + l.remaining_minor, 0);
@@ -162,24 +162,24 @@ r = await req(F, `/reserva/${code2}`, { cookies: c1 });
 ok(strip(r.html).includes("la seña pasó entera al turno nuevo"), "el turno viejo explica el cambio");
 
 // ---------------------------------------------------------------------
-// 4) Panel: cancela el estudio → la clienta conserva la seña y ve el motivo
+// 4) Panel: cancela la barbería → el cliente conserva la seña y ve el motivo
 // ---------------------------------------------------------------------
 const ownerC = await login(F, "duena@fresasstudio.test");
 const id3 = (await owner.from("appointments").select("id").eq("tenant_id", FRESAS_ID).eq("code", code3).single()).data.id;
 r = await req(F, `/admin/turnos/${id3}`, { cookies: ownerC });
 ok(r.status === 200 && strip(r.html).includes("Cancelar el turno") && strip(r.html).includes("¿Quién cancela?"), "detalle del turno: pregunta quién cancela");
-r = await submit(F, `/admin/turnos/${id3}`, 'name="expected_client"', { by: "studio", reason: "Se enfermó la profesional (e2e)", refund_mode: "credit" }, ownerC);
-ok(r.status === 303, "cancela el estudio con saldo a favor");
+r = await submit(F, `/admin/turnos/${id3}`, 'name="expected_client"', { by: "studio", reason: "Se enfermó el barbero (e2e)", refund_mode: "credit" }, ownerC);
+ok(r.status === 303, "cancela la barbería con saldo a favor");
 r = await req(F, `/reserva/${code3}`, { cookies: c1 });
-ok(strip(r.html).includes("El estudio canceló tu turno. Motivo: Se enfermó la profesional (e2e). Sumamos $ 7.500 a tu saldo a favor."),
-  "la clienta ve el motivo y que no perdió la seña");
+ok(strip(r.html).includes("La barbería canceló tu turno. Motivo: Se enfermó el barbero (e2e). Sumamos $ 7.500 a tu saldo a favor."),
+  "el cliente ve el motivo y que no perdió la seña");
 
 // ---------------------------------------------------------------------
 // 5) Agenda y asistencia
 // ---------------------------------------------------------------------
 // Turno que empieza en 10–100 minutos (se puede marcar desde 2 h antes); busca un hueco cada 15 min.
 // Prueba con Sofi y con Caro en cada horario: las corridas anteriores del mismo día dejan turnos cerca
-// de la hora actual y con una sola profesional a veces no queda hueco dentro de las 2 h.
+// de la hora actual y con una sola barbero a veces no queda hueco dentro de las 2 h.
 const t5 = await (async () => {
   const start = Date.now() + 10 * 60_000 - (Date.now() % 300_000);
   for (let i = 0; i < 8; i++) {
@@ -210,34 +210,34 @@ await req(F, `/admin/turnos/${id5}`, { method: "POST", body: fd, cookies: ownerC
 const a5 = (await owner.from("appointments").select("status, deposit_outcome").eq("id", id5).single()).data;
 ok(a5.status === "completed" && a5.deposit_outcome === "applied", "«Terminó»: atendida y la seña cuenta como pago");
 
-// Profesional (Sofi): solo lo suyo, marca su turno, no marca faltas
+// Barbero (Sofi): solo lo suyo, marca su turno, no marca faltas
 const pro = await supabaseAs("profesional@fresasstudio.test");
 const proC = await login(F, "profesional@fresasstudio.test");
 r = await req(F, "/admin/agenda?vista=semana", { cookies: proC });
-ok(r.status === 200 && !strip(r.html).includes(">Todas<"), "profesional: agenda sin filtro de profesionales (ve solo la suya)");
+ok(r.status === 200 && !strip(r.html).includes(">Todos<"), "barbero: agenda sin filtro de barberos (ve solo la suya)");
 const tCaro = await manual(cp2, hourFromNow(24 * 70 + Math.floor(Math.random() * 200)), CARO);
 const { data: proAgenda } = await pro.rpc("agenda_range", {
   p_tenant: FRESAS_ID, p_from: new Date(Date.now() - 86_400_000).toISOString(), p_to: new Date(Date.now() + 30 * 86_400_000).toISOString(),
 });
-ok((proAgenda ?? []).every((x) => x.professional_id === SOFI), "profesional: en la agenda ve solo sus turnos");
+ok((proAgenda ?? []).every((x) => x.professional_id === SOFI), "barbero: en la agenda ve solo sus turnos");
 const tPast = await pastTurn(cp2, 120);
 const { error: proNoShow } = await pro.rpc("mark_no_show", { p_appointment: tPast });
-ok(Boolean(proNoShow), "profesional: no puede marcar faltas");
+ok(Boolean(proNoShow), "barbero: no puede marcar faltas");
 const { data: noShow, error: noShowErr } = await owner.rpc("mark_no_show", { p_appointment: tPast });
 if (noShowErr) console.error(noShowErr.message);
-ok(noShow === "forfeited", "la dueña marca la falta: la seña se pierde");
+ok(noShow === "forfeited", "el dueño marca la falta: la seña se pierde");
 r = await req(F, "/admin/clientas", { cookies: proC });
-ok(r.status === 200 && !strip(r.html).includes("Nueva clienta"), "profesional: ve el directorio (solo sus clientas) sin poder dar altas");
+ok(r.status === 200 && !strip(r.html).includes("Nuevo cliente"), "barbero: ve el directorio (solo sus clientes) sin poder dar altas");
 const { data: proClients } = await pro.rpc("list_clients", { p_tenant: FRESAS_ID });
 const { data: sofiClients } = await owner.from("appointments").select("client_profile_id").eq("tenant_id", FRESAS_ID).eq("professional_id", SOFI);
 const allowed = new Set((sofiClients ?? []).map((x) => x.client_profile_id));
-ok((proClients ?? []).every((c) => allowed.has(c.id)), "profesional: solo clientas que atendió o va a atender");
+ok((proClients ?? []).every((c) => allowed.has(c.id)), "barbero: solo clientes que atendió o va a atender");
 r = await req(F, "/admin/asistencia", { cookies: proC });
-ok(r.status === 404, "profesional: sin indicadores del estudio (HTTP 404)");
+ok(r.status === 404, "barbero: sin indicadores de la barbería (HTTP 404)");
 void tCaro;
 
 // ---------------------------------------------------------------------
-// 6) Ficha de la clienta: notas internas que la clienta nunca ve
+// 6) Ficha del cliente: notas internas que el cliente nunca ve
 // ---------------------------------------------------------------------
 r = await req(F, `/admin/clientas/${cp2}`, { cookies: ownerC });
 ok(r.status === 200 && strip(r.html).includes("Notas internas") && strip(r.html).includes("Faltas"), "ficha: indicadores, turnos y notas");
@@ -245,11 +245,11 @@ r = await submit(F, `/admin/clientas/${cp2}`, 'name="body"', { body: "Prefiere l
 r = await req(F, `/admin/clientas/${cp2}`, { cookies: ownerC });
 ok(strip(r.html).includes("Prefiere la tarde (e2e)"), "la nota se guarda y la ve el equipo");
 const { data: leaked } = await cli2.from("client_notes").select("id");
-ok((leaked ?? []).length === 0, "la clienta no puede leer sus notas internas");
+ok((leaked ?? []).length === 0, "el cliente no puede leer sus notas internas");
 r = await req(F, "/admin/clientas?q=clienta08", { cookies: ownerC });
-ok(strip(r.html).includes("Faltas") || strip(r.html).includes("falta"), "directorio: la búsqueda encuentra a la clienta, con sus faltas");
+ok(strip(r.html).includes("Faltas") || strip(r.html).includes("falta"), "directorio: la búsqueda encuentra al cliente, con sus faltas");
 r = await req(F, "/admin/asistencia", { cookies: ownerC });
-ok(r.status === 200 && strip(r.html).includes("Clientas frecuentes") && strip(r.html).includes("Faltas repetidas"), "asistencia: indicadores y rankings");
+ok(r.status === 200 && strip(r.html).includes("Clientes frecuentes") && strip(r.html).includes("Faltas repetidas"), "asistencia: indicadores y rankings");
 r = await req(F, "/admin", { cookies: ownerC });
 ok(r.status === 200, "inicio del panel con los avisos nuevos");
 

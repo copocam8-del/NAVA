@@ -38,7 +38,7 @@ export function orderTone(status: OrderStatus): Status {
 }
 
 export const DELIVERY_LABEL: Record<DeliveryMethod, string> = {
-  pickup_studio: "Retiro en el estudio",
+  pickup_studio: "Retiro en la barbería",
   pickup_appointment: "Retiro en tu próximo turno",
   shipping: "Envío a domicilio",
 };

@@ -9,7 +9,7 @@
 --         alter database postgres set app.environment = 'production';
 --     El seed de desarrollo se niega a correr con esa marca.
 --   * svc_environment_report(): lo que delataría algo de desarrollo en producción (funciones
---     dev_*, cuentas .test o del seed, estudios del seed). Solo la clave de servidor; lo usa el
+--     dev_*, cuentas .test o del seed, barberías del seed). Solo la clave de servidor; lo usa el
 --     chequeo diario (scripts/check-production.mjs) y la ruta de salud.
 -- =====================================================================
 

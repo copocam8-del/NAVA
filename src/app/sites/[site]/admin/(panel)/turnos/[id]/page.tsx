@@ -68,19 +68,19 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
   const payments = (payData ?? []) as TurnPayment[];
   // Tarjeta de fidelidad (20261202000200): el premio de este turno.
   const reward = (await appointmentRewards(ctx.tenantId, [a.id])).get(a.id);
-  // Caja (Sprint 8): saldo del turno y cobros en el estudio, solo con cash.read.
+  // Caja (Sprint 8): saldo del turno y cobros en la barbería, solo con cash.read.
   const charge = can(ctx, "cash.read") ? await appointmentCharge(ctx, a.id) : null;
   // Transferencia (Sprint 9): con el comprobante en verificación, la seña no se cobra acá.
   const tr = (await transferStates(ctx, [a.id])).get(a.id);
   const seesTransfers = can(ctx, "cash.read") || can(ctx, "payments.verify");
   const backHere = `/admin/turnos/${a.id}`;
-  // Pedidos de la tienda que la clienta retira en este turno (shop.orders, sin montos).
+  // Pedidos de la tienda que el cliente retira en este turno (shop.orders, sin montos).
   const pickups = (await ordersForAppointments(ctx, [a.id])).get(a.id) ?? [];
   const allergies = (prefs as { allergies: string | null } | null)?.allergies ?? null;
   const next = ((links ?? []) as { id: string; code: string }[]).find((l) => l.id !== a.id && l.id !== a.rescheduled_from);
   const prev = a.rescheduled_from ? ((links ?? []) as { id: string; code: string }[]).find((l) => l.id === a.rescheduled_from) : undefined;
 
-  // Profesionales que hacen el servicio (para reprogramar)
+  // Barberos que hacen el servicio (para reprogramar)
   let pros: { id: string; name: string }[] = [];
   if (st === "confirmed" && manage) {
     const { data: ps } = await supabase.from("professional_services")
@@ -91,7 +91,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
       .map((p) => ({ id: p.professional_id, name: p.professionals.display_name }));
   }
 
-  // Cambiar servicio (20261202000300): los servicios que hace esa profesional (o todos si no tiene), con su precio.
+  // Cambiar servicio (20261202000300): los servicios que hace ese barbero (o todos si no tiene), con su precio.
   let changeServices: { id: string; name: string; price: string }[] = [];
   if (st === "confirmed" && manage) {
     if (a.professional_id) {
@@ -115,12 +115,12 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
   const depositKept = a.requires_deposit && ["paid", "paid_offline", "credit", "transferred"].includes(a.deposit_status)
     ? formatMoney(Number(a.deposit_minor), a.currency) : null;
 
-  // Turno sin profesional (20261201000700): antes de marcar o cobrar se elige quién la atiende.
+  // Turno sin barbero (20261201000700): antes de marcar o cobrar se elige quién la atiende.
   const unassigned = a.professional_id === null;
   const assignOptions = unassigned && ["pending_payment", "confirmed", "no_show"].includes(st) ? await assignmentOptions(a.id) : null;
 
   const actor = (e: (typeof events)[number]) =>
-    e.actor_user_id === null ? "Sistema" : client?.user_id === e.actor_user_id ? "La clienta" : "El equipo";
+    e.actor_user_id === null ? "Sistema" : client?.user_id === e.actor_user_id ? "El cliente" : "El equipo";
   const agendaItem = { ...a, status: st, can_mark: manage || (can(ctx, "agenda.mark_own")), unclosed: st === "confirmed" && new Date(a.ends_at).getTime() < new Date().getTime() };
   const actions = quickActions(agendaItem, manage);
   const wa = whatsappLink(client?.phone, `Hola ${client?.full_name.split(" ")[0] ?? ""}, te escribimos de ${ctx.studio.name} por tu turno de ${a.service_name} del ${formatDateTimeLong(a.starts_at, tz)}.`);
@@ -160,10 +160,10 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
           <Badge>{a.source === "online" ? "online" : "manual"}</Badge>
           {reward && <Badge tone="warn">Premio: {reward}</Badge>}
           {a.forced_outside_hours && <Badge tone="warn">fuera de horario</Badge>}
-          {a.cancelled_by && <Badge tone="warn">canceló {a.cancelled_by === "studio" ? "el estudio" : "la clienta"}</Badge>}
+          {a.cancelled_by && <Badge tone="warn">canceló {a.cancelled_by === "studio" ? "la barbería" : "el cliente"}</Badge>}
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Clienta</dt>
+          <dt className="text-muted-foreground">Cliente</dt>
           <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {client ? (
               clientsAccess ? <Link href={`/admin/clientas/${client.id}`} className="underline underline-offset-4">{client.full_name}</Link> : client.full_name
@@ -172,7 +172,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
           </dd>
           <dt className="text-muted-foreground">Cuándo</dt>
           <dd>{formatDateTimeLong(a.starts_at, tz)} · {formatDuration(a.duration_minutes)}{a.buffer_minutes ? ` + ${a.buffer_minutes} min extra` : ""}</dd>
-          <dt className="text-muted-foreground">Profesional</dt>
+          <dt className="text-muted-foreground">Barbero</dt>
           <dd>{a.professional_name}</dd>
           <dt className="text-muted-foreground">Precio acordado</dt>
           <dd>{a.price_is_from ? "desde " : ""}{formatMoney(a.price_minor, a.currency)}</dd>
@@ -263,7 +263,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
             ))}
             <dt className="text-muted-foreground">Seña</dt>
             <dd className="text-right tabular-nums">{a.requires_deposit === false ? "no pide" : charge.balance.deposit_pending_minor > 0 ? `pendiente ${formatMoney(charge.balance.deposit_pending_minor, charge.currency)}` : `− ${formatMoney(charge.balance.deposit_counted_minor, charge.currency)}`}</dd>
-            <dt className="text-muted-foreground">Cobrado en el estudio</dt>
+            <dt className="text-muted-foreground">Cobrado en la barbería</dt>
             <dd className="text-right tabular-nums">− {formatMoney(charge.balance.collected_minor, charge.currency)}</dd>
             <dt className="font-semibold">Saldo</dt>
             <dd className="text-right font-semibold tabular-nums">{formatMoney(charge.balance.due_minor, charge.currency)}</dd>
@@ -295,7 +295,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
         <section id="asignar" aria-labelledby="sin-asignar" className="flex flex-col gap-3 glass rounded-[1.1rem] p-5">
           <h2 id="sin-asignar" className="font-semibold">Sin asignar</h2>
           <p className="text-sm text-muted-foreground">
-            La clienta eligió «Cualquier profesional». Antes de marcar que llegó o de cobrar, elegí quién la atiende.
+            El cliente eligió «Cualquier barbero». Antes de marcar que llegó o de cobrar, elegí quién la atiende.
           </p>
           <AssignTurnForm id={a.id} options={assignOptions} />
         </section>
@@ -324,7 +324,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
             <div className="mt-3">
               <RescheduleTurnForm
                 id={a.id}
-                professionals={unassigned ? [{ id: "", name: "Sin asignar (cualquier profesional)" }, ...pros]
+                professionals={unassigned ? [{ id: "", name: "Sin asignar (cualquier barbero)" }, ...pros]
                   : pros.length > 0 ? pros : [{ id: a.professional_id ?? "", name: a.professional_name }]}
                 currentProfessional={a.professional_id ?? ""}
                 defaultDate={ymdIn(a.starts_at, tz)}
@@ -361,10 +361,10 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
 
       {tr?.status === "verifying" && (
         <p role="note" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
-          La clienta mandó el comprobante de la transferencia de la seña{tr.unverified ? " y llegó la hora del turno sin verificar" : ""}.
+          El cliente mandó el comprobante de la transferencia de la seña{tr.unverified ? " y llegó la hora del turno sin verificar" : ""}.
           {seesTransfers
             ? <Link href={`/admin/caja/transferencias/${tr.transfer_id}`} className="font-medium underline underline-offset-4">Verificar la transferencia</Link>
-            : " La verifican la dueña o la encargada."}
+            : " La verifican el dueño o el encargado."}
         </p>
       )}
       {st === "pending_payment" && tr?.status !== "verifying" && (can(ctx, "cash.manage") || manage) && (
@@ -425,11 +425,11 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
               </span>
               <span className="text-muted-foreground">
                 {formatDateTimeLong(e.created_at, tz)} · {actor(e)}
-                {e.detail.by === "studio" ? (e.event_type === "rescheduled" ? " · lo pidió el estudio" : " · canceló el estudio")
-                  : e.detail.by === "client" ? (e.event_type === "rescheduled" ? " · lo pidió la clienta" : " · canceló la clienta") : ""}
+                {e.detail.by === "studio" ? (e.event_type === "rescheduled" ? " · lo pidió la barbería" : " · canceló la barbería")
+                  : e.detail.by === "client" ? (e.event_type === "rescheduled" ? " · lo pidió el cliente" : " · canceló el cliente") : ""}
                 {typeof e.detail.outcome === "string" && OUTCOME_EVENT[e.detail.outcome] ? ` · ${OUTCOME_EVENT[e.detail.outcome]}` : ""}
                 {typeof e.detail.note === "string" ? ` · «${e.detail.note}»` : ""}
-                {e.detail.reason === "released_by_client" ? " · la clienta liberó el horario" : ""}
+                {e.detail.reason === "released_by_client" ? " · el cliente liberó el horario" : ""}
                 {e.detail.late === true ? " · el pago llegó después del vencimiento y el horario seguía libre" : ""}
                 {typeof e.detail.payment_ref === "string" ? ` · operación ${e.detail.payment_ref}` : ""}
               </span>

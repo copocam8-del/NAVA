@@ -1,5 +1,5 @@
 -- =====================================================================
--- Tests del acceso de clientas con email: límite de intentos y teléfono de la cuenta
+-- Tests del acceso de clientes con email: límite de intentos y teléfono de la cuenta
 -- en la ficha (migración 2850)
 -- =====================================================================
 \ir lib/setup.sql
@@ -49,31 +49,31 @@ select tests.ok((select count(*) = 0 from public.auth_rate_limits where key_hash
 -- ---------------------------------------------------------------------
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000081', 'mail1@s8.test', now(), '{"full_name": "Clienta Mail", "phone": "11 5555-0081"}'),
-  ('00000000-0000-4000-d000-000000000082', 'mail2@s8.test', now(), '{"full_name": "Clienta Vinculada", "phone": "11 5555-0082"}'),
-  ('00000000-0000-4000-d000-000000000083', 'mail3@s8.test', now(), '{"full_name": "Clienta Rara", "phone": "<script>"}');
+  ('00000000-0000-4000-d000-000000000081', 'mail1@s8.test', now(), '{"full_name": "Cliente Mail", "phone": "11 5555-0081"}'),
+  ('00000000-0000-4000-d000-000000000082', 'mail2@s8.test', now(), '{"full_name": "Cliente Vinculado", "phone": "11 5555-0082"}'),
+  ('00000000-0000-4000-d000-000000000083', 'mail3@s8.test', now(), '{"full_name": "Cliente Raro", "phone": "<script>"}');
 \set as_m1 'reset role; do $x$ begin perform tests.login(''mail1@s8.test''); end $x$; set local role authenticated;'
 \set as_m2 'reset role; do $x$ begin perform tests.login(''mail2@s8.test''); end $x$; set local role authenticated;'
 \set as_m3 'reset role; do $x$ begin perform tests.login(''mail3@s8.test''); end $x$; set local role authenticated;'
--- Ficha cargada por el estudio con su email y otro teléfono (D7)
+-- Ficha cargada por la barbería con su email y otro teléfono (D7)
 insert into public.client_profiles (tenant_id, full_name, email, phone, source)
 values (:A, 'Vinculada', 'mail2@s8.test', '11 4444-0000', 'staff');
 
 :as_m1
 select public.ensure_client_profile('fresas');
-select tests.ok((select full_name = 'Clienta Mail' and phone = '11 5555-0081' from public.my_client_profile('fresas')),
+select tests.ok((select full_name = 'Cliente Mail' and phone = '11 5555-0081' from public.my_client_profile('fresas')),
                 'registro con email: la ficha nace con el nombre y el WhatsApp de la cuenta');
 select public.ensure_client_profile('estudio-prueba');
 select tests.ok((select phone = '11 5555-0081' from public.my_client_profile('estudio-prueba'))
                 and (select count(*) = 1 from public.my_client_profile('fresas')),
-                'la misma cuenta en otro estudio: su propia ficha (con el mismo WhatsApp)');
+                'la misma cuenta en otra barbería: su propia ficha (con el mismo WhatsApp)');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.client_profiles where tenant_id = :A),
-                'el otro estudio no ve la ficha de Fresas');
+                'la otra barbería no ve la ficha de Fresas');
 :as_m2
 select public.ensure_client_profile('fresas');
 select tests.ok((select phone = '11 4444-0000' from public.my_client_profile('fresas')),
-                'ficha vinculada (D7): no pisa el teléfono que cargó el estudio');
+                'ficha vinculada (D7): no pisa el teléfono que cargó la barbería');
 :as_m3
 select public.ensure_client_profile('fresas');
 select tests.ok((select phone is null from public.my_client_profile('fresas')), 'un teléfono inválido en la cuenta no se copia');

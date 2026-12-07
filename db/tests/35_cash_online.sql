@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de lo online en el libro de caja: señas y pedidos pagados con Mercado Pago,
--- avisos repetidos, devoluciones (de Cleo y desde Mercado Pago), contracargos, saldo a
+-- avisos repetidos, devoluciones (de NAVA y desde Mercado Pago), contracargos, saldo a
 -- favor usado en reservas e importación de lo anterior (Sprint 8 · 2930)
 -- =====================================================================
 \ir lib/setup.sql
@@ -46,7 +46,7 @@ select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8001', :'i1'), '
 select tests.ok(tests.ledger('8001') = 'deposit_online:750000', 'avisos repetidos: una sola entrada');
 select tests.ok((select due_minor = 750000 from app.appointment_balance(:'t1')), 'el saldo del turno descuenta la seña online');
 
--- Segundo pago de la misma seña: entra y sale (devolución hecha por Cleo)
+-- Segundo pago de la misma seña: entra y sale (devolución hecha por NAVA)
 :as_service
 select refund_id as rf2 from public.svc_mp_sync_payment(:ACC, tests.mp6('8002', :'i1'), 'webhook') \gset
 :as_super
@@ -63,7 +63,7 @@ select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8002', :'i1', 75
 select tests.ok(tests.ledger('8002') = 'deposit_online:750000,refund_online:-750000',
                 'el aviso de "devuelto" de Mercado Pago no vuelve a restar');
 
--- Devolución hecha desde el panel de Mercado Pago (fuera de Cleo), parcial
+-- Devolución hecha desde el panel de Mercado Pago (fuera de NAVA), parcial
 :as_service
 select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8001', :'i1', 750000, 'approved', 200000), 'webhook');
 :as_super
@@ -83,7 +83,7 @@ select tests.ok(tests.ledger('8003') = 'deposit_online:750000,chargeback:-750000
 select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8003', :'i2', 750000, 'approved'), 'webhook');
 :as_super
 select tests.ok(tests.ledger('8003') = 'deposit_online:750000,chargeback:-750000,chargeback:750000',
-                'contracargo resuelto a favor del estudio: vuelve a entrar');
+                'contracargo resuelto a favor de la barbería: vuelve a entrar');
 
 -- ---------------------------------------------------------------------
 -- Venta de la tienda
@@ -97,8 +97,8 @@ select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8004', :'oi1', 2
 select tests.ok((select m.kind = 'shop_sale_online' and m.amount_minor = 2499000 and m.order_id is not null and m.appointment_id is null
                         and m.client_profile_id = :'cp1'
                  from public.cash_movements m join public.payments p on p.id = m.payment_id where p.provider_payment_id = '8004'),
-                'venta de la tienda: entra al libro con el pedido y la clienta');
--- El estudio cancela el pedido pagado: devolución
+                'venta de la tienda: entra al libro con el pedido y el cliente');
+-- La barbería cancela el pedido pagado: devolución
 :as_owner_a
 select public.cancel_order((select id from public.orders where code = :'o1'), 'Sin stock real');
 :as_super
@@ -150,6 +150,6 @@ select tests.ok((select bool_and(coalesce((select sum(m.amount_minor) from publi
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id = :A), 'B no ve lo online de A');
 :as_pro_a
-select tests.ok((select count(*) = 0 from public.cash_movements), 'la profesional no ve lo online');
+select tests.ok((select count(*) = 0 from public.cash_movements), 'el barbero no ve lo online');
 
 \ir lib/finish.sql

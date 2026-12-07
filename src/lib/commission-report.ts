@@ -1,5 +1,5 @@
 /**
- * Comisiones por profesional: armado del resumen y del CSV. Todo número sale de la base
+ * Comisiones por barbero: armado del resumen y del CSV. Todo número sale de la base
  * (commission_report); acá solo se agrupa y se da formato. Funciones puras (Vitest).
  */
 import { formatDayShort, ymdIn } from "./booking-format";
@@ -30,7 +30,7 @@ export type CommissionByProfessional = {
   commission_minor: number;
 };
 
-/** Total por profesional (ordenado por nombre) y total general. */
+/** Total por barbero (ordenado por nombre) y total general. */
 export function summarizeCommissions(rows: CommissionRow[]) {
   const by = new Map<string, CommissionByProfessional>();
   for (const r of rows) {
@@ -58,7 +58,7 @@ export function formatPercent(p: number): string {
 
 /** CSV (punto y coma, BOM para Excel): un turno por línea y el total al final. */
 export function commissionsCsv(rows: CommissionRow[], timezone: string, currency: string): string {
-  const lines = [csvLine(["Día", "Código", "Profesional", "Servicio", "Precio", "Adicionales", "Descuentos", "Base", "Comisión %", "Comisión", "Moneda"])];
+  const lines = [csvLine(["Día", "Código", "Barbero", "Servicio", "Precio", "Adicionales", "Descuentos", "Base", "Comisión %", "Comisión", "Moneda"])];
   for (const r of rows) {
     lines.push(csvLine([
       ymdIn(new Date(r.starts_at), timezone), r.code, r.professional_name, r.service_name,

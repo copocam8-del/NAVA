@@ -40,7 +40,7 @@ select tests.ok(tests.tledger(:'tp1') = 'deposit_transfer:transfer:750000', 'con
 select tests.ok((select m.session_id is null and m.appointment_id = :'t1' and m.client_profile_id = :'cp1' and m.professional_id = :SOFI
                         and m.occurred_at = t.decided_at and m.created_by = t.decided_by
                  from public.cash_movements m join public.transfer_payments t on t.id = m.transfer_payment_id where t.id = :'tp1'),
-                'sin caja del día, con la reserva, la clienta, la profesional, la hora y quién confirmó');
+                'sin caja del día, con la reserva, el cliente, el barbero, la hora y quién confirmó');
 select tests.ok((select due_minor = 750000 and deposit_counted_minor = 750000 from app.appointment_balance(:'t1')),
                 'el saldo del turno descuenta la seña por transferencia una vez');
 
@@ -77,7 +77,7 @@ select tests.throws(format($$insert into public.cash_movements (tenant_id, kind,
 
 -- Devolución
 :as_owner_a
-select outcome from public.cancel_booking(:'t1', 'studio', 'Se enfermó la profesional', 'refund', null, 'refunded');
+select outcome from public.cancel_booking(:'t1', 'studio', 'Se enfermó el barbero', 'refund', null, 'refunded');
 :as_super
 select tests.ok(tests.tledger(:'tp1') = 'deposit_transfer:transfer:750000', 'devolución pendiente: todavía no sale nada');
 :as_recep
@@ -104,7 +104,7 @@ select public.confirm_transfer(:A, :'otp1', 2499000);
 :as_super
 select tests.ok(tests.tledger(:'otp1') = 'shop_sale_transfer:transfer:2499000', 'venta por transferencia: entra con el pedido');
 select tests.ok((select order_id is not null and appointment_id is null and client_profile_id = :'cp2'
-                 from public.cash_movements where transfer_payment_id = :'otp1'), 'con el pedido y la clienta');
+                 from public.cash_movements where transfer_payment_id = :'otp1'), 'con el pedido y el cliente');
 
 -- Rechazar: nada
 select tests.appt6(:'cp2', date_trunc('hour', now()) + interval '4 days', 'pending_payment') as t2 \gset

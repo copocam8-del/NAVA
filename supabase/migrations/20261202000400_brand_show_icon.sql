@@ -7,7 +7,7 @@
 --
 -- Compatible con el código anterior: los dos datos son opcionales y el código viejo no los
 -- escribe (al guardar, simplemente no quedan). Con 'show' = 'logo' tiene que haber logo.
--- Storage: el bucket "brand" ahora acepta también "icon-<uuid>" en la carpeta del estudio.
+-- Storage: el bucket "brand" ahora acepta también "icon-<uuid>" en la carpeta de la barbería.
 -- =====================================================================
 
 create or replace function app.validate_brand(p_tenant uuid, p_brand jsonb) returns jsonb
@@ -32,13 +32,13 @@ begin
     elsif v_key = 'logo_path' then
       if jsonb_typeof(v_val) <> 'string'
          or (v_val #>> '{}') !~ ('^' || p_tenant::text || '/logo-' || v_uuid || '\.(png|jpg|webp)$') then
-        raise exception 'El logo no es válido para este estudio' using errcode = '22023';
+        raise exception 'El logo no es válido para esta barbería' using errcode = '22023';
       end if;
       v_out := v_out || jsonb_build_object(v_key, v_val #>> '{}');
     elsif v_key = 'icon_path' then
       if jsonb_typeof(v_val) <> 'string'
          or (v_val #>> '{}') !~ ('^' || p_tenant::text || '/icon-' || v_uuid || '\.(png|jpg|webp)$') then
-        raise exception 'El ícono de la app no es válido para este estudio' using errcode = '22023';
+        raise exception 'El ícono de la app no es válido para esta barbería' using errcode = '22023';
       end if;
       v_out := v_out || jsonb_build_object(v_key, v_val #>> '{}');
     elsif v_key = 'show' then
@@ -91,7 +91,7 @@ begin
   return v_out;
 end $$;
 
--- Storage: logo e ícono, solo en la carpeta de un estudio donde la usuaria tiene settings.manage.
+-- Storage: logo e ícono, solo en la carpeta de una barbería donde la usuaria tiene settings.manage.
 create or replace function app.can_write_brand_object(p_name text) returns boolean
 language sql stable set search_path = '' as $$
   select case

@@ -66,7 +66,7 @@ describe("serviceSchema", () => {
 });
 
 describe("professionalSchema y overrideSchema", () => {
-  it("profesional sin cuenta", () => {
+  it("barbero sin cuenta", () => {
     expect(professionalSchema.parse({ display_name: " Caro ", bio: "", membership_id: "", show_online: "on", accepts_online_booking: "", is_active: "on" }))
       .toEqual({ display_name: "Caro", bio: null, membership_id: null, show_online: true, accepts_online_booking: false, is_active: true });
   });
@@ -89,7 +89,7 @@ describe("userFacingDbError", () => {
     expect(userFacingDbError({ code: "23514", message: 'new row violates check constraint "otra_cosa"' })).toBe("Algo salió mal. Probá de nuevo en unos minutos.");
   });
   it("muestra los mensajes escritos por nosotros", () => {
-    expect(userFacingDbError({ code: "23514", message: "El horario de la profesional tiene que estar dentro del horario del estudio" }))
-      .toBe("El horario de la profesional tiene que estar dentro del horario del estudio");
+    expect(userFacingDbError({ code: "23514", message: "El horario del barbero tiene que estar dentro del horario de la barbería" }))
+      .toBe("El horario del barbero tiene que estar dentro del horario de la barbería");
   });
 });

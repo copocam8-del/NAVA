@@ -13,7 +13,7 @@ const rows = [
 ];
 
 describe("comisiones", () => {
-  it("suma por profesional (ordenadas por nombre) y en total", () => {
+  it("suma por barbero (ordenadas por nombre) y en total", () => {
     const s = summarizeCommissions(rows);
     expect(s.professionals.map((p) => [p.professional_name, p.appointments, p.base_minor, p.commission_minor]))
       .toEqual([["Caro", 1, 1500000, 382500], ["Sofi", 2, 2650000, 760000]]);
@@ -26,10 +26,10 @@ describe("comisiones", () => {
     expect(formatPercent(25.5)).toBe("25,5");
     expect(formatPercent(40)).toBe("40");
   });
-  it("CSV: un turno por línea, día del estudio y total al final", () => {
+  it("CSV: un turno por línea, día de la barbería y total al final", () => {
     const csv = commissionsCsv(rows, "America/Argentina/Buenos_Aires", "ARS");
     const lines = csv.replace("﻿", "").trim().split("\r\n");
-    expect(lines[0]).toBe("Día;Código;Profesional;Servicio;Precio;Adicionales;Descuentos;Base;Comisión %;Comisión;Moneda");
+    expect(lines[0]).toBe("Día;Código;Barbero;Servicio;Precio;Adicionales;Descuentos;Base;Comisión %;Comisión;Moneda");
     expect(lines[1]).toBe("2026-12-05;ABC234;Sofi;Esmaltado;15000,00;2000,00;500,00;16500,00;40;6600,00;ARS");
     expect(lines[2]).toContain(";25,5;3825,00;ARS");
     expect(lines.at(-1)).toBe("Total;;;3 turnos;;;;41500,00;;11425,00;ARS");

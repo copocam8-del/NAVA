@@ -24,7 +24,7 @@ export const IMAGE_INPUT_MAX_BYTES = 10 * 1024 * 1024;
 export const IMAGE_INPUT_MAX_PIXELS = 40_000_000;
 
 const SPEC: Record<ImageKind, { maxSide: number; quality: number[]; maxBytes: number; nearLossless?: boolean }> = {
-  // Productos, servicios y profesionales: lado mayor 1600 px.
+  // Productos, servicios y barberos: lado mayor 1600 px.
   photo: { maxSide: 1600, quality: [80, 70, 60], maxBytes: 1024 * 1024 },
   // Logos: 1024 px, casi sin pérdida, conservando la transparencia.
   logo: { maxSide: 1024, quality: [92, 85, 75], maxBytes: 1024 * 1024, nearLossless: true },
@@ -92,7 +92,7 @@ export type AppIconSize = (typeof APP_ICON_SIZES)[number];
 
 /**
  * Ícono cuadrado de la app instalable (PNG opaco: el iPhone pinta de negro lo transparente).
- * `source` es una imagen que YA pasó por processImage (el ícono de la app del estudio) o el SVG de Cleo que
+ * `source` es una imagen que YA pasó por processImage (el ícono de la app de la barbería) o el SVG de NAVA que
  * armamos nosotros. Si no es cuadrada, va centrada sobre `background` con margen. Usa la misma cola
  * que processImage (una imagen a la vez) y el mismo límite de píxeles.
  */

@@ -2,7 +2,7 @@
 -- Fresas SaaS · Migración 0300 · Auditoría
 -- Épica 01 (ARC-10)
 --
--- audit_logs es de SOLO AGREGADO: ni la dueña, ni Fresas Admin, ni el
+-- audit_logs es de SOLO AGREGADO: ni el dueño, ni Fresas Admin, ni el
 -- usuario postgres pueden editar o borrar filas (lo impide un trigger).
 -- Lo mismo vale para el historial de políticas.
 -- =====================================================================

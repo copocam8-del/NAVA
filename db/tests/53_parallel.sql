@@ -1,7 +1,7 @@
 -- =====================================================================
--- Turnos simultáneos por profesional (20261201000300).
+-- Turnos simultáneos por barbero (20261201000300).
 --   * Capacidad 1 a 3 (por defecto 1); la cambia services.manage, auditada, nunca directo.
---   * Cada turno ocupa un lugar; la exclusión es por (profesional, lugar, horario).
+--   * Cada turno ocupa un lugar; la exclusión es por (barbero, lugar, horario).
 --   * La disponibilidad cuenta lugares; bajar la capacidad no deja turnos inválidos.
 -- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
 -- =====================================================================
@@ -15,26 +15,26 @@ select policy_version as pv from public.tenant_settings where tenant_id = :A \gs
 create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000065', 'cli4@s6.test', now(), '{"full_name": "Clienta Cuatro"}');
+  ('00000000-0000-4000-d000-000000000065', 'cli4@s6.test', now(), '{"full_name": "Cliente Cuatro"}');
 \set as_cli4 'reset role; do $x$ begin perform tests.login(''cli4@s6.test''); end $x$; set local role authenticated;'
 
-select tests.ok((select bool_and(max_parallel = 1) from public.professionals), 'por defecto cada profesional atiende de a una');
+select tests.ok((select bool_and(max_parallel = 1) from public.professionals), 'por defecto cada barbero atiende de a una');
 select tests.ok((select count(*) = 0 from public.appointments where lane <> 0), 'los turnos que ya existían quedan en el lugar 0');
 
 -- ---------------------------------------------------------------------
 -- Cambiar la capacidad
 -- ---------------------------------------------------------------------
 :as_pro_a
-select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'una profesional no cambia su capacidad', 'permiso');
+select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'un barbero no cambia su capacidad', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'otro estudio no cambia la de Fresas', 'permiso');
+select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'otra barbería no cambia la de Fresas', 'permiso');
 :as_owner_a
 select tests.throws(format('update public.professionals set max_parallel = 2 where id = %L', :SOFI), 'no se cambia directo', 'permission denied');
 select tests.throws(format('select public.set_professional_capacity(%L, 4)', :SOFI), 'más de 3 no', 'de 1 a 3');
 select tests.throws(format('select public.set_professional_capacity(%L, 0)', :SOFI), 'menos de 1 no', 'de 1 a 3');
 select public.set_professional_capacity(:SOFI, 2);
 :as_super
-select tests.ok((select max_parallel = 2 from public.professionals where id = :SOFI), 'la dueña pone a Sofi en 2 a la vez');
+select tests.ok((select max_parallel = 2 from public.professionals where id = :SOFI), 'el dueño pone a Sofi en 2 a la vez');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'professional.capacity_changed' and entity_id = :SOFI),
                 'el cambio queda en la auditoría');
 
@@ -80,7 +80,7 @@ select tests.throws(format($$insert into public.appointments (tenant_id, code, c
                              values (%L, 'ZZZZZZ', %L, %L, %L, %L, %L, %L, 'Esmaltado', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, %s, 24,
                              'confirmed', 'paid_offline', 'staff', 2)$$,
                            :A, :'cp1', :SOFI, :SEMI, tests.at(:'d', '17:00'), tests.at(:'d', '18:00'), tests.at(:'d', '18:00'), :pv),
-                    'un lugar fuera de la capacidad no entra', 'hasta 2 clientas');
+                    'un lugar fuera de la capacidad no entra', 'hasta 2 clientes');
 select tests.throws(format('update public.appointments set lane = 0 where code = %L', :'r2_code'), 'el lugar no cambia', 'no se puede cambiar');
 
 -- ---------------------------------------------------------------------

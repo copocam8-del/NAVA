@@ -51,8 +51,8 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/s
         <form action="/admin/pedidos" role="search" className="relative max-w-md">
           <input type="hidden" name="f" value={filter.key} />
           <Search aria-hidden strokeWidth={1.5} className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
-          <label htmlFor="buscar-pedido" className="sr-only">Buscar por código o clienta</label>
-          <input id="buscar-pedido" name="q" type="search" defaultValue={q} placeholder="Código o clienta…" maxLength={60}
+          <label htmlFor="buscar-pedido" className="sr-only">Buscar por código o cliente</label>
+          <input id="buscar-pedido" name="q" type="search" defaultValue={q} placeholder="Código o cliente…" maxLength={60}
             className="h-11 w-full rounded-full border border-[#4a3f3c] bg-[#141010]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground" />
         </form>
         <nav aria-label="Filtros" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">

@@ -31,7 +31,7 @@ export function ProfessionalForm({
   return (
     <form action={action} className="flex flex-col gap-5">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
-      <Field label="Nombre" name="display_name" defaultValue={initial.display_name} required maxLength={60} hint="Como la conocen las clientas, por ejemplo «Caro»." />
+      <Field label="Nombre" name="display_name" defaultValue={initial.display_name} required maxLength={60} hint="Como la conocen los clientes, por ejemplo «Caro»." />
       <div className="flex flex-col gap-2">
         <Label htmlFor="bio">Descripción corta</Label>
         <textarea id="bio" name="bio" defaultValue={initial.bio ?? ""} maxLength={500} rows={3}
@@ -52,7 +52,7 @@ export function ProfessionalForm({
           Si trabaja con su propia cuenta del equipo, vinculala acá. Si no usa la app, dejalo en «No».
         </p>
       </div>
-      <PhotoField currentUrl={photoUrl} label="Foto" note="Se muestra en el sitio: subila solo si ella está de acuerdo." />
+      <PhotoField currentUrl={photoUrl} label="Foto" note="Se muestra en el sitio: subila solo si él está de acuerdo." />
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Estado</legend>
         <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -66,7 +66,7 @@ export function ProfessionalForm({
         </label>
       </fieldset>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Guardando…">{initial.id ? "Guardar datos" : "Crear profesional"}</SubmitButton>
+      <SubmitButton pendingText="Guardando…">{initial.id ? "Guardar datos" : "Crear barbero"}</SubmitButton>
     </form>
   );
 }

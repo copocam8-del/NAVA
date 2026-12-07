@@ -7,18 +7,18 @@ import { formatMoney } from "@/lib/money";
 import { BILLING_LABEL, billingTone, STATUS_LABEL, statusTone } from "@/lib/platform";
 import { adminOverview } from "@/lib/platform-data";
 
-export const metadata: Metadata = { title: "Estudios" };
+export const metadata: Metadata = { title: "Barberías" };
 
 const day = (iso: string | null) => (iso ? formatDayShort(iso.slice(0, 10)) : "—");
 
-/** Todos los estudios con estado, plan, alta, último uso y números del mes (Sprint 11). */
+/** Todas las barberías con estado, plan, alta, último uso y números del mes (Sprint 11). */
 export default async function StudiosPage() {
   const studios = await adminOverview();
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title="Estudios" description={`${studios.length} en total. Números del mes, sin datos de clientas.`} />
-        <Link href="/estudios/nuevo" className={buttonVariants({ className: "h-11" })}>Nuevo estudio</Link>
+        <PageTitle title="Barberías" description={`${studios.length} en total. Números del mes, sin datos de clientes.`} />
+        <Link href="/estudios/nuevo" className={buttonVariants({ className: "h-11" })}>Nueva barbería</Link>
       </div>
       <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {studios.map((s) => (
@@ -37,7 +37,7 @@ export default async function StudiosPage() {
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
                   <div><dt className="text-muted-foreground">Turnos</dt><dd className="tabular-nums text-foreground">{s.month.appointments}</dd></div>
-                  <div><dt className="text-muted-foreground">Clientas nuevas</dt><dd className="tabular-nums text-foreground">{s.month.new_clients}</dd></div>
+                  <div><dt className="text-muted-foreground">Clientes nuevos</dt><dd className="tabular-nums text-foreground">{s.month.new_clients}</dd></div>
                   <div><dt className="text-muted-foreground">Señas</dt><dd className="tabular-nums text-foreground">{formatMoney(Number(s.month.deposits_minor), s.currency)}</dd></div>
                   <div><dt className="text-muted-foreground">Ventas</dt><dd className="tabular-nums text-foreground">{formatMoney(Number(s.month.sales_minor), s.currency)}</dd></div>
                 </dl>

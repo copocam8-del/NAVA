@@ -7,12 +7,12 @@ import { siteNav } from "@/lib/site-nav";
 import type { PublicStudio } from "@/lib/studio";
 import { studioBrand } from "@/lib/studio-brand";
 
-const STEPS = ["Servicio", "Profesional", "Día y hora", "Confirmar"];
+const STEPS = ["Servicio", "Barbero", "Día y hora", "Confirmar"];
 
 /**
  * Marco del flujo de reserva y del estado de la reserva, como la referencia
  * ("Reservá tu turno"): atrás, marca centrada, cuenta, título y barra inferior. La barra
- * de pasos se muestra solo mientras la clienta elige (pasos 1 a 4 de /reservar); en el
+ * de pasos se muestra solo mientras el cliente elige (pasos 1 a 4 de /reservar); en el
  * estado de la reserva, cancelar o cambiar el día no se pasa `step`.
  */
 export async function BookingShell({

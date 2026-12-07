@@ -1,7 +1,7 @@
 // Chequeo de producción (Sprint 10 · §7, §8). Lo corre todos los días el workflow del backup
 // (.github/workflows/backup.yml) y se puede correr a mano. Mira, con la clave de servidor:
 //   - que la base esté marcada como producción (fila de app.environment_mark);
-//   - que no existan funciones dev_*, cuentas de prueba ni estudios del seed;
+//   - que no existan funciones dev_*, cuentas de prueba ni barberías del seed;
 //   - que las tareas de pg_cron no estén fallando y no haya avisos de Mercado Pago trabados.
 // Si algo está mal, sale con error y (si hay TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID) avisa.
 //
@@ -28,7 +28,7 @@ async function main() {
     body: "{}",
   });
   if (!res.ok) {
-    const msg = `🚨 Cleo: el chequeo de producción no pudo hablar con la base (HTTP ${res.status}).`;
+    const msg = `🚨 NAVA: el chequeo de producción no pudo hablar con la base (HTTP ${res.status}).`;
     console.error(msg); await telegram(msg); return 1;
   }
   const r = await res.json();
@@ -41,10 +41,10 @@ async function main() {
     if (e.environment !== "production") problems.push("la base NO está marcada como producción");
     if ((e.dev_functions ?? []).length) problems.push(`funciones de desarrollo: ${e.dev_functions.join(", ")}`);
     if (e.test_accounts > 0) problems.push(`${e.test_accounts} cuentas de prueba`);
-    if (e.seed_tenants > 0) problems.push("estudios del seed");
+    if (e.seed_tenants > 0) problems.push("barberías del seed");
   }
   if (problems.length) {
-    const msg = `🚨 Cleo producción: ${problems.join(" · ")}`;
+    const msg = `🚨 NAVA producción: ${problems.join(" · ")}`;
     console.error(msg); await telegram(msg); return 1;
   }
   console.log(`ok  ${dev ? "desarrollo" : "producción"}: entorno=${e.environment}, funciones dev=${(e.dev_functions ?? []).length}, cuentas de prueba=${e.test_accounts}, tareas=${(r.cron ?? []).length}`);

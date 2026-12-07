@@ -1,12 +1,12 @@
 -- =====================================================================
--- Turnos simultáneos por profesional (01/12/2026)
---   * professionals.max_parallel: cuántas clientas atiende a la vez (1 a 3; por defecto 1).
+-- Turnos simultáneos por barbero (01/12/2026)
+--   * professionals.max_parallel: cuántos clientes atiende a la vez (1 a 3; por defecto 1).
 --   * appointments.lane: el «lugar» del turno (0 a capacidad − 1). Lo asigna app.create_appointment
 --     (y la reprogramación): el primero libre; si otra reserva lo gana en el mismo instante, prueba el
---     siguiente. La garantía sigue en PostgreSQL: la exclusión es por (estudio, profesional, lugar,
+--     siguiente. La garantía sigue en PostgreSQL: la exclusión es por (barbería, barbero, lugar,
 --     horario) y un trigger impide un lugar fuera de la capacidad.
 --   * Disponibilidad: un horario está libre si queda algún lugar libre. Con capacidad 1 (todos los
---     estudios hoy) todo funciona exactamente igual que antes: lugar 0 y la misma exclusión.
+--     barberías hoy) todo funciona exactamente igual que antes: lugar 0 y la misma exclusión.
 --   * Bajar la capacidad no puede dejar turnos inválidos: si hay turnos por venir en un lugar que
 --     quedaría afuera, no se deja (set_professional_capacity).
 -- =====================================================================
@@ -14,14 +14,14 @@
 alter table public.professionals add column max_parallel smallint not null default 1;
 alter table public.professionals add constraint professionals_max_parallel check (max_parallel between 1 and 3);
 comment on column public.professionals.max_parallel is
-  'Cuántas clientas atiende a la vez (1 a 3). Se cambia solo con set_professional_capacity.';
+  'Cuántos clientes atiende a la vez (1 a 3). Se cambia solo con set_professional_capacity.';
 
 alter table public.appointments add column lane smallint not null default 0;
 alter table public.appointments add constraint appointments_lane check (lane between 0 and 2);
 comment on column public.appointments.lane is
-  'Lugar del turno dentro de la capacidad de la profesional (0 a max_parallel − 1). No cambia.';
+  'Lugar del turno dentro de la capacidad del barbero (0 a max_parallel − 1). No cambia.';
 
--- NO DOBLE RESERVA, ahora por lugar: en un mismo lugar de una profesional no se superponen dos
+-- NO DOBLE RESERVA, ahora por lugar: en un mismo lugar de un barbero no se superponen dos
 -- turnos activos (con el tiempo extra). Con capacidad 1 es la misma regla de siempre.
 alter table public.appointments drop constraint appointments_no_overlap;
 alter table public.appointments add constraint appointments_no_overlap exclude using gist (
@@ -37,7 +37,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.professional_capacity(uuid) from public, anon, authenticated;
 
--- Primer lugar libre de la profesional en ese rango (o null si están todos ocupados).
+-- Primer lugar libre del barbero en ese rango (o null si están todos ocupados).
 create or replace function app.free_lane(p_tenant uuid, p_professional uuid, p_range tstzrange) returns smallint
 language sql stable security definer set search_path = '' as $$
   select l::smallint
@@ -67,7 +67,7 @@ begin
   end if;
   select p.max_parallel into v_cap from public.professionals p where p.id = new.professional_id for key share;
   if new.lane >= coalesce(v_cap, 1) then
-    raise exception 'Esa profesional atiende hasta % clientas a la vez', coalesce(v_cap, 1) using errcode = '23P01';
+    raise exception 'Ese barbero atiende hasta % clientes a la vez', coalesce(v_cap, 1) using errcode = '23P01';
   end if;
   return new;
 end $$;
@@ -76,7 +76,7 @@ create trigger appointments_lane_guard before insert or update of lane on public
   for each row execute function app.guard_appointment_lane();
 
 -- ---------------------------------------------------------------------
--- Cambiar la capacidad (services.manage, como el resto de los datos de la profesional)
+-- Cambiar la capacidad (services.manage, como el resto de los datos del barbero)
 -- ---------------------------------------------------------------------
 create or replace function public.set_professional_capacity(p_professional uuid, p_capacity integer)
 returns void
@@ -87,10 +87,10 @@ begin
   -- Bloqueo exclusivo: las reservas que estén entrando esperan y después ven la capacidad nueva.
   select * into v_pro from public.professionals where id = p_professional for update;
   if v_pro.id is null or not app.can(v_pro.tenant_id, 'services.manage') then
-    raise exception 'No tenés permiso para cambiar esta profesional' using errcode = '42501';
+    raise exception 'No tenés permiso para cambiar este barbero' using errcode = '42501';
   end if;
   if p_capacity is null or p_capacity not between 1 and 3 then
-    raise exception 'Elegí de 1 a 3 clientas a la vez' using errcode = '22023';
+    raise exception 'Elegí de 1 a 3 clientes a la vez' using errcode = '22023';
   end if;
   if p_capacity < v_pro.max_parallel and exists (
        select 1 from public.appointments a
@@ -153,7 +153,7 @@ begin
   for v_pro in select * from app.eligible_professionals(p_tenant, p_service, p_professional) loop
     v_dur := make_interval(mins => v_pro.duration_minutes);
 
-    -- Ocupado por lugar (capacidad de la profesional): un horario está libre si algún lugar lo está.
+    -- Ocupado por lugar (capacidad del barbero): un horario está libre si algún lugar lo está.
     select array_agg(coalesce((
              select range_agg(a.occupied) from public.appointments a
              where a.tenant_id = p_tenant and a.professional_id = v_pro.professional_id and a.lane = l
@@ -236,7 +236,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -312,7 +312,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null and v_service.requires_deposit
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -393,9 +393,9 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
@@ -436,17 +436,17 @@ begin
   end if;
   if p_origin = 'site' then
     if v_old.starts_at <= now() then
-      raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+      raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
     end if;
     if v_old.reschedule_count >= 1 then
-      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile al estudio.' using errcode = '22023';
+      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile a la barbería.' using errcode = '22023';
     end if;
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
   end if;
   if p_starts_at = v_old.starts_at and p_professional is not distinct from v_old.professional_id then
-    raise exception 'Elegí un día, horario o profesional distinto' using errcode = '22023';
+    raise exception 'Elegí un día, horario o barbero distinto' using errcode = '22023';
   end if;
   if p_paid_offline_method is not null and p_paid_offline_method not in ('transfer', 'cash') then
     raise exception 'Medio de pago inválido' using errcode = '22023';
@@ -463,10 +463,10 @@ begin
     where id = v_old.service_id and tenant_id = v_old.tenant_id and is_active and archived_at is null;
   end if;
   if v_service.id is null then
-    raise exception 'Ese servicio ya no se ofrece. Escribile al estudio.' using errcode = 'P0002';
+    raise exception 'Ese servicio ya no se ofrece. Escribile a la barbería.' using errcode = 'P0002';
   end if;
 
-  -- Profesional: una que haga el servicio (la misma si no se elige otra).
+  -- Barbero: una que haga el servicio (la misma si no se elige otra).
   select p.id, p.display_name,
          coalesce(ps.duration_minutes_override, v_service.duration_minutes) as duration_minutes
     into v_pro
@@ -477,7 +477,7 @@ begin
     and p.is_active and p.archived_at is null
     and (p_origin <> 'site' or p.accepts_online_booking);
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
 
   if p_origin = 'site' then

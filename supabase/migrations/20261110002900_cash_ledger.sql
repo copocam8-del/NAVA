@@ -1,14 +1,14 @@
 -- =====================================================================
--- Cleo · Migración 2900 · Caja: libro de movimientos, cajas del día y categorías
+-- NAVA · Migración 2900 · Caja: libro de movimientos, cajas del día y categorías
 -- Épica 11 (FIN-01 a FIN-04, FIN-06) · docs/sprint-8-plan.md K1–K23
 --
---   * cash_movements: UN libro de solo agregado con toda la plata del estudio (K1):
---     lo cobrado en el estudio y lo de Mercado Pago online. Signo: + entra, − sale.
+--   * cash_movements: UN libro de solo agregado con toda la plata de la barbería (K1):
+--     lo cobrado en la barbería y lo de Mercado Pago online. Signo: + entra, − sale.
 --     Nunca se edita ni se borra: se anula con otro movimiento al revés (reversal).
 --     El saldo a favor usado se anota con el medio client_credit y no suma a la caja.
---   * cash_sessions: la caja del día (K8). Una sola abierta por estudio; si se cerró y hay
+--   * cash_sessions: la caja del día (K8). Una sola abierta por barbería; si se cerró y hay
 --     que cobrar algo más ese día, se vuelve a abrir (otra caja del mismo día). Lo
---     cobrado en el estudio siempre pertenece a la caja abierta; lo online, a ninguna.
+--     cobrado en la barbería siempre pertenece a la caja abierta; lo online, a ninguna.
 --   * cash_session_counts: la foto del cierre por medio (K10–K12). No cambia nunca.
 --   * cash_categories: gastos, retiros y otros ingresos, editables (K16).
 --   * cash_receipts: comprobantes en un bucket PRIVADO (K18).
@@ -19,14 +19,14 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Permisos (K22) y descuentos solo dueña y encargada
+-- Permisos (K22) y descuentos solo dueño y encargado
 -- ---------------------------------------------------------------------
 insert into public.permissions (code, module, description) values
   ('cash.expenses', 'cash', 'Registrar gastos, ingresos y retiros de la caja'),
   ('cash.close',    'cash', 'Cerrar la caja, anular movimientos y ajustar'),
   ('cash.discount', 'cash', 'Hacer descuentos al cobrar un turno')
 on conflict (code) do nothing;
-update public.permissions set description = 'Cobrar en el estudio, abrir la caja y devolver'
+update public.permissions set description = 'Cobrar en la barbería, abrir la caja y devolver'
  where code = 'cash.manage';
 update public.permissions set description = 'Ver la caja y sus movimientos'
  where code = 'cash.read';
@@ -40,7 +40,7 @@ on conflict do nothing;
 -- ---------------------------------------------------------------------
 -- Medios de pago
 -- ---------------------------------------------------------------------
--- En el estudio (se registran a mano y se cuentan al cerrar)
+-- En la barbería (se registran a mano y se cuentan al cerrar)
 create or replace function app.is_studio_method(p_method text) returns boolean
 language sql immutable set search_path = '' as $$
   select p_method in ('cash', 'transfer', 'debit_card', 'credit_card', 'mercadopago_studio')
@@ -74,7 +74,7 @@ create unique index cash_categories_tenant_system
 create trigger cash_categories_updated_at before update on public.cash_categories
   for each row execute function app.set_updated_at();
 
--- Las de Cleo no se renombran, no cambian de tipo y no se archivan.
+-- Las de NAVA no se renombran, no cambian de tipo y no se archivan.
 create or replace function app.guard_cash_category() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -91,7 +91,7 @@ end $$;
 create trigger cash_categories_guard before update or delete on public.cash_categories
   for each row execute function app.guard_cash_category();
 
--- Categorías por defecto de un estudio (idempotente)
+-- Categorías por defecto de una barbería (idempotente)
 create or replace function app.seed_cash_categories(p_tenant uuid) returns void
 language sql security definer set search_path = '' as $$
   insert into public.cash_categories (tenant_id, kind, name, system_key, position)
@@ -103,9 +103,9 @@ language sql security definer set search_path = '' as $$
     ('expense', 'Publicidad', null, 7), ('expense', 'Comisiones bancarias', null, 8),
     ('expense', 'Otros gastos', null, 9),
     ('withdrawal', 'Retiro al cerrar', 'close_withdrawal', 0),
-    ('withdrawal', 'Retiro de efectivo', null, 1), ('withdrawal', 'Retiro de la dueña', null, 2),
+    ('withdrawal', 'Retiro de efectivo', null, 1), ('withdrawal', 'Retiro del dueño', null, 2),
     ('withdrawal', 'Depósito en el banco', null, 3), ('withdrawal', 'Cambio', null, 4),
-    ('income', 'Aporte de la dueña', null, 1), ('income', 'Otros ingresos', null, 2)
+    ('income', 'Aporte del dueño', null, 1), ('income', 'Otros ingresos', null, 2)
   ) as c(kind, name, system_key, position)
   on conflict do nothing
 $$;
@@ -157,7 +157,7 @@ create table public.cash_sessions (
        and cash_withdrawn_minor >= 0 and cash_left_minor >= 0
        and cash_counted_minor = cash_withdrawn_minor + cash_left_minor))
 );
--- Una sola caja abierta por estudio
+-- Una sola caja abierta por barbería
 create unique index cash_sessions_one_open on public.cash_sessions (tenant_id) where status = 'open';
 create index cash_sessions_tenant_date on public.cash_sessions (tenant_id, business_date desc);
 
@@ -284,7 +284,7 @@ create table public.cash_movements (
     (kind <> 'deposit_online' or (amount_minor > 0 and appointment_id is not null))
     and (kind <> 'shop_sale_online' or (amount_minor > 0 and order_id is not null))
     and (kind <> 'refund_online' or amount_minor < 0)),
-  -- Lo del estudio: siempre en una caja (salvo lo importado de antes de la caja, K20).
+  -- Lo de la barbería: siempre en una caja (salvo lo importado de antes de la caja, K20).
   constraint cash_movements_studio_session check (
     not app.is_studio_method(method) or session_id is not null or before_cash),
   constraint cash_movements_before_cash check (
@@ -322,10 +322,10 @@ create unique index cash_movements_one_deposit_in_studio on public.cash_movement
   where kind = 'deposit_in_studio';
 
 comment on table public.cash_movements is
-  'Libro de caja del estudio. Solo agregado: se corrige con una anulación (reversal) o un ajuste.';
+  'Libro de caja de la barbería. Solo agregado: se corrige con una anulación (reversal) o un ajuste.';
 
--- Completa la fecha del estudio y la moneda; lo del estudio solo entra en la caja
--- ABIERTA del mismo estudio (también protege contra una función con un error).
+-- Completa la fecha de la barbería y la moneda; lo de la barbería solo entra en la caja
+-- ABIERTA de la misma barbería (también protege contra una función con un error).
 create or replace function app.prepare_cash_movement() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -336,7 +336,7 @@ begin
   select t.timezone, t.currency into v_tz, v_cur from public.tenants t where t.id = new.tenant_id;
   new.currency := coalesce(new.currency, v_cur);
   if new.currency <> v_cur then
-    raise exception 'La moneda no es la del estudio' using errcode = '22023';
+    raise exception 'La moneda no es la de la barbería' using errcode = '22023';
   end if;
   new.local_date := (new.occurred_at at time zone v_tz)::date;
   new.created_at := clock_timestamp();
@@ -494,8 +494,8 @@ alter table public.cash_receipts force row level security;
 alter table public.appointment_price_adjustments enable row level security;
 alter table public.appointment_price_adjustments force row level security;
 
--- Ver la caja: cash.read del propio estudio. Las categorías también con cash.expenses.
--- La profesional, la clienta y Cleo Admin no ven nada.
+-- Ver la caja: cash.read de la propia barbería. Las categorías también con cash.expenses.
+-- El barbero, el cliente y NAVA Admin no ven nada.
 create policy cash_categories_select on public.cash_categories for select to authenticated
   using (app.has_permission(tenant_id, 'cash.read') or app.has_permission(tenant_id, 'cash.expenses'));
 create policy cash_sessions_select on public.cash_sessions for select to authenticated

@@ -14,7 +14,7 @@ import {
 } from "@/lib/validation";
 
 /**
- * Acciones de las clientas en el sitio del estudio. El estudio sale del host.
+ * Acciones de los clientes en el sitio de la barbería. La barbería sale del host.
  */
 
 export async function googleSignInAction(formData: FormData): Promise<void> {
@@ -40,7 +40,7 @@ export async function googleSignInAction(formData: FormData): Promise<void> {
 
 export async function updateMyProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
 
   const name = fullNameSchema.safeParse(formData.get("full_name"));
   if (!name.success) return { error: firstError(name.error) };
@@ -93,7 +93,7 @@ function confirmUrl(origin: string, next: string) {
 
 export async function emailSignInAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const next = safeNext(formData.get("next"), "/mi-ficha");
@@ -121,7 +121,7 @@ export async function emailSignInAction(_prev: AuthFormState, formData: FormData
 
 export async function emailSignUpAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const parsed = clientSignUpSchema.safeParse({
     full_name: formData.get("full_name"), email: formData.get("email"), phone: formData.get("phone"), password: formData.get("password"),
   });
@@ -153,7 +153,7 @@ export async function emailSignUpAction(_prev: AuthFormState, formData: FormData
     console.error("signUp", error.code, error.message);
     return { error: "No pudimos crear la cuenta. Probá de nuevo." };
   }
-  // Email que ya tenía cuenta (de otro estudio o de Google): Supabase no la crea de nuevo.
+  // Email que ya tenía cuenta (de otra barbería o de Google): Supabase no la crea de nuevo.
   if (data.user && (data.user.identities?.length ?? 0) === 0) return { exists: true, email };
   // Si el proyecto no pide confirmar el email (solo desarrollo), la sesión ya está abierta.
   if (data.session) {
@@ -173,7 +173,7 @@ export async function emailSignUpAction(_prev: AuthFormState, formData: FormData
  */
 export async function resendConfirmationAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { error: firstError(parsed.error) };
   const wait = await secondsBlocked("recover", parsed.data);
@@ -203,7 +203,7 @@ export async function resendConfirmationAction(_prev: AuthFormState, formData: F
 /** Olvidé mi contraseña. Siempre la misma respuesta: no revela si el email tiene cuenta. */
 export async function clientRecoverAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { error: firstError(parsed.error) };
   const wait = await secondsBlocked("recover", parsed.data);
@@ -224,7 +224,7 @@ export async function clientRecoverAction(_prev: AuthFormState, formData: FormDa
 /** Contraseña nueva (con la sesión que abrió el link del email). */
 export async function clientNewPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const parsed = newPasswordSchema.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const supabase = await serverSupabase();
@@ -252,22 +252,22 @@ export async function clientSignOutAction(): Promise<void> {
 /** «Autorizo a guardar mis alergias» (Sprint 10 · §9): consentimiento expreso para datos de salud. */
 export async function giveHealthConsentAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   if (formData.get("consent") !== "on") return { error: "Marcá la casilla para dar tu autorización." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("give_health_consent", { p_slug: studio.slug, p_version: HEALTH_CONSENT_VERSION });
   if (error) return { error: "No pudimos guardar tu autorización. Probá de nuevo." };
-  return { ok: "Listo: el estudio puede guardar tus alergias o cuidados de salud." };
+  return { ok: "Listo: la barbería puede guardar tus alergias o cuidados de salud." };
 }
 
 /** Retirar la autorización: se borran las alergias guardadas. */
 export async function revokeHealthConsentAction(): Promise<FormState> {
   const studio = await currentStudio();
-  if (!studio) return { error: "Este estudio no está disponible." };
+  if (!studio) return { error: "Esta barbería no está disponible." };
   const supabase = await serverSupabase();
   const { error } = await supabase.rpc("revoke_health_consent", { p_slug: studio.slug });
   if (error) return { error: "No pudimos retirar tu autorización. Probá de nuevo." };
-  return { ok: "Listo: retiraste tu autorización y borramos tus datos de salud de este estudio." };
+  return { ok: "Listo: retiraste tu autorización y borramos tus datos de salud de esta barbería." };
 }
 
 /** Aceptar los términos y la política de privacidad (quien entró con Google, o cuando cambian). */

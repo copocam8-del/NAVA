@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2800 · Tienda: catálogo, variantes y stock
+-- NAVA · Migración 2800 · Tienda: catálogo, variantes y stock
 -- Épica 12 (SHOP-01, SHOP-02, SHOP-07) · docs/sprint-7-plan.md T1–T5, T16–T19
 --
 --   * Categorías propias de la tienda (T5), productos con hasta dos características
@@ -13,9 +13,9 @@
 --     queda negativo. Cada cambio de on_hand es un movimiento del libro
 --     inventory_movements (solo agregado) y solo lo escribe app.stock_move.
 --   * Inventario de VENTA: los insumos internos tendrán sus propias tablas (T19).
---     Una unidad de la tienda usada en el estudio sale con un movimiento internal_use.
---   * Permisos (T16): shop.manage (catálogo, precios, stock, ajustes) solo dueña y
---     encargada; shop.orders (pedidos) también recepción.
+--     Una unidad de la tienda usada en la barbería sale con un movimiento internal_use.
+--   * Permisos (T16): shop.manage (catálogo, precios, stock, ajustes) solo dueño y
+--     encargado; shop.orders (pedidos) también recepción.
 --   * Productos y variantes NO se borran: se archivan (los pedidos los referencian).
 -- =====================================================================
 
@@ -189,7 +189,7 @@ create trigger inventory_movements_no_truncate before truncate on public.invento
   for each statement execute function app.prevent_mutation();
 
 -- ---------------------------------------------------------------------
--- Ajustes de la tienda (una fila por estudio) — T12, T17
+-- Ajustes de la tienda (una fila por barbería) — T12, T17
 -- ---------------------------------------------------------------------
 create table public.shop_settings (
   tenant_id                   uuid primary key references public.tenants (id) on delete restrict,
@@ -271,7 +271,7 @@ declare
   v_n    integer := 1;
 begin
   if tg_op = 'UPDATE' and new.tenant_id <> old.tenant_id then
-    raise exception 'No se puede mover un registro a otro estudio' using errcode = '42501';
+    raise exception 'No se puede mover un registro a otra barbería' using errcode = '42501';
   end if;
   case tg_table_name
     when 'product_categories' then
@@ -394,7 +394,7 @@ create trigger audit_shop_settings after insert or update on public.shop_setting
 -- Ver: shop.manage o shop.orders. Categorías: escritura directa con shop.manage.
 -- Productos y variantes: solo por funciones (todo o nada); el panel puede cambiar
 -- visibilidad, orden, categoría y archivar con shop.manage. Stock: solo funciones.
--- Profesionales, clientas, Cleo Admin y anon: nada.
+-- Barberos, clientes, NAVA Admin y anon: nada.
 -- ---------------------------------------------------------------------
 revoke all on public.product_categories, public.products, public.product_variants,
               public.inventory_movements, public.shop_settings from anon, authenticated;
@@ -638,7 +638,7 @@ revoke execute on function public.save_product(uuid, uuid, jsonb) from public, a
 grant execute on function public.save_product(uuid, uuid, jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Tienda pública (por slug, sin ids de estudio). Vacía si la tienda está apagada.
+-- Tienda pública (por slug, sin ids de barbería). Vacía si la tienda está apagada.
 -- Nunca el stock exacto (T4): "in_stock", "low" con las unidades (si quedan pocas)
 -- o "out".
 -- ---------------------------------------------------------------------

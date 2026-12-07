@@ -10,7 +10,7 @@ import { formatDayShort, ymdIn } from "@/lib/booking-format";
 import { CLIENT_FILTERS, type ClientFilter, listClients, PAGE_SIZE } from "@/lib/clients-data";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Clientas" };
+export const metadata: Metadata = { title: "Clientes" };
 
 export default async function ClientsPage({ params, searchParams }: PageProps<"/sites/[site]/admin/clientas">) {
   const { site } = await params;
@@ -33,11 +33,11 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
   return (
     <>
       <PageTitle
-        title="Clientas"
-        description={all ? "Fichas, historial y notas de tus clientas." : "Las clientas que atendiste o vas a atender."}
+        title="Clientes"
+        description={all ? "Fichas, historial y notas de tus clientes." : "Los clientes que atendiste o vas a atender."}
         action={can(ctx, "clients.manage") ? (
           <Link href="/admin/clientas/nueva" className={buttonVariants({ className: "h-11" })}>
-            <Plus aria-hidden strokeWidth={1.8} /> Nueva clienta
+            <Plus aria-hidden strokeWidth={1.8} /> Nuevo cliente
           </Link>
         ) : undefined}
       />
@@ -63,9 +63,9 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
       </nav>
 
       {rows.length === 0 ? (
-        <EmptyState>{search || filter !== "all" ? "No encontramos clientas con esa búsqueda." : "Todavía no hay clientas."}</EmptyState>
+        <EmptyState>{search || filter !== "all" ? "No encontramos clientes con esa búsqueda." : "Todavía no hay clientes."}</EmptyState>
       ) : (
-        <section aria-label="Clientas" className="glass flex flex-col rounded-[1.1rem] p-2 sm:p-3">
+        <section aria-label="Clientes" className="glass flex flex-col rounded-[1.1rem] p-2 sm:p-3">
           <ul className="flex flex-col divide-y divide-[#2a2220]">
             {rows.map((c) => (
               <li key={c.id}>

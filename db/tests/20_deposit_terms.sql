@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de la regla de la seña (Sprint 6 · migración 2710 · POL-01)
--- app.deposit_terms: plazo en el reloj del estudio, con la ventana de la reserva.
+-- app.deposit_terms: plazo en el reloj de la barbería, con la ventana de la reserva.
 -- A exactamente 24 h conserva; a 23:59 (y a 23:59:59) pierde.
 -- =====================================================================
 \ir lib/setup.sql
@@ -11,7 +11,7 @@
 select tests.appt6(:'cp1', '2027-03-10 13:00Z') as t24 \gset
 
 select tests.ok((select deadline from app.deposit_terms(:'t24', now())) = '2027-03-09 13:00Z',
-  'plazo: el martes 9 a las 10:00 de Buenos Aires (24 h antes, hora del estudio)');
+  'plazo: el martes 9 a las 10:00 de Buenos Aires (24 h antes, hora de la barbería)');
 select tests.ok((select keeps_deposit from app.deposit_terms(:'t24', '2027-03-09 13:00:00Z')),
   'a exactamente 24:00:00 del turno: conserva la seña');
 select tests.ok(not (select keeps_deposit from app.deposit_terms(:'t24', '2027-03-09 13:01:00Z')),
@@ -38,23 +38,23 @@ select tests.ok((select deadline from app.deposit_terms(:'t48', now())) = '2027-
   'reserva hecha con 48 h: el plazo es 48 h antes');
 update public.tenant_settings set cancellation_window_hours = 72 where tenant_id = :A;
 select tests.ok((select deadline from app.deposit_terms(:'t24', now())) = '2027-03-09 13:00Z',
-  'si el estudio cambia la ventana, las reservas ya hechas siguen con la suya');
+  'si la barbería cambia la ventana, las reservas ya hechas siguen con la suya');
 
--- Reloj del estudio con cambio de hora (Madrid, fin del horario de verano el 31/10/2027:
+-- Reloj de la barbería con cambio de hora (Madrid, fin del horario de verano el 31/10/2027:
 -- 03:00 → 02:00). Turno el domingo 31 a las 10:00 (UTC+1) → plazo el sábado 30 a las
--- 10:00 (UTC+2): la clienta ve "el día anterior a la misma hora" (son 25 h reales).
+-- 10:00 (UTC+2): el cliente ve "el día anterior a la misma hora" (son 25 h reales).
 select tests.ok(app.deposit_deadline('2027-10-31 09:00Z', 24, 'Europe/Madrid') = '2027-10-30 08:00Z',
-  'cambio de hora (Madrid): el plazo es el día anterior a la misma hora del reloj del estudio');
+  'cambio de hora (Madrid): el plazo es el día anterior a la misma hora del reloj de la barbería');
 select tests.ok(app.deposit_deadline('2027-03-10 13:00Z', 24, 'America/Argentina/Buenos_Aires') = '2027-03-09 13:00Z',
   'Buenos Aires (sin cambio de hora): 24 h justas');
 
 -- Las funciones de la regla no se pueden llamar desde la API
 :as_owner_a
 select tests.throws(format('select * from app.deposit_terms(%L, now())', :'t24'),
-  'dueña: no puede llamar app.deposit_terms directo (solo dentro de las funciones)', 'permission denied');
+  'dueño: no puede llamar app.deposit_terms directo (solo dentro de las funciones)', 'permission denied');
 :as_cli1
 select tests.throws($$select app.deposit_deadline(now(), 24, 'UTC')$$,
-  'clienta: no puede llamar app.deposit_deadline', 'permission denied');
+  'cliente: no puede llamar app.deposit_deadline', 'permission denied');
 
 :as_super
 \ir lib/finish.sql

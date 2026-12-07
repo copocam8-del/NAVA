@@ -5,8 +5,8 @@ import { FormMessage, type FormState, SubmitButton } from "@/components/form/for
 import { acceptLegalAction, giveHealthConsentAction, revokeHealthConsentAction } from "@/app/sites/[site]/client-actions";
 
 /**
- * «Mis datos» (Sprint 10 · §9, D9): autorización para datos de salud (alergias) y lo que el estudio
- * tiene guardado. Retirarla es un derecho de la clienta (Ley 25.326): va más abajo, en «Privacidad»
+ * «Mis datos» (Sprint 10 · §9, D9): autorización para datos de salud (alergias) y lo que la barbería
+ * tiene guardado. Retirarla es un derecho del cliente (Ley 25.326): va más abajo, en «Privacidad»
  * (PrivacySection), con una confirmación que explica la consecuencia.
  */
 export function HealthConsentCard({ text, consent }: {
@@ -21,16 +21,16 @@ export function HealthConsentCard({ text, consent }: {
         <>
           <p className="text-sm text-foreground">
             {consent.via === "staff_paper"
-              ? "Diste tu autorización firmando en el estudio."
-              : "Autorizaste al estudio a guardar tus alergias o cuidados de salud."}
+              ? "Diste tu autorización firmando en la barbería."
+              : "Autorizaste a la barbería a guardar tus alergias o cuidados de salud."}
           </p>
-          <p className="text-sm break-words text-muted-foreground">Guardado: {consent.allergies ?? "nada por ahora (lo carga el estudio cuando se lo contás)."}</p>
+          <p className="text-sm break-words text-muted-foreground">Guardado: {consent.allergies ?? "nada por ahora (lo carga la barbería cuando se lo contás)."}</p>
           <FormMessage state={give} />
         </>
       ) : (
         <form action={giveAction} className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
-            Si tenés alergias (por ejemplo, al látex o a algún producto), el estudio puede anotarlas para cuidarte. Es un dato de salud:
+            Si tenés alergias (por ejemplo, al látex o a algún producto), la barbería puede anotarlas para cuidarte. Es un dato de salud:
             lo guarda solo si vos lo autorizás.
           </p>
           <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
@@ -47,7 +47,7 @@ export function HealthConsentCard({ text, consent }: {
 
 /**
  * «Privacidad», al final de «Mis datos»: retirar la autorización para datos de salud. Es un derecho
- * de la clienta, así que siempre está, pero fuera de la vista principal y con confirmación
+ * del cliente, así que siempre está, pero fuera de la vista principal y con confirmación
  * (un <details> nativo: funciona sin JavaScript). Queda montada después de retirar, para mostrar
  * el mensaje.
  */
@@ -67,7 +67,7 @@ export function PrivacySection({ consentActive }: { consentActive: boolean }) {
           </summary>
           <form action={revokeAction} className="mt-3 flex flex-col gap-3">
             <p className="text-sm text-foreground">
-              Si la retirás, el estudio borra tus alergias y cuidados de salud y <strong>deja de tenerlos en cuenta al atenderte</strong>.
+              Si la retirás, la barbería borra tus alergias y cuidados de salud y <strong>deja de tenerlos en cuenta al atenderte</strong>.
               Podés volver a darla cuando quieras.
             </p>
             <SubmitButton variant="outline" pendingText="Retirando…">

@@ -1,14 +1,14 @@
 -- =====================================================================
--- Cleo · Migración 2300 · Cuentas de Mercado Pago por estudio (OAuth)
+-- NAVA · Migración 2300 · Cuentas de Mercado Pago por barbería (OAuth)
 -- Épica 06 (PAY-01, PAY-02) · docs/sprint-5-plan.md §2–§3
 --
 --   * payment_accounts: la cuenta conectada (sin secretos). La ven payments.manage
---     y settings.manage del estudio. Sin escritura directa.
+--     y settings.manage de la barbería. Sin escritura directa.
 --   * payment_account_credentials: tokens CIFRADOS en el servidor de Next (AES-GCM,
 --     clave fuera de la base). RLS sin políticas y sin grants: nadie la lee por la API,
---     ni la dueña ni Cleo Admin. Solo las funciones svc_mp_* (service_role).
+--     ni el dueño ni NAVA Admin. Solo las funciones svc_mp_* (service_role).
 --   * payment_oauth_states: conexiones en curso (hash del state, 10 minutos, un uso,
---     atadas a la usuaria y al estudio que empezaron).
+--     atadas a la usuaria y a la barbería que empezaron).
 --   * Conectar / desconectar: solo payments.manage (P5). payments_connected lo ponen
 --     solo estas funciones; al pasar a false se apagan las reservas online (P6, P7).
 -- =====================================================================
@@ -40,7 +40,7 @@ create table public.payment_accounts (
   constraint payment_accounts_error check (last_error is null or char_length(last_error) <= 60),
   constraint payment_accounts_disconnected check ((status = 'disconnected') = (disconnected_at is not null))
 );
--- Una sola cuenta activa por estudio, y una cuenta de Mercado Pago en un solo estudio.
+-- Una sola cuenta activa por barbería, y una cuenta de Mercado Pago en un solo barbería.
 create unique index payment_accounts_one_active on public.payment_accounts (tenant_id) where status <> 'disconnected';
 -- (las cuentas de prueba de Mercado Pago tienen su propio id, distinto de cualquier cuenta real)
 create unique index payment_accounts_mp_user_active on public.payment_accounts (mp_user_id) where status <> 'disconnected';
@@ -97,7 +97,7 @@ create policy payment_accounts_select on public.payment_accounts for select to a
 -- payment_account_credentials y payment_oauth_states: SIN políticas (todo cerrado).
 
 -- ---------------------------------------------------------------------
--- Interno: dejar el estudio sin pagos (apaga las reservas online por trigger).
+-- Interno: dejar la barbería sin pagos (apaga las reservas online por trigger).
 -- ---------------------------------------------------------------------
 create or replace function app.set_payments_connected(p_tenant uuid, p_connected boolean)
 returns void
@@ -109,7 +109,7 @@ end $$;
 revoke execute on function app.set_payments_connected(uuid, boolean) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Conectar (dueña, con su sesión). 1) empezar  2) reclamar el state  3) guardar.
+-- Conectar (dueño, con su sesión). 1) empezar  2) reclamar el state  3) guardar.
 -- El servidor de Next cifra y descifra; la base valida quién, dónde y cuándo.
 -- ---------------------------------------------------------------------
 create or replace function public.begin_mp_connection(p_tenant uuid, p_state_hash text, p_code_verifier_enc text)
@@ -117,10 +117,10 @@ returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede conectar Mercado Pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede conectar Mercado Pago' using errcode = '42501';
   end if;
   if (select currency from public.tenants where id = p_tenant) <> 'ARS' then
-    raise exception 'Mercado Pago solo está disponible para estudios que cobran en pesos' using errcode = '22023';
+    raise exception 'Mercado Pago solo está disponible para barberías que cobran en pesos' using errcode = '22023';
   end if;
   delete from public.payment_oauth_states where expires_at < now() - interval '1 day';
   if (select count(*) from public.payment_oauth_states
@@ -139,7 +139,7 @@ declare
   v_row public.payment_oauth_states%rowtype;
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede conectar Mercado Pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede conectar Mercado Pago' using errcode = '42501';
   end if;
   update public.payment_oauth_states
      set claimed_at = now()
@@ -171,9 +171,9 @@ declare
   v_id      uuid;
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede conectar Mercado Pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede conectar Mercado Pago' using errcode = '42501';
   end if;
-  -- Tiene que venir de un state que ESTA usuaria reclamó para ESTE estudio hace poco.
+  -- Tiene que venir de un state que ESTA usuaria reclamó para ESTA barbería hace poco.
   update public.payment_oauth_states set completed_at = now()
    where state_hash = p_state_hash and tenant_id = p_tenant and user_id = auth.uid()
      and claimed_at is not null and completed_at is null and claimed_at > now() - interval '10 minutes'
@@ -189,7 +189,7 @@ begin
   end if;
   if exists (select 1 from public.payment_accounts
              where mp_user_id = p_mp_user_id and status <> 'disconnected' and tenant_id <> p_tenant) then
-    raise exception 'Esa cuenta de Mercado Pago ya está conectada a otro estudio' using errcode = '22023';
+    raise exception 'Esa cuenta de Mercado Pago ya está conectada a otra barbería' using errcode = '22023';
   end if;
 
   select * into v_current from public.payment_accounts
@@ -235,7 +235,7 @@ declare
   v_id uuid;
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede desconectar Mercado Pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede desconectar Mercado Pago' using errcode = '42501';
   end if;
   update public.payment_accounts
      set status = 'disconnected', disconnected_at = now(), disconnected_by = auth.uid()
@@ -259,7 +259,7 @@ returns table (
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not (app.has_permission(p_tenant, 'payments.manage') or app.has_permission(p_tenant, 'settings.manage')) then
-    raise exception 'No tenés permiso para ver los pagos del estudio' using errcode = '42501';
+    raise exception 'No tenés permiso para ver los pagos de la barbería' using errcode = '42501';
   end if;
   return query
   select a.status, a.mp_nickname, a.live_mode, a.connected_at,
@@ -288,7 +288,7 @@ grant execute on function public.get_payments_status(uuid) to authenticated;
 -- ---------------------------------------------------------------------
 -- Servidor (service_role): leer y rotar tokens. Nadie más puede ejecutarlas.
 -- ---------------------------------------------------------------------
--- Avisos: la cuenta del estudio por el usuario de Mercado Pago (user_id del aviso).
+-- Avisos: la cuenta de la barbería por el usuario de Mercado Pago (user_id del aviso).
 create or replace function public.svc_mp_account_by_user(p_mp_user_id bigint)
 returns table (account_id uuid, tenant_id uuid, status public.payment_account_status)
 language sql stable security definer set search_path = '' as $$

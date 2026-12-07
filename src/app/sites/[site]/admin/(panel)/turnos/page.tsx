@@ -65,7 +65,7 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title="Turnos" description={filter === "sin-cerrar" ? "Turnos que ya pasaron y nadie marcó: indicá si vino o si faltó." : own ? "Tus turnos del día." : "Gestioná todos los turnos de tu estudio"} />
+        <PageTitle title="Turnos" description={filter === "sin-cerrar" ? "Turnos que ya pasaron y nadie marcó: indicá si vino o si faltó." : own ? "Tus turnos del día." : "Gestioná todos los turnos de tu barbería"} />
         {can(ctx, "agenda.manage") && (
           <Link href="/admin/turnos/nuevo" className={buttonVariants({ className: "gap-2 px-5" })}>
             <Plus aria-hidden strokeWidth={1.8} className="size-5" /> Nuevo turno
@@ -119,9 +119,9 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
             <table className="hidden w-full text-left text-[0.92rem] lg:table">
               <thead>
                 <tr className="text-foreground/85">
-                  <th scope="col" className="rounded-l-xl bg-[#1d1716] px-4 py-3 font-normal">Clienta</th>
+                  <th scope="col" className="rounded-l-xl bg-[#1d1716] px-4 py-3 font-normal">Cliente</th>
                   <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Servicio</th>
-                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Profesional</th>
+                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Barbero</th>
                   <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Horario</th>
                   <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Estado</th>
                   <th scope="col" className="rounded-r-xl bg-[#1d1716] px-4 py-3 font-normal"><span className="sr-only">Ver</span></th>
@@ -129,7 +129,7 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
               </thead>
               <tbody className="divide-y divide-[#2a2220]">
                 {visible.map(({ a, st }) => {
-                  const name = clients.get(a.client_profile_id)?.full_name ?? "Clienta";
+                  const name = clients.get(a.client_profile_id)?.full_name ?? "Cliente";
                   return (
                     <tr key={a.id} className={st === "cancelled" || st === "expired" || st === "rescheduled" ? "opacity-70" : ""}>
                       <td className="px-4 py-3"><span className="flex items-center gap-3"><InitialsAvatar name={name} />{name}</span></td>
@@ -157,7 +157,7 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
             {/* Celular: filas */}
             <ul className="flex flex-col gap-2.5 lg:hidden">
               {visible.map(({ a, st }) => {
-                const name = clients.get(a.client_profile_id)?.full_name ?? "Clienta";
+                const name = clients.get(a.client_profile_id)?.full_name ?? "Cliente";
                 return (
                   <li key={a.id}>
                     <Link href={`/admin/turnos/${a.id}`}

@@ -12,7 +12,7 @@ import { confirmClientEmailLinkAction } from "../../email-link-actions";
 export const metadata: Metadata = { title: "Confirmar", robots: { index: false }, referrer: "no-referrer" };
 
 /**
- * Pantalla intermedia de los links de email de las clientas (viene de /auth/confirm con
+ * Pantalla intermedia de los links de email de los clientes (viene de /auth/confirm con
  * `token_hash`). No verifica nada al abrirse: lo hace el botón (ver `confirmScreenPath`).
  */
 export default async function ConfirmLinkPage({ params, searchParams }: PageProps<"/sites/[site]/ingresar/confirmar">) {

@@ -1,9 +1,9 @@
 -- =====================================================================
--- Cleo · Migración 2840 · Tienda: fotos de un producto de a una
+-- NAVA · Migración 2840 · Tienda: fotos de un producto de a una
 --
 -- El panel sube las fotos de a una (cada envío tiene un tope de tamaño) y guarda la
 -- lista ordenada con esta función (shop.manage). Las mismas reglas que save_product:
--- hasta 8, de la carpeta del estudio, y una variante solo puede usar una foto del
+-- hasta 8, de la carpeta de la barbería, y una variante solo puede usar una foto del
 -- producto (si se quita, la variante queda sin foto).
 -- =====================================================================
 create or replace function public.set_product_photos(p_product uuid, p_photos text[])

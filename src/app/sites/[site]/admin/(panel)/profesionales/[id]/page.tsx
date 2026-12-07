@@ -18,7 +18,7 @@ import { CapacityForm } from "../capacity-form";
 import { CommissionForm } from "../commission-form";
 import { ProfessionalForm, ProfessionalServicesForm } from "../professional-forms";
 
-export const metadata: Metadata = { title: "Profesional" };
+export const metadata: Metadata = { title: "Barbero" };
 
 const TABS = [
   { key: "datos", label: "Datos" },
@@ -75,7 +75,7 @@ export default async function ProfessionalPage({ params, searchParams }: PagePro
     content = (
       <div className="flex flex-col gap-5">
         {canAgenda && <BlockForm professionalId={pro.id} today={todayIn(ctx.studio.timezone)} />}
-        <h2 className="text-lg font-semibold">Próximos bloqueos (suyos y de todo el estudio)</h2>
+        <h2 className="text-lg font-semibold">Próximos bloqueos (suyos y de todo la barbería)</h2>
         <BlockList blocks={blocks} timezone={ctx.studio.timezone} professionals={catalog.professionals} canEdit={canAgenda} />
       </div>
     );
@@ -84,10 +84,10 @@ export default async function ProfessionalPage({ params, searchParams }: PagePro
   return (
     <>
       <Link href="/admin/profesionales" className="text-sm text-foreground underline underline-offset-4">
-        ← Profesionales
+        ← Barberos
       </Link>
       <PageHeader title={pro.display_name} description={pro.archived_at ? "Archivada" : undefined} />
-      <nav aria-label="Secciones de la profesional" className="flex gap-1 overflow-x-auto border-b">
+      <nav aria-label="Secciones del barbero" className="flex gap-1 overflow-x-auto border-b">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -118,7 +118,7 @@ export default async function ProfessionalPage({ params, searchParams }: PagePro
             Archivar la saca del panel y del sitio y desvincula su cuenta. No se borra: sus turnos la conservan.
           </p>
           <Button type="submit" variant="destructive" className="h-11">
-            Archivar profesional
+            Archivar barbero
           </Button>
         </form>
       )}

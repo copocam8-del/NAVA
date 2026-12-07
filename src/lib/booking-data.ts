@@ -22,7 +22,7 @@ export type BookingContext = {
   policy_version: number;
   policy_text: string | null;
   credit_expiry_days: number;
-  /** Turnos sin profesional (20261201000700): «Cualquier profesional». Con la base anterior no viene. */
+  /** Turnos sin barbero (20261201000700): «Cualquier barbero». Con la base anterior no viene. */
   unassigned_enabled?: boolean;
 };
 
@@ -38,7 +38,7 @@ export type ServiceOption = {
 };
 
 export type Preview = {
-  /** null = sin profesional («Cualquier profesional», 20261201000700). */
+  /** null = sin barbero («Cualquier barbero», 20261201000700). */
   professional_id: string | null;
   professional_name: string;
   duration_minutes: number;
@@ -89,8 +89,8 @@ export type MyBooking = {
 export type RescheduleSurcharge = { due_minor: number; percent: number; label: string | null; currency: string };
 
 /**
- * Recargo que se paga en el estudio si la clienta pasa su turno a ese horario (lo decide la base:
- * depende de la opción del estudio). null si la base todavía no lo tiene.
+ * Recargo que se paga en la barbería si el cliente pasa su turno a ese horario (lo decide la base:
+ * depende de la opción de la barbería). null si la base todavía no lo tiene.
  */
 export async function myRescheduleSurcharge(slug: string, code: string, startsAt: string): Promise<RescheduleSurcharge | null> {
   const supabase = await serverSupabase();
@@ -99,7 +99,7 @@ export async function myRescheduleSurcharge(slug: string, code: string, startsAt
   return ((data ?? []) as RescheduleSurcharge[])[0] ?? null;
 }
 
-/** Saldo a favor vigente de la clienta, por fecha de vencimiento. */
+/** Saldo a favor vigente del cliente, por fecha de vencimiento. */
 export type MyCreditLot = {
   remaining_minor: number;
   original_minor: number;
@@ -127,7 +127,7 @@ export const getBookingContext = cache(async (slug: string): Promise<BookingCont
   check(await publicSupabase().rpc("get_booking_context", { p_slug: slug }), "No se pudo cargar la configuración de reservas"));
 
 export async function getServiceOptions(slug: string, serviceId: string): Promise<ServiceOption[]> {
-  return check(await publicSupabase().rpc("get_service_options", { p_slug: slug, p_service: serviceId }), "No se pudieron cargar las profesionales") ?? [];
+  return check(await publicSupabase().rpc("get_service_options", { p_slug: slug, p_service: serviceId }), "No se pudieron cargar los barberos") ?? [];
 }
 
 export async function getAvailableDays(slug: string, serviceId: string, pro: string | null, from: string, days: number) {
@@ -190,7 +190,7 @@ export function splitBookings(bookings: MyBooking[], now = Date.now()) {
   return { upcoming, past };
 }
 
-/** Próximo turno activo de la clienta (confirmado, o esperando pago sin vencer), o null. */
+/** Próximo turno activo del cliente (confirmado, o esperando pago sin vencer), o null. */
 export async function myNextBooking(slug: string): Promise<MyBooking | null> {
   const now = Date.now();
   return (await myBookings(slug))

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =====================================================================
 # Test de concurrencia del saldo a favor (Sprint 6, C9/C11): muchas reservas y
-# ajustes a la vez para la MISMA clienta, que tiene saldo para una sola seña.
+# ajustes a la vez para el MISMO cliente, que tiene saldo para una sola seña.
 # Lo llama scripts/test-db.sh con una base propia, migrada, con el seed y comprometida.
 #   Uso: credit_race.sh <base> <comando psql y sus argumentos (-h, -p, -U)…>
 #
 # Sincronización igual que booking_race.sh: un árbitro retiene un candado y todas
 # las sesiones arrancan a la vez cuando lo suelta. La base (candado sobre la ficha
-# de la clienta) tiene que impedir que el mismo saldo se use dos veces.
+# del cliente) tiene que impedir que el mismo saldo se use dos veces.
 # =====================================================================
 set -uo pipefail
 DB="$1"
@@ -23,13 +23,13 @@ SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
 OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
 
-# Clienta con saldo para UNA seña de semipermanente con Sofi ($ 7.500)
+# Cliente con saldo para UNA seña de semipermanente con Sofi ($ 7.500)
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source)
-           values ('$A', 'Clienta Carrera Saldo', '11 5555-0000', 'staff') returning id" | head -1)
+           values ('$A', 'Cliente Carrera Saldo', '11 5555-0000', 'staff') returning id" | head -1)
 q -c "insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, expires_at, reason)
       values ('$A', '$CP', 'manual_credit', 750000, 'ARS', now() + interval '90 days', 'Saldo para la carrera')" >/dev/null
 
-session() {  # $1 = archivo de salida, $2 = SQL a correr como la dueña
+session() {  # $1 = archivo de salida, $2 = SQL a correr como el dueño
   "${PSQL[@]}" -d "$DB" -X -q -t -A >"$1" 2>&1 <<SQL
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', '$OWNER', 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true);
@@ -43,7 +43,7 @@ SQL
 fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok    $3"; else echo "FAIL  $3 (esperado $2, obtenido $1)"; fails=$((fails + 1)); fi; }
 
-# --- 1) 20 turnos a la vez para la misma clienta (horarios distintos) -------------
+# --- 1) 20 turnos a la vez para el mismo cliente (horarios distintos) -------------
 q -c "select pg_advisory_lock(4343); select pg_sleep(3); select pg_advisory_unlock(4343);" >/dev/null &
 referee=$!
 sleep 0.7
@@ -56,7 +56,7 @@ wait
 wait "$referee" 2>/dev/null
 
 made=$(cat "$TMP"/b.* | grep -c '^TURNO ' || true)
-check "$made" "$N" "$N turnos a la vez para la misma clienta: todos se crean"
+check "$made" "$N" "$N turnos a la vez para el mismo cliente: todos se crean"
 with_credit=$(q -c "select count(*) from public.appointments where client_profile_id = '$CP' and credit_applied_minor > 0")
 check "$with_credit" 1 "el saldo (una seña) se usa en un solo turno"
 used=$(q -c "select -coalesce(sum(amount_minor), 0) from public.client_credit_entries where client_profile_id = '$CP' and kind = 'used_in_booking'")

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatMinute, parseDayTimes, parseWeek, weekText } from "./fixed-times";
 
-describe("horarios fijos: leer lo que escribe la dueña", () => {
+describe("horarios fijos: leer lo que escribe el dueño", () => {
   it("acepta varias formas y devuelve minutos ordenados y sin repetir", () => {
     expect(parseDayTimes("16:00, 10, 12:30", "Lunes")).toEqual({ minutes: [600, 750, 960] });
     expect(parseDayTimes("10hs y 12.30 10:00", "Lunes")).toEqual({ minutes: [600, 750] });

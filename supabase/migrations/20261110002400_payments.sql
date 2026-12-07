@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2400 · Cobro de señas con Mercado Pago, registro y conciliación
+-- NAVA · Migración 2400 · Cobro de señas con Mercado Pago, registro y conciliación
 -- Épica 06 (PAY-03 a PAY-06, PAY-08 parte) · docs/sprint-5-plan.md §3–§7
 --
 --   * payment_intents: cada link de pago (preferencia de Checkout Pro) de una seña.
@@ -165,7 +165,7 @@ create trigger payment_refunds_updated_at before update on public.payment_refund
 
 -- ---------------------------------------------------------------------
 -- Permisos y RLS: el equipo con caja o agenda completa lee; nadie escribe directo.
--- Cleo Admin no ve nada (no tiene membresía con esos permisos). anon, nada.
+-- NAVA Admin no ve nada (no tiene membresía con esos permisos). anon, nada.
 -- ---------------------------------------------------------------------
 revoke all on public.payment_intents, public.payments, public.payment_events,
               public.payment_notifications, public.payment_refunds from anon, authenticated;
@@ -331,11 +331,11 @@ begin
     return 'needs_review';
   end if;
 
-  -- Ya pagada (otro pago o cobrada en el estudio): se devuelve este.
+  -- Ya pagada (otro pago o cobrada en la barbería): se devuelve este.
   if v_appt.deposit_status in ('paid', 'paid_offline') then
     return app.request_refund(v_pay, 'duplicate');
   end if;
-  -- La clienta la liberó o el estudio la canceló.
+  -- El cliente la liberó o la barbería la canceló.
   if v_appt.status = 'cancelled' then
     return app.request_refund(v_pay, 'late_released');
   end if;
@@ -403,11 +403,11 @@ begin
   if v_acc.id is null then
     return query select null::uuid, null::text, null::uuid, 'account'::text; return;
   end if;
-  -- El pago tiene que ser de la cuenta de ESTE estudio…
+  -- El pago tiene que ser de la cuenta de ESTA barbería…
   if (p_payment ->> 'collector_id') is null or (p_payment ->> 'collector_id')::bigint <> v_acc.mp_user_id then
     return query select null::uuid, null::text, null::uuid, 'foreign'::text; return;
   end if;
-  -- …y de un link de pago nuestro de ESTE estudio.
+  -- …y de un link de pago nuestro de ESTA barbería.
   if v_ref is null or v_ref !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
     return query select null::uuid, null::text, null::uuid, 'not_ours'::text; return;
   end if;
@@ -565,7 +565,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- "Pagar seña" (la clienta, con su sesión)
+-- "Pagar seña" (el cliente, con su sesión)
 -- ---------------------------------------------------------------------
 create or replace function public.start_deposit_checkout(p_slug text, p_code text)
 returns table (
@@ -595,7 +595,7 @@ begin
   select t.name into v_studio from public.tenants t where t.id = v_appt.tenant_id;
   select a.id into v_acc from public.payment_accounts a where a.tenant_id = v_appt.tenant_id and a.status = 'connected';
   if v_acc is null then
-    raise exception 'El estudio todavía no puede cobrar online. Escribile para pagar la seña' using errcode = '22023';
+    raise exception 'La barbería todavía no puede cobrar online. Escribile para pagar la seña' using errcode = '22023';
   end if;
 
   select * into v_intent from public.payment_intents i where i.appointment_id = v_appt.id and i.status = 'open';
@@ -626,7 +626,7 @@ begin
   return v_url;
 end $$;
 
--- Lo que ve la clienta del pago de SU reserva (sin ids internos).
+-- Lo que ve el cliente del pago de SU reserva (sin ids internos).
 create or replace function public.get_my_booking_payment(p_slug text, p_code text)
 returns table (status text, outcome text, refund_status text, refund_reason text, amount_minor bigint, currency text)
 language sql stable security definer set search_path = '' as $$
@@ -743,7 +743,7 @@ declare
   v_id uuid;
 begin
   if not app.can(p_tenant, 'payments.manage') then
-    raise exception 'Solo la dueña puede desconectar Mercado Pago' using errcode = '42501';
+    raise exception 'Solo el dueño puede desconectar Mercado Pago' using errcode = '42501';
   end if;
   update public.payment_accounts
      set status = 'disconnected', disconnected_at = now(), disconnected_by = auth.uid()

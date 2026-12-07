@@ -48,7 +48,7 @@ async function sendToSentry(level: "error" | "warning", message: string, extra: 
 
 const lastAlert = new Map<string, number>();
 
-/** Aviso urgente a la dueña de Cleo por Telegram (como mucho uno por hora por `key`). */
+/** Aviso urgente al dueño de NAVA por Telegram (como mucho uno por hora por `key`). */
 export async function alertOwner(key: string, message: string): Promise<void> {
   console.error(`AVISO [${key}]`, message);
   if (!shouldAlert(lastAlert, key, Date.now())) return;
@@ -59,7 +59,7 @@ export async function alertOwner(key: string, message: string): Promise<void> {
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text: `⚠️ Cleo (${appEnv()}): ${scrubPersonalData(message)}`, disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: chat, text: `⚠️ NAVA (${appEnv()}): ${scrubPersonalData(message)}`, disable_web_page_preview: true }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {
@@ -71,7 +71,7 @@ export async function alertOwner(key: string, message: string): Promise<void> {
 export function reportError(what: string, detail?: string | null): void {
   console.error(what, detail ?? "");
   void sendToSentry("error", what, { detail: detail ?? undefined });
-  // Sprint 12 · B7: también en el tablero de Cleo Admin (agrupado por «qué», ya filtrado).
+  // Sprint 12 · B7: también en el tablero de NAVA Admin (agrupado por «qué», ya filtrado).
   void recordOps("error", true, { what: scrubPersonalData(what).slice(0, 120), detail: detail ? scrubPersonalData(detail).slice(0, 200) : null });
 }
 

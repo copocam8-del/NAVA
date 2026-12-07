@@ -26,7 +26,7 @@ export default async function EditServicePage({ params }: PageProps<"/sites/[sit
     <>
       <PageHeader
         title={service.name}
-        description={who.length ? `Lo hacen: ${who.join(", ")}. Se asigna desde cada profesional.` : "Ninguna profesional lo tiene asignado: se asigna desde Profesionales."}
+        description={who.length ? `Lo hacen: ${who.join(", ")}. Se asigna desde cada barbero.` : "Ningún barbero lo tiene asignado: se asigna desde Barberos."}
       />
       <div className="glass rounded-[1.1rem] p-5">
         <ServiceForm

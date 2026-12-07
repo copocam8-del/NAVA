@@ -1,9 +1,9 @@
 -- =====================================================================
 -- Sprint 10 · paso 5: verificación en dos pasos exigida en la base.
---   * Dueña y encargada sin la sesión verificada (aal1): la RLS no deja ver ni hacer nada.
+--   * Dueño y encargado sin la sesión verificada (aal1): la RLS no deja ver ni hacer nada.
 --   * Con el código de hace más de 30 días, tampoco.
---   * Recepción y profesional trabajan normal sin código.
---   * Cleo Admin sin código no es Cleo Admin.
+--   * Recepción y barbero trabajan normal sin código.
+--   * NAVA Admin sin código no es NAVA Admin.
 --   * El reinicio queda auditado y solo con la clave de servidor.
 -- =====================================================================
 \ir lib/setup.sql
@@ -18,57 +18,57 @@
 
 -- Con el código: todo normal
 :as_owner_a
-select tests.ok(app.session_mfa_fresh(), 'dueña con código: sesión verificada');
-select tests.ok(app.has_permission(:A, 'cash.read'), 'dueña con código: tiene sus permisos');
-select tests.ok((select count(*) > 0 from public.services where tenant_id = :A), 'dueña con código: ve los servicios');
-select tests.ok(public.my_mfa_requirement('fresas') = 'ok', 'dueña con código: puede entrar al panel');
+select tests.ok(app.session_mfa_fresh(), 'dueño con código: sesión verificada');
+select tests.ok(app.has_permission(:A, 'cash.read'), 'dueño con código: tiene sus permisos');
+select tests.ok((select count(*) > 0 from public.services where tenant_id = :A), 'dueño con código: ve los servicios');
+select tests.ok(public.my_mfa_requirement('fresas') = 'ok', 'dueño con código: puede entrar al panel');
 
 -- Sin el código (aal1)
 :as_owner_a_aal1
-select tests.ok(not app.session_mfa_fresh(), 'dueña sin código: sesión NO verificada');
-select tests.ok(not app.is_member(:A), 'dueña sin código: no cuenta como del equipo');
-select tests.ok(not app.has_permission(:A, 'cash.read'), 'dueña sin código: no tiene permisos');
-select tests.ok((select count(*) = 0 from public.services where tenant_id = :A), 'dueña sin código: no ve ni los servicios (RLS)');
-select tests.ok((select count(*) = 0 from public.client_profiles where tenant_id = :A and user_id is distinct from auth.uid()), 'dueña sin código: no ve fichas de clientas (RLS)');
-select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id = :A), 'dueña sin código: no ve la caja');
-select tests.throws(format('select public.cash_status(%L::uuid)', :A), 'dueña sin código: no puede consultar la caja', null);
-select tests.ok(public.my_mfa_requirement('fresas') = 'verify', 'dueña sin código: la app le pide el código');
-select tests.ok((select count(*) = 1 from public.my_studios() where slug = 'fresas'), 'dueña sin código: igual sabe en qué estudio trabaja (para pedirle el código)');
+select tests.ok(not app.session_mfa_fresh(), 'dueño sin código: sesión NO verificada');
+select tests.ok(not app.is_member(:A), 'dueño sin código: no cuenta como del equipo');
+select tests.ok(not app.has_permission(:A, 'cash.read'), 'dueño sin código: no tiene permisos');
+select tests.ok((select count(*) = 0 from public.services where tenant_id = :A), 'dueño sin código: no ve ni los servicios (RLS)');
+select tests.ok((select count(*) = 0 from public.client_profiles where tenant_id = :A and user_id is distinct from auth.uid()), 'dueño sin código: no ve fichas de clientes (RLS)');
+select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id = :A), 'dueño sin código: no ve la caja');
+select tests.throws(format('select public.cash_status(%L::uuid)', :A), 'dueño sin código: no puede consultar la caja', null);
+select tests.ok(public.my_mfa_requirement('fresas') = 'verify', 'dueño sin código: la app le pide el código');
+select tests.ok((select count(*) = 1 from public.my_studios() where slug = 'fresas'), 'dueño sin código: igual sabe en qué barbería trabaja (para pedirle el código)');
 
 :as_owner_a_old
-select tests.ok(not app.session_mfa_fresh() and not app.has_permission(:A, 'cash.read'), 'dueña con código de hace 31 días: se lo vuelven a pedir');
+select tests.ok(not app.session_mfa_fresh() and not app.has_permission(:A, 'cash.read'), 'dueño con código de hace 31 días: se lo vuelven a pedir');
 :as_owner_a_29
-select tests.ok(app.session_mfa_fresh() and app.has_permission(:A, 'cash.read'), 'dueña con código de hace 29 días: sigue entrando');
+select tests.ok(app.session_mfa_fresh() and app.has_permission(:A, 'cash.read'), 'dueño con código de hace 29 días: sigue entrando');
 
 :as_manager_a_aal1
-select tests.ok(not app.has_permission(:A, 'cash.read'), 'encargada sin código: no tiene permisos');
-select tests.throws(format('select public.confirm_transfer(%L::uuid, gen_random_uuid(), 100)', :A), 'encargada sin código: no confirma transferencias', null);
+select tests.ok(not app.has_permission(:A, 'cash.read'), 'encargado sin código: no tiene permisos');
+select tests.throws(format('select public.confirm_transfer(%L::uuid, gen_random_uuid(), 100)', :A), 'encargado sin código: no confirma transferencias', null);
 
--- Recepción y profesional: opcional
+-- Recepción y barbero: opcional
 :as_recep_a_aal1
 select tests.ok(app.has_permission(:A, 'cash.read'), 'recepción sin código: trabaja normal');
 select tests.ok(public.my_mfa_requirement('fresas') = 'ok', 'recepción sin código: entra al panel');
 :as_pro_a_aal1
-select tests.ok(app.is_member(:A), 'profesional sin código: trabaja normal');
+select tests.ok(app.is_member(:A), 'barbero sin código: trabaja normal');
 
--- Cleo Admin
+-- NAVA Admin
 :as_admin
-select tests.ok(app.is_platform_admin(), 'Cleo Admin con código: es superadministradora');
+select tests.ok(app.is_platform_admin(), 'NAVA Admin con código: es superadministradora');
 :as_admin_aal1
-select tests.ok(not app.is_platform_admin(), 'Cleo Admin sin código: no es superadministradora');
-select tests.ok(public.am_platform_admin(), 'Cleo Admin sin código: la app sabe que tiene que pedirle el código');
+select tests.ok(not app.is_platform_admin(), 'NAVA Admin sin código: no es superadministradora');
+select tests.ok(public.am_platform_admin(), 'NAVA Admin sin código: la app sabe que tiene que pedirle el código');
 :as_owner_a
-select tests.ok(not public.am_platform_admin(), 'am_platform_admin: una dueña no es Cleo Admin');
+select tests.ok(not public.am_platform_admin(), 'am_platform_admin: un dueño no es NAVA Admin');
 
 -- Reinicio auditado
 :as_owner_a
 select tests.throws(format('select public.svc_audit_mfa_reset(%L::uuid, %L, %L)', :'uid_owner_a', 'perdió el celular', 'soporte'),
-                    'reinicio: una dueña no puede auditar un reinicio', 'permission denied');
+                    'reinicio: un dueño no puede auditar un reinicio', 'permission denied');
 :as_service
 select public.svc_audit_mfa_reset(:'uid_owner_a'::uuid, 'perdió el celular', 'soporte');
 :as_super
 select tests.ok((select count(*) = 1 from public.audit_logs where action = 'mfa.reset' and entity_id = :'uid_owner_a' and tenant_id = :A),
-                'reinicio: queda en la auditoría del estudio');
+                'reinicio: queda en la auditoría de la barbería');
 select tests.ok((select new_data ->> 'reason' = 'perdió el celular' from public.audit_logs where action = 'mfa.reset' and entity_id = :'uid_owner_a' limit 1),
                 'reinicio: guarda el motivo');
 

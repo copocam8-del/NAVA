@@ -24,11 +24,11 @@ update public.tenant_settings set brand = jsonb_build_object('enabled', true, 'p
 select tests.ok((select not brand ? 'show' and not brand ? 'icon_path' from public.tenant_settings where tenant_id = :A),
                 'marca sin show ni ícono (código anterior): se guarda igual');
 
--- icon_path: solo en la carpeta del propio estudio, con el nombre icon-<uuid>
+-- icon_path: solo en la carpeta de la propia barbería, con el nombre icon-<uuid>
 update public.tenant_settings set brand = jsonb_build_object('enabled', true, 'icon_path', :ICON_A) where tenant_id = :A;
 select tests.ok((select brand ->> 'icon_path' = :ICON_A from public.tenant_settings where tenant_id = :A), 'ícono de su carpeta: aceptado');
 select tests.throws(format($$update public.tenant_settings set brand = '{"icon_path": "%s/icon-a1b2c3d4-0000-4000-8000-000000000000.png"}' where tenant_id = %L$$, :B, :A),
-                    'ícono de la carpeta de OTRO estudio: rechazado', 'ícono de la app no es válido');
+                    'ícono de la carpeta de OTRA barbería: rechazado', 'ícono de la app no es válido');
 select tests.throws(format($$update public.tenant_settings set brand = '{"icon_path": "%s/icon-a1b2c3d4-0000-4000-8000-000000000000.svg"}' where tenant_id = %L$$, :A, :A),
                     'ícono SVG: rechazado', 'ícono de la app no es válido');
 select tests.throws(format($$update public.tenant_settings set brand = jsonb_build_object('icon_path', %L) where tenant_id = %L$$, :LOGO_A, :A),
@@ -41,27 +41,27 @@ select tests.ok((select brand ->> 'icon_path' = :ICON_A from public.get_public_s
 -- Sin settings.manage no se cambia
 :as_pro_a
 select tests.ok((select tests.affected(format($$update public.tenant_settings set brand = '{"show": "name"}' where tenant_id = %L$$, :A))) = 0,
-                'profesional A: no puede cambiar qué se muestra');
+                'barbero A: no puede cambiar qué se muestra');
 :as_owner_b
 select tests.ok((select tests.affected(format($$update public.tenant_settings set brand = '{}' where tenant_id = %L$$, :A))) = 0,
-                'dueña B: no puede cambiar la marca de A');
+                'dueño B: no puede cambiar la marca de A');
 
--- Storage: el ícono va en la carpeta del estudio
+-- Storage: el ícono va en la carpeta de la barbería
 :as_super
 insert into storage.objects (bucket_id, name) values ('brand', :B || '/icon-b0000000-0000-4000-8000-000000000000.png');
 :as_owner_a
 insert into storage.objects (bucket_id, name) values ('brand', :A || '/icon-a0000000-0000-4000-8000-000000000000.png');
-select tests.ok(true, 'dueña A: sube un ícono a la carpeta de su estudio');
+select tests.ok(true, 'dueño A: sube un ícono a la carpeta de su barbería');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('brand', '%s/icon-c0000000-0000-4000-8000-000000000000.png')$$, :B),
-                    'dueña A: no puede subir un ícono a la carpeta de B', 'row-level security');
+                    'dueño A: no puede subir un ícono a la carpeta de B', 'row-level security');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('brand', '%s/icono-c0000000-0000-4000-8000-000000000000.png')$$, :A),
-                    'dueña A: solo icon-<uuid> (ni otros nombres)', 'row-level security');
+                    'dueño A: solo icon-<uuid> (ni otros nombres)', 'row-level security');
 select tests.ok((select tests.affected(format($$delete from storage.objects where name = '%s/icon-b0000000-0000-4000-8000-000000000000.png'$$, :B))) = 0,
-                'dueña A: no puede borrar el ícono de B');
+                'dueño A: no puede borrar el ícono de B');
 select tests.ok((select tests.affected(format($$delete from storage.objects where name = '%s/icon-a0000000-0000-4000-8000-000000000000.png'$$, :A))) = 1,
-                'dueña A: puede borrar su propio ícono');
+                'dueño A: puede borrar su propio ícono');
 :as_pro_a
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('brand', '%s/icon-d0000000-0000-4000-8000-000000000000.png')$$, :A),
-                    'profesional A (sin settings.manage): no puede subir íconos', 'row-level security');
+                    'barbero A (sin settings.manage): no puede subir íconos', 'row-level security');
 
 \ir lib/finish.sql

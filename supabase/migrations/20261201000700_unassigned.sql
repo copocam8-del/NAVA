@@ -1,22 +1,22 @@
 -- =====================================================================
--- Turnos sin profesional y máximo de turnos por horario (01/12/2026)
---   * tenant_settings.unassigned_enabled («Turnos sin profesional», apagado por defecto): con «cualquier
---     profesional» el turno queda SIN profesional (professional_id null, «Cualquier profesional», precio y
+-- Turnos sin barbero y máximo de turnos por horario (01/12/2026)
+--   * tenant_settings.unassigned_enabled («Turnos sin barbero», apagado por defecto): con «cualquier
+--     barbero» el turno queda SIN barbero (professional_id null, «Cualquier barbero», precio y
 --     duración del servicio). Lo atiende la que esté libre: se asigna en el panel con assign_appointment.
---   * Máximo de turnos por horario del estudio: tenant_settings.max_concurrent (null = sin límite) y uno
+--   * Máximo de turnos por horario de la barbería: tenant_settings.max_concurrent (null = sin límite) y uno
 --     distinto por día de la semana (studio_capacity_days). En cada momento, el total de turnos activos
---     del estudio (con y sin profesional) no lo supera; los que tienen profesional además respetan su
---     max_parallel. Para prender los turnos sin profesional hace falta un máximo (si no, nada los limita).
+--     de la barbería (con y sin barbero) no lo supera; los que tienen barbero además respetan su
+--     max_parallel. Para prender los turnos sin barbero hace falta un máximo (si no, nada los limita).
 --   * La garantía está en la base y bajo bloqueo: toda reserva y reprogramación toma un candado por
---     estudio (app.lock_studio_capacity) y cuenta el máximo de turnos simultáneos en su horario
+--     barbería (app.lock_studio_capacity) y cuenta el máximo de turnos simultáneos en su horario
 --     (app.studio_capacity_ok). Bajar el límite con turnos futuros que lo superan no se guarda.
 --   * Disponibilidad: app.free_slots con «cualquiera» y la función prendida devuelve horarios sin
---     profesional (horario u horarios fijos del estudio, bloqueos del estudio y el máximo); los horarios con
---     profesional también respetan el máximo. Así días, horarios, vista previa, lista de espera, recargos,
---     horarios fijos y días cerrados funcionan igual. Reprogramar un turno sin profesional lo deja sin
---     profesional (aunque se haya apagado la función: los que ya existen siguen valiendo).
---   * Lo acordado: el trigger deja pasar solo «sin profesional → profesional» desde assign_appointment.
---     Marcar llegó/empezó/terminó exige profesional; un turno atendido siempre la tiene (comisiones).
+--     barbero (horario u horarios fijos de la barbería, bloqueos de la barbería y el máximo); los horarios con
+--     barbero también respetan el máximo. Así días, horarios, vista previa, lista de espera, recargos,
+--     horarios fijos y días cerrados funcionan igual. Reprogramar un turno sin barbero lo deja sin
+--     barbero (aunque se haya apagado la función: los que ya existen siguen valiendo).
+--   * Lo acordado: el trigger deja pasar solo «sin barbero → barbero» desde assign_appointment.
+--     Marcar llegó/empezó/terminó exige barbero; un turno atendido siempre la tiene (comisiones).
 -- =====================================================================
 
 alter table public.tenant_settings
@@ -24,9 +24,9 @@ alter table public.tenant_settings
   add column max_concurrent smallint;
 alter table public.tenant_settings add constraint settings_max_concurrent check (max_concurrent is null or max_concurrent between 1 and 50);
 comment on column public.tenant_settings.max_concurrent is
-  'Máximo de turnos a la vez en todo el estudio (null = sin límite). Solo con set_booking_capacity.';
+  'Máximo de turnos a la vez en todo la barbería (null = sin límite). Solo con set_booking_capacity.';
 comment on column public.tenant_settings.unassigned_enabled is
-  'Turnos sin profesional («Cualquier profesional»). Solo con set_unassigned_bookings.';
+  'Turnos sin barbero («Cualquier barbero»). Solo con set_unassigned_bookings.';
 
 create table public.studio_capacity_days (
   tenant_id       uuid not null references public.tenants (id) on delete restrict,
@@ -49,11 +49,11 @@ alter table public.studio_capacity_days force row level security;
 create policy studio_capacity_days_select on public.studio_capacity_days for select to authenticated
   using (app.is_member(tenant_id));
 
--- Turnos sin profesional
+-- Turnos sin barbero
 alter table public.appointments alter column professional_id drop not null;
 alter table public.appointments add constraint appointments_completed_assigned check (status <> 'completed' or professional_id is not null);
 comment on column public.appointments.professional_id is
-  'Quién atiende. Null = sin profesional («Cualquier profesional»): se asigna con assign_appointment.';
+  'Quién atiende. Null = sin barbero («Cualquier barbero»): se asigna con assign_appointment.';
 alter table public.appointment_events drop constraint appointment_events_type;
 alter table public.appointment_events add constraint appointment_events_type check (event_type in (
   'created', 'confirmed', 'cancelled', 'expired', 'rescheduled', 'completed', 'no_show',
@@ -145,7 +145,7 @@ begin
        (select s.unassigned_enabled from public.tenant_settings s where s.tenant_id = p_tenant)
        or exists (select 1 from public.appointments a where a.tenant_id = p_tenant and a.professional_id is null
                   and a.starts_at > now() and a.status in ('pending_payment', 'confirmed'))) then
-    raise exception 'Con turnos sin profesional el estudio necesita un máximo de turnos por horario' using errcode = '22023';
+    raise exception 'Con turnos sin barbero la barbería necesita un máximo de turnos por horario' using errcode = '22023';
   end if;
 
   select jsonb_build_object('max_concurrent', s.max_concurrent, 'days',
@@ -192,12 +192,12 @@ begin
     raise exception 'No tenés permiso para cambiar las reglas de reservas' using errcode = '42501';
   end if;
   if p_enabled is null then
-    raise exception 'Elegí si se toman turnos sin profesional' using errcode = '22023';
+    raise exception 'Elegí si se toman turnos sin barbero' using errcode = '22023';
   end if;
   perform app.lock_studio_capacity(p_tenant);
   select unassigned_enabled into v_old from public.tenant_settings where tenant_id = p_tenant for update;
   if p_enabled and (select s.max_concurrent from public.tenant_settings s where s.tenant_id = p_tenant) is null then
-    raise exception 'Para tomar turnos sin profesional, primero poné el máximo de turnos por horario' using errcode = '22023';
+    raise exception 'Para tomar turnos sin barbero, primero poné el máximo de turnos por horario' using errcode = '22023';
   end if;
   if v_old is distinct from p_enabled then
     update public.tenant_settings set unassigned_enabled = p_enabled where tenant_id = p_tenant;
@@ -209,7 +209,7 @@ revoke execute on function public.set_unassigned_bookings(uuid, boolean) from pu
 grant execute on function public.set_unassigned_bookings(uuid, boolean) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Horarios sin profesional (horario u horarios fijos del estudio, bloqueos del estudio, máximo)
+-- Horarios sin barbero (horario u horarios fijos de la barbería, bloqueos de la barbería, máximo)
 -- ---------------------------------------------------------------------
 create or replace function app.unassigned_free_slots(p_tenant uuid, p_service uuid, p_from timestamptz, p_to timestamptz)
 returns setof timestamptz
@@ -273,7 +273,7 @@ $$;
 revoke execute on function app.unassigned_slot_ok(uuid, uuid, timestamptz) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Asignar quién atiende un turno sin profesional (agenda, o caja al cobrar, o la profesional a sí misma)
+-- Asignar quién atiende un turno sin barbero (agenda, o caja al cobrar, o el barbero a sí misma)
 -- ---------------------------------------------------------------------
 create or replace function app.can_assign(p_appt public.appointments, p_professional uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -338,17 +338,17 @@ begin
   join public.professional_services ps on ps.professional_id = p.id and ps.service_id = v_appt.service_id
   where p.id = p_professional and p.tenant_id = v_appt.tenant_id and p.is_active and p.archived_at is null;
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   if app.blocked(v_appt.tenant_id, v_pro.id, tstzrange(v_appt.starts_at, v_appt.ends_at, '[)')) then
-    raise exception 'Esa profesional tiene un bloqueo en ese horario' using errcode = '22023';
+    raise exception 'Ese barbero tiene un bloqueo en ese horario' using errcode = '22023';
   end if;
   v_cap := app.professional_capacity(v_pro.id);
   v_lane := app.free_lane(v_appt.tenant_id, v_pro.id, v_appt.occupied);
   if v_lane is null then
-    raise exception 'Esa profesional no está libre en ese horario' using errcode = '23P01';
+    raise exception 'Ese barbero no está libre en ese horario' using errcode = '23P01';
   end if;
-  -- La restricción de exclusión por (profesional, lugar, horario) es la garantía final.
+  -- La restricción de exclusión por (barbero, lugar, horario) es la garantía final.
   perform set_config('app.assigning', 'on', true);
   loop
     begin
@@ -360,7 +360,7 @@ begin
       v_lane := v_lane + 1;
       if v_lane >= v_cap then
         perform set_config('app.assigning', '', true);
-        raise exception 'Esa profesional no está libre en ese horario' using errcode = '23P01';
+        raise exception 'Ese barbero no está libre en ese horario' using errcode = '23P01';
       end if;
     end;
   end loop;
@@ -370,7 +370,7 @@ end $$;
 revoke execute on function public.assign_appointment(uuid, uuid) from public, anon;
 grant execute on function public.assign_appointment(uuid, uuid) to authenticated;
 
--- El lugar no cambia, salvo al asignar (de «sin profesional» a una profesional), dentro de su capacidad.
+-- El lugar no cambia, salvo al asignar (de «sin barbero» a un barbero), dentro de su capacidad.
 create or replace function app.guard_appointment_lane() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -388,13 +388,13 @@ begin
   end if;
   if new.professional_id is null then
     if new.lane <> 0 then
-      raise exception 'Un turno sin profesional va en el lugar 0' using errcode = '22023';
+      raise exception 'Un turno sin barbero va en el lugar 0' using errcode = '22023';
     end if;
     return new;
   end if;
   select p.max_parallel into v_cap from public.professionals p where p.id = new.professional_id for key share;
   if new.lane >= coalesce(v_cap, 1) then
-    raise exception 'Esa profesional atiende hasta % clientas a la vez', coalesce(v_cap, 1) using errcode = '23P01';
+    raise exception 'Ese barbero atiende hasta % clientes a la vez', coalesce(v_cap, 1) using errcode = '23P01';
   end if;
   return new;
 end $$;
@@ -417,7 +417,7 @@ end $$;
 create trigger appointments_require_assigned before update on public.appointments
   for each row execute function app.require_assigned();
 
--- Turno del panel: «sin profesional» si la función está prendida; candado del estudio primero.
+-- Turno del panel: «sin barbero» si la función está prendida; candado de la barbería primero.
 create or replace function public.create_manual_booking(
   p_tenant uuid,
   p_client_profile uuid,
@@ -427,7 +427,7 @@ create or replace function public.create_manual_booking(
   p_professional uuid,
   p_starts_at timestamptz,
   p_force_outside_hours boolean,
-  p_paid_offline_method text,   -- null = esperando pago; un medio del estudio = ya cobrada
+  p_paid_offline_method text,   -- null = esperando pago; un medio de la barbería = ya cobrada
   p_note text default null
 ) returns table (appointment_id uuid, code text, status public.appointment_status, hold_expires_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
@@ -439,7 +439,7 @@ begin
   if not app.can(p_tenant, 'agenda.manage') then
     raise exception 'No tenés permiso para cargar turnos' using errcode = '42501';
   end if;
-  -- Candado del estudio primero (orden: capacidad → caja → turno → ficha), 20261201000700.
+  -- Candado de la barbería primero (orden: capacidad → caja → turno → ficha), 20261201000700.
   perform app.lock_studio_capacity(p_tenant);
   if p_paid_offline_method is not null then
     if exists (select 1 from public.services s where s.id = p_service and s.tenant_id = p_tenant and not s.requires_deposit) then
@@ -453,23 +453,23 @@ begin
     end if;
     perform app.lock_open_session(p_tenant);
   end if;
-  -- Sin profesional solo si el estudio toma turnos sin profesional (20261201000700).
+  -- Sin barbero solo si la barbería toma turnos sin barbero (20261201000700).
   if p_professional is null and not coalesce((select s.unassigned_enabled from public.tenant_settings s where s.tenant_id = p_tenant), false) then
-    raise exception 'Elegí la profesional' using errcode = '22023';
+    raise exception 'Elegí el barbero' using errcode = '22023';
   end if;
 
   if v_profile is null then
     if p_new_client_name is null or char_length(btrim(p_new_client_name)) not between 2 and 120 then
-      raise exception 'Ingresá el nombre de la clienta' using errcode = '22023';
+      raise exception 'Ingresá el nombre del cliente' using errcode = '22023';
     end if;
     if p_new_client_phone is null or btrim(p_new_client_phone) !~ '^\+?[0-9 ()-]{6,30}$' then
-      raise exception 'Ingresá un teléfono válido de la clienta' using errcode = '22023';
+      raise exception 'Ingresá un teléfono válido del cliente' using errcode = '22023';
     end if;
     insert into public.client_profiles (tenant_id, full_name, phone, source, created_by)
     values (p_tenant, btrim(p_new_client_name), btrim(p_new_client_phone), 'staff', auth.uid())
     returning id into v_profile;
   elsif not exists (select 1 from public.client_profiles where id = v_profile and tenant_id = p_tenant) then
-    raise exception 'La clienta no es de este estudio' using errcode = 'P0002';
+    raise exception 'El cliente no es de esta barbería' using errcode = 'P0002';
   end if;
 
   v_row := app.create_appointment(p_tenant, v_profile, p_service, p_professional, p_starts_at, 'staff',
@@ -477,7 +477,7 @@ begin
   return query select v_row.id, v_row.code, v_row.status, v_row.hold_expires_at;
 end $$;
 
--- El sitio sabe si se ofrecen turnos sin profesional.
+-- El sitio sabe si se ofrecen turnos sin barbero.
 create or replace function public.get_booking_context(p_slug text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
@@ -499,13 +499,13 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Lo acordado: solo «sin profesional → profesional» al asignar (resto, igual que antes)
+-- Lo acordado: solo «sin barbero → barbero» al asignar (resto, igual que antes)
 -- ---------------------------------------------------------------------
 create or replace function app.guard_appointment() returns trigger
 language plpgsql set search_path = '' as $$
 declare
   v_correction boolean := coalesce(current_setting('app.no_show_correction', true), '') = 'on';
-  -- Asignar quién atiende un turno sin profesional (assign_appointment, 20261201000700).
+  -- Asignar quién atiende un turno sin barbero (assign_appointment, 20261201000700).
   v_assign boolean := coalesce(current_setting('app.assigning', true), '') = 'on'
                       and old.professional_id is null and new.professional_id is not null;
 begin
@@ -554,7 +554,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Disponibilidad: horarios sin profesional y el máximo del estudio (resto, igual que antes)
+-- Disponibilidad: horarios sin barbero y el máximo de la barbería (resto, igual que antes)
 -- ---------------------------------------------------------------------
 create or replace function app.free_slots(
   p_tenant uuid, p_service uuid, p_professional uuid,
@@ -600,7 +600,7 @@ begin
     return;
   end if;
 
-  -- «Cualquier profesional» con turnos sin profesional (20261201000700): horarios sin profesional.
+  -- «Cualquier barbero» con turnos sin barbero (20261201000700): horarios sin barbero.
   if p_professional is null and coalesce((select s.unassigned_enabled from public.tenant_settings s where s.tenant_id = p_tenant), false) then
     return query select null::uuid, u from app.unassigned_free_slots(p_tenant, p_service, v_earliest, v_latest) u;
     return;
@@ -609,7 +609,7 @@ begin
   for v_pro in select * from app.eligible_professionals(p_tenant, p_service, p_professional) loop
     v_dur := make_interval(mins => v_pro.duration_minutes);
 
-    -- Ocupado por lugar (capacidad de la profesional): un horario está libre si algún lugar lo está.
+    -- Ocupado por lugar (capacidad del barbero): un horario está libre si algún lugar lo está.
     select array_agg(coalesce((
              select range_agg(a.occupied) from public.appointments a
              where a.tenant_id = p_tenant and a.professional_id = v_pro.professional_id and a.lane = l
@@ -659,7 +659,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Reservar: turno sin profesional y el máximo del estudio bajo candado (resto, igual que antes)
+-- Reservar: turno sin barbero y el máximo de la barbería bajo candado (resto, igual que antes)
 -- ---------------------------------------------------------------------
 create or replace function app.create_appointment(
   p_tenant uuid,
@@ -701,7 +701,7 @@ begin
   select * into v_tenant from public.tenants where id = p_tenant;
   select * into v_settings from public.tenant_settings where tenant_id = p_tenant;
   if v_tenant.id is null or v_tenant.status not in ('trial', 'active', 'past_due') then
-    raise exception 'Este estudio no está disponible' using errcode = 'P0002';
+    raise exception 'Esta barbería no está disponible' using errcode = 'P0002';
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
@@ -735,11 +735,11 @@ begin
     raise exception 'Este servicio no pide seña: no hay nada que cobrar al reservar' using errcode = '22023';
   end if;
 
-  -- «Cualquier profesional» con turnos sin profesional (20261201000700): un solo candidato, sin
-  -- profesional, con el precio y la duración del servicio.
+  -- «Cualquier barbero» con turnos sin barbero (20261201000700): un solo candidato, sin
+  -- barbero, con el precio y la duración del servicio.
   v_unassigned := p_professional is null and coalesce(v_settings.unassigned_enabled, false);
   for v_cand in
-    select null::uuid as id, 'Cualquier profesional'::text as display_name,
+    select null::uuid as id, 'Cualquier barbero'::text as display_name,
            v_service.duration_minutes as duration_minutes, v_service.price_minor as price_minor
     where v_unassigned
     union all
@@ -776,7 +776,7 @@ begin
 
     v_dur := v_cand.duration_minutes;
     -- Recargo (20261201000500): el mayor de los que tocan el día y la hora de inicio, sobre el precio
-    -- de la profesional. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
+    -- del barbero. Queda en la foto y se suma al precio; la seña se calcula sobre el total.
     select * into v_sur from app.surcharge_at(p_tenant, p_starts_at);
     v_sur_minor := case when v_sur.percent is null then 0
                         else (round(v_cand.price_minor * v_sur.percent / 10000.0) * 100)::bigint end;
@@ -790,8 +790,8 @@ begin
       v_deposit_minor := 0;
     end if;
 
-    -- Máximo de turnos por horario del estudio (20261201000700), bajo el candado del estudio: el
-    -- total de turnos a la vez (con y sin profesional) no lo supera. Siempre antes que la ficha.
+    -- Máximo de turnos por horario de la barbería (20261201000700), bajo el candado de la barbería: el
+    -- total de turnos a la vez (con y sin barbero) no lo supera. Siempre antes que la ficha.
     perform app.lock_studio_capacity(p_tenant);
     if not app.studio_capacity_ok(p_tenant,
              tstzrange(p_starts_at, p_starts_at + make_interval(mins => v_dur + v_service.buffer_after_minutes), '[)')) then
@@ -801,7 +801,7 @@ begin
 
     -- Saldo a favor: bloquea la ficha (dos reservas a la vez no usan el mismo saldo).
     perform 1 from public.client_profiles where id = p_client_profile and tenant_id = p_tenant for update;
-    -- Si el estudio registra la seña como ya cobrada (transferencia o efectivo), el saldo
+    -- Si la barbería registra la seña como ya cobrada (transferencia o efectivo), el saldo
     -- no se toca: se usa solo cuando la seña queda por pagar.
     v_credit := case when p_paid_offline_method is null and v_service.requires_deposit
                      then least(app.credit_available(p_tenant, p_client_profile), v_deposit_minor) else 0 end;
@@ -887,15 +887,15 @@ begin
   end if;
   if v_candidates = 0 then
     if p_professional is null then
-      raise exception 'Ninguna profesional hace ese servicio' using errcode = 'P0002';
+      raise exception 'Ningún barbero hace ese servicio' using errcode = 'P0002';
     end if;
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   raise exception 'Ese horario no está disponible. Elegí otro.' using errcode = '22023';
 end $$;
 
 -- ---------------------------------------------------------------------
--- Reprogramar: un turno sin profesional sigue sin profesional; máximo del estudio (resto, igual)
+-- Reprogramar: un turno sin barbero sigue sin barbero; máximo de la barbería (resto, igual)
 -- ---------------------------------------------------------------------
 create or replace function app.reschedule_appointment(
   p_appointment uuid, p_professional uuid, p_starts_at timestamptz, p_origin text,
@@ -922,7 +922,7 @@ declare
   v_cap      smallint;
   v_rs       record;
 begin
-  -- Máximo de turnos por horario (20261201000700): el candado del estudio primero
+  -- Máximo de turnos por horario (20261201000700): el candado de la barbería primero
   -- (orden: capacidad → turno → ficha → caja).
   perform app.lock_studio_capacity(a.tenant_id) from public.appointments a where a.id = p_appointment;
   select * into v_old from public.appointments where id = p_appointment for update;
@@ -937,17 +937,17 @@ begin
   end if;
   if p_origin = 'site' then
     if v_old.starts_at <= now() then
-      raise exception 'El turno ya empezó: escribile al estudio' using errcode = '22023';
+      raise exception 'El turno ya empezó: escribile a la barbería' using errcode = '22023';
     end if;
     if v_old.reschedule_count >= 1 then
-      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile al estudio.' using errcode = '22023';
+      raise exception 'Este turno ya se cambió una vez. Para cambiarlo de nuevo, escribile a la barbería.' using errcode = '22023';
     end if;
   end if;
   if p_starts_at is null or p_starts_at <= now() then
     raise exception 'Elegí un horario que todavía no haya pasado' using errcode = '22023';
   end if;
   if p_starts_at = v_old.starts_at and p_professional is not distinct from v_old.professional_id then
-    raise exception 'Elegí un día, horario o profesional distinto' using errcode = '22023';
+    raise exception 'Elegí un día, horario o barbero distinto' using errcode = '22023';
   end if;
   if p_paid_offline_method is not null and p_paid_offline_method not in ('transfer', 'cash') then
     raise exception 'Medio de pago inválido' using errcode = '22023';
@@ -964,13 +964,13 @@ begin
     where id = v_old.service_id and tenant_id = v_old.tenant_id and is_active and archived_at is null;
   end if;
   if v_service.id is null then
-    raise exception 'Ese servicio ya no se ofrece. Escribile al estudio.' using errcode = 'P0002';
+    raise exception 'Ese servicio ya no se ofrece. Escribile a la barbería.' using errcode = 'P0002';
   end if;
 
-  -- Profesional: una que haga el servicio (la misma si no se elige otra). Un turno sin profesional sigue
-  -- sin profesional (aunque se haya apagado la función), con la duración acordada.
+  -- Barbero: una que haga el servicio (la misma si no se elige otra). Un turno sin barbero sigue
+  -- sin barbero (aunque se haya apagado la función), con la duración acordada.
   if coalesce(p_professional, v_old.professional_id) is null then
-    select null::uuid as id, 'Cualquier profesional'::text as display_name, v_old.duration_minutes as duration_minutes into v_pro;
+    select null::uuid as id, 'Cualquier barbero'::text as display_name, v_old.duration_minutes as duration_minutes into v_pro;
   else
   select p.id, p.display_name,
          coalesce(ps.duration_minutes_override, v_service.duration_minutes) as duration_minutes
@@ -982,7 +982,7 @@ begin
     and p.is_active and p.archived_at is null
     and (p_origin <> 'site' or p.accepts_online_booking);
   if v_pro.id is null then
-    raise exception 'Esa profesional no hace ese servicio' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio' using errcode = 'P0002';
   end if;
   end if;
 
@@ -1045,7 +1045,7 @@ begin
   end if;
 
   -- Recargo (20261201000500): con 'in_studio', el del horario nuevo si es mayor; la diferencia se paga
-  -- en el estudio y la seña no cambia. Tiene que ser el que se mostró (null = no se mostró ninguno).
+  -- en la barbería y la seña no cambia. Tiene que ser el que se mostró (null = no se mostró ninguno).
   select * into v_rs from app.reschedule_surcharge(v_old, p_starts_at);
   if (p_expected_surcharge is null and v_rs.due_minor <> v_old.surcharge_due_in_studio_minor)
      or (p_expected_surcharge is not null and p_expected_surcharge <> v_rs.due_minor) then
@@ -1149,7 +1149,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Vista previa con «Cualquier profesional» (resto, igual que antes)
+-- Vista previa con «Cualquier barbero» (resto, igual que antes)
 -- ---------------------------------------------------------------------
 create or replace function public.preview_booking(p_slug text, p_service uuid, p_professional uuid, p_starts_at timestamptz)
 returns table (professional_id uuid, professional_name text, duration_minutes integer, ends_at timestamptz,
@@ -1182,13 +1182,13 @@ begin
   from public.tenants t join public.tenant_settings s on s.tenant_id = t.id where t.id = v_tenant;
   select * into v_sur from app.surcharge_at(v_tenant, p_starts_at);
 
-  -- «Cualquier profesional» con turnos sin profesional (20261201000700).
+  -- «Cualquier barbero» con turnos sin barbero (20261201000700).
   if p_professional is null and coalesce((select s.unassigned_enabled from public.tenant_settings s where s.tenant_id = v_tenant), false) then
     if app.unassigned_slot_ok(v_tenant, p_service, p_starts_at) then
       v_sur_minor := case when v_sur.percent is null then 0
                           else (round(v_service.price_minor * v_sur.percent / 10000.0) * 100)::bigint end;
       v_total := v_service.price_minor + v_sur_minor;
-      return query select null::uuid, 'Cualquier profesional'::text, v_service.duration_minutes,
+      return query select null::uuid, 'Cualquier barbero'::text, v_service.duration_minutes,
                           p_starts_at + make_interval(mins => v_service.duration_minutes),
                           v_total, v_service.price_is_from,
                           (ceil(v_total * v_pct / 10000.0) * 100)::bigint, v_cur,

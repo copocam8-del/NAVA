@@ -5,8 +5,8 @@ import { BottomNav, type NavItem } from "@/components/cleo/nav";
 import { SilkCorner } from "@/components/cleo/silk";
 
 /**
- * Marco del sitio de un estudio para la clienta (celular primero), como la referencia:
- * seda brillante arriba a la derecha, marca (Cleo o la propia del estudio), botón de cuenta y barra
+ * Marco del sitio de una barbería para el cliente (celular primero), como la referencia:
+ * seda brillante arriba a la derecha, marca (NAVA o la propia de la barbería), botón de cuenta y barra
  * de navegación abajo. Solo secciones que existen (D6).
  */
 export function SiteChrome({

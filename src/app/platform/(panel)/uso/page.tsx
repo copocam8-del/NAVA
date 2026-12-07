@@ -7,15 +7,15 @@ import { adminFunnel, adminRanking } from "@/lib/platform-data";
 
 export const metadata: Metadata = { title: "Uso" };
 
-/** Uso de los estudios (Sprint 12 · B4, B6): embudo de primeros pasos, estudios en riesgo y ranking. */
+/** Uso de las barberías (Sprint 12 · B4, B6): embudo de primeros pasos, barberías en riesgo y ranking. */
 export default async function UsagePage({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
   const days = parsePeriod((await searchParams).dias);
   const [funnel, rank] = await Promise.all([adminFunnel(90), adminRanking(days)]);
   const risky = rank.filter((r) => r.risk.length > 0);
   const steps = [
-    { label: "Datos del estudio", value: funnel.studio },
+    { label: "Datos de la barbería", value: funnel.studio },
     { label: "Servicios", value: funnel.services },
-    { label: "Profesionales", value: funnel.professionals },
+    { label: "Barberos", value: funnel.professionals },
     { label: "Horarios", value: funnel.hours },
     { label: "Medios de pago", value: funnel.payments },
     { label: "Marca (opcional)", value: funnel.brand },
@@ -23,7 +23,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
   ];
   return (
     <>
-      <PageTitle title="Uso de los estudios" description="Qué tan bien arrancan los estudios nuevos y cuáles se están usando poco." />
+      <PageTitle title="Uso de las barberías" description="Qué tan bien arrancan las barberías nuevas y cuáles se están usando poco." />
       <nav aria-label="Período" className="flex w-fit gap-1 rounded-full border border-[#4a3f3c] p-1">
         {[7, 30, 90].map((d) => (
           <Link key={d} href={`/uso?dias=${d}`} aria-current={d === days ? "page" : undefined}
@@ -33,8 +33,8 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <GlassCard title={`Primeros pasos (estudios nuevos, ${funnel.days} días)`}>
-          {funnel.studios === 0 ? <p className="text-sm text-muted-foreground">No hay estudios nuevos en los últimos {funnel.days} días.</p> : (
+        <GlassCard title={`Primeros pasos (barberías nuevas, ${funnel.days} días)`}>
+          {funnel.studios === 0 ? <p className="text-sm text-muted-foreground">No hay barberías nuevas en los últimos {funnel.days} días.</p> : (
             <>
               <FunnelBars total={funnel.studios} steps={steps} />
               <p className="text-sm text-muted-foreground">{funnel.done} de {funnel.studios} marcaron el asistente como terminado.</p>
@@ -42,7 +42,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
           )}
         </GlassCard>
         <GlassCard title={`Con poco uso (${risky.length})`}>
-          {risky.length === 0 ? <p className="text-sm text-muted-foreground">Ningún estudio en riesgo.</p> : (
+          {risky.length === 0 ? <p className="text-sm text-muted-foreground">Ninguna barbería en riesgo.</p> : (
             <ul className="flex flex-col gap-2">
               {risky.map((r) => (
                 <li key={r.id}>
@@ -62,7 +62,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
       <GlassCard title={`Ranking por uso (${days} días)`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead><tr className="text-muted-foreground"><th className="py-2 pr-3 font-medium">#</th><th className="py-2 pr-3 font-medium">Estudio</th>
+            <thead><tr className="text-muted-foreground"><th className="py-2 pr-3 font-medium">#</th><th className="py-2 pr-3 font-medium">Barbería</th>
               <th className="py-2 pr-3 font-medium">Turnos</th><th className="py-2 pr-3 font-medium">Período anterior</th><th className="py-2 pr-3 font-medium">Pedidos</th>
               <th className="py-2 pr-3 font-medium">Último ingreso del equipo</th><th className="py-2 font-medium">Uso</th></tr></thead>
             <tbody>

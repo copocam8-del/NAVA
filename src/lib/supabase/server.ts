@@ -8,7 +8,7 @@ import { publicEnv } from "@/lib/env";
  * pasa por RLS como "authenticated" (o "anon" si no hay sesión).
  *
  * Las cookies son del host: iniciar sesión en fresas.cleosuite.com.ar no abre sesión en
- * otro estudio ni en Cleo Admin.
+ * otra barbería ni en NAVA Admin.
  *
  * Crear uno nuevo por request (no reutilizar entre requests).
  */

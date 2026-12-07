@@ -1,5 +1,5 @@
 /**
- * Ayudantes de Cleo Admin (Sprint 11). Puros y testeables.
+ * Ayudantes de NAVA Admin (Sprint 11). Puros y testeables.
  */
 
 /** Dirección sugerida a partir del nombre: «Estética Lú & Co» → «estetica-lu-co». */
@@ -50,7 +50,7 @@ export const MODULE_LABEL: Record<ModuleKey, string> = {
   reservas: "Reservas online", tienda: "Tienda", caja: "Caja", transferencias: "Transferencias", mercadopago: "Mercado Pago",
 };
 
-/** Link de invitación de la dueña: {slug}.<raíz>/admin/invitacion?token=… */
+/** Link de invitación del dueño: {slug}.<raíz>/admin/invitacion?token=… */
 export function invitationUrl(slug: string, rootDomain: string, token: string): string {
   const proto = /^localhost(:\d+)?$/.test(rootDomain) ? "http" : "https";
   return `${proto}://${slug}.${rootDomain}/admin/invitacion?token=${encodeURIComponent(token)}`;
@@ -58,7 +58,7 @@ export function invitationUrl(slug: string, rootDomain: string, token: string): 
 
 /** Link de WhatsApp con el mensaje de la invitación (al teléfono si se cargó; si no, elegir el chat). */
 export function whatsappInvite(url: string, studioName: string, phone?: string | null): string {
-  const text = `¡Hola! Ya está listo el panel de ${studioName} en Cleo. Entrá con este link para crear tu cuenta (vence en 14 días): ${url}`;
+  const text = `¡Hola! Ya está listo el panel de ${studioName} en NAVA. Entrá con este link para crear tu cuenta (vence en 14 días): ${url}`;
   const digits = (phone ?? "").replace(/[^\d]/g, "");
   return /^\d{8,15}$/.test(digits)
     ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
@@ -70,25 +70,25 @@ export function formatMb(bytes: number): string {
   return `${(bytes / 1024 / 1024).toLocaleString("es-AR", { maximumFractionDigits: 1 })} MB`;
 }
 
-/** Nombre de la acción del registro de Cleo Admin. */
+/** Nombre de la acción del registro de NAVA Admin. */
 export const AUDIT_LABEL: Record<string, string> = {
-  "admin.studio_created": "Creó el estudio",
-  "studio.created": "Creó el estudio",
+  "admin.studio_created": "Creó la barbería",
+  "studio.created": "Creó la barbería",
   "admin.studio_viewed": "Miró el detalle",
-  "admin.studio_suspended": "Suspendió el estudio",
-  "admin.studio_reactivated": "Reactivó el estudio",
+  "admin.studio_suspended": "Suspendió la barbería",
+  "admin.studio_reactivated": "Reactivó la barbería",
   "admin.plan_changed": "Cambió el plan o los módulos",
   "admin.payment_recorded": "Cargó un abono",
-  "admin.owner_invited": "Generó una invitación para la dueña",
+  "admin.owner_invited": "Generó una invitación para el dueño",
   "admin.staff_searched": "Buscó personas",
   "admin.mfa_reset": "Reinició los dos pasos",
   "mfa.reset": "Reinició los dos pasos (script)",
 };
 
-/** Eventos de la actividad en vivo (Sprint 12 · B5): solo el tipo, nunca datos de la clienta. */
+/** Eventos de la actividad en vivo (Sprint 12 · B5): solo el tipo, nunca datos del cliente. */
 export const ACTIVITY_LABEL: Record<string, string> = {
   booking_online: "nueva reserva online",
-  booking_manual: "turno cargado por el estudio",
+  booking_manual: "turno cargado por la barbería",
   booking_confirmed: "turno confirmado",
   booking_cancelled: "turno cancelado",
   booking_no_show: "una falta",
@@ -101,9 +101,9 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   transfer_rejected: "transferencia rechazada",
   setup_done: "terminó los primeros pasos",
   billing_expired: "abono vencido",
-  "admin.studio_created": "estudio creado",
-  "admin.studio_suspended": "estudio suspendido",
-  "admin.studio_reactivated": "estudio reactivado",
+  "admin.studio_created": "barbería creada",
+  "admin.studio_suspended": "barbería suspendida",
+  "admin.studio_reactivated": "barbería reactivada",
   "admin.payment_recorded": "abono cargado",
 };
 

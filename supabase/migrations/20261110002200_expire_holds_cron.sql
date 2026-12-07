@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2200 · Limpieza periódica de bloqueos vencidos (pg_cron)
+-- NAVA · Migración 2200 · Limpieza periódica de bloqueos vencidos (pg_cron)
 --
 -- La CORRECCIÓN no depende de esto: la disponibilidad ignora los bloqueos vencidos y
 -- cada reserva vence los que la tapan antes de crearse. Esta tarea solo mantiene el

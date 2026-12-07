@@ -35,7 +35,7 @@ const blockSchema = z.object({
     .transform((v) => v || null),
 });
 
-/** Crea un bloqueo con fechas/horas LOCALES del estudio (la base las convierte). */
+/** Crea un bloqueo con fechas/horas LOCALES de la barbería (la base las convierte). */
 export async function createBlockAction(_prev: BlockState, formData: FormData): Promise<BlockState> {
   const ctx = await currentStaff();
   if (!ctx || !can(ctx, "agenda.manage")) return { error: "No tenés permiso para cargar bloqueos." };

@@ -7,7 +7,7 @@
 \ir lib/setup.sql
 \ir lib/sprint6.sql
 
--- Sprint 8: los cobros y devoluciones en el estudio pasan por la caja abierta.
+-- Sprint 8: los cobros y devoluciones en la barbería pasan por la caja abierta.
 :as_owner_a
 select public.open_cash_session(:A, 100000000, null) is not null;
 
@@ -35,7 +35,7 @@ select tests.ok((select status = 'pending_payment' and credit_applied_minor = 0 
 -- ---------------------------------------------------------------------
 :as_owner_a
 select tests.ok(public.adjust_client_credit(:'cp2', 750000, 'Compensación por la demora') = 750000,
-  'dueña: carga $ 7.500 de saldo (con motivo)');
+  'dueño: carga $ 7.500 de saldo (con motivo)');
 select tests.book(:'cp2', 11) as b1 \gset
 :as_super
 select tests.ok((select status = 'confirmed' and deposit_status = 'credit' and credit_applied_minor = 750000 and hold_expires_at is null
@@ -48,7 +48,7 @@ select tests.ok((select sum(amount_minor) = -750000 from public.client_credit_en
   'el libro registra el uso en esa reserva');
 
 -- ---------------------------------------------------------------------
--- Si el estudio registra la seña como YA COBRADA, el saldo no se toca (migración 2760)
+-- Si la barbería registra la seña como YA COBRADA, el saldo no se toca (migración 2760)
 -- ---------------------------------------------------------------------
 :as_owner_a
 select public.adjust_client_credit(:'cp2', 750000, 'Saldo que no se tiene que usar');
@@ -57,7 +57,7 @@ select tests.book(:'cp2', 30, 'cash') as b_cash \gset
 select tests.ok((select status = 'confirmed' and deposit_status = 'paid_offline' and credit_applied_minor = 0
                  from public.appointments where id = :'b_cash'),
   'turno manual con la seña cobrada en efectivo: no usa el saldo');
-select tests.ok(tests.credit(:'cp2') = 750000, '…y el saldo de la clienta queda intacto');
+select tests.ok(tests.credit(:'cp2') = 750000, '…y el saldo del cliente queda intacto');
 :as_owner_a
 select public.adjust_client_credit(:'cp2', -750000, 'Vuelvo a cero');
 
@@ -96,7 +96,7 @@ select tests.ok(tests.credit(:'cp1') = 0, 'reserva esperando pago con $ 3.000 de
 update public.appointments set hold_expires_at = now() - interval '1 minute' where id = :'b3';
 select app.expire_holds();
 select tests.ok((select status = 'expired' from public.appointments where id = :'b3'), 'la reserva vence');
-select tests.ok(tests.credit(:'cp1') = 300000, 'al vencer, el saldo vuelve a la clienta');
+select tests.ok(tests.credit(:'cp1') = 300000, 'al vencer, el saldo vuelve al cliente');
 select tests.ok((select count(*) = 1 from public.client_credit_entries where appointment_id = :'b3' and kind = 'returned_from_booking'),
   'el libro registra la devolución');
 select tests.ok(exists (select 1 from public.appointment_events where appointment_id = :'b3' and event_type = 'credit_returned'),
@@ -117,7 +117,7 @@ select code as b4_code from public.appointments where id = :'b4' \gset
 :as_cli1
 select public.release_my_pending_booking('fresas', :'b4_code');
 :as_super
-select tests.ok(tests.credit(:'cp1') = 300000, 'si la clienta libera la reserva, el saldo vuelve');
+select tests.ok(tests.credit(:'cp1') = 300000, 'si el cliente libera la reserva, el saldo vuelve');
 
 -- Pago tardío de una reserva vencida que había usado saldo
 :as_owner_a
@@ -140,7 +140,7 @@ select tests.book(:'cp1', 16) as b6 \gset
 select tests.intent6(:'b6') as b6_intent \gset
 update public.appointments set hold_expires_at = now() - interval '1 minute' where id = :'b6';
 select app.expire_holds();
--- La clienta usa ese saldo en otra reserva antes de que llegue el pago tardío
+-- El cliente usa ese saldo en otra reserva antes de que llegue el pago tardío
 :as_owner_a
 select tests.book(:'cp1', 17) as b7 \gset
 :as_service
@@ -182,7 +182,7 @@ select tests.ok(app.expire_credits() = 0, 'correrla de nuevo no duplica nada');
 select app.credit_expiry(:A, 90) as exp90 \gset
 :as_cli2
 select tests.ok((select count(*) = 1 and sum(remaining_minor) = 100000 from public.my_credit('fresas')),
-  'la clienta ve cuánto le queda y hasta cuándo (solo lo vigente)');
+  'el cliente ve cuánto le queda y hasta cuándo (solo lo vigente)');
 select tests.ok((select expires_at = :'exp90' from public.my_credit('fresas')),
   '…con la fecha de vencimiento del lote');
 select tests.ok((select count(*) > 0 from public.my_credit_movements('fresas') where kind = 'expired'),
@@ -192,7 +192,7 @@ select tests.ok((select count(*) > 0 from public.my_credit_movements('fresas') w
 -- Ajustes manuales (C11) y permisos
 -- ---------------------------------------------------------------------
 :as_manager_a
-select tests.ok(public.adjust_client_credit(:'cp2', 100000, 'Encargada') = 200000, 'encargada: puede ajustar el saldo');
+select tests.ok(public.adjust_client_credit(:'cp2', 100000, 'Encargado') = 200000, 'encargado: puede ajustar el saldo');
 select tests.throws(format($$select public.adjust_client_credit(%L, -900000, 'Demasiado')$$, :'cp2'),
   'no se puede dejar el saldo negativo', 'no tiene ese saldo');
 select tests.throws(format($$select public.adjust_client_credit(%L, 100000, '')$$, :'cp2'),
@@ -200,27 +200,27 @@ select tests.throws(format($$select public.adjust_client_credit(%L, 100000, '')$
 select tests.throws(format($$select public.adjust_client_credit(%L, 10050, 'Con centavos')$$, :'cp2'),
   'el saldo se ajusta en pesos enteros', 'pesos enteros');
 :as_pro_a
-select tests.throws(format($$select public.adjust_client_credit(%L, 100000, 'Profesional')$$, :'cp2'),
-  'profesional: no puede ajustar el saldo', 'permiso');
+select tests.throws(format($$select public.adjust_client_credit(%L, 100000, 'Barbero')$$, :'cp2'),
+  'barbero: no puede ajustar el saldo', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.adjust_client_credit(%L, 100000, 'Otro estudio')$$, :'cp2'),
-  'dueña de B: no puede ajustar saldo de clientas de A', 'permiso');
-select tests.ok((select count(*) = 0 from public.client_credit_entries), 'dueña de B: no ve el libro de A');
+select tests.throws(format($$select public.adjust_client_credit(%L, 100000, 'Otra barbería')$$, :'cp2'),
+  'dueño de B: no puede ajustar saldo de clientes de A', 'permiso');
+select tests.ok((select count(*) = 0 from public.client_credit_entries), 'dueño de B: no ve el libro de A');
 select tests.throws(format($$select * from public.client_credit(%L)$$, :'cp2'),
-  'dueña de B: no ve el saldo de una clienta de A', 'No encontramos');
+  'dueño de B: no ve el saldo de un cliente de A', 'No encontramos');
 :as_admin
-select tests.ok((select count(*) = 0 from public.client_credit_entries), 'Cleo Admin: no ve saldos');
+select tests.ok((select count(*) = 0 from public.client_credit_entries), 'NAVA Admin: no ve saldos');
 :as_cli1
 select tests.ok((select count(*) > 0 from public.client_credit_entries)
                 and not exists (select 1 from public.client_credit_entries where client_profile_id = :'cp2'),
-  'clienta: ve solo sus movimientos');
-select tests.ok((select count(*) = 0 from public.my_credit('estudio-prueba')), 'clienta: su saldo de Fresas no aparece en otro estudio');
+  'cliente: ve solo sus movimientos');
+select tests.ok((select count(*) = 0 from public.my_credit('estudio-prueba')), 'cliente: su saldo de Fresas no aparece en otra barbería');
 select tests.throws(format($$insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, expires_at)
                             values (%L, %L, 'manual_credit', 100000, 'ARS', now() + interval '1 day')$$, :A, :'cp1'),
-  'clienta: no puede cargarse saldo', 'permission denied');
+  'cliente: no puede cargarse saldo', 'permission denied');
 :as_owner_a
-select tests.ok((select count(*) >= 3 from public.client_credit(:'cp2')), 'dueña: ve los lotes de la clienta');
-select tests.throws($$update public.client_credit_entries set amount_minor = 1$$, 'dueña: no puede editar el libro', 'permission denied');
+select tests.ok((select count(*) >= 3 from public.client_credit(:'cp2')), 'dueño: ve los lotes del cliente');
+select tests.throws($$update public.client_credit_entries set amount_minor = 1$$, 'dueño: no puede editar el libro', 'permission denied');
 
 -- Solo agregado, aun como superusuario
 :as_super
@@ -231,10 +231,10 @@ select tests.throws($$truncate public.client_credit_entries$$, 'el libro no se v
 select tests.throws(format($$insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, lot_id)
                             select %L, %L, 'used_in_booking', -1, currency, id from public.client_credit_entries
                             where client_profile_id = %L and lot_id is null limit 1$$, :B, :'cpb', :'cp1'),
-  'un movimiento no puede tomar de un lote de otra clienta (clave compuesta)');
+  'un movimiento no puede tomar de un lote de otro cliente (clave compuesta)');
 select tests.throws(format($$insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, expires_at)
                             values (%L, %L, 'manual_credit', 100000, 'ARS', now() + interval '1 day')$$, :A, :'cpb'),
-  'un saldo de A no puede ser de una clienta de B (clave compuesta)');
+  'un saldo de A no puede ser de un cliente de B (clave compuesta)');
 
 :as_super
 \ir lib/finish.sql

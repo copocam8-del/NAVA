@@ -20,14 +20,14 @@ const rangesSchema = z
   .max(70);
 
 /**
- * Guarda TODA la semana de un horario (estudio o profesional) con set_working_hours:
- * todo o nada. Lista vacía en una profesional = "igual al horario del estudio" (N4).
+ * Guarda TODA la semana de un horario (barbería o barbero) con set_working_hours:
+ * todo o nada. Lista vacía en un barbero = "igual al horario de la barbería" (N4).
  */
 export async function saveHoursAction(_prev: HoursState, formData: FormData): Promise<HoursState> {
   const ctx = await currentStaff();
   const rawPro = formData.get("professional_id");
   const professional = rawPro ? z.uuid().safeParse(rawPro) : null;
-  if (professional && !professional.success) return { error: "Profesional inválida." };
+  if (professional && !professional.success) return { error: "Barbero inválida." };
   const needed = professional ? "agenda.manage" : "settings.manage";
   if (!ctx || !can(ctx, needed)) return { error: "No tenés permiso para cambiar este horario." };
 

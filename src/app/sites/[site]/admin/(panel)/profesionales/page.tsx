@@ -7,7 +7,7 @@ import { loadCatalog } from "@/lib/catalog-data";
 import { catalogPhotoUrl } from "@/lib/catalog-photo";
 import { setProfessionalFlagAction } from "./actions";
 
-export const metadata: Metadata = { title: "Profesionales" };
+export const metadata: Metadata = { title: "Barberos" };
 
 export default async function ProfessionalsPage({ params }: PageProps<"/sites/[site]/admin/profesionales">) {
   const { site } = await params;
@@ -20,11 +20,11 @@ export default async function ProfessionalsPage({ params }: PageProps<"/sites/[s
   return (
     <>
       <PageHeader
-        title="Profesionales"
+        title="Barberos"
         description="Quiénes atienden, qué servicios hacen y cuándo."
-        action={canEdit ? { href: "/admin/profesionales/nueva", label: "+ Nueva profesional" } : undefined}
+        action={canEdit ? { href: "/admin/profesionales/nueva", label: "+ Nuevo barbero" } : undefined}
       />
-      {live.length === 0 && <EmptyState>Todavía no hay profesionales.</EmptyState>}
+      {live.length === 0 && <EmptyState>Todavía no hay barberos.</EmptyState>}
       <ul className="flex flex-col divide-y glass rounded-[1.1rem]">
         {live.map((p) => {
           const photo = catalogPhotoUrl(p.photo_path);

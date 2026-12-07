@@ -36,20 +36,20 @@ export function ManualBookingForm({
   return (
     <form action={action} className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">Clienta</legend>
+        <legend className="mb-1 text-sm font-medium">Cliente</legend>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="radio" name="client_mode" value="existing" checked={mode === "existing"} onChange={() => setMode("existing")}
             disabled={clients.length === 0} className="size-5" />
           Una que ya está cargada {clients.length === 0 && (searched ? "(no encontramos ninguna con esa búsqueda)" : "(buscala arriba)")}
         </label>
         {mode === "existing" && clients.length > 0 && (
-          <select name="client_id" className={select} aria-label="Clienta" required>
+          <select name="client_id" className={select} aria-label="Cliente" required>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         )}
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="radio" name="client_mode" value="new" checked={mode === "new"} onChange={() => setMode("new")} className="size-5" />
-          Una clienta nueva
+          Un cliente nuevo
         </label>
         {mode === "new" && (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -60,7 +60,7 @@ export function ManualBookingForm({
       </fieldset>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="professional">Profesional</Label>
+        <Label htmlFor="professional">Barbero</Label>
         <select id="professional" name="professional" value={pro} onChange={(e) => setPro(e.target.value)} className={select} required>
           {professionals.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -70,7 +70,7 @@ export function ManualBookingForm({
         <select id="service" name="service" className={select} required key={pro}
           defaultValue={proServices.some((s) => s.id === serviceId) ? serviceId : undefined}
           onChange={(e) => setServiceId(e.target.value)}>
-          {proServices.length === 0 && <option value="">Esta profesional no tiene servicios asignados</option>}
+          {proServices.length === 0 && <option value="">Este barbero no tiene servicios asignados</option>}
           {proServices.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </div>

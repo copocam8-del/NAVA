@@ -19,7 +19,7 @@ with allowed(fn) as (values
   ('get_available_days'), ('get_available_slots'), ('get_booking_context'), ('get_invitation_preview'),
   ('get_payment_options'), ('get_public_catalog'), ('get_public_product'), ('get_public_shop'),
   ('get_public_studio'), ('get_service_options'), ('get_studio_shell'), ('preview_booking'), ('quote_cart'), ('resolve_custom_domain'),
-  -- Baja de «Te extrañamos» desde el link del email: sin sesión, con token aleatorio + estudio del host.
+  -- Baja de «Te extrañamos» desde el link del email: sin sesión, con token aleatorio + barbería del host.
   ('unsubscribe_winback'))
 select tests.ok(
   not exists (select fn from anon_public_fns except select fn from allowed),
@@ -51,7 +51,7 @@ select tests.ok(not exists (select 1 from pg_policies where schemaname = 'storag
 :as_anon
 select tests.throws($$select public.svc_environment_report()$$, 'entorno: anon no ve el reporte', 'permission denied');
 :as_owner_a
-select tests.throws($$select public.svc_environment_report()$$, 'entorno: una dueña no ve el reporte', 'permission denied');
+select tests.throws($$select public.svc_environment_report()$$, 'entorno: un dueño no ve el reporte', 'permission denied');
 :as_service
 select public.svc_environment_report() as env_report \gset
 :as_super
@@ -59,7 +59,7 @@ select tests.ok((:'env_report'::jsonb ->> 'environment') = 'development', 'entor
 select tests.ok((:'env_report'::jsonb -> 'dev_functions') ? 'public.dev_simulate_deposit_payment',
                 'entorno: el reporte ve las funciones dev_* del seed');
 select tests.ok((:'env_report'::jsonb ->> 'test_accounts')::int >= 18, 'entorno: el reporte cuenta las cuentas de prueba');
-select tests.ok((:'env_report'::jsonb ->> 'seed_tenants')::int = 2, 'entorno: el reporte cuenta los estudios del seed');
+select tests.ok((:'env_report'::jsonb ->> 'seed_tenants')::int = 2, 'entorno: el reporte cuenta las barberías del seed');
 
 -- Con la marca de producción (solo en esta transacción)
 select set_config('app.environment', 'production', true);
@@ -82,7 +82,7 @@ select set_config('app.environment', '', true);
 
 -- Ruta de salud (svc_health): solo la clave de servidor
 :as_owner_a
-select tests.throws($$select public.svc_health()$$, 'salud: una dueña no ve el reporte', 'permission denied');
+select tests.throws($$select public.svc_health()$$, 'salud: un dueño no ve el reporte', 'permission denied');
 :as_service
 select public.svc_health() as health \gset
 :as_super

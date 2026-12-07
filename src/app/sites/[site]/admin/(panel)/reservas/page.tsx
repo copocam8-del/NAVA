@@ -40,7 +40,7 @@ export default async function BookingSettingsPage({ params }: PageProps<"/sites/
   // Tarjeta de fidelidad (20261202000200): sin la migración, la sección no se muestra.
   const { data: loyalty, error: loyaltyError } = await supabase.from("loyalty_programs")
     .select("enabled, stamps_required, reward_text, stamp_months").eq("tenant_id", ctx.tenantId).maybeSingle();
-  // Máximo por horario y turnos sin profesional: sin la migración, la sección no se muestra.
+  // Máximo por horario y turnos sin barbero: sin la migración, la sección no se muestra.
   const [{ data: capRow, error: capError }, { data: capDays }] = await Promise.all([
     supabase.from("tenant_settings").select("max_concurrent, unassigned_enabled").eq("tenant_id", ctx.tenantId).maybeSingle(),
     supabase.from("studio_capacity_days").select("weekday, max_concurrent").eq("tenant_id", ctx.tenantId),
@@ -51,7 +51,7 @@ export default async function BookingSettingsPage({ params }: PageProps<"/sites/
   } : null;
   return (
     <>
-      <PageHeader title="Reglas de reservas" description="Cómo y cuándo pueden reservar las clientas." />
+      <PageHeader title="Reglas de reservas" description="Cómo y cuándo pueden reservar los clientes." />
       <div className="glass rounded-[1.1rem] p-5">
         <BookingSettingsForm s={{
           ...(data as Omit<BookingSettings, "payments_ready">),
@@ -64,7 +64,7 @@ export default async function BookingSettingsPage({ params }: PageProps<"/sites/
             week={weekText(fixed.rows.filter((r) => r.professional_id === null))} />
           {fixed.mode === "fixed" && can(ctx, "agenda.manage") && (pros ?? []).length > 0 && (
             <section aria-labelledby="fijos-pro" className="flex flex-col gap-3">
-              <h2 id="fijos-pro" className="font-semibold">Horarios fijos por profesional (opcional)</h2>
+              <h2 id="fijos-pro" className="font-semibold">Horarios fijos por barbero (opcional)</h2>
               {(pros ?? []).map((p) => (
                 <ProfessionalFixedForm key={p.id} id={p.id} name={p.display_name}
                   week={weekText(fixed.rows.filter((r) => r.professional_id === p.id))} />

@@ -1,20 +1,20 @@
 -- =====================================================================
--- Cleo · Migración 1800 · Disponibilidad (siempre en el servidor)
+-- NAVA · Migración 1800 · Disponibilidad (siempre en el servidor)
 -- Épica 05 (BOOK-01 a BOOK-03)
 --
 -- Un horario se ofrece si:
---   * la profesional atiende (app.working_intervals: horario, descansos, bloqueos,
---     zona horaria del estudio) y el SERVICIO entra completo en esa franja (B12:
+--   * el barbero atiende (app.working_intervals: horario, descansos, bloqueos,
+--     zona horaria de la barbería) y el SERVICIO entra completo en esa franja (B12:
 --     el tiempo extra puede pasar el cierre o el descanso);
 --   * servicio + tiempo extra no pisan otra reserva activa (los bloqueos temporales
 --     vencidos no cuentan);
---   * está alineado al intervalo del estudio (B2), respeta la anticipación mínima
+--   * está alineado al intervalo de la barbería (B2), respeta la anticipación mínima
 --     (B3: 12 h) y no pasa el horizonte (60 días);
---   * el servicio se ofrece online y la profesional está activa, acepta reservas
+--   * el servicio se ofrece online y el barbero está activa, acepta reservas
 --     online y hace ese servicio (con su duración propia si la tiene).
 -- =====================================================================
 
--- Servicio reservable online del estudio (o null)
+-- Servicio reservable online de la barbería (o null)
 create or replace function app.bookable_service(p_tenant uuid, p_service uuid)
 returns public.services
 language sql stable security definer set search_path = '' as $$
@@ -25,7 +25,7 @@ language sql stable security definer set search_path = '' as $$
     and (s.category_id is null or c.is_active)
 $$;
 
--- Profesionales que pueden tomar ese servicio online (una sola si se pide una)
+-- Barberos que pueden tomar ese servicio online (una sola si se pide una)
 create or replace function app.eligible_professionals(p_tenant uuid, p_service uuid, p_professional uuid)
 returns table (professional_id uuid, display_name text, photo_path text, sort_order integer,
                duration_minutes integer, price_minor bigint)
@@ -119,7 +119,7 @@ begin
 end $$;
 revoke execute on function app.free_slots(uuid, uuid, uuid, timestamptz, timestamptz, boolean) from public, anon, authenticated;
 
--- Estudio operativo y con reservas online prendidas (o null)
+-- Barbería operativa y con reservas online prendidas (o null)
 create or replace function app.online_booking_tenant(p_slug text) returns uuid
 language sql stable security definer set search_path = '' as $$
   select t.id from public.tenants t join public.tenant_settings s on s.tenant_id = t.id
@@ -128,7 +128,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- Funciones públicas (por slug, sin ids de estudio)
+-- Funciones públicas (por slug, sin ids de barbería)
 -- ---------------------------------------------------------------------
 
 -- Lo que la pantalla necesita para reservar: reglas y política vigente.
@@ -150,7 +150,7 @@ language sql stable security definer set search_path = '' as $$
   where t.slug = lower(btrim(p_slug)) and t.status in ('trial', 'active', 'past_due')
 $$;
 
--- Profesionales que pueden hacer el servicio online, con su precio, duración y seña.
+-- Barberos que pueden hacer el servicio online, con su precio, duración y seña.
 create or replace function public.get_service_options(p_slug text, p_service uuid)
 returns table (professional_id uuid, display_name text, photo_path text,
                duration_minutes integer, price_minor bigint, deposit_minor bigint)

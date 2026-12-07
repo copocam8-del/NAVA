@@ -1,18 +1,18 @@
 import { AA_LARGE_OR_UI, AA_TEXT, contrast, isHexColor, parseHex } from "@/lib/color";
 
 /**
- * Marca de cada estudio (tenant_settings.brand). Las MISMAS reglas están en la base
+ * Marca de cada barbería (tenant_settings.brand). Las MISMAS reglas están en la base
  * (app.validate_brand, migración 1100): acá dan mensajes claros en el formulario;
  * allá impiden saltearlas llamando a la API directo.
  *
  *   primary     botones y elementos principales
- *   accent      detalles decorativos (reemplaza al dorado de Cleo; nunca texto chico)
+ *   accent      detalles decorativos (reemplaza al dorado de NAVA; nunca texto chico)
  *   background  fondo del sitio y del panel
- *   logo_path   archivo en Storage (bucket "brand"), dentro de la carpeta del estudio
+ *   logo_path   archivo en Storage (bucket "brand"), dentro de la carpeta de la barbería
  *   show        "logo" | "name": con marca propia se ve SOLO el logo o SOLO el nombre (ver brandShows)
- *   icon_path   ícono de la app instalada (bucket "brand", carpeta del estudio); no es el logo
- *   enabled     marca propia activada. Sin esto, el estudio se ve con la marca Cleo
- *               (logo y colores de Cleo); con esto, su nombre, logo y colores.
+ *   icon_path   ícono de la app instalada (bucket "brand", carpeta de la barbería); no es el logo
+ *   enabled     marca propia activada. Sin esto, la barbería se ve con la marca NAVA
+ *               (logo y colores de NAVA); con esto, su nombre, logo y colores.
  */
 export type Brand = {
   enabled?: boolean;
@@ -127,12 +127,12 @@ export function checkBrand(brand: Brand): BrandIssue[] {
 
 /**
  * Variables CSS para aplicar la marca. Si la marca guardada no pasa los controles
- * (por ejemplo, datos viejos), se usan los colores de Cleo en lugar de arriesgar
+ * (por ejemplo, datos viejos), se usan los colores de NAVA en lugar de arriesgar
  * texto ilegible.
  */
 export function brandCssVars(raw: unknown): Record<string, string> {
   const brand = parseBrand(raw);
-  // Sin la marca propia activada, el estudio se ve con los colores de Cleo.
+  // Sin la marca propia activada, la barbería se ve con los colores de NAVA.
   if (!brand.enabled || checkBrand(brand).length > 0) return {};
   const vars: Record<string, string> = {};
   if (brand.primary) {
@@ -155,7 +155,7 @@ export function brandCssVars(raw: unknown): Record<string, string> {
 /**
  * Colores de la decoración (seda, reflejos, estrellas, íconos de las tiles e ítem activo de la
  * barra inferior) con marca propia: salen del acento (o del principal si no hay acento). Sin marca
- * propia no se definen y cada decoración usa su color de Cleo (`var(--decor-x, <color de Cleo>)`).
+ * propia no se definen y cada decoración usa su color de NAVA (`var(--decor-x, <color de NAVA>)`).
  *   edge   brillo del borde de la seda (acento aclarado)
  *   light  cara clara de la seda, estrellas
  *   mid    tonos medios de la seda y los reflejos
@@ -183,8 +183,8 @@ const SAFE_NAME = /^--[a-z0-9-]+$/;
 
 /**
  * Las mismas variables para `:root`: los degradados compartidos (svg-defs.tsx) están en el layout
- * raíz y no ven las variables del contenedor del estudio. Solo nombres y valores con forma
- * conocida (hex validado o la mezcla de arriba): nada que venga del estudio entra crudo al CSS.
+ * raíz y no ven las variables del contenedor de la barbería. Solo nombres y valores con forma
+ * conocida (hex validado o la mezcla de arriba): nada que venga de la barbería entra crudo al CSS.
  * Vacío sin marca propia.
  */
 export function brandRootCss(raw: unknown): string {
@@ -225,7 +225,7 @@ export function iconUrl(supabaseUrl: string, raw: unknown): string | null {
   return brandFileUrl(supabaseUrl, parseBrand(raw).icon_path);
 }
 
-/** ¿El estudio activó su marca propia? (si no, se ve "Cleo"). */
+/** ¿La barbería activó su marca propia? (si no, se ve "NAVA"). */
 export function usesOwnBrand(raw: unknown): boolean {
   return parseBrand(raw).enabled === true;
 }

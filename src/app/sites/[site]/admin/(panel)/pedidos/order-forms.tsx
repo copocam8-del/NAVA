@@ -42,10 +42,10 @@ export function CancelOrderForm({ id, amount }: { id: string; amount: string }) 
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
-      <Field label="Motivo (la clienta lo ve)" name="reason" required minLength={3} maxLength={200} />
+      <Field label="Motivo (el cliente lo ve)" name="reason" required minLength={3} maxLength={200} />
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
         <input type="checkbox" name="confirm" required className="mt-0.5 size-5" />
-        Entiendo que se le devuelven {amount} a la clienta y las unidades vuelven al stock.
+        Entiendo que se le devuelven {amount} al cliente y las unidades vuelven al stock.
       </label>
       <SubmitButton variant="destructive" pendingText="Cancelando…">Cancelar pedido y devolver</SubmitButton>
       <FormMessage state={state} />

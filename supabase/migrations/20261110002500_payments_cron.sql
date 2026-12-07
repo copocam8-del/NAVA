@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2500 · Revisión de pagos cada 10 minutos y tareas diarias
+-- NAVA · Migración 2500 · Revisión de pagos cada 10 minutos y tareas diarias
 -- docs/sprint-5-plan.md §7 (P9)
 --
 -- pg_cron + pg_net de Supabase llaman a la app (Web Service de Render):

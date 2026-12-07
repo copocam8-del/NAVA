@@ -22,7 +22,7 @@ const back = (kind: "booking" | "order", code: string) => (kind === "booking" ? 
 
 /**
  * "Pagar por transferencia": la base crea el pago con el monto exacto y la foto de los
- * datos del estudio. Elegir transferencia no confirma nada.
+ * datos de la barbería. Elegir transferencia no confirma nada.
  */
 export async function startTransferAction(_prev: TransferActionState, fd: FormData): Promise<TransferActionState> {
   const studio = await currentStudio();
@@ -37,9 +37,9 @@ export async function startTransferAction(_prev: TransferActionState, fd: FormDa
 
 /**
  * "Ya transferí: subir comprobante". El archivo se revisa por su contenido, se sube con
- * la sesión de la clienta a la carpeta privada de su pago (la política del bucket
+ * la sesión del cliente a la carpeta privada de su pago (la política del bucket
  * controla que sea suyo) y la base lo registra. Subir un comprobante NO confirma nada:
- * confirma el estudio después de ver la plata en su cuenta.
+ * confirma la barbería después de ver la plata en su cuenta.
  */
 export async function submitReceiptAction(_prev: TransferActionState, fd: FormData): Promise<TransferActionState> {
   const studio = await currentStudio();

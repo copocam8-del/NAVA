@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Días cerrados" };
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-/** Calendario del mes para marcar los días que no se trabaja (todo el estudio o una profesional). */
+/** Calendario del mes para marcar los días que no se trabaja (todo la barbería o un barbero). */
 export default async function ClosedDaysPage({ params, searchParams }: PageProps<"/sites/[site]/admin/dias-cerrados">) {
   const { site } = await params;
   const sp = await searchParams;
@@ -27,7 +27,7 @@ export default async function ClosedDaysPage({ params, searchParams }: PageProps
     .eq("tenant_id", ctx.tenantId).eq("is_active", true).is("archived_at", null).order("position").order("display_name");
   const professional = typeof sp.p === "string" && (pros ?? []).some((p) => p.id === sp.p) ? sp.p : null;
 
-  // Bloqueos de día completo que tocan el mes (del estudio y, si se eligió, de esa profesional).
+  // Bloqueos de día completo que tocan el mes (de la barbería y, si se eligió, de ese barbero).
   const next = `${shiftMonth(first, 1)}-01`;
   let q = supabase.from("schedule_blocks").select("id, professional_id, kind, period, all_day, note")
     .eq("tenant_id", ctx.tenantId).eq("all_day", true)
@@ -48,7 +48,7 @@ export default async function ClosedDaysPage({ params, searchParams }: PageProps
       <section className="glass flex flex-col gap-5 rounded-[1.1rem] p-5">
         <nav aria-label="A quién aplica" className="flex flex-wrap gap-2">
           <Link href={link(first.slice(0, 7), null)} className={chip(!professional)} aria-current={!professional ? "page" : undefined}>
-            Todo el estudio
+            Todo la barbería
           </Link>
           {(pros ?? []).map((p) => (
             <Link key={p.id} href={link(first.slice(0, 7), p.id)} className={chip(professional === p.id)}
@@ -68,7 +68,7 @@ export default async function ClosedDaysPage({ params, searchParams }: PageProps
             <ChevronRight aria-hidden className="size-5" />
           </Link>
         </div>
-        <ClosedDaysCalendar key={`${first}-${professional ?? "estudio"}`} month={first} professional={professional ?? ""}
+        <ClosedDaysCalendar key={`${first}-${professional ?? "barbería"}`} month={first} professional={professional ?? ""}
           weeks={monthGrid(first)} states={states} today={today} />
       </section>
     </>

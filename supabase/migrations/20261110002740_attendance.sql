@@ -1,8 +1,8 @@
 -- =====================================================================
--- Cleo · Migración 2740 · Asistencia (ATT-01, POL-06, CAL-05) · plan C12–C14
+-- NAVA · Migración 2740 · Asistencia (ATT-01, POL-06, CAL-05) · plan C12–C14
 --
---   * Llegó / empezó / terminó: dueña, encargada, recepción (agenda.manage) y la
---     profesional en SUS turnos (permiso nuevo agenda.mark_own). Se pueden saltear
+--   * Llegó / empezó / terminó: dueño, encargado, recepción (agenda.manage) y la
+--     barbero en SUS turnos (permiso nuevo agenda.mark_own). Se pueden saltear
 --     pasos; "terminó" cierra el turno como atendido y la seña cuenta como pago.
 --   * Faltó: solo agenda.manage, desde la hora del turno; la seña se pierde (según
 --     la política aceptada: no_show_forfeits_deposit).
@@ -18,7 +18,7 @@ select r.id, 'agenda.mark_own' from public.roles r
 where r.tenant_id is null and r.key in ('owner', 'manager', 'receptionist', 'professional')
 on conflict do nothing;
 
--- Si la política del estudio no hace perder la seña por una falta, pasa al saldo.
+-- Si la política de la barbería no hace perder la seña por una falta, pasa al saldo.
 alter table public.client_credit_entries drop constraint client_credit_entries_kind;
 alter table public.client_credit_entries add constraint client_credit_entries_kind check (kind in (
   'cancellation_credit', 'studio_cancellation_credit', 'manual_credit', 'no_show_credit',
@@ -129,7 +129,7 @@ begin
     raise exception 'La falta se marca desde la hora del turno' using errcode = '22023';
   end if;
   if v_appt.checked_in_at is not null then
-    raise exception 'Figura que la clienta llegó: no puede ser una falta' using errcode = '22023';
+    raise exception 'Figura que el cliente llegó: no puede ser una falta' using errcode = '22023';
   end if;
 
   select * into v_terms from app.deposit_terms(v_appt.id, now());
@@ -175,7 +175,7 @@ begin
     raise exception 'Pasaron más de 7 días: la falta ya no se puede corregir' using errcode = '22023';
   end if;
   if v_appt.deposit_outcome <> 'forfeited' then
-    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo de la clienta' using errcode = '22023';
+    raise exception 'La seña de esta falta pasó al saldo: corregilo ajustando el saldo del cliente' using errcode = '22023';
   end if;
   if v_reason is null or char_length(v_reason) not between 3 and 200 then
     raise exception 'Escribí el motivo de la corrección (de 3 a 200 caracteres)' using errcode = '22023';

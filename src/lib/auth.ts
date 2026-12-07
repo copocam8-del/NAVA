@@ -22,7 +22,7 @@ export const getUser = cache(async (): Promise<User | null> => {
 });
 
 export type StaffContext = {
-  /** Sprint 10: ¿su rol exige los dos pasos? (dueña, encargada) */
+  /** Sprint 10: ¿su rol exige los dos pasos? (dueño, encargado) */
   mfaRequired: boolean;
   user: User;
   studio: PublicStudio;
@@ -32,7 +32,7 @@ export type StaffContext = {
   permissions: string[];
 };
 
-/** Membresía activa de la usuaria en ESE estudio (por slug), o null. */
+/** Membresía activa de la usuaria en ESA barbería (por slug), o null. */
 export const getStaffContext = cache(async (siteParam: string): Promise<StaffContext | null> => {
   const [user, studio] = await Promise.all([getUser(), getStudioShell(siteParam)]);
   if (!user || !studio) return null;
@@ -58,14 +58,14 @@ export const getStaffContext = cache(async (siteParam: string): Promise<StaffCon
 
 /**
  * Para páginas del panel (/admin): sin sesión → login; con sesión pero sin membresía
- * en este estudio → 404 (no revela que el panel existe).
+ * en esta barbería → 404 (no revela que el panel existe).
  */
 export async function requireStaff(siteParam: string, currentPath = "/admin"): Promise<StaffContext> {
   const user = await getUser();
   if (!user) redirect(`/admin/login?next=${encodeURIComponent(currentPath)}`);
   const ctx = await getStaffContext(siteParam);
   if (!ctx) notFound();
-  // Dos pasos (Sprint 10 · §5): dueña y encargada necesitan la sesión verificada (la base
+  // Dos pasos (Sprint 10 · §5): dueño y encargado necesitan la sesión verificada (la base
   // también lo exige; acá se manda a la pantalla del código en vez de mostrar todo vacío).
   if (ctx.mfaRequired && !(await sessionMfa()).fresh) {
     redirect(`/admin/dos-pasos?next=${encodeURIComponent(currentPath)}`);
@@ -84,18 +84,18 @@ export function can(ctx: StaffContext, permission: string): boolean {
   return ctx.permissions.includes(permission);
 }
 
-/** ¿Es superadministradora de Cleo? (platform_admins, con RLS: solo ve su propia fila). */
+/** ¿Es superadministradora de NAVA? (platform_admins, con RLS: solo ve su propia fila). */
 export const isPlatformAdmin = cache(async (): Promise<boolean> => {
   const user = await getUser();
   if (!user) return false;
   const supabase = await serverSupabase();
   const { data, error } = await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (error) throw new Error(`No se pudo verificar Cleo Admin: ${error.message}`);
+  if (error) throw new Error(`No se pudo verificar NAVA Admin: ${error.message}`);
   return Boolean(data);
 });
 
 /**
- * Para Server Actions del panel: la persona y su membresía en el estudio del HOST
+ * Para Server Actions del panel: la persona y su membresía en la barbería del HOST
  * actual (nunca de un campo del formulario). null si no hay sesión o no es del equipo.
  */
 export async function currentStaff(): Promise<StaffContext | null> {
@@ -107,7 +107,7 @@ export async function currentStaff(): Promise<StaffContext | null> {
 }
 
 /**
- * Cleo Admin con la sesión verificada (Sprint 10 · §5). Sin sesión → login; sin el código →
+ * NAVA Admin con la sesión verificada (Sprint 10 · §5). Sin sesión → login; sin el código →
  * pantalla del código; si no es superadministradora → null (la página da 404).
  */
 export async function requirePlatformAdmin(): Promise<User | null> {

@@ -34,7 +34,7 @@ function dayLong(ymd: string): string {
     .format(new Date(`${ymd}T12:00:00Z`)).replace(",", "");
 }
 
-/** Etiquetas de la clienta: frecuente, faltas, alergias (C17, C21). */
+/** Etiquetas del cliente: frecuente, faltas, alergias (C17, C21). */
 function ClientTags({ a, pickups }: { a: AgendaAppointment; pickups?: { id: string; code: string }[] }) {
   if (!a.is_frequent && a.no_shows_180 === 0 && !a.has_allergies && !pickups?.length) return null;
   return (
@@ -63,7 +63,7 @@ function ClientTags({ a, pickups }: { a: AgendaAppointment; pickups?: { id: stri
   );
 }
 
-/** Columna de la grilla para los turnos sin profesional. */
+/** Columna de la grilla para los turnos sin barbero. */
 const UNASSIGNED = "sin-asignar";
 
 export default async function AgendaPage({ params, searchParams }: PageProps<"/sites/[site]/admin/agenda">) {
@@ -114,7 +114,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
 
   /** Tarjeta de un turno (celular y "para marcar"). */
   const Card = ({ a, showPro }: { a: AgendaAppointment; showPro: boolean }) => {
-    // Sin profesional (20261201000700): primero se elige quién la atiende.
+    // Sin barbero (20261201000700): primero se elige quién la atiende.
     const actions = a.professional_id ? quickActions(a, manage, now) : [];
     const due = dues.get(a.id);
     return (
@@ -176,7 +176,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
   const gridHeight = (win.end - win.start) * PX_PER_MIN;
   const hourMarks = Array.from({ length: (win.end - win.start) / 60 + 1 }, (_, i) => win.start + i * 60);
   const markable = shown.filter((a) => a.professional_id && quickActions(a, manage, now).length > 0);
-  // Turnos sin profesional (20261201000700): se ven aparte, en «Sin asignar».
+  // Turnos sin barbero (20261201000700): se ven aparte, en «Sin asignar».
   const unassignedShown = proFilter ? [] : shown.filter((a) => !a.professional_id);
   const columns = unassignedShown.length > 0 ? [...pros, { id: UNASSIGNED, name: "Sin asignar", order: 99999 }] : pros;
 
@@ -232,8 +232,8 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
           </form>
         </nav>
         {readAll && professionals.length > 1 && (
-          <nav aria-label="Profesional" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            <Link href={link({ pro: null })} aria-current={!proFilter ? "true" : undefined} className={`${chip} shrink-0 ${!proFilter ? chipOn : chipOff}`}>Todas</Link>
+          <nav aria-label="Barbero" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            <Link href={link({ pro: null })} aria-current={!proFilter ? "true" : undefined} className={`${chip} shrink-0 ${!proFilter ? chipOn : chipOff}`}>Todos</Link>
             {professionals.map((p) => (
               <Link key={p.id} href={link({ pro: p.id })} aria-current={proFilter === p.id ? "true" : undefined}
                 className={`${chip} shrink-0 ${proFilter === p.id ? chipOn : chipOff}`}>
@@ -279,7 +279,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
           })}
         </ol>
       ) : shown.length === 0 ? (
-        <EmptyState>No hay turnos {day === today ? "hoy" : "este día"}{proFilter ? " para esta profesional" : ""}.</EmptyState>
+        <EmptyState>No hay turnos {day === today ? "hoy" : "este día"}{proFilter ? " para este barbero" : ""}.</EmptyState>
       ) : (
         <>
           {/* ---- Celular: lista por hora con acciones de un toque ---- */}
@@ -295,7 +295,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
             {shown.filter((a) => a.professional_id).map((a) => <Card key={a.id} a={a} showPro={!proFilter && pros.length > 1} />)}
           </ul>
 
-          {/* ---- Escritorio: una columna por profesional ---- */}
+          {/* ---- Escritorio: una columna por barbero ---- */}
           <section aria-label="Grilla del día" className="glass hidden overflow-x-auto rounded-[1.1rem] p-4 lg:block">
             <div className="grid gap-3" style={{ gridTemplateColumns: `3.5rem repeat(${columns.length}, minmax(11rem, 1fr))` }}>
               <span />
@@ -370,14 +370,14 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
         <section aria-labelledby="lista-espera" className="glass flex flex-col gap-2 rounded-[1.1rem] p-4">
           <h2 id="lista-espera" className="font-sans text-[1.05rem] text-foreground">Lista de espera</h2>
           <p className="text-sm text-muted-foreground">
-            Clientas que quieren un turno este día. Si se libera un horario que les sirve, les llega un email; la primera que reserva se lo queda.
+            Clientes que quieren un turno este día. Si se libera un horario que les sirve, les llega un email; la primera que reserva se lo queda.
           </p>
           <ul className="flex flex-col divide-y divide-border/60 text-sm">
             {waitlist.filter((w) => !proFilter || !w.professional_id || w.professional_id === proFilter).map((w) => (
               <li key={w.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
                 <span className="text-foreground">{w.client_name} · {w.service_name} · {w.professional_name ?? "cualquiera"}</span>
                 <span className="text-muted-foreground">
-                  {w.booked ? "ya reservó" : w.notified_count > 0 ? `avisada ${w.notified_count === 1 ? "una vez" : `${w.notified_count} veces`}` : "esperando"}
+                  {w.booked ? "ya reservó" : w.notified_count > 0 ? `avisado ${w.notified_count === 1 ? "una vez" : `${w.notified_count} veces`}` : "esperando"}
                 </span>
               </li>
             ))}

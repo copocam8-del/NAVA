@@ -73,7 +73,7 @@ export function EmailSignUpForm({ next }: { next: string }) {
     return (
       <div role="status" className="flex flex-col gap-4">
         <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
-          Ya tenés una cuenta de Cleo con {state.email}. Iniciá sesión con tu contraseña o, si la creaste con Google,
+          Ya tenés una cuenta de NAVA con {state.email}. Iniciá sesión con tu contraseña o, si la creaste con Google,
           con «Continuar con Google».
         </p>
         <Link href={`/ingresar${q(next)}`} className={buttonVariants({ size: "lg", className: "h-11" })}>Iniciar sesión</Link>
@@ -96,7 +96,7 @@ export function EmailSignUpForm({ next }: { next: string }) {
       <Field label="Nombre y apellido" name="full_name" autoComplete="name" required maxLength={120} />
       <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
       <Field label="WhatsApp" name="phone" type="tel" autoComplete="tel" required maxLength={30}
-        hint="Para que el estudio pueda avisarte sobre tus turnos y pedidos." />
+        hint="Para que la barbería pueda avisarte sobre tus turnos y pedidos." />
       <Field label="Contraseña" name="password" type="password" autoComplete="new-password" required minLength={10} maxLength={72}
         hint="Al menos 10 caracteres. Mejor una frase que solo vos recuerdes." />
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">

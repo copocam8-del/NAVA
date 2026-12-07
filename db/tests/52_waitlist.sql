@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Lista de espera (20261201000200/210).
 -- D = un lunes entre 8 y 14 días adelante. Sofi atiende lun–vie de 14 a 19 (el seed); se llena su
--- día con turnos para que no quede lugar. Caro atiende en el horario del estudio.
+-- día con turnos para que no quede lugar. Caro atiende en el horario de la barbería.
 -- El aviso es un trigger DIFERIDO (al confirmar la transacción): acá se dispara con
 -- «set constraints all immediate», que lo corre en ese momento como lo haría el commit.
 -- =====================================================================
@@ -17,7 +17,7 @@ select policy_version as pv from public.tenant_settings where tenant_id = :A \gs
 create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-d000-000000000064', 'cli3@s6.test', now(), '{"full_name": "Clienta Tres"}');
+  ('00000000-0000-4000-d000-000000000064', 'cli3@s6.test', now(), '{"full_name": "Cliente Tres"}');
 \set as_cli3 'reset role; do $x$ begin perform tests.login(''cli3@s6.test''); end $x$; set local role authenticated;'
 :as_cli3
 select public.ensure_client_profile('fresas');
@@ -39,7 +39,7 @@ select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresa
                     'sin sesión no se anota', 'permission denied');
 :as_cli1
 select public.join_waitlist('fresas', :SEMI, :SOFI, :'d') as w1 \gset
-select tests.ok(:'w1' <> '', 'la clienta se anota para Sofi el lunes (día completo)');
+select tests.ok(:'w1' <> '', 'el cliente se anota para Sofi el lunes (día completo)');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, :'d'),
                     'no se anota dos veces para lo mismo', 'Ya estás en la lista');
 select tests.throws(format('select public.join_waitlist(%L, %L, null, %L)', 'fresas', :SEMI, :'d'),
@@ -52,9 +52,9 @@ select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresa
 select public.join_waitlist('fresas', :SEMI, :SOFI, :'d') as w2 \gset
 :as_clib
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, :'d'),
-                    'una clienta sin ficha en Fresas no se anota', 'Completá tus datos');
+                    'un cliente sin ficha en Fresas no se anota', 'Completá tus datos');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'estudio-prueba', :SEMI, :SOFI, :'d'),
-                    'no se anota en otro estudio con un servicio de Fresas', null);
+                    'no se anota en otra barbería con un servicio de Fresas', null);
 
 -- Lo que ve cada una
 :as_cli1
@@ -64,12 +64,12 @@ select tests.ok((select count(*) = 1 from public.waitlist_entries), 'la tabla le
 select tests.throws(format('insert into public.waitlist_entries (tenant_id, client_profile_id, service_id, day) values (%L, %L, %L, %L)', :A, :'cp1', :SEMI, :'d'),
                     'nadie escribe la tabla directo', 'permission denied');
 :as_owner_a
-select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'el estudio ve la lista del día en su agenda');
+select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'la barbería ve la lista del día en su agenda');
 :as_pro_a
 select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'Sofi ve las anotaciones para ella');
 :as_owner_b
-select tests.throws(format('select * from public.waitlist_for_day(%L, %L)', :A, :'d'), 'otro estudio no ve la lista de Fresas', 'permiso');
-select tests.ok((select count(*) = 0 from public.waitlist_entries where tenant_id = :A), 'otro estudio no lee la tabla de Fresas');
+select tests.throws(format('select * from public.waitlist_for_day(%L, %L)', :A, :'d'), 'otra barbería no ve la lista de Fresas', 'permiso');
+select tests.ok((select count(*) = 0 from public.waitlist_entries where tenant_id = :A), 'otra barbería no lee la tabla de Fresas');
 
 -- ---------------------------------------------------------------------
 -- Se libera un horario: llega el aviso (el servicio dura 60 min + 10 de tiempo extra)
@@ -106,7 +106,7 @@ select (select j from jsonb_array_elements(:'claimed'::jsonb) j where j ->> 'kin
 select tests.ok((:'job'::jsonb ->> 'to') = 'cli2@s6.test' and (:'job'::jsonb ->> 'day') = :'d'
                 and (:'job'::jsonb ->> 'service') = 'Esmaltado semipermanente' and (:'job'::jsonb ->> 'professional') = 'Sofi'
                 and (:'job'::jsonb ->> 'service_id') = :SEMI and (:'job'::jsonb -> 'studio' ->> 'slug') = 'fresas',
-                'sale el aviso de la otra (todavía queda lugar a las 16): servicio, día, profesional y estudio');
+                'sale el aviso de la otra (todavía queda lugar a las 16): servicio, día, barbero y barbería');
 
 -- Si el horario se vuelve a ocupar antes de confirmar la operación, no se avisa
 select tests.appt6(:'cp3', tests.at(:'d', '16:00'));
@@ -142,9 +142,9 @@ select tests.ok((select status = 'expired' from public.appointments where id = :
 -- Salir de la lista y vencimiento
 -- ---------------------------------------------------------------------
 :as_cli1
-select tests.ok(not public.leave_waitlist('fresas', :'w3'), 'una clienta no borra la anotación de otra');
+select tests.ok(not public.leave_waitlist('fresas', :'w3'), 'un cliente no borra la anotación de otra');
 :as_cli3
-select tests.ok(public.leave_waitlist('fresas', :'w3'), 'la clienta sale de la lista desde «Mis turnos»');
+select tests.ok(public.leave_waitlist('fresas', :'w3'), 'el cliente sale de la lista desde «Mis turnos»');
 select tests.ok(not public.leave_waitlist('fresas', :'w3'), 'salir dos veces no hace nada');
 select tests.ok((select count(*) = 0 from public.my_waitlist('fresas')), 'ya no la ve');
 :as_super

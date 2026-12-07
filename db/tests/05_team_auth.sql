@@ -31,7 +31,7 @@ select public.create_invitation(:A, 'sinconfirmar@fresasstudio.test', :'role_rec
 select tests.ok((select status = 'valid' and studio_slug = 'fresas' and studio_name = 'Fresas Studio'
                         and role_name = 'Recepción' and expires_at > now()
                  from public.get_invitation_preview(:'tok_rec')),
-                'preview (anon): invitación válida muestra estudio, rol y vencimiento');
+                'preview (anon): invitación válida muestra barbería, rol y vencimiento');
 select tests.ok((select email_masked = 'r***@fresasstudio.test' from public.get_invitation_preview(:'tok_rec')),
                 'preview: el email se muestra enmascarado');
 select tests.ok(not exists (
@@ -56,7 +56,7 @@ select tests.ok(not exists (select 1 from public.memberships
 
 :as_recepcion
 select tests.ok((select public.accept_invitation(:'tok_rec')) = :A::uuid,
-                'aceptar: con email confirmado entra al estudio');
+                'aceptar: con email confirmado entra a la barbería');
 :as_anon
 select tests.ok((select status = 'used' from public.get_invitation_preview(:'tok_rec')),
                 'preview: una invitación aceptada da "used"');
@@ -84,7 +84,7 @@ select public.admin_set_tenant_status(:B, 'suspended');
 :as_anon
 select tests.ok((select status = 'unavailable' and studio_slug = 'estudio-prueba'
                  from public.get_invitation_preview(:'tok_b')),
-                'preview: la invitación de un estudio suspendido da "unavailable"');
+                'preview: la invitación de una barbería suspendida da "unavailable"');
 :as_admin
 select public.admin_set_tenant_status(:B, 'active');
 
@@ -107,21 +107,21 @@ select tests.ok((select full_name is null from public.profiles where id = '00000
                 'perfil: sin metadatos queda sin nombre');
 
 -- ---------------------------------------------------------------------
--- Equipo del estudio
+-- Equipo de la barbería
 -- ---------------------------------------------------------------------
 :as_owner_a
 select tests.ok((select count(*) = 5 from public.team_members(:A)),
-                'equipo: la dueña de A ve a las 5 personas de A (incluida la recepcionista nueva)');
+                'equipo: el dueño de A ve a las 5 personas de A (incluida la recepcionista nueva)');
 select tests.ok((select bool_and(email like '%@fresasstudio.test') from public.team_members(:A)),
                 'equipo: ve los emails del equipo');
 select tests.ok((select count(*) = 1 from public.team_members(:A) where is_me and role_key = 'owner'),
                 'equipo: se marca a sí misma');
 select tests.throws(format('select * from public.team_members(%L)', :B),
-                    'equipo: la dueña de A no ve el equipo de B', 'No tenés permiso');
+                    'equipo: el dueño de A no ve el equipo de B', 'No tenés permiso');
 
 :as_pro_a
 select tests.throws(format('select * from public.team_members(%L)', :A),
-                    'equipo: una profesional (sin team.read) no ve el equipo', 'No tenés permiso');
+                    'equipo: un barbero (sin team.read) no ve el equipo', 'No tenés permiso');
 
 :as_anon
 select tests.throws(format('select * from public.team_members(%L)', :A),

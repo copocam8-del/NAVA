@@ -36,7 +36,7 @@ export default async function ConfirmChange({ params, searchParams }: PageProps<
   const option = (await getServiceOptions(studio.slug, terms.service_id)).find((o) => o.professional_id === pro.data);
   if (!option) redirect(back);
   const tz = ctx.timezone;
-  // Recargo del horario nuevo que se paga en el estudio (si el estudio lo cobra). La base lo recalcula.
+  // Recargo del horario nuevo que se paga en la barbería (si la barbería lo cobra). La base lo recalcula.
   const surcharge = await myRescheduleSurcharge(studio.slug, b.code, startsAt.toISOString());
   const surchargeDue = Number(surcharge?.due_minor ?? 0);
 
@@ -50,7 +50,7 @@ export default async function ConfirmChange({ params, searchParams }: PageProps<
           <dt className="font-semibold">Ahora</dt>
           <dd className="font-semibold">{formatDateTimeLong(startsAt, tz)} · {option.display_name}</dd>
         </dl>
-        <p className="text-sm text-muted-foreground">Hora del estudio ({timezoneLabel(tz)}).</p>
+        <p className="text-sm text-muted-foreground">Hora de la barbería ({timezoneLabel(tz)}).</p>
       </section>
 
       <section
@@ -73,7 +73,7 @@ export default async function ConfirmChange({ params, searchParams }: PageProps<
           <h2 id="recargo" className="font-semibold">Recargo</h2>
           <p>
             Este turno tiene un recargo de {formatMoney(surchargeDue, surcharge.currency)}
-            {surcharge.label ? ` (${surcharge.label})` : ""} que se abona en el estudio.
+            {surcharge.label ? ` (${surcharge.label})` : ""} que se abona en la barbería.
           </p>
         </section>
       )}

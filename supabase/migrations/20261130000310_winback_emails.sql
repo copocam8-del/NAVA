@@ -1,18 +1,18 @@
 -- =====================================================================
 -- Email «Te extrañamos» (2/2) — 30/11/2026
---   * El estudio lo prende o apaga y elige cada cuántos días (por defecto apagado, 60 días):
+--   * La barbería lo prende o apaga y elige cada cuántos días (por defecto apagado, 60 días):
 --     tenant_settings.winback_enabled / winback_days, solo con set_winback (settings.manage).
---   * Le llega UNA sola vez a la clienta (con email, ficha activa y sin baja) que no tiene turno
+--   * Le llega UNA sola vez al cliente (con email, ficha activa y sin baja) que no tiene turno
 --     desde hace esa cantidad de días y no tiene ninguno futuro. Lo anota app.queue_winback_emails()
 --     una vez por día (pg_cron) en email_outbox y lo manda /api/interno/emails como los demás.
 --   * Baja: cada email lleva un link con un token propio (client_email_prefs). La baja se hace con
---     unsubscribe_winback(slug, token) desde el sitio del estudio, tocando un botón.
---   * Al mandar se vuelve a mirar todo (svc_email_claim): si reservó, se dio de baja o el estudio lo
+--     unsubscribe_winback(slug, token) desde el sitio de la barbería, tocando un botón.
+--   * Al mandar se vuelve a mirar todo (svc_email_claim): si reservó, se dio de baja o la barbería lo
 --     apagó, no sale.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Ajustes del estudio
+-- Ajustes de la barbería
 -- ---------------------------------------------------------------------
 alter table public.tenant_settings
   add column winback_enabled boolean not null default false,
@@ -93,7 +93,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.winback_due(uuid, integer) from public, anon, authenticated;
 
--- Anota los «Te extrañamos» que correspondan (todos los estudios que lo tienen prendido).
+-- Anota los «Te extrañamos» que correspondan (todas las barberías que lo tienen prendido).
 create or replace function app.queue_winback_emails()
 returns integer
 language plpgsql security definer set search_path = '' as $$
@@ -138,20 +138,20 @@ begin
   update public.email_outbox set status = 'expired', updated_at = now()
   where status = 'pending' and scheduled_for < now() - interval '6 hours';
 
-  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, estudio con emails apagados).
+  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, barbería con emails apagados).
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when a.status <> 'confirmed' then 'el turno ya no está confirmado'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           else 'el estudio apagó los emails' end
+                           else 'la barbería apagó los emails' end
   from public.appointments a
   join public.client_profiles cp on cp.id = a.client_profile_id
   join public.tenant_settings ts on ts.tenant_id = a.tenant_id
   where o.appointment_id = a.id and o.status = 'pending' and o.scheduled_for <= now()
     and (a.status <> 'confirmed' or nullif(btrim(cp.email), '') is null or not ts.emails_enabled);
 
-  -- «Te extrañamos»: si el estudio lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
+  -- «Te extrañamos»: si la barbería lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
   update public.email_outbox o set status = 'skipped', updated_at = now(),
-         last_error = case when not ts.winback_enabled then 'el estudio apagó «Te extrañamos»'
+         last_error = case when not ts.winback_enabled then 'la barbería apagó «Te extrañamos»'
                            when p.winback_unsubscribed_at is not null then 'se dio de baja'
                            when cp.status <> 'active' or nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
                            else 'volvió a reservar' end
@@ -205,8 +205,8 @@ revoke execute on function public.svc_email_claim(integer) from public, anon, au
 grant execute on function public.svc_email_claim(integer) to service_role;
 
 -- ---------------------------------------------------------------------
--- Baja (desde el link del email, en el sitio del estudio). Cualquiera con el link: por eso el
--- token es aleatorio, se pide además el estudio del host y no devuelve datos de la ficha.
+-- Baja (desde el link del email, en el sitio de la barbería). Cualquiera con el link: por eso el
+-- token es aleatorio, se pide además la barbería del host y no devuelve datos de la ficha.
 -- ---------------------------------------------------------------------
 create or replace function public.unsubscribe_winback(p_slug text, p_token uuid)
 returns boolean

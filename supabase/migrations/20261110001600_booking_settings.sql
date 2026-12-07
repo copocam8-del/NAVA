@@ -1,10 +1,10 @@
 -- =====================================================================
--- Cleo · Migración 1600 · Ajustes de negocio y configuración de reservas
+-- NAVA · Migración 1600 · Ajustes de negocio y configuración de reservas
 -- Sprint 4 (decisiones B3, B9, B10, tiempo para pagar y ventana de 24 h)
 --
 --   * Ventana de cancelación/reprogramación: 24 h por defecto (antes 48 h).
 --     Fresas Studio pasa a 24 h (crea una versión nueva de su política).
---   * Seña siempre mayor a 0% (1–100%) en el estudio y en cada servicio: toda
+--   * Seña siempre mayor a 0% (1–100%) en la barbería y en cada servicio: toda
 --     reserva necesita la seña pagada para quedar confirmada.
 --   * Tiempo para pagar (booking_hold_minutes): 2 h por defecto, de 5 min a 24 h.
 --   * Configuración de reservas online y "pagos conectados" (solo el servidor).
@@ -28,7 +28,7 @@ do $$
 begin
   if exists (select 1 from public.tenant_settings where deposit_percent = 0)
      or exists (select 1 from public.services where deposit_percent = 0) then
-    raise exception 'Hay estudios o servicios con seña 0%%: corregirlos antes de aplicar esta migración';
+    raise exception 'Hay barberías o servicios con seña 0%%: corregirlos antes de aplicar esta migración';
   end if;
 end $$;
 
@@ -43,7 +43,7 @@ alter table public.services add constraint services_deposit check (deposit_perce
 alter table public.tenant_settings drop constraint settings_hold_range;
 alter table public.tenant_settings add constraint settings_hold_range check (booking_hold_minutes between 5 and 1440);
 alter table public.tenant_settings alter column booking_hold_minutes set default 120;
--- Los estudios que seguían con el valor por defecto anterior (15) pasan al nuevo.
+-- Las barberías que seguían con el valor por defecto anterior (15) pasan al nuevo.
 update public.tenant_settings set booking_hold_minutes = 120 where booking_hold_minutes = 15;
 
 -- ---------------------------------------------------------------------

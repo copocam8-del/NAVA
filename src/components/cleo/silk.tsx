@@ -7,8 +7,8 @@ import { cn } from "cn";
  */
 
 /*
- * Colores: los de Cleo, salvo que el estudio tenga marca propia (brandCssVars define las
- * --decor-*; sin marca propia no existen y se usa el color de Cleo de cada lugar). Van en `style`
+ * Colores: los de NAVA, salvo que la barbería tenga marca propia (brandCssVars define las
+ * --decor-*; sin marca propia no existen y se usa el color de NAVA de cada lugar). Van en `style`
  * (no en atributos) porque las variables CSS no valen en los atributos de presentación de SVG.
  */
 const EDGE = "var(--decor-edge, #f1dfd3)"; // brillo del borde
@@ -25,7 +25,7 @@ export function Sparkle({ className, style }: { className?: string; style?: Reac
   );
 }
 
-/** Seda de arriba a la derecha del inicio de la clienta (celular). */
+/** Seda de arriba a la derecha del inicio del cliente (celular). */
 export function SilkHero({ className }: { className?: string }) {
   return (
     <svg data-decor viewBox="0 0 426 300" aria-hidden
@@ -73,7 +73,7 @@ export function SilkHero({ className }: { className?: string }) {
 }
 
 /**
- * Seda del encabezado de las pantallas de la clienta, del login y de cleosuite.com.ar.
+ * Seda del encabezado de las pantallas del cliente, del login y de cleosuite.com.ar.
  * La decoración nunca pasa por debajo de un texto (CLAUDE.md, Diseño): debajo de lg la seda se
  * corre a la derecha y queda recortada a la esquina de arriba (la cinta arranca a ~88 px del borde
  * derecho y no baja de 5,5 rem); el contenido de esa franja reserva ese lugar (marca con

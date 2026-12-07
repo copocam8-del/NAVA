@@ -3,8 +3,8 @@ import { APP_ICON_SIZES, type AppIconSize } from "@/lib/image";
 import { getStudio, getStudioShell } from "@/lib/studio";
 
 /**
- * Ícono de la app del estudio del host: {slug}.<raíz>/app/icono/192 | 512 | 180 (apple-touch-icon).
- * Su logo si activó la marca propia y cargó uno; si no, el de Cleo. PNG cuadrado y opaco.
+ * Ícono de la app de la barbería del host: {slug}.<raíz>/app/icono/192 | 512 | 180 (apple-touch-icon).
+ * Su logo si activó la marca propia y cargó uno; si no, el de NAVA. PNG cuadrado y opaco.
  */
 export async function GET(_request: Request, ctx: RouteContext<"/sites/[site]/app/icono/[size]">) {
   const { site, size } = await ctx.params;

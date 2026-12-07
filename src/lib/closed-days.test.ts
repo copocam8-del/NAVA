@@ -16,12 +16,12 @@ describe("días cerrados: calendario del mes", () => {
     expect(monthStart("2026-12")).toBe("2026-12-01");
     expect(monthStart("2026-13")).toBeNull();
   });
-  it("lee los días que cubre un bloqueo (en la hora del estudio)", () => {
+  it("lee los días que cubre un bloqueo (en la hora de la barbería)", () => {
     expect(rangeDays('["2026-12-08 03:00:00+00","2026-12-09 03:00:00+00")', TZ)).toEqual(["2026-12-08"]);
     expect(rangeDays('["2026-12-21 03:00:00+00","2026-12-25 03:00:00+00")', TZ)).toEqual(["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"]);
     expect(rangeDays("basura", TZ)).toEqual([]);
   });
-  it("un día propio se edita; uno de varios días o de todo el estudio se ve cerrado pero no se edita acá", () => {
+  it("un día propio se edita; uno de varios días o de todo la barbería se ve cerrado pero no se edita acá", () => {
     const rows = [
       block({ note: "Inmaculada" }),
       block({ id: "v", professional_id: "caro", kind: "vacation", period: '["2026-12-21 03:00:00+00","2026-12-25 03:00:00+00")' }),
@@ -29,9 +29,9 @@ describe("días cerrados: calendario del mes", () => {
     ];
     const studio = monthStates(rows, null, "2026-12-01", TZ);
     expect(studio["2026-12-08"]).toEqual({ state: "own", kind: "holiday", note: "Inmaculada" });
-    expect(studio["2026-12-21"]).toBeUndefined(); // vacaciones de Caro: no son del estudio
+    expect(studio["2026-12-21"]).toBeUndefined(); // vacaciones de Caro: no son de la barbería
     const caro = monthStates(rows, "caro", "2026-12-01", TZ);
-    expect(caro["2026-12-08"]).toEqual({ state: "fixed", reason: "Feriado de todo el estudio" });
+    expect(caro["2026-12-08"]).toEqual({ state: "fixed", reason: "Feriado de todo la barbería" });
     expect(caro["2026-12-22"]).toEqual({ state: "fixed", reason: "Vacaciones (varios días: se edita en Bloqueos)" });
     expect(caro["2026-12-10"]).toBeUndefined(); // el día libre de Sofi
   });

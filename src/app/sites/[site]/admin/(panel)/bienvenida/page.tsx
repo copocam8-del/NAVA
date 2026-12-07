@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Primeros pasos" };
 type Step = { key: keyof Omit<SetupProgress, "done">; title: string; text: string; href: string; cta: string; optional?: boolean };
 
 const STEPS: Step[] = [
-  { key: "studio", title: "Datos del estudio", text: "Nombre, WhatsApp y dirección: lo que ven tus clientas.", href: "/admin/estudio", cta: "Completar" },
+  { key: "studio", title: "Datos de la barbería", text: "Nombre, WhatsApp y dirección: lo que ven tus clientes.", href: "/admin/estudio", cta: "Completar" },
   { key: "services", title: "Servicios", text: "Lo que ofrecés, con duración, precio y foto.", href: "/admin/servicios", cta: "Cargar servicios" },
-  { key: "professionals", title: "Profesionales", text: "Quién atiende y qué servicios hace cada una.", href: "/admin/profesionales", cta: "Cargar profesionales" },
+  { key: "professionals", title: "Barberos", text: "Quién atiende y qué servicios hace cada una.", href: "/admin/profesionales", cta: "Cargar barberos" },
   { key: "hours", title: "Horarios", text: "Los días y horas en que se puede reservar.", href: "/admin/horarios", cta: "Cargar horarios" },
   { key: "payments", title: "Cómo cobrar la seña", text: "Mercado Pago, transferencia o los dos. Sin esto no se puede reservar online.", href: "/admin/pagos", cta: "Elegir medios de pago" },
   { key: "brand", title: "Tu marca (opcional)", text: "Tu logo y tus colores en el sitio y el panel.", href: "/admin/marca", cta: "Personalizar", optional: true },
@@ -85,7 +85,7 @@ export default async function SetupWizardPage({ params, searchParams }: PageProp
             Cuando termines un paso, volvé desde «Primeros pasos» en el menú. Podés hacerlo en el orden que quieras.
           </p>
         ) : (
-          <p className="text-sm text-foreground">¡Listo! Tu estudio ya puede recibir reservas. Compartí el link de tu sitio con tus clientas.</p>
+          <p className="text-sm text-foreground">¡Listo! Tu barbería ya puede recibir reservas. Compartí el link de tu sitio con tus clientes.</p>
         )}
         <form action={setSetupDoneAction}>
           <input type="hidden" name="done" value="1" />

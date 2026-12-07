@@ -57,7 +57,7 @@ const C = "clienta02@e2e.test";
 const m = (name, path, as, extra = {}) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 390, height: 844, full: true, scale: 2, as, ...extra });
 const n = (name, path, as) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 375, height: 667, full: true, scale: 2, as, clientLogin: true });
 const d = (name, path, as, extra = {}) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 1440, height: 900, full: true, scale: 1, as, ...extra });
-// Tienda (Sprint 7): productos del seed, un pedido pagado y uno esperando pago de la clienta.
+// Tienda (Sprint 7): productos del seed, un pedido pagado y uno esperando pago del cliente.
 const shopOn = (await sbOwner.from("shop_settings").select("shop_enabled").eq("tenant_id", "10000000-0000-4000-a000-000000000001").single()).data?.shop_enabled;
 const myOrders = shopOn ? ((await sbClient.rpc("my_orders", { p_slug: "fresas" })).data ?? []) : [];
 const paidOrder = myOrders.find((o) => o.status !== "pending_payment" && o.status !== "expired" && o.status !== "cancelled")?.code;
@@ -184,7 +184,7 @@ ALL_SHOTS.push(
   ...(myCode ? [m("40-cel-cancelar", `/reserva/${myCode}/cancelar`, C, { clientLogin: true }),
                 m("41-cel-cambiar", `/reserva/${myCode}/cambiar`, C, { clientLogin: true })] : []),
   m("42-cel-agenda-profesional", "/admin/agenda", "profesional@fresasstudio.test"),
-  // A 375 px (iPhone SE/mini), con la clienta de las capturas (saldo parcial, turno cancelado).
+  // A 375 px (iPhone SE/mini), con el cliente de las capturas (saldo parcial, turno cancelado).
   ...(c6Pending ? [n("50-375-reserva-esperando-pago", `/reserva/${c6Pending}`, C6)] : []),
   ...(c6Cancelled ? [n("51-375-turno-cancelado", `/reserva/${c6Cancelled}`, C6)] : []),
   n("52-375-reservar-servicio", "/reservar", C6),

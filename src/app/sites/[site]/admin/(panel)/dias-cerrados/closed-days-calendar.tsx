@@ -88,7 +88,7 @@ export function ClosedDaysCalendar({
       </table>
       <p className="text-sm text-muted-foreground">
         Tocá un día para cerrarlo o volver a abrirlo. Los cerrados que no se pueden tocar vienen de otro bloqueo (de varios días o de todo
-        el estudio) y se cambian en «Bloqueos».
+        la barbería) y se cambian en «Bloqueos».
       </p>
 
       {days.length > 0 && (
@@ -115,7 +115,7 @@ export function ClosedDaysCalendar({
       {state?.confirm && (
         <p role="alert" className="rounded-2xl border border-[#d4b59d] bg-status-pending/20 p-3.5 text-sm text-foreground">
           {state.confirm === 1 ? "Hay 1 turno" : `Hay ${state.confirm} turnos`} en los días que vas a cerrar. Cerrar el día no los
-          cancela: quedan como están y tenés que avisarle a cada clienta o cancelarlos desde la agenda. ¿Cerrar igual?
+          cancela: quedan como están y tenés que avisarle a cada cliente o cancelarlos desde la agenda. ¿Cerrar igual?
         </p>
       )}
       <FormMessage state={state} />

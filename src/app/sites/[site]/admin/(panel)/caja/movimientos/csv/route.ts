@@ -18,8 +18,8 @@ export async function GET(request: NextRequest) {
     search: q.q?.slice(0, 60) || null, limit: 5000,
   });
   const lines = [
-    csvLine(["Fecha", "Día", "Tipo", "Grupo", "Medio", "Monto", "Comisión", "Moneda", "Clienta", "Turno o pedido", "Servicio",
-      "Profesional", "Categoría", "Descripción", "Motivo", "Anulado", "Caja del día", "Corrige la caja del", "Registró", "Suma a la caja"]),
+    csvLine(["Fecha", "Día", "Tipo", "Grupo", "Medio", "Monto", "Comisión", "Moneda", "Cliente", "Turno o pedido", "Servicio",
+      "Barbero", "Categoría", "Descripción", "Motivo", "Anulado", "Caja del día", "Corrige la caja del", "Registró", "Suma a la caja"]),
     ...rows.slice().reverse().map((m) => csvLine([
       formatDateTimeLong(m.occurred_at, tz), m.local_date, movementTitle(m), GROUP_LABEL[m.grp] ?? m.grp, METHOD_LABEL[m.method] ?? m.method,
       minorToDecimal(Number(m.amount_minor)), m.fee_minor == null ? "" : minorToDecimal(Number(m.fee_minor)), m.currency,

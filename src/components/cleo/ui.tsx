@@ -123,7 +123,7 @@ export function StatCard({
   );
 }
 
-/** Tile del inicio de la clienta (ícono, título, bajada y flecha), como en la referencia. */
+/** Tile del inicio del cliente (ícono, título, bajada y flecha), como en la referencia. */
 export function ActionTile({
   href,
   icon: Icon,
@@ -179,7 +179,7 @@ export function PageTitle({
   );
 }
 
-/** Avatar redondo con iniciales (no hay fotos de clientas). */
+/** Avatar redondo con iniciales (no hay fotos de clientes). */
 export function InitialsAvatar({ name, className }: { name: string; className?: string }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "·";
   return (

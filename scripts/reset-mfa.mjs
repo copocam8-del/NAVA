@@ -1,7 +1,7 @@
 // Reinicio de la verificación en dos pasos (Sprint 10 · D4): para una persona que perdió TODOS
-// sus celulares. Lo corre Cleo Admin (soporte) DESPUÉS de verificar su identidad (WhatsApp o
+// sus celulares. Lo corre NAVA Admin (soporte) DESPUÉS de verificar su identidad (WhatsApp o
 // videollamada). Borra sus celulares con la API de administración de Auth, cierra todas sus
-// sesiones y deja el reinicio en la auditoría de cada estudio donde trabaja. La próxima vez que
+// sesiones y deja el reinicio en la auditoría de cada barbería donde trabaja. La próxima vez que
 // entre, el panel la obliga a registrar un celular nuevo.
 //
 // Uso (con las variables del entorno que corresponda, por ejemplo las de producción):

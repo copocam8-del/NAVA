@@ -12,8 +12,8 @@ type Row = { start: string; end: string };
 
 /**
  * Horario de la semana por franjas (los descansos son los huecos). Se guarda entero.
- * Para una profesional: "Igual al horario del estudio" (N4) u horario propio, que
- * tiene que caer dentro del del estudio (N5).
+ * Para un barbero: "Igual al horario de la barbería" (N4) u horario propio, que
+ * tiene que caer dentro de la de la barbería (N5).
  */
 export function WeekHoursEditor({
   initial,
@@ -68,11 +68,11 @@ export function WeekHoursEditor({
           <legend className="mb-1 text-sm font-medium">¿Cuándo atiende?</legend>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="radio" checked={mode === "studio"} onChange={() => setMode("studio")} className="size-5" />
-            Igual al horario del estudio
+            Igual al horario de la barbería
           </label>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="radio" checked={mode === "own"} onChange={() => setMode("own")} className="size-5" />
-            Horario propio (siempre dentro del horario del estudio)
+            Horario propio (siempre dentro del horario de la barbería)
           </label>
         </fieldset>
       )}
@@ -145,8 +145,8 @@ export function WeekHoursEditor({
       {professionalId && mode === "studio" && studioHours && (
         <p className="text-sm text-muted-foreground">
           {studioHours.length === 0
-            ? "El estudio todavía no tiene horario cargado."
-            : "Va a atender en el horario del estudio. Si el estudio cambia su horario, se actualiza solo."}
+            ? "La barbería todavía no tiene horario cargado."
+            : "Va a atender en el horario de la barbería. Si la barbería cambia su horario, se actualiza solo."}
         </p>
       )}
 

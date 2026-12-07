@@ -13,11 +13,11 @@ import { serverSupabase } from "@/lib/supabase/server";
 /**
  * Flujos de pago del servidor. La regla de oro: NADA se confirma por lo que diga el
  * navegador ni el aviso de Mercado Pago. Todo pago se consulta a la API de Mercado
- * Pago con el token del estudio y la base decide (svc_mp_sync_payment).
+ * Pago con el token de la barbería y la base decide (svc_mp_sync_payment).
  */
 
 // ---------------------------------------------------------------------------
-// "Pagar seña": link de Checkout Pro en la cuenta del estudio
+// "Pagar seña": link de Checkout Pro en la cuenta de la barbería
 // ---------------------------------------------------------------------------
 
 type CheckoutRow = {
@@ -35,9 +35,9 @@ type CheckoutRow = {
 export type CheckoutResult = { url: string } | { error: string };
 
 /**
- * La clienta (con su sesión) pide pagar SU reserva. start_deposit_checkout valida
- * dueña, estado y vencimiento y fija el monto; recién después se usa el token del
- * estudio para crear la preferencia.
+ * El cliente (con su sesión) pide pagar SU reserva. start_deposit_checkout valida
+ * dueño, estado y vencimiento y fija el monto; recién después se usa el token del
+ * barbería para crear la preferencia.
  */
 export async function createDepositCheckout(slug: string, code: string, origin: string): Promise<CheckoutResult> {
   const supabase = await serverSupabase();
@@ -69,7 +69,7 @@ export async function createDepositCheckout(slug: string, code: string, origin: 
     return { url };
   } catch (e) {
     if (e instanceof AccountUnavailableError) {
-      return { error: "El estudio no puede cobrar online en este momento. Escribile para pagar la seña." };
+      return { error: "La barbería no puede cobrar online en este momento. Escribile para pagar la seña." };
     }
     console.error("Crear preferencia", e instanceof MpError ? e.message : "error");
     return { error: "Mercado Pago no respondió. Probá de nuevo en unos minutos." };
@@ -83,7 +83,7 @@ export async function createDepositCheckout(slug: string, code: string, origin: 
 type OrderCheckoutRow = Omit<CheckoutRow, "service_name"> & { title: string };
 
 /**
- * La clienta (con su sesión) pide pagar SU pedido. start_order_checkout valida dueña,
+ * El cliente (con su sesión) pide pagar SU pedido. start_order_checkout valida dueño,
  * estado y vencimiento y fija el monto (el total que calculó la base).
  */
 export async function createOrderCheckout(slug: string, code: string, origin: string): Promise<CheckoutResult> {
@@ -116,7 +116,7 @@ export async function createOrderCheckout(slug: string, code: string, origin: st
     return { url };
   } catch (e) {
     if (e instanceof AccountUnavailableError) {
-      return { error: "El estudio no puede cobrar online en este momento. Escribile para coordinar el pago." };
+      return { error: "La barbería no puede cobrar online en este momento. Escribile para coordinar el pago." };
     }
     console.error("Crear preferencia (pedido)", e instanceof MpError ? e.message : "error");
     return { error: "Mercado Pago no respondió. Probá de nuevo en unos minutos." };
@@ -142,7 +142,7 @@ async function syncVerified(accountId: string, p: MpPayment, via: "webhook" | "r
   return row?.outcome ?? row?.ignored_reason ?? "unknown";
 }
 
-/** Consulta el pago a Mercado Pago con el token del estudio y lo registra. */
+/** Consulta el pago a Mercado Pago con el token de la barbería y lo registra. */
 export async function processPayment(accountId: string, paymentId: string, via: "webhook" | "reconcile"): Promise<string> {
   const cfg = requirePaymentsConfig();
   const payment = await withAccount(accountId, (token) => getPayment(cfg.mp, token, paymentId));

@@ -1,11 +1,11 @@
 -- =====================================================================
--- Cleo · Migración 2910 · Caja del día: abrir, registrar, anular, cerrar y ajustar
+-- NAVA · Migración 2910 · Caja del día: abrir, registrar, anular, cerrar y ajustar
 -- docs/sprint-8-plan.md K8–K18
 --
---   * Todo lo que pasa en el estudio entra en la caja ABIERTA de hoy. Si la de ayer
+--   * Todo lo que pasa en la barbería entra en la caja ABIERTA de hoy. Si la de ayer
 --     quedó abierta, primero hay que cerrarla (K8).
---   * Orden de bloqueo fijo: caja → turno → ficha de la clienta. La caja se bloquea
---     "for update": los movimientos del estudio se ordenan uno detrás de otro y un cierre
+--   * Orden de bloqueo fijo: caja → turno → ficha del cliente. La caja se bloquea
+--     "for update": los movimientos de la barbería se ordenan uno detrás de otro y un cierre
 --     nunca se cruza con un cobro (o entra antes de la foto o se rechaza).
 --   * Esperado por medio = fondo inicial (solo efectivo) + movimientos de la caja, sin
 --     las diferencias (que se crean al abrir y al cerrar).
@@ -32,7 +32,7 @@ $$;
 create or replace function app.staff_name(p_user uuid) returns text
 language sql stable security definer set search_path = '' as $$
   select coalesce((select nullif(pr.full_name, '') from public.profiles pr where pr.id = p_user),
-                  case when p_user is null then 'Cleo' else 'Alguien del equipo' end)
+                  case when p_user is null then 'NAVA' else 'Alguien del equipo' end)
 $$;
 revoke execute on function app.staff_name(uuid) from public, anon, authenticated;
 
@@ -59,7 +59,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.session_cash_expected(uuid) from public, anon, authenticated;
 
--- La caja abierta de HOY, bloqueada. Todo movimiento del estudio pasa por acá.
+-- La caja abierta de HOY, bloqueada. Todo movimiento de la barbería pasa por acá.
 create or replace function app.lock_open_session(p_tenant uuid) returns public.cash_sessions
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -67,7 +67,7 @@ declare
 begin
   select * into v_s from public.cash_sessions where tenant_id = p_tenant and status = 'open' for update;
   if v_s.id is null then
-    raise exception 'Abrí la caja para registrar cobros y pagos en el estudio' using errcode = '22023';
+    raise exception 'Abrí la caja para registrar cobros y pagos en la barbería' using errcode = '22023';
   end if;
   if v_s.business_date < app.tenant_today(p_tenant) then
     raise exception 'La caja del % quedó abierta: cerrala para abrir la de hoy', to_char(v_s.business_date, 'DD/MM')
@@ -159,7 +159,7 @@ begin
   if v_note is not null and char_length(v_note) > 200 then
     raise exception 'La nota puede tener hasta 200 caracteres' using errcode = '22023';
   end if;
-  -- Ordena las aperturas simultáneas del mismo estudio.
+  -- Ordena las aperturas simultáneas de la misma barbería.
   perform 1 from public.tenants where id = p_tenant for no key update;
 
   select * into v_open from public.cash_sessions where tenant_id = p_tenant and status = 'open';

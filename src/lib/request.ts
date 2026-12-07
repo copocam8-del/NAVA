@@ -20,7 +20,7 @@ export async function currentOrigin(): Promise<string> {
   return `${proto}://${rawHost.toLowerCase()}`;
 }
 
-/** Estudio del host actual (subdominio o dominio propio), o null. */
+/** Barbería del host actual (subdominio o dominio propio), o null. */
 export async function currentStudio(): Promise<PublicStudio | null> {
   const h = await headers();
   const kind = classifyHost(h.get("host"), publicEnv().NEXT_PUBLIC_ROOT_DOMAIN);
@@ -29,13 +29,13 @@ export async function currentStudio(): Promise<PublicStudio | null> {
   return null;
 }
 
-/** ¿La request actual es de Cleo Admin (admin.<raíz>)? */
+/** ¿La request actual es de NAVA Admin (admin.<raíz>)? */
 export async function isPlatformHost(): Promise<boolean> {
   const h = await headers();
   return classifyHost(h.get("host"), publicEnv().NEXT_PUBLIC_ROOT_DOMAIN).kind === "platform";
 }
 
-/** Estudio del host aunque esté suspendido (Sprint 11): para el login y el panel de su equipo. */
+/** Barbería del host aunque esté suspendido (Sprint 11): para el login y el panel de su equipo. */
 export async function currentStudioShell(): Promise<PublicStudio | null> {
   const h = await headers();
   const kind = classifyHost(h.get("host"), publicEnv().NEXT_PUBLIC_ROOT_DOMAIN);

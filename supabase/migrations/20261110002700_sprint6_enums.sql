@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 2700 · Estados nuevos (Sprint 6, Épicas 07–10)
+-- NAVA · Migración 2700 · Estados nuevos (Sprint 6, Épicas 07–10)
 --
 -- Van solos en esta migración porque Postgres no deja usar un valor nuevo de un
 -- enum en la misma transacción en la que se agrega.
@@ -8,7 +8,7 @@
 --                       no_show (faltó).
 --   deposit_status:     credit (la seña la cubrió el saldo a favor),
 --                       transferred (la seña vino de un turno reprogramado a tiempo).
---   cancel_party:       quién canceló (la clienta o el estudio).
+--   cancel_party:       quién canceló (el cliente o la barbería).
 --   deposit_outcome:    qué pasó con la seña al cerrar el turno.
 -- =====================================================================
 
@@ -23,8 +23,8 @@ create type public.cancel_party as enum ('client', 'studio');
 
 create type public.deposit_outcome as enum (
   'applied',      -- atendida: la seña cuenta como pago del turno
-  'credited',     -- pasó al saldo a favor de la clienta
+  'credited',     -- pasó al saldo a favor del cliente
   'forfeited',    -- se perdió (cancelación tardía, reprogramación tardía o falta)
-  'refunded',     -- se devolvió el dinero (cancelación del estudio)
+  'refunded',     -- se devolvió el dinero (cancelación de la barbería)
   'transferred'   -- pasó entera al turno nuevo (reprogramación a tiempo)
 );

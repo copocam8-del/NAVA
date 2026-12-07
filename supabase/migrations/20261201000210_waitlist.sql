@@ -1,11 +1,11 @@
 -- =====================================================================
 -- Lista de espera (2/2) — 01/12/2026
---   * Una clienta con sesión que no encuentra horario para un servicio en un día se anota (profesional
+--   * Un cliente con sesión que no encuentra horario para un servicio en un día se anota (barbero
 --     opcional). No se anota dos veces para lo mismo; la anotación vence al terminar ese día.
 --   * Cuando un turno libera su horario (cancelado, vencido, falta o reprogramado) y de verdad queda
 --     un horario que le sirve, le llega un email (email_outbox, kind 'waitlist') con un botón para
 --     reservar. No se aparta nada: la reserva pasa por app.create_appointment y la primera se lo queda.
---   * La clienta ve y borra lo suyo ("Mis turnos"); el estudio la ve en la agenda.
+--   * El cliente ve y borra lo suyo ("Mis turnos"); la barbería la ve en la agenda.
 -- =====================================================================
 
 create table public.waitlist_entries (
@@ -29,7 +29,7 @@ create table public.waitlist_entries (
     references public.professionals (tenant_id, id) on delete restrict,
   constraint waitlist_entries_notified check (notified_count >= 0)
 );
--- No anotarse dos veces para lo mismo (mismo servicio, profesional o «cualquiera», mismo día).
+-- No anotarse dos veces para lo mismo (mismo servicio, barbero o «cualquiera», mismo día).
 create unique index waitlist_entries_once on public.waitlist_entries
   (client_profile_id, service_id, coalesce(professional_id, '00000000-0000-0000-0000-000000000000'::uuid), day)
   where removed_at is null;
@@ -48,7 +48,7 @@ create policy waitlist_entries_select on public.waitlist_entries for select to a
          or (app.has_permission(tenant_id, 'agenda.read_own') and professional_id = app.my_professional_id(tenant_id)));
 
 -- ---------------------------------------------------------------------
--- ¿Hay ahora un horario libre (online) para esta anotación? p_professional limita a una profesional.
+-- ¿Hay ahora un horario libre (online) para esta anotación? p_professional limita a un barbero.
 -- ---------------------------------------------------------------------
 create or replace function app.waitlist_has_slot(p_entry public.waitlist_entries, p_professional uuid default null)
 returns boolean
@@ -65,7 +65,7 @@ end $$;
 revoke execute on function app.waitlist_has_slot(public.waitlist_entries, uuid) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- Clienta: anotarse, salir y ver lo suyo
+-- Cliente: anotarse, salir y ver lo suyo
 -- ---------------------------------------------------------------------
 create or replace function public.join_waitlist(p_slug text, p_service uuid, p_professional uuid, p_day date)
 returns uuid
@@ -84,7 +84,7 @@ begin
     raise exception 'Ingresá para anotarte en la lista de espera' using errcode = '42501';
   end if;
   if v_tenant is null then
-    raise exception 'Las reservas online no están disponibles en este estudio' using errcode = 'P0002';
+    raise exception 'Las reservas online no están disponibles en esta barbería' using errcode = 'P0002';
   end if;
   select t.timezone, s.booking_horizon_days into v_tz, v_horizon
   from public.tenants t join public.tenant_settings s on s.tenant_id = t.id where t.id = v_tenant;
@@ -93,14 +93,14 @@ begin
   select id into v_client from public.client_profiles
   where tenant_id = v_tenant and user_id = auth.uid() and status = 'active';
   if v_client is null then
-    raise exception 'Completá tus datos en el estudio antes de anotarte' using errcode = 'P0002';
+    raise exception 'Completá tus datos en la barbería antes de anotarte' using errcode = 'P0002';
   end if;
   v_service := app.bookable_service(v_tenant, p_service);
   if v_service.id is null then
     raise exception 'Ese servicio no se puede reservar online' using errcode = 'P0002';
   end if;
   if p_professional is not null and not exists (select 1 from app.eligible_professionals(v_tenant, p_service, p_professional)) then
-    raise exception 'Esa profesional no hace ese servicio online' using errcode = 'P0002';
+    raise exception 'Ese barbero no hace ese servicio online' using errcode = 'P0002';
   end if;
   if p_day is null or p_day < v_today or p_day > v_today + v_horizon then
     raise exception 'Elegí un día entre hoy y los próximos % días', v_horizon using errcode = '22023';
@@ -173,7 +173,7 @@ revoke execute on function public.my_waitlist(text) from public, anon;
 grant execute on function public.my_waitlist(text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Estudio: la lista de un día (agenda.read_all: todas; agenda.read_own: las de su profesional)
+-- Barbería: la lista de un día (agenda.read_all: todas; agenda.read_own: las de su barbero)
 -- ---------------------------------------------------------------------
 create or replace function public.waitlist_for_day(p_tenant uuid, p_day date)
 returns table (id uuid, client_name text, service_name text, professional_id uuid, professional_name text,
@@ -262,7 +262,7 @@ create constraint trigger appointments_waitlist_release after update of status o
   deferrable initially deferred
   for each row execute function app.waitlist_on_release();
 
--- La clienta reservó ese servicio ese día: su anotación queda cumplida (no recibe más avisos).
+-- El cliente reservó ese servicio ese día: su anotación queda cumplida (no recibe más avisos).
 create or replace function app.waitlist_on_booking() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -303,20 +303,20 @@ begin
   update public.email_outbox set status = 'expired', updated_at = now()
   where status = 'pending' and scheduled_for < now() - interval '6 hours';
 
-  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, estudio con emails apagados).
+  -- Turnos: los que ya no corresponden (turno no confirmado, sin email, barbería con emails apagados).
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when a.status <> 'confirmed' then 'el turno ya no está confirmado'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           else 'el estudio apagó los emails' end
+                           else 'la barbería apagó los emails' end
   from public.appointments a
   join public.client_profiles cp on cp.id = a.client_profile_id
   join public.tenant_settings ts on ts.tenant_id = a.tenant_id
   where o.appointment_id = a.id and o.status = 'pending' and o.scheduled_for <= now()
     and (a.status <> 'confirmed' or nullif(btrim(cp.email), '') is null or not ts.emails_enabled);
 
-  -- «Te extrañamos»: si el estudio lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
+  -- «Te extrañamos»: si la barbería lo apagó, se dio de baja, ya no tiene email o volvió a reservar.
   update public.email_outbox o set status = 'skipped', updated_at = now(),
-         last_error = case when not ts.winback_enabled then 'el estudio apagó «Te extrañamos»'
+         last_error = case when not ts.winback_enabled then 'la barbería apagó «Te extrañamos»'
                            when p.winback_unsubscribed_at is not null then 'se dio de baja'
                            when cp.status <> 'active' or nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
                            else 'volvió a reservar' end
@@ -328,14 +328,14 @@ begin
          or cp.status <> 'active' or nullif(btrim(cp.email), '') is null
          or not app.winback_due(cp.id, ts.winback_days));
 
-  -- Lista de espera: si salió de la lista, ya reservó, pasó el día, no tiene email, el estudio apagó
+  -- Lista de espera: si salió de la lista, ya reservó, pasó el día, no tiene email, la barbería apagó
   -- los emails o el horario se volvió a ocupar.
   update public.email_outbox o set status = 'skipped', updated_at = now(),
          last_error = case when w.removed_at is not null then 'salió de la lista de espera'
                            when w.booked_at is not null then 'ya reservó'
                            when w.day < (now() at time zone t.timezone)::date then 'pasó el día'
                            when nullif(btrim(cp.email), '') is null then 'la ficha no tiene email'
-                           when not ts.emails_enabled then 'el estudio apagó los emails'
+                           when not ts.emails_enabled then 'la barbería apagó los emails'
                            else 'el horario se volvió a ocupar' end
   from public.waitlist_entries w
   join public.client_profiles cp on cp.id = w.client_profile_id

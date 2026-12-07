@@ -1,6 +1,6 @@
 /**
- * Fechas y horas de las reservas, SIEMPRE en la hora del estudio (B14), nunca en la
- * del dispositivo de la clienta. Funciones puras (sirven en servidor y cliente).
+ * Fechas y horas de las reservas, SIEMPRE en la hora de la barbería (B14), nunca en la
+ * del dispositivo del cliente. Funciones puras (sirven en servidor y cliente).
  */
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -12,7 +12,7 @@ export function isYmd(value: unknown): value is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
-/** Fecha local (YYYY-MM-DD) de un instante en la zona del estudio. */
+/** Fecha local (YYYY-MM-DD) de un instante en la zona de la barbería. */
 export function ymdIn(instant: Date | string, timezone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" })
     .format(new Date(instant));
@@ -24,7 +24,7 @@ export function addDays(ymd: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "14:00" en la hora del estudio. */
+/** "14:00" en la hora de la barbería. */
 export function formatTime(instant: Date | string, timezone: string): string {
   return new Intl.DateTimeFormat("es-AR", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hour12: false })
     .format(new Date(instant));
@@ -39,7 +39,7 @@ export function formatDayShort(ymd: string): string {
     .replace(",", "");
 }
 
-/** "lunes 16 de noviembre, 14:00" en la hora del estudio. */
+/** "lunes 16 de noviembre, 14:00" en la hora de la barbería. */
 export function formatDateTimeLong(instant: Date | string, timezone: string): string {
   const day = new Intl.DateTimeFormat("es-AR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" })
     .format(new Date(instant));
@@ -60,7 +60,7 @@ export function parseInstant(value: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** "any" = cualquiera disponible; si no, un uuid de profesional. */
+/** "any" = cualquiera disponible; si no, un uuid de barbero. */
 export type ProChoice = "any" | string;
 
 export function parseProChoice(value: unknown): ProChoice | null {
@@ -96,7 +96,7 @@ function tzOffsetMs(instant: number, timezone: string): number {
 }
 
 /**
- * Fecha y hora LOCALES del estudio ("2026-11-16", "14:00") → instante ISO.
+ * Fecha y hora LOCALES de la barbería ("2026-11-16", "14:00") → instante ISO.
  * Sirve para el turno manual del panel. null si la fecha u hora no son válidas.
  */
 export function localToInstant(ymd: string, hhmm: string, timezone: string): string | null {

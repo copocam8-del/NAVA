@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Test de concurrencia de la tienda: muchas clientas compran a la vez.
+# Test de concurrencia de la tienda: muchos clientes compran a la vez.
 # Lo llama scripts/test-db.sh con una base propia ya migrada y con el seed,
 # COMPROMETIDA (no dentro de una transacción que se descarta).
 #   Uso: shop_race.sh <base> <comando psql y sus argumentos (-h, -p, -U)…>
@@ -19,7 +19,7 @@ q() { "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 
 A=10000000-0000-4000-a000-000000000001
 
-# Clientas (comprometidas) y dos productos: uno con 1 unidad y otro con 5.
+# Clientes (comprometidas) y dos productos: uno con 1 unidad y otro con 5.
 q -c "insert into auth.users (email, email_confirmed_at)
       select 'compradora' || lpad(i::text, 2, '0') || '@gmail.test', now() from generate_series(1, 2 * $N) i" >/dev/null
 q >/dev/null <<SQL
@@ -36,7 +36,7 @@ SQL
 V1=$(q -c "select v.id from public.product_variants v join public.products p on p.id = v.product_id where p.slug = 'ultima-unidad'")
 V5=$(q -c "select v.id from public.product_variants v join public.products p on p.id = v.product_id where p.slug = 'cinco-unidades'")
 
-race() {  # $1 = nombre, $2 = variante, $3 = precio, $4 = primera clienta
+race() {  # $1 = nombre, $2 = variante, $3 = precio, $4 = primer cliente
   local name="$1" variant="$2" price="$3" first="$4"
   q -c "select pg_advisory_lock(4343); select pg_sleep(3); select pg_advisory_unlock(4343);" >/dev/null &
   local referee=$!
@@ -67,11 +67,11 @@ fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok    $3"; else echo "FAIL  $3 (esperado $2, obtenido $1)"; fails=$((fails + 1)); fi; }
 
 read -r w1 l1 <<< "$(race ultima "$V1" 100000 1)"
-check "$w1" 1 "$N clientas a la vez por la última unidad: exactamente 1 pedido"
+check "$w1" 1 "$N clientes a la vez por la última unidad: exactamente 1 pedido"
 check "$l1" $((N - 1)) "las otras $((N - 1)) reciben «Ya no queda…»"
 
 read -r w2 l2 <<< "$(race cinco "$V5" 200000 $((N + 1)))"
-check "$w2" 5 "$N clientas a la vez por 5 unidades: exactamente 5 pedidos"
+check "$w2" 5 "$N clientes a la vez por 5 unidades: exactamente 5 pedidos"
 
 r=$(q -c "select string_agg(v.stock_on_hand || '/' || v.stock_reserved, ' ' order by v.stock_on_hand)
           from public.product_variants v where v.id in ('$V1', '$V5')")
@@ -103,7 +103,7 @@ commit;
 SQL
 VP=$(q -c "select v.id from public.product_variants v join public.products p on p.id = v.product_id where p.slug = 'pago-concurrente'")
 
-mkorder() {  # $1 = email de la clienta → id del link de pago
+mkorder() {  # $1 = email del cliente → id del link de pago
   "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 <<SQL | tail -1
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true)

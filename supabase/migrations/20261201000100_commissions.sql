@@ -1,13 +1,13 @@
 -- =====================================================================
--- Comisiones por profesional (01/12/2026). Es SOLO un reporte: no mueve plata ni toca la caja.
---   * professional_commissions: el % de cada profesional (0 a 100, dos decimales; sin fila = 0 %).
+-- Comisiones por barbero (01/12/2026). Es SOLO un reporte: no mueve plata ni toca la caja.
+--   * professional_commissions: el % de cada barbero (0 a 100, dos decimales; sin fila = 0 %).
 --     Lo carga quien tiene team.manage, con set_professional_commission (auditado).
 --   * appointment_commissions: foto del % al cerrar un turno como ATENDIDO (trigger, una sola vez,
 --     solo agregado). Cambiar el % después no altera lo pasado.
---   * commission_report: por turno atendido del período (día del estudio): precio acordado +
---     adicionales − descuentos, % de la foto y comisión. reports.read ve todo el estudio; una
---     profesional con cuenta vinculada, solo lo suyo.
---   * Privacidad: el % lo ven team.manage, reports.read y la propia profesional; nadie más del equipo.
+--   * commission_report: por turno atendido del período (día de la barbería): precio acordado +
+--     adicionales − descuentos, % de la foto y comisión. reports.read ve todo la barbería; una
+--     barbero con cuenta vinculada, solo lo suyo.
+--   * Privacidad: el % lo ven team.manage, reports.read y el propio barbero; nadie más del equipo.
 -- =====================================================================
 
 create table public.professional_commissions (
@@ -21,7 +21,7 @@ create table public.professional_commissions (
   constraint professional_commissions_percent check (commission_percent between 0 and 100)
 );
 comment on table public.professional_commissions is
-  'Porcentaje de comisión de cada profesional (sin fila = 0 %). Se escribe solo con set_professional_commission.';
+  'Porcentaje de comisión de cada barbero (sin fila = 0 %). Se escribe solo con set_professional_commission.';
 
 alter table public.professional_commissions enable row level security;
 alter table public.professional_commissions force row level security;
@@ -114,7 +114,7 @@ revoke execute on function public.set_professional_commission(uuid, numeric) fro
 grant execute on function public.set_professional_commission(uuid, numeric) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Reporte (reports.read: todo el estudio; profesional: solo lo suyo)
+-- Reporte (reports.read: todo la barbería; barbero: solo lo suyo)
 -- ---------------------------------------------------------------------
 create or replace function public.commission_report(p_tenant uuid, p_from date, p_to date, p_professional uuid default null)
 returns table (

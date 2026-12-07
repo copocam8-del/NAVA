@@ -77,7 +77,7 @@ export function formFields(html, marker) {
 
 
 // ---------------------------------------------------------------------------------------------
-// Dos pasos (Sprint 10): dueñas, encargada y Cleo Admin del seed tienen un «celular» registrado
+// Dos pasos (Sprint 10): dueños, encargado y NAVA Admin del seed tienen un «celular» registrado
 // por scripts/e2e-mfa-setup.mjs; la clave queda en .e2e-totp.json (no se sube al repo).
 // ---------------------------------------------------------------------------------------------
 let mfaSecrets = null;
@@ -99,7 +99,7 @@ export async function completeMfa(host, cookies, email, path = "/admin/dos-pasos
   return mergeCookies(cookies, r.set);
 }
 
-/** Inicia sesión en el panel de un estudio (con el código de dos pasos si su rol lo pide) y devuelve las cookies. */
+/** Inicia sesión en el panel de una barbería (con el código de dos pasos si su rol lo pide) y devuelve las cookies. */
 export async function login(host, email, next) {
   const page = await req(host, "/admin/login" + (next ? `?next=${encodeURIComponent(next)}` : ""));
   const fd = formFields(page.html, 'name="email"');
@@ -125,7 +125,7 @@ export async function supabaseAs(email) {
   const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
   if (email) {
     await sb.auth.signInWithPassword({ email, password: PASS });
-    // Dos pasos: la base exige la sesión verificada a dueñas, encargadas y Cleo Admin.
+    // Dos pasos: la base exige la sesión verificada a dueños, encargados y NAVA Admin.
     const s = mfaSecret(email);
     if (s) {
       const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: s.factorId, code: totp(s.secret) });
@@ -136,7 +136,7 @@ export async function supabaseAs(email) {
 }
 
 /**
- * Caja (Sprint 8): lo cobrado en el estudio necesita la caja abierta. Si quedó abierta la de
+ * Caja (Sprint 8): lo cobrado en la barbería necesita la caja abierta. Si quedó abierta la de
  * un día anterior, la cierra (a ciegas, con nota) y abre la de hoy con lo que quedó.
  */
 export async function ensureCashOpen(owner, tenant = FRESAS_ID) {

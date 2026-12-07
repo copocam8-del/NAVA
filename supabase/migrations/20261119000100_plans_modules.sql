@@ -2,11 +2,11 @@
 -- Sprint 11 · planes, módulos, límites y abonos (docs/sprint-11-plan.md, A1–A5).
 --
 --   * plans: catálogo de planes (módulos y límites).
---   * tenant_plans: el plan de cada estudio, con módulos prendidos/apagados aparte del plan.
---   * tenant_payments: abonos cargados a mano por Cleo Admin (solo agregado).
+--   * tenant_plans: el plan de cada barbería, con módulos prendidos/apagados aparte del plan.
+--   * tenant_payments: abonos cargados a mano por NAVA Admin (solo agregado).
 --   * Módulos validados EN LA BASE: app.can (permisos shop.* y cash.*) y triggers donde nacen las
 --     reservas online, los pedidos, los pagos por transferencia y los links de Mercado Pago.
---   * Límites (equipo, profesionales, productos) con triggers; espacio medido para la app.
+--   * Límites (equipo, barberos, productos) con triggers; espacio medido para la app.
 -- =====================================================================
 
 create table public.plans (
@@ -51,8 +51,8 @@ grant select on public.tenant_plans to authenticated;
 create policy tenant_plans_select on public.tenant_plans for select to authenticated
   using (app.is_platform_admin() or app.is_member(tenant_id));
 
--- Los estudios que ya existen pasan al plan Completo (nada deja de funcionar); los nuevos, Inicial con
--- 14 días de prueba (Cleo Admin elige otro al darlos de alta).
+-- Las barberías que ya existen pasan al plan Completo (nada deja de funcionar); los nuevos, Inicial con
+-- 14 días de prueba (NAVA Admin elige otro al darlos de alta).
 insert into public.tenant_plans (tenant_id, plan_key) select id, 'completo' from public.tenants
 on conflict (tenant_id) do nothing;
 
@@ -103,13 +103,13 @@ create or replace function app.require_module(p_tenant uuid, p_module text) retu
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not app.module_enabled(p_tenant, p_module) then
-    raise exception 'Este estudio no tiene % en su plan.', app.module_label(p_module) using errcode = '42501';
+    raise exception 'Esta barbería no tiene % en su plan.', app.module_label(p_module) using errcode = '42501';
   end if;
 end $$;
 revoke execute on function app.require_module(uuid, text) from public, anon;
 grant execute on function app.require_module(uuid, text) to authenticated, service_role;
 
--- Bytes usados en Storage (fotos, logos y comprobantes: todo vive en la carpeta del estudio).
+-- Bytes usados en Storage (fotos, logos y comprobantes: todo vive en la carpeta de la barbería).
 create or replace function app.tenant_storage_bytes(p_tenant uuid) returns bigint
 language sql stable security definer set search_path = '' as $$
   select coalesce(sum(coalesce((o.metadata ->> 'size')::bigint, 0)), 0)::bigint
@@ -118,7 +118,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function app.tenant_storage_bytes(uuid) from public, anon, authenticated;
 
--- app.can: además del permiso y de que el estudio opere, el módulo del permiso tiene que estar en el plan.
+-- app.can: además del permiso y de que la barbería opere, el módulo del permiso tiene que estar en el plan.
 create or replace function app.can(p_tenant uuid, p_permission text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select app.has_permission(p_tenant, p_permission) and app.tenant_is_writable(p_tenant)
@@ -159,21 +159,21 @@ begin
     v_limit := app.tenant_limit(new.tenant_id, 'staff');
     select count(*) into v_count from public.memberships where tenant_id = new.tenant_id and status = 'active' and id <> new.id;
     if v_limit is not null and v_count >= v_limit then
-      raise exception 'El plan del estudio permite hasta % personas en el equipo. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
+      raise exception 'El plan de la barbería permite hasta % personas en el equipo. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
     end if;
   elsif tg_table_name = 'professionals' then
     if new.archived_at is not null or (tg_op = 'UPDATE' and old.archived_at is null) then return new; end if;
     v_limit := app.tenant_limit(new.tenant_id, 'professionals');
     select count(*) into v_count from public.professionals where tenant_id = new.tenant_id and archived_at is null and id <> new.id;
     if v_limit is not null and v_count >= v_limit then
-      raise exception 'El plan del estudio permite hasta % profesionales. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
+      raise exception 'El plan de la barbería permite hasta % barberos. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
     end if;
   elsif tg_table_name = 'products' then
     if new.archived_at is not null or (tg_op = 'UPDATE' and old.archived_at is null) then return new; end if;
     v_limit := app.tenant_limit(new.tenant_id, 'products');
     select count(*) into v_count from public.products where tenant_id = new.tenant_id and archived_at is null and id <> new.id;
     if v_limit is not null and v_count >= v_limit then
-      raise exception 'El plan del estudio permite hasta % productos. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
+      raise exception 'El plan de la barbería permite hasta % productos. Para sumar más, hay que cambiar de plan.', v_limit using errcode = '23514';
     end if;
   end if;
   return new;
@@ -205,7 +205,7 @@ create index tenant_payments_tenant on public.tenant_payments (tenant_id, covers
 alter table public.tenant_payments enable row level security;
 alter table public.tenant_payments force row level security;
 grant select on public.tenant_payments to authenticated;
--- Cleo Admin y la dueña del estudio (settings.manage) los ven; escribir, solo Cleo Admin por función.
+-- NAVA Admin y el dueño de la barbería (settings.manage) los ven; escribir, solo NAVA Admin por función.
 create policy tenant_payments_select on public.tenant_payments for select to authenticated
   using (app.is_platform_admin() or app.has_permission(tenant_id, 'settings.manage'));
 create trigger tenant_payments_guard before update or delete on public.tenant_payments
@@ -227,7 +227,7 @@ revoke execute on function app.billing_state(uuid) from public, anon;
 grant execute on function app.billing_state(uuid) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------
--- El estudio ve su plan, sus módulos, sus límites y su uso
+-- La barbería ve su plan, sus módulos, sus límites y su uso
 -- ---------------------------------------------------------------------
 create or replace function public.my_plan(p_tenant uuid)
 returns jsonb
@@ -236,7 +236,7 @@ declare
   v jsonb;
 begin
   if not exists (select 1 from public.memberships m where m.tenant_id = p_tenant and m.user_id = auth.uid() and m.status = 'active') then
-    raise exception 'No tenés acceso a este estudio' using errcode = '42501';
+    raise exception 'No tenés acceso a esta barbería' using errcode = '42501';
   end if;
   select jsonb_build_object(
     'plan_key', pl.key, 'plan_name', pl.name,
@@ -258,7 +258,7 @@ end $$;
 revoke execute on function public.my_plan(uuid) from public, anon;
 grant execute on function public.my_plan(uuid) to authenticated;
 
--- ¿Puede subir un archivo de `p_bytes`? (subidas del panel; las de las clientas nunca se cortan)
+-- ¿Puede subir un archivo de `p_bytes`? (subidas del panel; las de los clientes nunca se cortan)
 create or replace function public.storage_allows(p_tenant uuid, p_bytes bigint)
 returns boolean
 language sql stable security definer set search_path = '' as $$

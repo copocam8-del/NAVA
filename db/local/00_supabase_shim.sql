@@ -45,7 +45,7 @@ create table if not exists auth.users (
   updated_at              timestamptz not null default now()
 );
 
--- Equivalente mínimo de auth.mfa_factors (Sprint 11: Cleo Admin muestra quién tiene los dos pasos)
+-- Equivalente mínimo de auth.mfa_factors (Sprint 11: NAVA Admin muestra quién tiene los dos pasos)
 create table if not exists auth.mfa_factors (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid not null references auth.users (id) on delete cascade,

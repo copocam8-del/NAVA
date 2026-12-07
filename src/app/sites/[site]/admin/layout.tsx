@@ -3,8 +3,8 @@ import { PANEL_MANIFEST_PATH } from "@/lib/app-manifest";
 import { getStudio, getStudioShell } from "@/lib/studio";
 
 /**
- * Panel del estudio (login y panel): su propia app instalable, que abre en /admin. Los íconos y el
- * color son los del sitio del estudio (layout de arriba); acá solo cambian el manifest y el nombre.
+ * Panel de la barbería (login y panel): su propia app instalable, que abre en /admin. Los íconos y el
+ * color son los del sitio de la barbería (layout de arriba); acá solo cambian el manifest y el nombre.
  */
 export async function generateMetadata({ params }: LayoutProps<"/sites/[site]/admin">): Promise<Metadata> {
   const { site } = await params;

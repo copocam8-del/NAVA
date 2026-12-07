@@ -5,7 +5,7 @@ import { getStudio } from "@/lib/studio";
 
 export const metadata: Metadata = { title: "Términos y condiciones" };
 
-/** Términos y condiciones en el sitio de un estudio. */
+/** Términos y condiciones en el sitio de una barbería. */
 export default async function StudioTermsPage({ params }: PageProps<"/sites/[site]/terminos">) {
   const { site } = await params;
   const studio = await getStudio(site);

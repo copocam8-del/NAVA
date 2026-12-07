@@ -7,8 +7,8 @@ import type { PublicCatalog } from "@/lib/studio";
 import { formatDuration } from "@/lib/time";
 
 /**
- * Catálogo y profesionales en el sitio del estudio (marca blanca). El botón
- * "Reservar" aparece solo si el estudio tiene las reservas online prendidas.
+ * Catálogo y barberos en el sitio de la barbería (marca blanca). El botón
+ * "Reservar" aparece solo si la barbería tiene las reservas online prendidas.
  */
 export function CatalogSections({ catalog, bookingEnabled }: { catalog: PublicCatalog; bookingEnabled: boolean }) {
   const proName = (id: string) => catalog.professionals.find((p) => p.id === id)?.display_name;
@@ -61,16 +61,16 @@ export function CatalogSections({ catalog, bookingEnabled }: { catalog: PublicCa
           ))}
           {catalog.services.some((s) => s.price_is_from) && (
             <p className="text-sm text-muted-foreground">
-              «Desde»: el precio final depende de la profesional o del trabajo, y se confirma al reservar.
+              «Desde»: el precio final depende del barbero o del trabajo, y se confirma al reservar.
             </p>
           )}
         </section>
       )}
 
       {catalog.professionals.length > 0 && (
-        <section aria-labelledby="profesionales" className="flex flex-col gap-3">
-          <h2 id="profesionales" className="font-serif text-3xl font-semibold text-foreground">
-            Profesionales
+        <section aria-labelledby="barberos" className="flex flex-col gap-3">
+          <h2 id="barberos" className="font-serif text-3xl font-semibold text-foreground">
+            Barberos
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {catalog.professionals.map((p) => {

@@ -13,7 +13,7 @@ import {
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("links de email que sirven en cualquier navegador", () => {
-  it("las plantillas usan token_hash (no el intercambio de código del navegador) sobre la ruta del estudio", () => {
+  it("las plantillas usan token_hash (no el intercambio de código del navegador) sobre la ruta de la barbería", () => {
     for (const [file, type] of [["confirmar-cuenta", "signup"], ["recuperar-clave", "recovery"]]) {
       const t = read(`supabase/templates/${file}.html`);
       expect(t).toContain(`href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=${type}"`);
@@ -103,7 +103,7 @@ describe("pantalla «Confirmar» (los antivirus de correo abren los links solos)
     }
     const actions = read("src/app/sites/[site]/email-link-actions.ts");
     expect(actions.startsWith('"use server";')).toBe(true);
-    expect(actions.match(/openEmailLink\(/g)?.length).toBe(2); // clientas + equipo
+    expect(actions.match(/openEmailLink\(/g)?.length).toBe(2); // clientes + equipo
     for (const page of ["src/app/sites/[site]/ingresar/confirmar/page.tsx", "src/app/sites/[site]/admin/(auth)/confirmar-link/page.tsx"]) {
       expect(read(page)).not.toContain("openEmailLink");
     }

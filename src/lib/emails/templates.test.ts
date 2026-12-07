@@ -16,7 +16,7 @@ const job: BookingEmailJob = {
 const now = new Date("2026-11-18T12:00:00Z");
 
 describe("emails automáticos (Sprint 10 · §10)", () => {
-  it("confirmación: servicio, profesional, fecha y hora del estudio, dirección, seña, saldo y link", () => {
+  it("confirmación: servicio, barbero, fecha y hora de la barbería, dirección, seña, saldo y link", () => {
     const e = renderEmail(job, "cleosuite.com.ar", now);
     expect(e.subject).toBe("Turno confirmado en Fresas Studio");
     expect(e.text).toContain("Hola Sofía, tu turno en Fresas Studio está confirmado.");
@@ -24,20 +24,20 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
     expect(e.text).toContain("viernes 20 de noviembre, 14:00");
     expect(e.text).toContain("Av. Siempreviva 742");
     expect(e.text).toContain("$ 7.500 pagada");
-    expect(e.text).toContain("Saldo en el estudio: $ 7.500");
+    expect(e.text).toContain("Saldo en la barbería: $ 7.500");
     expect(e.text).toContain("https://fresas.cleosuite.com.ar/reserva/ABC234");
     expect(e.text).toContain("cancelá o reprogramá antes del jueves 19 de noviembre, 14:00");
     expect(e.replyTo).toBe("hola@fresas.test");
     expect(e.html).toContain('href="https://fresas.cleosuite.com.ar/reserva/ABC234"');
   });
 
-  it("recargo: incluido en el precio, o a pagar en el estudio si lo sumó un cambio de horario", () => {
+  it("recargo: incluido en el precio, o a pagar en la barbería si lo sumó un cambio de horario", () => {
     const incl = renderEmail({ ...job, price_minor: 1800000, surcharge_minor: 300000, surcharge_label: "Sábados de 9:00 a 13:00" }, "cleosuite.com.ar", now);
     expect(incl.text).toContain("Recargo: $ 3.000 (Sábados de 9:00 a 13:00), incluido en el precio");
     const due = renderEmail({ ...job, price_minor: 1800000, surcharge_minor: 300000, surcharge_due_in_studio_minor: 300000,
       surcharge_label: "Sábados de 9:00 a 13:00" }, "cleosuite.com.ar", now);
-    expect(due.text).toContain("Recargo: $ 3.000 (Sábados de 9:00 a 13:00), se abona en el estudio");
-    expect(due.text).toContain("Saldo en el estudio: $ 10.500");
+    expect(due.text).toContain("Recargo: $ 3.000 (Sábados de 9:00 a 13:00), se abona en la barbería");
+    expect(due.text).toContain("Saldo en la barbería: $ 10.500");
     expect(renderEmail(job, "cleosuite.com.ar", now).text).not.toContain("Recargo");
   });
 
@@ -59,7 +59,7 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
   it("sin seña pagada ni datos de contacto", () => {
     const e = renderEmail({ ...job, deposit_status: "pending", studio: { ...job.studio, contact: null } }, "cleosuite.com.ar", now);
     expect(e.text).toContain("Seña: —");
-    expect(e.text).toContain("Saldo en el estudio: $ 15.000");
+    expect(e.text).toContain("Saldo en la barbería: $ 15.000");
     expect(e.replyTo).toBeNull();
     expect(e.text).not.toContain("Dónde");
   });
@@ -67,12 +67,12 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
   it("turno sin seña: lo dice y no habla de perder la seña", () => {
     const e = renderEmail({ ...job, deposit_minor: 0, deposit_status: "not_required" }, "cleosuite.com.ar", now);
     expect(e.text).toContain("Seña: No pide seña");
-    expect(e.text).toContain("Saldo en el estudio: $ 15.000");
+    expect(e.text).toContain("Saldo en la barbería: $ 15.000");
     expect(e.text).toContain("sin costo");
     expect(e.text).not.toContain("se pierde");
   });
 
-  it("link del estudio según el dominio (local: http)", () => {
+  it("link de la barbería según el dominio (local: http)", () => {
     expect(studioUrl("fresas", "localhost:3000", "/x")).toBe("http://fresas.localhost:3000/x");
     expect(studioUrl("fresas", "cleosuite.com.ar")).toBe("https://fresas.cleosuite.com.ar");
   });
@@ -86,7 +86,7 @@ describe("«Te extrañamos»", () => {
       contact: { whatsapp: "+54 9 11 5555-0000", email: "hola@fresas.test" } },
   };
 
-  it("en español, con el nombre del estudio y el botón para reservar", () => {
+  it("en español, con el nombre de la barbería y el botón para reservar", () => {
     const e = renderEmail(wb, "cleosuite.com.ar");
     expect(e.subject).toBe("Te extrañamos en Fresas Studio");
     expect(e.text).toContain("Hola Ana, hace un tiempo que no te vemos por Fresas Studio");
@@ -131,7 +131,7 @@ describe("lista de espera: se liberó un horario", () => {
     expect(e.html).toContain("Esmaltado &lt;semi&gt;");
     expect(e.text).toContain("https://fresas.cleosuite.com.ar/mis-turnos");
   });
-  it("con «cualquiera»: el link no fija profesional", () => {
+  it("con «cualquiera»: el link no fija barbero", () => {
     const e = renderEmail({ ...wl, professional_id: null, professional: null }, "cleosuite.com.ar");
     expect(e.text).toContain("p=any&dia=2026-12-07");
     expect(e.text).not.toContain(" con ");

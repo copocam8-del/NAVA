@@ -3,7 +3,7 @@ import { CREDIT_KIND, creditUsableUntil, daysUntil } from "@/lib/booking-terms";
 import { formatMoney } from "@/lib/money";
 
 /**
- * Saldo a favor de la clienta en este estudio (C9, C10): cuánto le queda de cada
+ * Saldo a favor del cliente en esta barbería (C9, C10): cuánto le queda de cada
  * acreditación y hasta cuándo, y los movimientos. Solo aparece si hay o hubo saldo.
  */
 export async function MyCredit({ slug }: { slug: string }) {
@@ -48,7 +48,7 @@ export async function MyCredit({ slug }: { slug: string }) {
             })}
           </ul>
           <p className="text-sm text-muted-foreground">
-            Se usa solo en la seña de tu próxima reserva en este estudio, empezando por lo que vence antes. Es un monto fijo
+            Se usa solo en la seña de tu próxima reserva en esta barbería, empezando por lo que vence antes. Es un monto fijo
             en pesos.
           </p>
         </>

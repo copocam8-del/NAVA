@@ -54,8 +54,8 @@ export function BrandForm({
           <span>
             Usar la marca propia de {studioName}
             <span className="block text-foreground/80">
-              Apagado: el sitio y el panel se ven con la marca Cleo. Prendido: se ven tu logo o tu nombre (lo que elijas en
-              «Qué se muestra») y los colores de tu estudio, con el logo de Cleo chiquito.
+              Apagado: el sitio y el panel se ven con la marca NAVA. Prendido: se ven tu logo o tu nombre (lo que elijas en
+              «Qué se muestra») y los colores de tu barbería, con el logo de NAVA chiquito.
             </span>
           </span>
         </label>
@@ -120,17 +120,17 @@ export function BrandForm({
           <AppIconPreview src={enabled ? icon.src : null} background={enabled && !issues.length ? (colors.background ?? THEME.background) : THEME.background} />
           <p className="text-sm text-muted-foreground">
             {!enabled
-              ? "Ícono de la app en el celular: el de Cleo (la marca propia está apagada)."
+              ? "Ícono de la app en el celular: el de NAVA (la marca propia está apagada)."
               : icon.src
                 ? "Ícono de la app en el celular."
-                : "Ícono de la app en el celular: el de Cleo (no cargaste uno)."}
+                : "Ícono de la app en el celular: el de NAVA (no cargaste uno)."}
           </p>
         </div>
       </section>
 
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-2 text-[1.05rem] font-normal text-card-foreground">Qué se muestra</legend>
-        <p className="text-sm text-muted-foreground">Con la marca propia se ve tu logo o el nombre del estudio en letra grande, no los dos.</p>
+        <p className="text-sm text-muted-foreground">Con la marca propia se ve tu logo o el nombre de la barbería en letra grande, no los dos.</p>
         <div className="flex flex-wrap gap-3">
           {(["logo", "name"] as const).map((v) => (
             <label key={v} className="flex min-h-11 items-center gap-2 rounded-xl border border-input/80 px-4 text-sm text-foreground has-[:checked]:border-primary">
@@ -185,7 +185,7 @@ export function BrandForm({
         />
         <p id="icon-hint" className="text-sm text-muted-foreground">
           Imagen cuadrada, mejor de 512 × 512 px (PNG, JPG o WebP). Es el ícono que queda en el celular al instalar tu sitio o
-          el panel. Sin ícono, va el de Cleo. Lo ves en la vista previa.
+          el panel. Sin ícono, va el de NAVA. Lo ves en la vista previa.
         </p>
         {iconUrl && (
           <label className="flex items-center gap-2 text-sm text-card-foreground">
@@ -232,7 +232,7 @@ function AppIconPreview({ src, background }: { src: string | null; background: s
           className={square ? "size-full object-cover" : "size-[80%] object-contain"}
         />
       ) : (
-        <CleoLogo title="Ícono de Cleo" className="h-auto w-[72%] drop-shadow-none" />
+        <CleoLogo title="Ícono de NAVA" className="h-auto w-[72%] drop-shadow-none" />
       )}
     </div>
   );

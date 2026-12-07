@@ -1,17 +1,17 @@
 -- =====================================================================
--- Cleo · Migración 1200 · Catálogo: categorías, servicios y profesionales
+-- NAVA · Migración 1200 · Catálogo: categorías, servicios y barberos
 -- Épica 04 (SERV-01, SERV-02, SERV-03, parte de SERV-06)
 --
---   * Integridad entre estudios con CLAVES COMPUESTAS (tenant_id, id): la base
---     hace imposible mezclar un servicio, categoría, profesional o membresía de
---     otro estudio, aunque se intente por la API.
+--   * Integridad entre barberías con CLAVES COMPUESTAS (tenant_id, id): la base
+--     hace imposible mezclar un servicio, categoría, barbero o membresía de
+--     otra barbería, aunque se intente por la API.
 --   * Dinero en enteros (price_minor, centavos). Duraciones en minutos, múltiplos de 5.
---   * Servicios y profesionales NO se borran: se archivan (los turnos los van a
+--   * Servicios y barberos NO se borran: se archivan (los turnos los van a
 --     referenciar y guardarán una foto de lo acordado).
 --   * Seña propia opcional por servicio (N1), "precio desde" (N3), tiempo extra
 --     solo después del turno (N9).
 --   * Fotos en el bucket público "catalog" (PNG/JPEG/WebP, 1 MB), solo en la
---     carpeta del estudio y con services.manage.
+--     carpeta de la barbería y con services.manage.
 -- =====================================================================
 
 create extension if not exists btree_gist with schema extensions;
@@ -52,7 +52,7 @@ create table public.services (
   buffer_after_minutes  integer not null default 0,
   price_minor           bigint not null,
   price_is_from         boolean not null default false,
-  deposit_percent       smallint,           -- null = usa el del estudio
+  deposit_percent       smallint,           -- null = usa la de la barbería
   photo_path            text,
   is_active             boolean not null default true,
   show_online           boolean not null default true,
@@ -76,7 +76,7 @@ create table public.services (
 create index services_tenant_category on public.services (tenant_id, category_id, position);
 
 -- ---------------------------------------------------------------------
--- Profesionales (con cuenta en el panel o sin cuenta)
+-- Barberos (con cuenta en el panel o sin cuenta)
 -- ---------------------------------------------------------------------
 create table public.professionals (
   id                      uuid primary key default gen_random_uuid(),
@@ -104,7 +104,7 @@ create table public.professionals (
 );
 
 -- ---------------------------------------------------------------------
--- Qué servicios hace cada profesional (y si cobra o tarda distinto)
+-- Qué servicios hace cada barbero (y si cobra o tarda distinto)
 -- ---------------------------------------------------------------------
 create table public.professional_services (
   id                         uuid primary key default gen_random_uuid(),
@@ -145,7 +145,7 @@ begin
       null;
   end case;
   if tg_op = 'UPDATE' and new.tenant_id <> old.tenant_id then
-    raise exception 'No se puede mover un registro a otro estudio' using errcode = '42501';
+    raise exception 'No se puede mover un registro a otra barbería' using errcode = '42501';
   end if;
   return new;
 end $$;
@@ -178,8 +178,8 @@ create trigger audit_professional_services after insert or update or delete on p
 
 -- ---------------------------------------------------------------------
 -- Privilegios y RLS
--- Ver: cualquier persona del equipo. Escribir: services.manage (y estudio operativo).
--- Borrar: solo la asignación profesional↔servicio. Cleo Admin: sin acceso.
+-- Ver: cualquier persona del equipo. Escribir: services.manage (y barbería operativa).
+-- Borrar: solo la asignación barbero↔servicio. NAVA Admin: sin acceso.
 -- ---------------------------------------------------------------------
 revoke all on public.service_categories, public.services, public.professionals, public.professional_services
   from anon, authenticated;
@@ -256,7 +256,7 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
--- "<tenant_id>/(services|professionals)/<uuid>.<ext>" de un estudio con services.manage
+-- "<tenant_id>/(services|professionals)/<uuid>.<ext>" de una barbería con services.manage
 create or replace function app.can_write_catalog_object(p_name text) returns boolean
 language sql stable set search_path = '' as $$
   select case

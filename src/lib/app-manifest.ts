@@ -7,10 +7,10 @@ import { processImage, squareAppIcon, type AppIconSize } from "@/lib/image";
 import { getStudio, getStudioShell, type PublicStudio } from "@/lib/studio";
 
 /*
- * App instalable de cada estudio (sitio y panel). Todo sale del estudio del HOST: las rutas viven en
+ * App instalable de cada barbería (sitio y panel). Todo sale de la barbería del HOST: las rutas viven en
  * /sites/[site]/app/… (el proxy reescribe {slug}.<raíz>/app/… y no deja pedir /sites directo), así que
- * un estudio nunca sirve el manifest ni el ícono de otro. El ícono es el de SU marca (`icon_path`, cargado
- * aparte del logo en /admin/marca): la base solo lo acepta dentro de la carpeta del estudio
+ * una barbería nunca sirve el manifest ni el ícono de otro. El ícono es el de SU marca (`icon_path`, cargado
+ * aparte del logo en /admin/marca): la base solo lo acepta dentro de la carpeta de la barbería
  * (app.validate_brand). El logo NO se usa para el ícono.
  *
  * Rutas sin extensión a propósito: el matcher del proxy deja afuera .png y .webmanifest, y sin el proxy
@@ -21,10 +21,10 @@ export const MANIFEST_PATH = "/app/manifest";
 export const PANEL_MANIFEST_PATH = "/app/manifest-panel";
 export const iconPath = (size: AppIconSize, v: string) => `/app/icono/${size}?v=${v}`;
 
-/** Qué ícono usa el estudio: su ícono de la app (marca propia activada y con ícono cargado) o el de Cleo. */
+/** Qué ícono usa la barbería: su ícono de la app (marca propia activada y con ícono cargado) o el de NAVA. */
 export function appIconSource(studio: PublicStudio): { iconPath: string | null; background: string } {
   const brand = parseBrand(studio.brand);
-  // brandCssVars ya descarta una marca que no pasa los controles: en ese caso se ve Cleo.
+  // brandCssVars ya descarta una marca que no pasa los controles: en ese caso se ve NAVA.
   const vars = brandCssVars(studio.brand);
   const own = brand.enabled === true && Object.keys(vars).length > 0;
   const background = own && brand.background ? brand.background : THEME.background;
@@ -67,7 +67,7 @@ export function buildManifest(studio: PublicStudio, which: "site" | "panel") {
   };
 }
 
-/** El logo de Cleo como SVG (el mismo trazo y degradé del sitio). */
+/** El logo de NAVA como SVG (el mismo trazo y degradé del sitio). */
 function cleoSvg(): Uint8Array {
   const [x, y, w, h] = CLEO_LOGO_VIEWBOX.split(" ").map(Number);
   // Cuadrado con margen (el logo ocupa ~72% del lado): no toca los bordes ni la máscara redonda de Android.
@@ -80,11 +80,11 @@ function cleoSvg(): Uint8Array {
   return new TextEncoder().encode(svg);
 }
 
-// Íconos ya armados (pocos estudios, tres tamaños): no se vuelve a procesar la imagen en cada pedido.
+// Íconos ya armados (pocas barberías, tres tamaños): no se vuelve a procesar la imagen en cada pedido.
 const MAX_CACHED = 60;
 const cache = new Map<string, Uint8Array<ArrayBuffer>>();
 
-/** PNG del ícono del estudio en ese tamaño, o null si no se pudo armar. */
+/** PNG del ícono de la barbería en ese tamaño, o null si no se pudo armar. */
 export async function appIconPng(studio: PublicStudio, size: AppIconSize): Promise<Uint8Array<ArrayBuffer> | null> {
   const { iconPath, background } = appIconSource(studio);
   const key = `${iconPath ?? "cleo"}|${background}|${size}`;
@@ -104,7 +104,7 @@ export async function appIconPng(studio: PublicStudio, size: AppIconSize): Promi
       source = null;
     }
   }
-  // Sin ícono propio (o si no se pudo leer): el de Cleo, sobre el color del estudio.
+  // Sin ícono propio (o si no se pudo leer): el de NAVA, sobre el color de la barbería.
   const png = await squareAppIcon(source ?? cleoSvg(), size, background);
   if (!png) return null;
   if (source || !iconPath) {
@@ -114,9 +114,9 @@ export async function appIconPng(studio: PublicStudio, size: AppIconSize): Promi
   return png;
 }
 
-/** Respuesta con el manifest del estudio del host (el [site] lo puso el proxy a partir del host). */
+/** Respuesta con el manifest de la barbería del host (el [site] lo puso el proxy a partir del host). */
 export async function manifestResponse(site: string, which: "site" | "panel"): Promise<Response> {
-  // Como el layout: un estudio suspendido sigue teniendo su panel (solo lectura).
+  // Como el layout: una barbería suspendida sigue teniendo su panel (solo lectura).
   const studio = (await getStudio(site)) ?? (await getStudioShell(site));
   if (!studio) return new Response("No encontrado", { status: 404 });
   return new Response(JSON.stringify(buildManifest(studio, which)), {

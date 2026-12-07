@@ -3,7 +3,7 @@
 --   * Sin seña: confirmado al reservar (online y panel), 0 %, $0, sin saldo a favor ni bloqueo.
 --   * Foto en la reserva (requires_deposit) que no se puede cambiar.
 --   * Cancelar, cambiar de día, atenderse o faltar: sin consecuencias de plata (resultado «none»).
---   * Todo lo decide la base; un estudio no toca los servicios ni los turnos del otro.
+--   * Todo lo decide la base; una barbería no toca los servicios ni los turnos del otro.
 -- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
 -- =====================================================================
 \ir lib/setup.sql
@@ -37,18 +37,18 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- El servicio: por defecto pide seña; lo cambia solo quien tiene services.manage de ESE estudio
+-- El servicio: por defecto pide seña; lo cambia solo quien tiene services.manage de ESA barbería
 -- ---------------------------------------------------------------------
 select tests.ok((select bool_and(requires_deposit) from public.services), 'por defecto todos los servicios piden seña');
 :as_pro_a
 select tests.ok(tests.affected(format('update public.services set requires_deposit = false where id = %L', :SEMI)) = 0,
-                'una profesional no cambia la seña del servicio');
+                'un barbero no cambia la seña del servicio');
 :as_owner_b
 select tests.ok(tests.affected(format('update public.services set requires_deposit = false where id = %L', :SEMI)) = 0,
-                'otro estudio no cambia la seña de un servicio de Fresas');
+                'otra barbería no cambia la seña de un servicio de Fresas');
 :as_owner_a
 select tests.ok(tests.affected(format('update public.services set requires_deposit = false where id = %L', :SEMI)) = 1,
-                'la dueña marca el servicio «no pide seña»');
+                'el dueño marca el servicio «no pide seña»');
 
 -- Lo que ve el sitio antes de reservar
 :as_anon
@@ -78,7 +78,7 @@ select tests.ok(not exists (select 1 from public.cash_movements where appointmen
 :as_cli1
 select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'b1_code'),
                     'sin seña: no hay pago que iniciar', null);
--- Como no queda esperando pago, la misma clienta puede reservar otro turno sin seña
+-- Como no queda esperando pago, el mismo cliente puede reservar otro turno sin seña
 select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '16:00'), :pv, '11 5555-0001') \gset b2_
 select tests.ok(:'b2_code' <> '', 'sin seña: puede reservar otro turno (no hay reserva esperando pago)');
 
@@ -122,18 +122,18 @@ select tests.ok(:'t_keeps_deposit' = 't' and :t_deposit_minor = 0 and :t_amount_
 :as_cli1
 select * from public.get_my_booking_terms('fresas', :'b1_code') \gset mt_
 select tests.ok(:'mt_requires_deposit' = 'f' and :'mt_keeps_deposit' = 't' and :mt_amount_minor = 0,
-                'la clienta ve que su turno no pide seña');
+                'el cliente ve que su turno no pide seña');
 select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'b1_code'),
                     'cancelar: si la pantalla esperaba otra consecuencia, no hace nada', 'Revisá y confirmá');
 select * from public.cancel_my_booking('fresas', :'b1_code', 'none') \gset c_
-select tests.ok(:'c_outcome' = 'none' and :c_amount_minor = 0, 'la clienta cancela: «sin seña», $0');
+select tests.ok(:'c_outcome' = 'none' and :c_amount_minor = 0, 'el cliente cancela: «sin seña», $0');
 :as_super
 select tests.ok((select status = 'cancelled' and deposit_outcome = 'none' and deposit_outcome_minor = 0
                  from public.appointments where code = :'b1_code'), 'cancelado sin consecuencias de plata');
 select tests.ok(not exists (select 1 from public.client_credit_entries where appointment_id = :'r_id')
                 and app.credit_available(:A, :'cp1') = 300000, 'cancelar sin seña: no suma ni resta saldo');
 
--- Cancelación tardía (turno en menos de 24 h) cargada por el estudio en nombre de la clienta
+-- Cancelación tardía (turno en menos de 24 h) cargada por la barbería en nombre del cliente
 select tests.appt_nodep(:'cp2', now() + interval '3 hours') as late \gset
 :as_owner_a
 select * from public.get_booking_terms(:'late') \gset lt_
@@ -144,13 +144,13 @@ select tests.ok(:'lc_outcome' = 'none' and :lc_amount_minor = 0, 'cancelación t
 select tests.ok((select count(*) = 1 from app.attendance_counts(:A, :'cp2', null, '-infinity', now() + interval '1 day')
                  where late_cancels = 0), 'una cancelación tardía sin seña no cuenta como «canceló tarde»');
 
--- El estudio cancela: pide motivo, no pide saldo/devolución
+-- La barbería cancela: pide motivo, no pide saldo/devolución
 select tests.appt_nodep(:'cp2', now() + interval '5 days') as st \gset
 :as_owner_a
 select tests.throws(format($$select * from public.cancel_booking(%L, 'studio', null, null, null, 'none')$$, :'st'),
-                    'el estudio cancela: igual pide el motivo', 'motivo');
-select * from public.cancel_booking(:'st', 'studio', 'Se enfermó la profesional', null, null, 'none') \gset sc_
-select tests.ok(:'sc_outcome' = 'none', 'el estudio cancela un turno sin seña: no hay nada que devolver');
+                    'la barbería cancela: igual pide el motivo', 'motivo');
+select * from public.cancel_booking(:'st', 'studio', 'Se enfermó el barbero', null, null, 'none') \gset sc_
+select tests.ok(:'sc_outcome' = 'none', 'la barbería cancela un turno sin seña: no hay nada que devolver');
 
 -- ---------------------------------------------------------------------
 -- Panel: reservar y reprogramar
@@ -188,7 +188,7 @@ select tests.appt_nodep(:'cp1', now() - interval '3 hours') as ns \gset
 :as_pro_a
 select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'la falta la marca solo quien tiene agenda.manage', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'otro estudio no marca faltas en Fresas', 'permiso');
+select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'otra barbería no marca faltas en Fresas', 'permiso');
 :as_owner_a
 select tests.ok(public.mark_no_show(:'ns') = 'none', 'falta sin seña: resultado «sin seña»');
 :as_super
@@ -196,7 +196,7 @@ select tests.ok((select status = 'no_show' and deposit_outcome_minor = 0 from pu
                 and not exists (select 1 from public.client_credit_entries where appointment_id = :'ns'),
                 'falta sin seña: sin saldo a favor ni pérdida');
 select tests.ok((select no_shows = 1 from app.attendance_counts(:A, :'cp1', null, '-infinity', now())),
-                'la falta queda en la ficha (cuenta en la asistencia de la clienta)');
+                'la falta queda en la ficha (cuenta en la asistencia del cliente)');
 select tests.ok(exists (select 1 from public.appointment_events where appointment_id = :'ns' and to_status = 'no_show'),
                 'la falta queda en el historial del turno');
 :as_owner_a
@@ -206,13 +206,13 @@ select tests.ok((select status = 'completed' and deposit_outcome = 'none' from p
                 'corregir la falta de un turno sin seña: queda atendida y «sin seña»');
 
 -- ---------------------------------------------------------------------
--- Aislamiento: el otro estudio y otras clientas no ven estos turnos
+-- Aislamiento: la otra barbería y otros clientes no ven estos turnos
 -- ---------------------------------------------------------------------
 :as_owner_b
-select tests.throws(format('select * from public.get_booking_terms(%L)', :'att'), 'otro estudio no ve el turno', 'No encontramos');
-select tests.ok((select count(*) = 0 from public.appointments where tenant_id = :A), 'otro estudio no lee turnos de Fresas');
+select tests.throws(format('select * from public.get_booking_terms(%L)', :'att'), 'otra barbería no ve el turno', 'No encontramos');
+select tests.ok((select count(*) = 0 from public.appointments where tenant_id = :A), 'otra barbería no lee turnos de Fresas');
 :as_clib
 select tests.throws(format($$select * from public.get_my_booking_terms('fresas', %L)$$, :'b2_code'),
-                    'otra clienta no ve el turno sin seña de cli1', 'No encontramos');
+                    'otro cliente no ve el turno sin seña de cli1', 'No encontramos');
 
 \ir lib/finish.sql

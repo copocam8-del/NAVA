@@ -12,12 +12,12 @@ const TITLE: Record<BillingState, string> = {
   vencido: "Vencidos", por_vencer: "Por vencer (7 días o menos)", sin_abono: "Sin abono cargado", al_dia: "Al día",
 };
 
-/** Abonos de los estudios (Sprint 11 · A5): se cargan a mano desde el detalle de cada estudio. */
+/** Abonos de las barberías (Sprint 11 · A5): se cargan a mano desde el detalle de cada barbería. */
 export default async function BillingPage() {
   const studios = await adminOverview();
   return (
     <>
-      <PageTitle title="Abonos" description="El cobro automático llega más adelante: por ahora se carga a mano en cada estudio." />
+      <PageTitle title="Abonos" description="El cobro automático llega más adelante: por ahora se carga a mano en cada barbería." />
       {ORDER.map((state) => {
         const rows = studios.filter((s) => s.billing.state === state);
         if (rows.length === 0) return null;

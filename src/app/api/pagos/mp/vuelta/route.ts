@@ -4,10 +4,10 @@ import { isValidSlug } from "@/lib/host";
 
 /**
  * URL de vuelta de OAuth registrada en Mercado Pago (una sola para todos los
- * estudios: cleosuite.com.ar/api/pagos/mp/vuelta, o el túnel en desarrollo).
+ * barberías: cleosuite.com.ar/api/pagos/mp/vuelta, o el túnel en desarrollo).
  *
- * No hace NADA con el código: solo lo reenvía al subdominio del estudio (el slug va
- * al principio del state), donde está la sesión de la dueña y se valida todo.
+ * No hace NADA con el código: solo lo reenvía al subdominio de la barbería (el slug va
+ * al principio del state), donde está la sesión del dueño y se valida todo.
  * Solo reenvía a {slug}.<dominio raíz>: no sirve como redirección abierta.
  */
 export function GET(request: NextRequest) {

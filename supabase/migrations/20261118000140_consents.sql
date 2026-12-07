@@ -3,7 +3,7 @@
 -- términos y la política de privacidad.
 --
 -- Datos de salud (alergias): la Ley 25.326 los trata como sensibles; hace falta consentimiento
--- expreso. Lo da la clienta desde «Mi ficha» (client_online) o el estudio marca que firmó en
+-- expreso. Lo da el cliente desde «Mi ficha» (client_online) o la barbería marca que firmó en
 -- papel (staff_paper). Sin consentimiento vigente la base NO guarda alergias; retirarlo las borra.
 -- client_consents es de solo agregado: lo único que cambia es la fecha de retiro, una vez.
 --
@@ -37,7 +37,7 @@ create index client_consents_profile on public.client_consents (tenant_id, clien
 alter table public.client_consents enable row level security;
 alter table public.client_consents force row level security;
 grant select on public.client_consents to authenticated;
--- La clienta ve los suyos; el equipo, los de las clientas que puede ver. Escribir: solo funciones.
+-- El cliente ve los suyos; el equipo, los de los clientes que puede ver. Escribir: solo funciones.
 create policy client_consents_select on public.client_consents for select to authenticated
   using (app.is_my_client_profile(client_profile_id) or app.can_read_client(tenant_id, client_profile_id));
 
@@ -86,7 +86,7 @@ begin
     raise exception 'No tenés permiso para editar esta ficha' using errcode = '42501';
   end if;
   if nullif(btrim(p_allergies), '') is not null and not app.has_health_consent(v_tenant, p_client) then
-    raise exception 'La clienta todavía no dio su consentimiento para guardar datos de salud (alergias).' using errcode = '22023';
+    raise exception 'El cliente todavía no dio su consentimiento para guardar datos de salud (alergias).' using errcode = '22023';
   end if;
   perform app.set_client_preferences_base(p_client, p_allergies, p_preferences, p_preferred_professional);
 end $$;
@@ -94,7 +94,7 @@ revoke execute on function public.set_client_preferences(uuid, text, text, uuid)
 grant execute on function public.set_client_preferences(uuid, text, text, uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
--- La clienta: dar, ver y retirar su consentimiento (estudio del host)
+-- El cliente: dar, ver y retirar su consentimiento (barbería del host)
 -- ---------------------------------------------------------------------
 create or replace function app.my_profile_in(p_slug text) returns public.client_profiles
 language sql stable security definer set search_path = '' as $$
@@ -113,7 +113,7 @@ declare
 begin
   v_cp := app.my_profile_in(p_slug);
   if v_cp.id is null then
-    raise exception 'Primero completá tu ficha en este estudio' using errcode = 'P0002';
+    raise exception 'Primero completá tu ficha en esta barbería' using errcode = 'P0002';
   end if;
   if coalesce(btrim(p_version), '') = '' or char_length(p_version) > 40 then
     raise exception 'Versión del texto no válida' using errcode = '22023';
@@ -135,7 +135,7 @@ declare
 begin
   v_cp := app.my_profile_in(p_slug);
   if v_cp.id is null then
-    raise exception 'No encontramos tu ficha en este estudio' using errcode = 'P0002';
+    raise exception 'No encontramos tu ficha en esta barbería' using errcode = 'P0002';
   end if;
   update public.client_consents set revoked_at = now(), revoked_by = auth.uid()
   where tenant_id = v_cp.tenant_id and client_profile_id = v_cp.id and kind = 'health_data' and revoked_at is null;
@@ -148,7 +148,7 @@ end $$;
 revoke execute on function public.revoke_health_consent(text) from public, anon;
 grant execute on function public.revoke_health_consent(text) to authenticated;
 
--- Lo que la clienta ve en «Mi ficha»: si dio el consentimiento, cómo y qué alergias tiene guardadas.
+-- Lo que el cliente ve en «Mi ficha»: si dio el consentimiento, cómo y qué alergias tiene guardadas.
 create or replace function public.my_health_consent(p_slug text)
 returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -171,7 +171,7 @@ end $$;
 revoke execute on function public.my_health_consent(text) from public, anon;
 grant execute on function public.my_health_consent(text) to authenticated;
 
--- El estudio: «Firmó el consentimiento en papel» (clientas sin cuenta online).
+-- La barbería: «Firmó el consentimiento en papel» (clientes sin cuenta online).
 create or replace function public.record_paper_consent(p_tenant uuid, p_client uuid, p_version text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -180,7 +180,7 @@ begin
     raise exception 'No tenés permiso para editar esta ficha' using errcode = '42501';
   end if;
   if not exists (select 1 from public.client_profiles where id = p_client and tenant_id = p_tenant) then
-    raise exception 'No encontramos esa clienta' using errcode = 'P0002';
+    raise exception 'No encontramos ese cliente' using errcode = 'P0002';
   end if;
   if coalesce(btrim(p_version), '') = '' or char_length(p_version) > 40 then
     raise exception 'Versión del texto no válida' using errcode = '22023';
@@ -195,7 +195,7 @@ revoke execute on function public.record_paper_consent(uuid, uuid, text) from pu
 grant execute on function public.record_paper_consent(uuid, uuid, text) to authenticated;
 
 -- ---------------------------------------------------------------------
--- Términos y privacidad aceptados (por cuenta de Cleo, no por estudio)
+-- Términos y privacidad aceptados (por cuenta de NAVA, no por barbería)
 -- ---------------------------------------------------------------------
 create table public.legal_acceptances (
   id           bigint generated always as identity primary key,

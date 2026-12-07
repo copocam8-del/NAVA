@@ -4,7 +4,7 @@ import type { Block } from "@/lib/schedule-data";
 import { BLOCK_KINDS } from "@/lib/block-kinds";
 import { EmptyState } from "./panel-ui";
 
-/** Lista de bloqueos con fechas en la hora del estudio. */
+/** Lista de bloqueos con fechas en la hora de la barbería. */
 export function BlockList({
   blocks,
   timezone,
@@ -40,7 +40,7 @@ export function BlockList({
           <div className="flex flex-col">
             <span className="font-medium text-card-foreground">
               {BLOCK_KINDS.find((k) => k.value === b.kind)?.label} ·{" "}
-              {b.professional_id ? professionals.find((p) => p.id === b.professional_id)?.display_name ?? "Profesional" : "Todo el estudio"}
+              {b.professional_id ? professionals.find((p) => p.id === b.professional_id)?.display_name ?? "Barbero" : "Todo la barbería"}
             </span>
             <span className="text-sm text-muted-foreground">{describe(b)}</span>
             {b.note && <span className="text-sm text-muted-foreground">{b.note}</span>}

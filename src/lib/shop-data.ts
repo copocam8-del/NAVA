@@ -49,7 +49,7 @@ export type ProductDetail = ShopProduct & {
   category_name: string | null;
 };
 
-/** Tienda pública (null si el estudio la tiene apagada). */
+/** Tienda pública (null si la barbería la tiene apagada). */
 export const getPublicShop = cache(async (slug: string): Promise<PublicShop | null> => {
   const { data, error } = await publicSupabase().rpc("get_public_shop", { p_slug: slug });
   if (error) throw new Error(`No se pudo cargar la tienda: ${error.message}`);
@@ -71,7 +71,7 @@ export async function getPublicProduct(slug: string, productSlug: string): Promi
 export const photoUrl = catalogPhotoUrl;
 
 // ---------------------------------------------------------------------------
-// Carrito (cotización de la base) y pedidos de la clienta
+// Carrito (cotización de la base) y pedidos del cliente
 // ---------------------------------------------------------------------------
 
 export type QuoteLine = {

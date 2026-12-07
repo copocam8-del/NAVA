@@ -36,7 +36,7 @@ export function FixedScheduleForm({ mode, week, interval }: { mode: "interval" |
           <input type="radio" name="slot_mode" value="interval" checked={current === "interval"} onChange={() => setCurrent("interval")} className="mt-0.5 size-5" />
           <span>
             Cada {interval} minutos
-            <span className="block text-muted-foreground">Dentro del horario de atención del estudio y de cada profesional (el intervalo se elige arriba).</span>
+            <span className="block text-muted-foreground">Dentro del horario de atención de la barbería y de cada barbero (el intervalo se elige arriba).</span>
           </span>
         </label>
         <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -44,17 +44,17 @@ export function FixedScheduleForm({ mode, week, interval }: { mode: "interval" |
           <span>
             Horarios fijos
             <span className="block text-muted-foreground">
-              Las clientas ven solo las horas que cargues para cada día, sin guiarse por el horario de atención. Siguen valiendo los
-              bloqueos (vacaciones, feriados), los turnos ya ocupados y cuántas clientas atiende cada profesional a la vez.
+              Los clientes ven solo las horas que cargues para cada día, sin guiarse por el horario de atención. Siguen valiendo los
+              bloqueos (vacaciones, feriados), los turnos ya ocupados y cuántos clientes atiende cada barbero a la vez.
             </span>
           </span>
         </label>
       </fieldset>
       {current === "fixed" && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 font-semibold">Horarios fijos del estudio</legend>
+          <legend className="mb-1 font-semibold">Horarios fijos de la barbería</legend>
           <p className="text-sm text-muted-foreground">Las horas de inicio de cada día, separadas por comas (por ejemplo: 10:00, 12:00, 16:00). Un día vacío no tiene turnos.</p>
-          <WeekFields prefix="estudio" week={week} />
+          <WeekFields prefix="barbería" week={week} />
         </fieldset>
       )}
       {current === "interval" && Object.values(week).some(Boolean) && (
@@ -67,7 +67,7 @@ export function FixedScheduleForm({ mode, week, interval }: { mode: "interval" |
   );
 }
 
-/** Horarios fijos propios de una profesional (si se cargan, se usan solo los suyos). */
+/** Horarios fijos propios de un barbero (si se cargan, se usan solo los suyos). */
 export function ProfessionalFixedForm({ id, name, week }: { id: string; name: string; week: Record<number, string> }) {
   const [state, action] = useActionState<SettingsState, FormData>(saveProfessionalFixedAction, undefined);
   const own = Object.values(week).some(Boolean);
@@ -75,12 +75,12 @@ export function ProfessionalFixedForm({ id, name, week }: { id: string; name: st
     <details className="rounded-xl border border-border/70 p-4">
       <summary className="min-h-11 cursor-pointer py-2 text-sm">
         <span className="font-semibold">{name}</span>
-        <span className="text-muted-foreground"> · {own ? "horarios propios" : "usa los del estudio"}</span>
+        <span className="text-muted-foreground"> · {own ? "horarios propios" : "usa las de la barbería"}</span>
       </summary>
       <form action={action} className="mt-3 flex flex-col gap-4">
         <input type="hidden" name="professional_id" value={id} />
         <p className="text-sm text-muted-foreground">
-          Si le cargás horarios propios, se usan solo los suyos (todos los días). Dejá todo vacío para que use los del estudio.
+          Si le cargás horarios propios, se usan solo los suyos (todos los días). Dejá todo vacío para que use las de la barbería.
         </p>
         <WeekFields prefix={`p-${id}`} week={week} />
         <FormMessage state={state} />

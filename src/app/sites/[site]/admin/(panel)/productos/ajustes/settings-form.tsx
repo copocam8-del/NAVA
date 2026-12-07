@@ -20,7 +20,7 @@ export function ShopSettingsForm({ s, currency, paymentsConnected }: { s: ShopSe
         <legend className="mb-1 text-sm font-medium">Tienda online</legend>
         <label className={box}>
           <input type="checkbox" name="shop_enabled" defaultChecked={s.shop_enabled} disabled={!paymentsConnected && !s.shop_enabled} className="mt-0.5 size-5" />
-          <span>Prendida: la clienta ve «Tienda» y «Mis compras» y puede comprar (si hay al menos un producto visible).</span>
+          <span>Prendida: el cliente ve «Tienda» y «Mis compras» y puede comprar (si hay al menos un producto visible).</span>
         </label>
         {!paymentsConnected && (
           <p className="text-sm text-muted-foreground">Para prenderla, primero elegí cómo cobrar en «Medios de pago»: Mercado Pago o transferencia (las compras se pagan online).</p>
@@ -31,11 +31,11 @@ export function ShopSettingsForm({ s, currency, paymentsConnected }: { s: ShopSe
         <legend className="mb-1 text-sm font-medium">Formas de entrega</legend>
         <label className={box}>
           <input type="checkbox" name="pickup_studio_enabled" defaultChecked={s.pickup_studio_enabled} className="mt-0.5 size-5" />
-          Retiro en el estudio (sin costo)
+          Retiro en la barbería (sin costo)
         </label>
         <label className={box}>
           <input type="checkbox" name="pickup_appointment_enabled" defaultChecked={s.pickup_appointment_enabled} className="mt-0.5 size-5" />
-          <span>Retiro en el próximo turno (sin costo). Solo aparece si la clienta tiene un turno confirmado.</span>
+          <span>Retiro en el próximo turno (sin costo). Solo aparece si el cliente tiene un turno confirmado.</span>
         </label>
         <label className={box}>
           <input type="checkbox" name="shipping_enabled" checked={shipping} onChange={(e) => setShipping(e.target.checked)} className="mt-0.5 size-5" />
@@ -50,7 +50,7 @@ export function ShopSettingsForm({ s, currency, paymentsConnected }: { s: ShopSe
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-sm font-medium">Envío</legend>
           <Field label="Costo del envío" name="shipping_cost" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)}
-            hint={pc?.ok ? `La clienta paga ${formatMoney(pc.minor, currency)}` : pc ? pc.error : "Vacío = envío sin costo"} />
+            hint={pc?.ok ? `El cliente paga ${formatMoney(pc.minor, currency)}` : pc ? pc.error : "Vacío = envío sin costo"} />
           <Field label="Envío gratis desde (opcional)" name="free_shipping_from" inputMode="decimal" value={free} onChange={(e) => setFree(e.target.value)}
             hint={pf?.ok ? `Compras de ${formatMoney(pf.minor, currency)} o más no pagan envío` : pf ? pf.error : "Vacío = siempre se cobra el envío"} />
           <Field label="Zona y demora" name="shipping_zone_text" defaultValue={s.shipping_zone_text ?? ""} maxLength={200}
@@ -66,7 +66,7 @@ export function ShopSettingsForm({ s, currency, paymentsConnected }: { s: ShopSe
       )}
 
       <p className="text-sm text-muted-foreground">
-        Mientras la clienta paga, los productos quedan reservados {s.order_hold_minutes} minutos. Si no paga, vuelven a la tienda solos.
+        Mientras el cliente paga, los productos quedan reservados {s.order_hold_minutes} minutos. Si no paga, vuelven a la tienda solos.
       </p>
       <FormMessage state={state} />
       <SubmitButton pendingText="Guardando…">Guardar ajustes</SubmitButton>

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { compactNumber, linePoints, niceScale } from "@/lib/chart-scale";
 
 /**
- * Gráficos del tablero de Cleo Admin (Sprint 12 · B8). SVG propio, sin librerías.
+ * Gráficos del tablero de NAVA Admin (Sprint 12 · B8). SVG propio, sin librerías.
  * - Una serie: champagne de la marca, sin leyenda (el título dice qué es).
  * - Dos series: cobre #c47f4f y azul #4d90d0 (validados para el fondo oscuro: CVD ΔE 18,8),
  *   con leyenda siempre visible.

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cleo · Migración 1100 · Marca de cada estudio (colores y logo)
+-- NAVA · Migración 1100 · Marca de cada barbería (colores y logo)
 -- Épica 03 (TEN-02, TEN-03)
 --
 -- tenant_settings.brand (jsonb) se valida en la base con las MISMAS reglas que
@@ -10,7 +10,7 @@
 --   * Texto (blanco o negro) sobre el color principal >= 4.5:1.
 --   * Principal y acento contra el fondo >= 3:1 (no son texto chico).
 -- Logos: bucket público "brand" (PNG/JPEG/WebP, máx. 1 MB). Solo quien tiene
--- settings.manage escribe, y solo en la carpeta de su estudio. SVG no: puede
+-- settings.manage escribe, y solo en la carpeta de su barbería. SVG no: puede
 -- llevar scripts y el sitio comparte origen con el panel.
 -- =====================================================================
 
@@ -46,7 +46,7 @@ language sql immutable set search_path = '' as $$
        / (least(app.hex_luminance(p_a), app.hex_luminance(p_b)) + 0.05)
 $$;
 
--- Valida y normaliza (hex en minúsculas) la marca de un estudio
+-- Valida y normaliza (hex en minúsculas) la marca de una barbería
 create or replace function app.validate_brand(p_tenant uuid, p_brand jsonb) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -69,7 +69,7 @@ begin
     elsif v_key = 'logo_path' then
       if jsonb_typeof(v_val) <> 'string'
          or (v_val #>> '{}') !~ ('^' || p_tenant::text || '/logo-' || v_uuid || '\.(png|jpg|webp)$') then
-        raise exception 'El logo no es válido para este estudio' using errcode = '22023';
+        raise exception 'El logo no es válido para esta barbería' using errcode = '22023';
       end if;
       v_out := v_out || jsonb_build_object(v_key, v_val #>> '{}');
     else
@@ -131,7 +131,7 @@ on conflict (id) do update
       allowed_mime_types = excluded.allowed_mime_types;
 
 -- ¿Puede la usuaria actual escribir este objeto del bucket "brand"?
--- Solo "<tenant_id>/logo-<uuid>.<ext>" de un estudio donde tiene settings.manage.
+-- Solo "<tenant_id>/logo-<uuid>.<ext>" de una barbería donde tiene settings.manage.
 create or replace function app.can_write_brand_object(p_name text) returns boolean
 language sql stable set search_path = '' as $$
   select case
@@ -143,7 +143,7 @@ $$;
 
 -- Postgres (y Storage) exigen poder VER la fila para borrarla o reemplazarla. El
 -- logo es público por su URL; listar el bucket por la API queda limitado a quien
--- administra la marca de ese estudio.
+-- administra la marca de esa barbería.
 create policy brand_logo_select on storage.objects for select to authenticated
   using (bucket_id = 'brand' and app.can_write_brand_object(name));
 create policy brand_logo_insert on storage.objects for insert to authenticated

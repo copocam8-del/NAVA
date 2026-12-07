@@ -1,5 +1,5 @@
 /**
- * Datos de contacto de un estudio (tenant_settings.contact, jsonb libre) → items para
+ * Datos de contacto de una barbería (tenant_settings.contact, jsonb libre) → items para
  * mostrar. Solo se usan claves conocidas y valores válidos; los links se arman acá
  * con partes validadas, nunca copiando una URL que venga de la base.
  */

@@ -28,7 +28,7 @@ const ACTIVITY: Record<string, { label: string; icon: LucideIcon }> = {
   created: { label: "Nueva reserva", icon: CalendarPlus },
   confirmed: { label: "Turno confirmado", icon: CalendarCheck },
   deposit_paid: { label: "Seña pagada online", icon: CreditCard },
-  deposit_paid_offline: { label: "Seña cobrada en el estudio", icon: Wallet },
+  deposit_paid_offline: { label: "Seña cobrada en la barbería", icon: Wallet },
   cancelled: { label: "Turno cancelado", icon: Ban },
   expired: { label: "Reserva vencida sin pago", icon: Clock3 },
   deposit_refunded: { label: "Seña devuelta", icon: RotateCcw },
@@ -102,14 +102,14 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
       {setupInfo && (
         <Link href="/admin/bienvenida" className="glass flex items-center justify-between gap-4 rounded-[1.1rem] p-4 text-foreground hover:bg-white/5">
           <span>
-            <span className="block font-semibold">Terminá de configurar tu estudio ({setupInfo.done} de {setupInfo.total})</span>
-            <span className="text-sm text-muted-foreground">Te guiamos paso a paso: datos, servicios, profesionales, horarios, cobros y marca.</span>
+            <span className="block font-semibold">Terminá de configurar tu barbería ({setupInfo.done} de {setupInfo.total})</span>
+            <span className="text-sm text-muted-foreground">Te guiamos paso a paso: datos, servicios, barberos, horarios, cobros y marca.</span>
           </span>
           <span aria-hidden className="text-2xl">→</span>
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title={name ? `Hola, ${name}` : "Panel del estudio"} description="Gestioná tu estudio en un solo lugar ✨" />
+        <PageTitle title={name ? `Hola, ${name}` : "Panel de la barbería"} description="Gestioná tu barbería en un solo lugar ✨" />
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-[0.95rem] text-foreground/85">{todayLabel(tz)}</span>
           {canCreate && (
@@ -238,7 +238,7 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
                 {dash.payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-[0.92rem] text-foreground">{p.client ?? "Clienta"} · {p.kind} {p.code}</span>
+                      <span className="truncate text-[0.92rem] text-foreground">{p.client ?? "Cliente"} · {p.kind} {p.code}</span>
                       <span className="text-[0.78rem] text-foreground/80">{timeAgo(p.at)} · {p.outcome ? OUTCOME_LABEL[p.outcome] ?? p.outcome : p.status}</span>
                     </span>
                     <span className="shrink-0 font-medium tabular-nums">{formatMoney(p.amountMinor, p.currency)}</span>
@@ -253,7 +253,7 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
       {dash && dash.today.length === 0 && dash.upcoming.length === 0 && canCreate && (
         <GlassCard>
           <p className="text-2xl font-light">Todavía no hay turnos</p>
-          <p className="text-muted-foreground">Cuando las clientas reserven online o cargues uno, los vas a ver acá.</p>
+          <p className="text-muted-foreground">Cuando los clientes reserven online o cargues uno, los vas a ver acá.</p>
           <Link href="/admin/turnos/nuevo" className={buttonVariants({ className: "self-start" })}>Cargar un turno</Link>
         </GlassCard>
       )}
@@ -274,7 +274,7 @@ function AppointmentList({
     <ul className="flex flex-col gap-2.5">
       {items.map((a) => {
         const t = time(a);
-        const clientName = clients.get(a.client_profile_id)?.full_name ?? "Clienta";
+        const clientName = clients.get(a.client_profile_id)?.full_name ?? "Cliente";
         const pill = <StatusPill status={appointmentTone(a.status)}>{STATUS_LABEL[a.status]}</StatusPill>;
         return (
           <li key={a.id}>

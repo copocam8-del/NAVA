@@ -9,7 +9,7 @@ import { BILLING_LABEL, billingTone, formatMb, MODULE_LABEL, type ModuleKey, STA
 import { adminStudioDetail, listPlans } from "@/lib/platform-data";
 import { NewInvitationForm, PaymentForm, PlanForm, ResetMfaForm, SuspendForm } from "../../forms";
 
-export const metadata: Metadata = { title: "Estudio" };
+export const metadata: Metadata = { title: "Barbería" };
 
 const TZ = "America/Argentina/Buenos_Aires";
 const day = (iso: string | null) => (iso ? formatDayShort(iso.slice(0, 10)) : "—");
@@ -24,7 +24,7 @@ function Usage({ label, used, limit, text }: { label: string; used: number; limi
   );
 }
 
-/** Detalle de un estudio (Sprint 11): equipo, actividad, uso, medios de pago, alertas y acciones. Queda registrado que se miró. */
+/** Detalle de una barbería (Sprint 11): equipo, actividad, uso, medios de pago, alertas y acciones. Queda registrado que se miró. */
 export default async function StudioDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -34,7 +34,7 @@ export default async function StudioDetailPage({ params }: { params: Promise<{ i
   const owner = s.team.find((t) => t.role_key === "owner" && t.status === "active");
   return (
     <>
-      <Link href="/estudios" className="text-sm text-foreground underline underline-offset-4">← Estudios</Link>
+      <Link href="/estudios" className="text-sm text-foreground underline underline-offset-4">← Barberías</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageTitle title={s.name} description={`${s.slug} · alta ${day(s.created_at)} · último uso ${day(s.last_used)}`} />
         <span className="flex flex-wrap gap-2">
@@ -59,8 +59,8 @@ export default async function StudioDetailPage({ params }: { params: Promise<{ i
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <div><dt className="text-muted-foreground">Turnos este mes</dt><dd className="tabular-nums text-foreground">{s.activity.month.appointments}</dd></div>
             <div><dt className="text-muted-foreground">Turnos, 30 días</dt><dd className="tabular-nums text-foreground">{s.activity.appointments_30d}</dd></div>
-            <div><dt className="text-muted-foreground">Clientas nuevas este mes</dt><dd className="tabular-nums text-foreground">{s.activity.month.new_clients}</dd></div>
-            <div><dt className="text-muted-foreground">Clientas en total</dt><dd className="tabular-nums text-foreground">{s.activity.clients_total}</dd></div>
+            <div><dt className="text-muted-foreground">Clientes nuevos este mes</dt><dd className="tabular-nums text-foreground">{s.activity.month.new_clients}</dd></div>
+            <div><dt className="text-muted-foreground">Clientes en total</dt><dd className="tabular-nums text-foreground">{s.activity.clients_total}</dd></div>
             <div><dt className="text-muted-foreground">Señas este mes</dt><dd className="tabular-nums text-foreground">{money(s.activity.month.deposits_minor)}</dd></div>
             <div><dt className="text-muted-foreground">Ventas este mes</dt><dd className="tabular-nums text-foreground">{money(s.activity.month.sales_minor)}</dd></div>
             <div><dt className="text-muted-foreground">Servicios</dt><dd className="tabular-nums text-foreground">{s.activity.services}</dd></div>
@@ -70,7 +70,7 @@ export default async function StudioDetailPage({ params }: { params: Promise<{ i
 
         <GlassCard title="Uso del plan">
           <Usage label="Equipo" used={s.usage.staff} limit={s.limits.staff} />
-          <Usage label="Profesionales" used={s.usage.professionals} limit={s.limits.professionals} />
+          <Usage label="Barberos" used={s.usage.professionals} limit={s.limits.professionals} />
           {s.plan.effective.includes("tienda") && <Usage label="Productos" used={s.usage.products} limit={s.limits.products} />}
           <Usage label="Espacio" used={s.usage.storage_bytes} limit={s.limits.storage_mb * 1024 * 1024}
             text={`${formatMb(s.usage.storage_bytes)} de ${s.limits.storage_mb} MB`} />

@@ -15,8 +15,8 @@ import {
 
 const BA = "America/Argentina/Buenos_Aires";
 
-describe("fechas en la hora del estudio (B14)", () => {
-  it("formatea en la zona del estudio aunque el instante esté en UTC", () => {
+describe("fechas en la hora de la barbería (B14)", () => {
+  it("formatea en la zona de la barbería aunque el instante esté en UTC", () => {
     expect(formatTime("2026-11-16T17:00:00Z", BA)).toBe("14:00");
     expect(ymdIn("2026-11-17T02:30:00Z", BA)).toBe("2026-11-16"); // 23:30 del 16 en Buenos Aires
     expect(formatTime("2026-11-16T17:00:00Z", "America/Mexico_City")).toBe("11:00");
@@ -55,7 +55,7 @@ describe("parámetros de la URL", () => {
 });
 
 describe("localToInstant (turno manual)", () => {
-  it("convierte la hora local del estudio a un instante", async () => {
+  it("convierte la hora local de la barbería a un instante", async () => {
     const { localToInstant } = await import("./booking-format");
     expect(localToInstant("2026-11-16", "14:00", BA)).toBe("2026-11-16T17:00:00.000Z");
     expect(localToInstant("2026-11-16", "23:30", BA)).toBe("2026-11-17T02:30:00.000Z");

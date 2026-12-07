@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Días cerrados (20261201000600).
---   * set_closed_days guarda los días de un mes (todo el estudio o una profesional) todo o nada, como
+--   * set_closed_days guarda los días de un mes (todo la barbería o un barbero) todo o nada, como
 --     bloqueos de día completo; solo toca los de UN día de ese alcance y ese mes.
 --   * Si los días que se cierran tienen turnos, recibe la cantidad que se mostró: si cambió, no guarda.
 --     Nunca cancela turnos.
@@ -32,12 +32,12 @@ select format('[{"day": "%s", "kind": "holiday", "note": "Feriado puente"}, {"da
 -- Permisos y aislamiento
 -- ---------------------------------------------------------------------
 :as_pro_a
-select tests.throws(format('select public.set_closed_days(%L, null, %L, %L, 0)', :A, :'d', :'two'), 'una profesional no cierra días', 'permiso');
+select tests.throws(format('select public.set_closed_days(%L, null, %L, %L, 0)', :A, :'d', :'two'), 'un barbero no cierra días', 'permiso');
 select tests.throws(format('select public.closed_days_appointments(%L, null, array[%L]::date[])', :A, :'d'), 'ni ve cuántos turnos hay', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_closed_days(%L, null, %L, %L, 0)', :A, :'d', :'two'), 'otro estudio no cierra días de Fresas', 'permiso');
+select tests.throws(format('select public.set_closed_days(%L, null, %L, %L, 0)', :A, :'d', :'two'), 'otra barbería no cierra días de Fresas', 'permiso');
 select tests.throws(format('select public.set_closed_days(%L, %L, %L, %L, 0)', :B, :SOFI, :'d', :'two'),
-                    'ni le cierra días a una profesional de Fresas desde su estudio', 'no es de este estudio');
+                    'ni le cierra días a un barbero de Fresas desde su barbería', 'no es de esta barbería');
 
 -- ---------------------------------------------------------------------
 -- Marcar, cambiar el motivo y desmarcar
@@ -45,14 +45,14 @@ select tests.throws(format('select public.set_closed_days(%L, %L, %L, %L, 0)', :
 :as_owner_a
 select public.set_closed_days(:A, null, :'d', :'two', 0);
 :as_super
-select tests.ok(tests.closed(null) = format('%s:holiday %s:vacation', :'d', :'d'::date + 1), 'marca dos días como cerrados (todo el estudio)');
+select tests.ok(tests.closed(null) = format('%s:holiday %s:vacation', :'d', :'d'::date + 1), 'marca dos días como cerrados (todo la barbería)');
 select tests.ok((select note = 'Feriado puente' and all_day from public.schedule_blocks
                  where tenant_id = :A and professional_id is null and lower(period) = tests.at(:'d', '00:00')),
-                'con su motivo y nota, de día completo en la hora del estudio');
+                'con su motivo y nota, de día completo en la hora de la barbería');
 :as_anon
 select tests.ok((select count(*) = 0 from public.get_available_slots('fresas', :SEMI, :SOFI, :'d')), 'un día cerrado no ofrece horarios');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.schedule_blocks where tenant_id = :A), 'otro estudio no ve los días cerrados de Fresas');
+select tests.ok((select count(*) = 0 from public.schedule_blocks where tenant_id = :A), 'otra barbería no ve los días cerrados de Fresas');
 :as_owner_a
 select public.set_closed_days(:A, null, :'d', :'two', 0);
 :as_super
@@ -75,7 +75,7 @@ select tests.throws(format($$select public.set_closed_days(%L, null, %L, '[{"day
 :as_super
 select tests.ok(tests.closed(null) = format('%s:day_off', :'d'), 'si algo falla, no cambia nada');
 
--- Un bloqueo de varios días (cargado en Bloqueos) no se toca, y una profesional tiene los suyos
+-- Un bloqueo de varios días (cargado en Bloqueos) no se toca, y un barbero tiene los suyos
 :as_owner_a
 select public.create_schedule_block(:A, null, 'vacation', (:'d'::date + 2) + time '00:00', (:'d'::date + 3) + time '23:59', true, 'Varios días') as multi \gset
 select public.set_closed_days(:A, :CARO, :'d', format('[{"day": "%s", "kind": "day_off"}]', :'d'::date + 1)::jsonb, 0);
@@ -83,7 +83,7 @@ select public.set_closed_days(:A, null, :'d', '[]'::jsonb, 0);
 :as_super
 select tests.ok(exists (select 1 from public.schedule_blocks where id = :'multi'), 'un bloqueo de varios días queda como estaba');
 select tests.ok(tests.closed(null) = '' and tests.closed(:CARO) = format('%s:day_off', :'d'::date + 1),
-                'vaciar el mes del estudio no toca el día de Caro');
+                'vaciar el mes de la barbería no toca el día de Caro');
 :as_anon
 select tests.ok((select count(*) > 0 from public.get_available_slots('fresas', :SEMI, :SOFI, (:'d'::date + 1)::date)),
                 'el día libre de Caro no cierra a Sofi');
@@ -119,12 +119,12 @@ select tests.ok(exists (select 1 from public.schedule_blocks where tenant_id = :
                                       (date_trunc('month', :'d7'::date) + interval '1 month')::date)::tstzrange),
                 'el rango del mes que usa la pantalla encuentra los días cerrados');
 
--- Estudio Prueba con lo suyo
+-- Barbería Prueba con lo suyo
 :as_owner_b
 select public.set_closed_days(:B, null, :'d', format('[{"day": "%s"}]', :'d')::jsonb, 0);
 :as_super
 select tests.ok((select count(*) = 1 from public.schedule_blocks where tenant_id = :B and all_day and lower(period) = tests.at(:'d', '00:00')),
-                'otro estudio cierra sus días');
+                'otra barbería cierra sus días');
 select tests.ok(tests.closed(null) like format('%%%s:vacation%%', :'d7'), 'sin tocar los de Fresas');
 
 \ir lib/finish.sql
