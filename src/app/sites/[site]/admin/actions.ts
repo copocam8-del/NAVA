@@ -21,7 +21,7 @@ import {
 } from "@/lib/validation";
 
 /**
- * Acciones de acceso del panel de la barbería ({slug}.cleosuite.com.ar/admin).
+ * Acciones de acceso del panel de la barbería ({slug}.nava.example/admin).
  * La barbería sale SIEMPRE del host de la request, nunca del formulario.
  */
 

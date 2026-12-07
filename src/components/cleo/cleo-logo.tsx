@@ -7,7 +7,7 @@ import { CLEO_LOGO_D, CLEO_LOGO_VIEWBOX, CLEO_MARK_D, CLEO_MARK_VIEWBOX } from "
  * svg-defs.tsx como "cleo-logo-g").
  */
 
-/** Logo completo de NAVA (marca por defecto de todas las barberías, NAVA Admin y cleosuite.com.ar). */
+/** Logo completo de NAVA (marca por defecto de todas las barberías, NAVA Admin y nava.example). */
 export function CleoLogo({ className, title = "NAVA" }: { className?: string; title?: string }) {
   return (
     <svg data-brand-text={title} viewBox={CLEO_LOGO_VIEWBOX} role="img" aria-label={title}

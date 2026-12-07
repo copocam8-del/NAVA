@@ -18,11 +18,11 @@ select public.admin_add_tenant_domain(:B, 'estudioprueba.com.ar') as dom_b \gset
 select tests.ok((select domain = 'turnos.barberialavalle.com' and status = 'pending'
                  from public.tenant_domains where id = :'dom_a'),
                 'admin: el dominio se normaliza (minúsculas, sin espacios ni punto final) y nace pendiente');
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'otro.cleo.com.ar')$$, :A),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'otro.nava.example')$$, :A),
                     'admin: no acepta subdominios de la plataforma', 'tenant_domains_not_platform');
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.cleosuite.com.ar')$$, :A),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.nava.example')$$, :A),
                     'admin: no acepta subdominios del dominio real de la plataforma', 'tenant_domains_not_platform');
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'cleosuite.com.ar')$$, :A),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'nava.example')$$, :A),
                     'admin: no acepta el dominio raíz de la plataforma', 'tenant_domains_not_platform');
 select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'lavalle.localhost')$$, :A),
                     'admin: no acepta localhost', 'tenant_domains_not_platform');

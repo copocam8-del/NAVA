@@ -17,7 +17,7 @@ export type DepositCheckout = {
   serviceName: string;
   studioName: string;
   expiresAt: string;       // ISO: vence junto con la reserva
-  returnUrl: string;       // https://{slug}.cleosuite.com.ar/reserva/{código}
+  returnUrl: string;       // https://{slug}.nava.example/reserva/{código}
 };
 
 /** Mercado Pago admite hasta 22 caracteres; solo letras, números y espacios. */

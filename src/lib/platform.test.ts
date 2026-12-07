@@ -18,8 +18,8 @@ describe("NAVA Admin (Sprint 11)", () => {
   });
 
   it("link de invitación y WhatsApp", () => {
-    const url = invitationUrl("nuevo", "cleosuite.com.ar", "abc");
-    expect(url).toBe("https://nuevo.cleosuite.com.ar/admin/invitacion?token=abc");
+    const url = invitationUrl("nuevo", "nava.example", "abc");
+    expect(url).toBe("https://nuevo.nava.example/admin/invitacion?token=abc");
     expect(invitationUrl("nuevo", "localhost:3000", "abc")).toMatch(/^http:\/\/nuevo\.localhost:3000/);
     expect(whatsappInvite(url, "Nuevo", "+54 9 11 5555-0000")).toMatch(/^https:\/\/wa\.me\/5491155550000\?text=/);
     expect(whatsappInvite(url, "Nuevo", "")).toMatch(/^https:\/\/wa\.me\/\?text=/);

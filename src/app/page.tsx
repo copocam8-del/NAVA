@@ -4,7 +4,7 @@ import { CleoLogo } from "@/components/cleo/brand";
 import { SilkCorner, SilkSidebar, Sparkle } from "@/components/cleo/silk";
 import { WelcomeSplash } from "@/components/cleo/welcome";
 
-// Sitio de la plataforma (cleosuite.com.ar), con el logo completo de NAVA.
+// Sitio de la plataforma (nava.example), con el logo completo de NAVA.
 export const metadata: Metadata = {
   title: "NAVA",
   description: "Gestión, reservas y pagos para barberías.",

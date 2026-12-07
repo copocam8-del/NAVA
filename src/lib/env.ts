@@ -11,7 +11,7 @@ import { z } from "zod";
 const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
-  // "cleosuite.com.ar" en producción, "localhost:3000" en desarrollo.
+  // "nava.example" en producción, "localhost:3000" en desarrollo.
   NEXT_PUBLIC_ROOT_DOMAIN: z.string().regex(/^[a-z0-9.-]+(:\d+)?$/, "Dominio raíz inválido"),
 });
 

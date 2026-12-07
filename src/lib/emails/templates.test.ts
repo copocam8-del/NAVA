@@ -17,7 +17,7 @@ const now = new Date("2026-11-18T12:00:00Z");
 
 describe("emails automáticos (Sprint 10 · §10)", () => {
   it("confirmación: servicio, barbero, fecha y hora de la barbería, dirección, seña, saldo y link", () => {
-    const e = renderEmail(job, "cleosuite.com.ar", now);
+    const e = renderEmail(job, "nava.example", now);
     expect(e.subject).toBe("Turno confirmado en Barbería Lavalle");
     expect(e.text).toContain("Hola Sofía, tu turno en Barbería Lavalle está confirmado.");
     expect(e.text).toContain("Esmaltado semipermanente");
@@ -25,24 +25,24 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
     expect(e.text).toContain("Av. Siempreviva 742");
     expect(e.text).toContain("$ 7.500 pagada");
     expect(e.text).toContain("Saldo en la barbería: $ 7.500");
-    expect(e.text).toContain("https://lavalle.cleosuite.com.ar/reserva/ABC234");
+    expect(e.text).toContain("https://lavalle.nava.example/reserva/ABC234");
     expect(e.text).toContain("cancelá o reprogramá antes del jueves 19 de noviembre, 14:00");
     expect(e.replyTo).toBe("hola@lavalle.test");
-    expect(e.html).toContain('href="https://lavalle.cleosuite.com.ar/reserva/ABC234"');
+    expect(e.html).toContain('href="https://lavalle.nava.example/reserva/ABC234"');
   });
 
   it("recargo: incluido en el precio, o a pagar en la barbería si lo sumó un cambio de horario", () => {
-    const incl = renderEmail({ ...job, price_minor: 1800000, surcharge_minor: 300000, surcharge_label: "Sábados de 9:00 a 13:00" }, "cleosuite.com.ar", now);
+    const incl = renderEmail({ ...job, price_minor: 1800000, surcharge_minor: 300000, surcharge_label: "Sábados de 9:00 a 13:00" }, "nava.example", now);
     expect(incl.text).toContain("Recargo: $ 3.000 (Sábados de 9:00 a 13:00), incluido en el precio");
     const due = renderEmail({ ...job, price_minor: 1800000, surcharge_minor: 300000, surcharge_due_in_studio_minor: 300000,
-      surcharge_label: "Sábados de 9:00 a 13:00" }, "cleosuite.com.ar", now);
+      surcharge_label: "Sábados de 9:00 a 13:00" }, "nava.example", now);
     expect(due.text).toContain("Recargo: $ 3.000 (Sábados de 9:00 a 13:00), se abona en la barbería");
     expect(due.text).toContain("Saldo en la barbería: $ 10.500");
-    expect(renderEmail(job, "cleosuite.com.ar", now).text).not.toContain("Recargo");
+    expect(renderEmail(job, "nava.example", now).text).not.toContain("Recargo");
   });
 
   it("recordatorio: asunto y saludo propios", () => {
-    const e = renderEmail({ ...job, kind: "booking_reminder" }, "cleosuite.com.ar", new Date("2026-11-19T17:00:00Z"));
+    const e = renderEmail({ ...job, kind: "booking_reminder" }, "nava.example", new Date("2026-11-19T17:00:00Z"));
     expect(e.subject).toBe("Mañana: tu turno en Barbería Lavalle");
     expect(e.text).toContain("te recordamos tu turno");
     expect(e.text).toContain("Ya pasó el plazo para cancelar conservando la seña");
@@ -50,14 +50,14 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
 
   it("escapa todo lo que viene de la base", () => {
     const e = renderEmail({ ...job, client_name: "<script>alert(1)</script>", service: '"><img src=x onerror=alert(1)>',
-      studio: { ...job.studio, name: "Lavalle & <b>Co</b>" } }, "cleosuite.com.ar", now);
+      studio: { ...job.studio, name: "Lavalle & <b>Co</b>" } }, "nava.example", now);
     expect(e.html).not.toContain("<script>alert(1)</script>");
     expect(e.html).not.toContain("<img src=x");
     expect(e.html).toContain("Lavalle &amp; &lt;b&gt;Co&lt;/b&gt;");
   });
 
   it("sin seña pagada ni datos de contacto", () => {
-    const e = renderEmail({ ...job, deposit_status: "pending", studio: { ...job.studio, contact: null } }, "cleosuite.com.ar", now);
+    const e = renderEmail({ ...job, deposit_status: "pending", studio: { ...job.studio, contact: null } }, "nava.example", now);
     expect(e.text).toContain("Seña: —");
     expect(e.text).toContain("Saldo en la barbería: $ 15.000");
     expect(e.replyTo).toBeNull();
@@ -65,7 +65,7 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
   });
 
   it("turno sin seña: lo dice y no habla de perder la seña", () => {
-    const e = renderEmail({ ...job, deposit_minor: 0, deposit_status: "not_required" }, "cleosuite.com.ar", now);
+    const e = renderEmail({ ...job, deposit_minor: 0, deposit_status: "not_required" }, "nava.example", now);
     expect(e.text).toContain("Seña: No pide seña");
     expect(e.text).toContain("Saldo en la barbería: $ 15.000");
     expect(e.text).toContain("sin costo");
@@ -74,7 +74,7 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
 
   it("link de la barbería según el dominio (local: http)", () => {
     expect(studioUrl("lavalle", "localhost:3000", "/x")).toBe("http://lavalle.localhost:3000/x");
-    expect(studioUrl("lavalle", "cleosuite.com.ar")).toBe("https://lavalle.cleosuite.com.ar");
+    expect(studioUrl("lavalle", "nava.example")).toBe("https://lavalle.nava.example");
   });
 });
 
@@ -87,31 +87,31 @@ describe("«Te extrañamos»", () => {
   };
 
   it("en español, con el nombre de la barbería y el botón para reservar", () => {
-    const e = renderEmail(wb, "cleosuite.com.ar");
+    const e = renderEmail(wb, "nava.example");
     expect(e.subject).toBe("Te extrañamos en Barbería Lavalle");
     expect(e.text).toContain("Hola Ana, hace un tiempo que no te vemos por Barbería Lavalle");
-    expect(e.text).toContain("Reservar un turno: https://lavalle.cleosuite.com.ar/reservar");
-    expect(e.html).toContain('href="https://lavalle.cleosuite.com.ar/reservar"');
+    expect(e.text).toContain("Reservar un turno: https://lavalle.nava.example/reservar");
+    expect(e.html).toContain('href="https://lavalle.nava.example/reservar"');
     expect(e.html).toContain("Reservar un turno");
     expect(e.replyTo).toBe("hola@lavalle.test");
   });
 
   it("con el link de baja (también en List-Unsubscribe), que lleva a la pantalla con botón", () => {
-    const e = renderEmail(wb, "cleosuite.com.ar");
-    const url = "https://lavalle.cleosuite.com.ar/emails/baja?t=0f8e6a52-2b7c-4d3e-9a1f-1234567890ab";
+    const e = renderEmail(wb, "nava.example");
+    const url = "https://lavalle.nava.example/emails/baja?t=0f8e6a52-2b7c-4d3e-9a1f-1234567890ab";
     expect(e.text).toContain(url);
     expect(e.html).toContain(`href="${url}"`);
     expect(e.headers).toEqual({ "List-Unsubscribe": `<${url}>` });
   });
 
   it("escapa lo que viene de la base", () => {
-    const e = renderEmail({ ...wb, studio: { ...wb.studio, name: "Lavalle <script>" } }, "cleosuite.com.ar");
+    const e = renderEmail({ ...wb, studio: { ...wb.studio, name: "Lavalle <script>" } }, "nava.example");
     expect(e.html).not.toContain("<script>");
     expect(e.html).toContain("Lavalle &lt;script&gt;");
   });
 
   it("los emails de turnos no llevan List-Unsubscribe", () => {
-    expect(renderEmail(job, "cleosuite.com.ar", now).headers).toBeUndefined();
+    expect(renderEmail(job, "nava.example", now).headers).toBeUndefined();
   });
 });
 
@@ -122,17 +122,17 @@ describe("lista de espera: se liberó un horario", () => {
     professional: "Sofi", studio: { name: "Barbería Lavalle", slug: "lavalle", timezone: "America/Argentina/Buenos_Aires", contact: null },
   };
   it("en español, con el día, el servicio y el botón para reservar ese día", () => {
-    const e = renderEmail(wl, "cleosuite.com.ar");
+    const e = renderEmail(wl, "nava.example");
     expect(e.subject).toBe("Se liberó un horario en Barbería Lavalle");
     expect(e.text).toContain("Hola Ana, se liberó un horario para Esmaltado <semi> con Sofi el lunes 7 de diciembre.");
     expect(e.text).toContain("la primera que reserva");
-    const url = "https://lavalle.cleosuite.com.ar/reservar/31000000-0000-4000-a000-000000000001?p=32000000-0000-4000-a000-000000000001&amp;dia=2026-12-07";
+    const url = "https://lavalle.nava.example/reservar/31000000-0000-4000-a000-000000000001?p=32000000-0000-4000-a000-000000000001&amp;dia=2026-12-07";
     expect(e.html).toContain(`href="${url}"`);
     expect(e.html).toContain("Esmaltado &lt;semi&gt;");
-    expect(e.text).toContain("https://lavalle.cleosuite.com.ar/mis-turnos");
+    expect(e.text).toContain("https://lavalle.nava.example/mis-turnos");
   });
   it("con «cualquiera»: el link no fija barbero", () => {
-    const e = renderEmail({ ...wl, professional_id: null, professional: null }, "cleosuite.com.ar");
+    const e = renderEmail({ ...wl, professional_id: null, professional: null }, "nava.example");
     expect(e.text).toContain("p=any&dia=2026-12-07");
     expect(e.text).not.toContain(" con ");
   });

@@ -126,7 +126,7 @@ ok(r.status === 200 && strip(r.html).includes("Primeros pasos") && strip(r.html)
   const post = (path, body) => fetch(`http://localhost:${port}${path}`, { method: "POST", headers: { host: `localhost:${ROOT_PORT}`, authorization: `Bearer ${env.CRON_SECRET}`, "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
   ok((await post("/api/interno/latido")).status === 200, "latido: la app lo registra");
   ok((await fetch(`http://localhost:${port}/api/interno/latido`, { method: "POST" })).status === 401, "latido: sin la clave de las tareas, 401");
-  ok((await post("/api/interno/backup", { ok: true, step: "success", run_url: "https://github.com/copocam8-del/CleoSuite/actions/runs/1" })).status === 200,
+  ok((await post("/api/interno/backup", { ok: true, step: "success", run_url: "https://github.com/copocam8-del/NAVA/actions/runs/1" })).status === 200,
     "backup: la app registra el aviso del workflow");
 }
 r = await req(A, "/salud", { cookies: admin });

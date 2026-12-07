@@ -1,9 +1,9 @@
 /**
  * Clasificación del host de cada request (función pura, sin acceso a la base).
  *
- *   cleosuite.com.ar · www.cleosuite.com.ar · <servicio>.onrender.com → sitio de NAVA
- *   admin.cleosuite.com.ar                             → NAVA Admin (plataforma)
- *   {slug}.cleosuite.com.ar                            → sitio de la barbería (y su panel en /admin)
+ *   nava.example · www.nava.example · <servicio>.onrender.com → sitio de NAVA
+ *   admin.nava.example                             → NAVA Admin (plataforma)
+ *   {slug}.nava.example                            → sitio de la barbería (y su panel en /admin)
  *   cualquier otro dominio válido                 → posible dominio propio de una barbería
  *
  * En local el dominio raíz es "localhost" (NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000):
@@ -76,7 +76,7 @@ export function classifyHost(
 
   if (host.endsWith(`.${root}`)) {
     const sub = host.slice(0, -(root.length + 1));
-    // Un solo nivel: a.b.cleosuite.com.ar no es una barbería.
+    // Un solo nivel: a.b.nava.example no es una barbería.
     if (sub.includes(".") || !isValidSlug(sub)) return { kind: "invalid" };
     return { kind: "site", slug: sub };
   }

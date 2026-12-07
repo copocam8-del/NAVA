@@ -104,7 +104,7 @@ describe("preferencia de un pedido de la tienda", () => {
     title: "Sérum Facial",
     studioName: "Barbería Lavalle",
     expiresAt: "2026-11-20T15:30:00.000Z",
-    returnUrl: "https://lavalle.cleosuite.com.ar/compras/K7M3QX?pago=volvio",
+    returnUrl: "https://lavalle.nava.example/compras/K7M3QX?pago=volvio",
   };
 
   it("cobra el total del pedido con las mismas reglas que la seña", () => {
@@ -133,7 +133,7 @@ describe("preferencia de la seña", () => {
     serviceName: "Kapping",
     studioName: "Barbería Lavalle",
     expiresAt: "2026-11-20T15:00:00.000Z",
-    returnUrl: "https://lavalle.cleosuite.com.ar/reserva/K7M3QX?pago=1",
+    returnUrl: "https://lavalle.nava.example/reserva/K7M3QX?pago=1",
   };
 
   it("monto en pesos desde centavos, vencimiento, sin efectivo, 1 cuota, binario", () => {
@@ -178,7 +178,7 @@ describe("cliente de Mercado Pago", () => {
   }
   const cfg = (f: typeof fetch): MpConfig => ({
     apiBase: "https://api.test", authBase: "https://auth.test", clientId: "123456",
-    clientSecret: "secreto-de-la-app", redirectUri: "https://cleosuite.com.ar/api/pagos/mp/vuelta", fetchImpl: f,
+    clientSecret: "secreto-de-la-app", redirectUri: "https://nava.example/api/pagos/mp/vuelta", fetchImpl: f,
   });
 
   it("URL de autorización con state y PKCE", () => {
@@ -186,7 +186,7 @@ describe("cliente de Mercado Pago", () => {
     expect(u.origin + u.pathname).toBe("https://auth.test/authorization");
     expect(Object.fromEntries(u.searchParams)).toEqual({
       client_id: "123456", response_type: "code", platform_id: "mp", state: "estado",
-      redirect_uri: "https://cleosuite.com.ar/api/pagos/mp/vuelta", code_challenge: "desafio", code_challenge_method: "S256",
+      redirect_uri: "https://nava.example/api/pagos/mp/vuelta", code_challenge: "desafio", code_challenge_method: "S256",
     });
   });
 

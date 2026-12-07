@@ -14,12 +14,12 @@ function files(dir: string): string[] {
 }
 
 describe("dominio desde una variable", () => {
-  it("no hay cleosuite.com.ar (ni cleo.com.ar) ni *.onrender.com escritos en el código", () => {
+  it("no hay el dominio de la plataforma (nava.example) ni *.onrender.com escritos en el código", () => {
     const offenders: string[] = [];
     for (const f of files(join(__dirname, ".."))) {
       readFileSync(f, "utf8").split(/\r?\n/).forEach((line, i) => {
         const code = line.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "").replace(/\/\*.*?\*\//g, "");
-        if (/cleo(suite)?\.com\.ar|[a-z0-9-]+\.onrender\.com/i.test(code)) offenders.push(`${f}:${i + 1}`);
+        if (/nava\.example|[a-z0-9-]+\.onrender\.com/i.test(code)) offenders.push(`${f}:${i + 1}`);
       });
     }
     expect(offenders).toEqual([]);

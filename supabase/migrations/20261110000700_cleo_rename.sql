@@ -19,6 +19,7 @@ declare
     -- marca de la plataforma
     'cleo', 'cleo-admin', 'cleoadmin', 'cleo-manager', 'cleomanager',
     'cleo-app', 'cleo-suite', 'cleosuite',
+    'nava', 'nava-admin', 'navaadmin', 'nava-manager', 'navamanager', 'nava-app',
     -- infraestructura de subdominios
     'mail', 'email', 'smtp', 'imap', 'mx', 'ns1', 'ns2', 'ftp',
     'cdn', 'img', 'media', 'dev', 'staging', 'preview', 'test',
@@ -42,7 +43,7 @@ begin
   on conflict (slug) do nothing;
 end $$;
 
--- Fresas Studio es una barbería cliente: puede usar fresas.cleo.com.ar
+-- Fresas Studio es una barbería cliente: puede usar fresas.nava.example
 delete from app.reserved_slugs where slug = 'fresas';
 
 -- ---------------------------------------------------------------------

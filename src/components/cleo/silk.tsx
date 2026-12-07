@@ -73,7 +73,7 @@ export function SilkHero({ className }: { className?: string }) {
 }
 
 /**
- * Seda del encabezado de las pantallas del cliente, del login y de cleosuite.com.ar.
+ * Seda del encabezado de las pantallas del cliente, del login y de nava.example.
  * La decoración nunca pasa por debajo de un texto (CLAUDE.md, Diseño): debajo de lg la seda se
  * corre a la derecha y queda recortada a la esquina de arriba (la cinta arranca a ~88 px del borde
  * derecho y no baja de 5,5 rem); el contenido de esa franja reserva ese lugar (marca con
@@ -130,7 +130,7 @@ export function SidebarCorner() {
   );
 }
 
-/** Seda del costado (arriba a la izquierda, en el medio y abajo): login y cleosuite.com.ar, abajo a la izquierda. */
+/** Seda del costado (arriba a la izquierda, en el medio y abajo): login y nava.example, abajo a la izquierda. */
 export function SilkSidebar() {
   return (
     <svg data-decor viewBox="0 0 236 1024" preserveAspectRatio="none" aria-hidden

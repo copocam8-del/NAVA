@@ -2,7 +2,7 @@
 -- NAVA · Migración 0800 · Dominios propios de las barberías (preparación)
 -- Épica 01 (ARC-05) · Épica 03 (TEN-07)
 --
--- Cada barbería vive en {slug}.cleo.com.ar. Esta tabla deja preparado el uso
+-- Cada barbería vive en {slug}.nava.example. Esta tabla deja preparado el uso
 -- de dominios propios (p. ej. turnos.fresasstudio.com):
 --   * Solo NAVA Admin da de alta y cambia el estado de un dominio (RPC).
 --   * La barbería con settings.manage ve los suyos (para el panel, más adelante).
@@ -30,7 +30,7 @@ create table public.tenant_domains (
     and domain ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'),
   -- Los subdominios de la plataforma ya se resuelven por slug; localhost es solo local.
   constraint tenant_domains_not_platform check (
-    domain !~ '(^|\.)cleo\.com\.ar$' and domain !~ '(^|\.)localhost$'),
+    domain !~ '(^|\.)nava\.example$' and domain !~ '(^|\.)localhost$'),
   constraint tenant_domains_verified_at check ((status = 'verified') = (verified_at is not null))
 );
 comment on table public.tenant_domains is

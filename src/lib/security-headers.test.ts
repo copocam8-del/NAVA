@@ -83,7 +83,7 @@ describe("encabezados", () => {
 describe("ayudantes", () => {
   it("isLocalHost", () => {
     expect(isLocalHost("lavalle.localhost:3000")).toBe(true);
-    expect(isLocalHost("lavalle.cleosuite.com.ar")).toBe(false);
+    expect(isLocalHost("lavalle.nava.example")).toBe(false);
     expect(isLocalHost("localhost.evil.com")).toBe(false);
   });
   it("sentryHostFromDsn solo acepta sentry.io por https", () => {

@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { classifyHost, isInternalPath, normalizeHost, rewritePath, rootAliases, siteKeyFromParam } from "./host";
 
-const PROD = "cleosuite.com.ar";
+const PROD = "nava.example";
 const LOCAL = "localhost:3000";
 
 describe("normalizeHost", () => {
   it("pasa a minúsculas y quita puerto y punto final", () => {
-    expect(normalizeHost("Lavalle.CleoSuite.com.ar")).toBe("lavalle.cleosuite.com.ar");
+    expect(normalizeHost("Lavalle.NAVA.example")).toBe("lavalle.nava.example");
     expect(normalizeHost("lavalle.localhost:3000")).toBe("lavalle.localhost");
-    expect(normalizeHost("lavalle.cleosuite.com.ar.")).toBe("lavalle.cleosuite.com.ar");
+    expect(normalizeHost("lavalle.nava.example.")).toBe("lavalle.nava.example");
   });
 
   it("rechaza vacíos, IPs y caracteres inválidos", () => {
     for (const bad of [null, undefined, "", "127.0.0.1", "127.0.0.1:3000", "[::1]:3000",
-      "a..b.com", "-a.com", "a-.com", "fre_sas.cleosuite.com.ar", "lavalle cleosuite.com.ar",
-      "evil.com/path", "evil.com@cleosuite.com.ar", "a".repeat(64) + ".com"]) {
+      "a..b.com", "-a.com", "a-.com", "fre_sas.nava.example", "lavalle nava.example",
+      "evil.com/path", "evil.com@nava.example", "a".repeat(64) + ".com"]) {
       expect(normalizeHost(bad as string)).toBeNull();
     }
   });
@@ -22,37 +22,37 @@ describe("normalizeHost", () => {
 
 describe("rutas de pagos de la plataforma", () => {
   it("/api/pagos/… no se reescribe en ningún host (webhook y OAuth de Mercado Pago)", () => {
-    for (const host of ["cleosuite.com.ar", "lavalle.cleosuite.com.ar", "admin.cleosuite.com.ar", "abc.trycloudflare.com"]) {
+    for (const host of ["nava.example", "lavalle.nava.example", "admin.nava.example", "abc.trycloudflare.com"]) {
       expect(rewritePath(classifyHost(host, PROD), "/api/pagos/mp/webhook")).toBe("/api/pagos/mp/webhook");
     }
-    expect(rewritePath(classifyHost("lavalle.cleosuite.com.ar", PROD), "/api/otra")).toBe("/sites/lavalle/api/otra");
+    expect(rewritePath(classifyHost("lavalle.nava.example", PROD), "/api/otra")).toBe("/sites/lavalle/api/otra");
   });
 });
 
 describe("classifyHost (producción)", () => {
   it("dominio raíz, www y la dirección de Render → sitio de NAVA", () => {
-    expect(classifyHost("cleosuite.com.ar", PROD)).toEqual({ kind: "root" });
-    expect(classifyHost("www.cleosuite.com.ar", PROD)).toEqual({ kind: "root" });
-    expect(classifyHost("cleo-web.onrender.com", PROD, ["cleo-web.onrender.com"])).toEqual({ kind: "root" });
+    expect(classifyHost("nava.example", PROD)).toEqual({ kind: "root" });
+    expect(classifyHost("www.nava.example", PROD)).toEqual({ kind: "root" });
+    expect(classifyHost("nava-web.onrender.com", PROD, ["nava-web.onrender.com"])).toEqual({ kind: "root" });
     // S17: otro servicio de Render no es el sitio de NAVA (queda como posible dominio propio, que
     // solo resuelve si está verificado en la base).
-    expect(classifyHost("otro-servicio.onrender.com", PROD, ["cleo-web.onrender.com"])).toEqual({ kind: "custom", domain: "otro-servicio.onrender.com" });
-    expect(classifyHost("cleo-web.onrender.com", PROD, [])).toEqual({ kind: "custom", domain: "cleo-web.onrender.com" });
+    expect(classifyHost("otro-servicio.onrender.com", PROD, ["nava-web.onrender.com"])).toEqual({ kind: "custom", domain: "otro-servicio.onrender.com" });
+    expect(classifyHost("nava-web.onrender.com", PROD, [])).toEqual({ kind: "custom", domain: "nava-web.onrender.com" });
   });
 
-  it("admin.cleosuite.com.ar → NAVA Admin", () => {
-    expect(classifyHost("admin.cleosuite.com.ar", PROD)).toEqual({ kind: "platform" });
-    expect(classifyHost("ADMIN.cleosuite.com.ar:443", PROD)).toEqual({ kind: "platform" });
+  it("admin.nava.example → NAVA Admin", () => {
+    expect(classifyHost("admin.nava.example", PROD)).toEqual({ kind: "platform" });
+    expect(classifyHost("ADMIN.nava.example:443", PROD)).toEqual({ kind: "platform" });
   });
 
-  it("{slug}.cleosuite.com.ar → sitio de la barbería", () => {
-    expect(classifyHost("lavalle.cleosuite.com.ar", PROD)).toEqual({ kind: "site", slug: "lavalle" });
-    expect(classifyHost("Estudio-Prueba.cleosuite.com.ar", PROD)).toEqual({ kind: "site", slug: "estudio-prueba" });
+  it("{slug}.nava.example → sitio de la barbería", () => {
+    expect(classifyHost("lavalle.nava.example", PROD)).toEqual({ kind: "site", slug: "lavalle" });
+    expect(classifyHost("Estudio-Prueba.nava.example", PROD)).toEqual({ kind: "site", slug: "estudio-prueba" });
   });
 
   it("subdominios inválidos → 404", () => {
-    for (const host of ["a.b.cleosuite.com.ar", "xn--abc.cleosuite.com.ar", "ab.cleosuite.com.ar".replace("ab", "a"),
-      "-lavalle.cleosuite.com.ar", "lavalle-.cleosuite.com.ar"]) {
+    for (const host of ["a.b.nava.example", "xn--abc.nava.example", "ab.nava.example".replace("ab", "a"),
+      "-lavalle.nava.example", "lavalle-.nava.example"]) {
       expect(classifyHost(host, PROD)).toEqual({ kind: "invalid" });
     }
   });
@@ -63,9 +63,9 @@ describe("classifyHost (producción)", () => {
   });
 
   it("no confunde dominios que solo contienen la raíz", () => {
-    // termina en "cleosuite.com.ar" pero no es un subdominio de la plataforma
-    expect(classifyHost("evilcleosuite.com.ar", PROD)).toEqual({ kind: "custom", domain: "evilcleosuite.com.ar" });
-    expect(classifyHost("cleosuite.com.ar.evil.com", PROD)).toEqual({ kind: "custom", domain: "cleosuite.com.ar.evil.com" });
+    // termina en "nava.example" pero no es un subdominio de la plataforma
+    expect(classifyHost("evilnava.example", PROD)).toEqual({ kind: "custom", domain: "evilnava.example" });
+    expect(classifyHost("nava.example.evil.com", PROD)).toEqual({ kind: "custom", domain: "nava.example.evil.com" });
   });
 
   it("hosts sin TLD válido, IPs o vacíos → 404", () => {
@@ -126,7 +126,7 @@ describe("siteKeyFromParam", () => {
 
 describe("rootAliases", () => {
   it("toma solo RENDER_EXTERNAL_HOSTNAME válido", () => {
-    expect(rootAliases({ RENDER_EXTERNAL_HOSTNAME: "Cleo-Web.onrender.com" })).toEqual(["cleo-web.onrender.com"]);
+    expect(rootAliases({ RENDER_EXTERNAL_HOSTNAME: "Nava-Web.onrender.com" })).toEqual(["nava-web.onrender.com"]);
     expect(rootAliases({})).toEqual([]);
     expect(rootAliases({ RENDER_EXTERNAL_HOSTNAME: "no válido" })).toEqual([]);
   });

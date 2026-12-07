@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appEnv, productionBlockers, productionWarnings, simulatedPaymentsEnabled } from "./app-env";
 
-const prod = { APP_ENV: "production", NEXT_PUBLIC_ROOT_DOMAIN: "cleosuite.com.ar" };
+const prod = { APP_ENV: "production", NEXT_PUBLIC_ROOT_DOMAIN: "nava.example" };
 
 describe("entorno (Sprint 10 · §7)", () => {
   it("producción solo con APP_ENV=production", () => {
