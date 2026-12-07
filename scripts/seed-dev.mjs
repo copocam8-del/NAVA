@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { envLocal } from "./e2e-lib.mjs";
 
-const DB_CONTAINER = "supabase_db_cleo-local";
+const DB_CONTAINER = "supabase_db_nava-local";
 const env = envLocal();
 if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(env.NEXT_PUBLIC_SUPABASE_URL ?? "")) {
   console.error("El .env.local no apunta al Supabase local: corré node scripts/dev-local.mjs. El seed nunca va a producción.");

@@ -16,7 +16,7 @@ import { join } from "node:path";
 
 const CLI = "supabase@3.5.0";
 const WORKDIR = ".supabase-local";
-const PROJECT = "cleo-local";
+const PROJECT = "nava-local";
 const DB_CONTAINER = `supabase_db_${PROJECT}`;
 const win = process.platform === "win32";
 const args = new Set(process.argv.slice(2));
