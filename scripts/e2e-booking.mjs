@@ -14,8 +14,8 @@ const clientSession = (i) => login(F, clientEmail(i), "/admin/invitacion?token=x
 // Limpieza previa: libera reservas pendientes que hayan quedado de corridas anteriores.
 for (let i = 1; i <= 10; i++) {
   const sb = await supabaseAs(clientEmail(i));
-  const { data } = await sb.rpc("my_bookings", { p_slug: "fresas" });
-  for (const b of data ?? []) if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "fresas", p_code: b.code });
+  const { data } = await sb.rpc("my_bookings", { p_slug: "lavalle" });
+  for (const b of data ?? []) if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "lavalle", p_code: b.code });
 }
 
 // ---------------------------------------------------------------------
@@ -55,7 +55,7 @@ r = await req(F, `/reserva/${code}`, { cookies: c1 });
 ok(r.status === 200 && r.html.includes("Te guardamos el horario") && r.html.includes("Pagá la seña para confirmar"),
    "reserva: esperando pago, con el tiempo para pagar");
 const sb1 = await supabaseAs(clientEmail(1));
-const mine = (await sb1.rpc("my_bookings", { p_slug: "fresas" })).data.find((b) => b.code === code);
+const mine = (await sb1.rpc("my_bookings", { p_slug: "lavalle" })).data.find((b) => b.code === code);
 ok(mine?.status === "pending_payment" && mine.price_minor === 1500000 && mine.deposit_minor === 750000 && mine.cancellation_window_hours === 24,
    "en la base: esperando pago, $ 15.000, seña $ 7.500, ventana 24 h");
 ok(Math.abs(new Date(mine.hold_expires_at).getTime() - Date.now() - 2 * 3600_000) < 60_000, "bloqueo temporal de 2 horas");
@@ -74,10 +74,10 @@ r = await submit(F, otherSlot, 'name="policy_version"', { phone: "11 5000-0001",
 ok(r.html.includes("Ya tenés una reserva esperando pago"), "B7: no puede apartar otro horario mientras tiene uno pendiente");
 
 // Lo acordado no cambia aunque cambie el precio
-const owner = await supabaseAs("duena@fresasstudio.test");
+const owner = await supabaseAs("dueno@barberialavalle.test");
 await ensureCashOpen(owner); // "Marcar cobrada" registra la seña en la caja abierta (Sprint 8)
 await owner.from("services").update({ price_minor: 9999900 }).eq("id", SEMI);
-const after = (await sb1.rpc("my_bookings", { p_slug: "fresas" })).data.find((b) => b.code === code);
+const after = (await sb1.rpc("my_bookings", { p_slug: "lavalle" })).data.find((b) => b.code === code);
 await owner.from("services").update({ price_minor: 1500000 }).eq("id", SEMI);
 ok(after?.price_minor === 1500000 && after.deposit_minor === 750000, "cambiar el precio del servicio no cambia la reserva");
 
@@ -108,12 +108,12 @@ ok(clear === 9, `las otras 9 ven un mensaje claro (${clear})`);
 // ---------------------------------------------------------------------
 // Panel: turnos, detalle, turno manual, seña cobrada y cancelar
 // ---------------------------------------------------------------------
-const staff = await login(F, "duena@fresasstudio.test");
+const staff = await login(F, "dueno@barberialavalle.test");
 const day = new URL("http://x" + confirmPath).searchParams.get("t");
 const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(day));
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: staff });
 ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Confirmado"), "panel: el dueño ve los turnos del día");
-const pro = await login(F, "profesional@fresasstudio.test");
+const pro = await login(F, "barbero@barberialavalle.test");
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: pro });
 ok(r.status === 200 && !/Caro ·/.test(r.html), "panel: el barbero (Sofi) ve solo los suyos");
 

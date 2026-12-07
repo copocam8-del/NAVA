@@ -30,12 +30,12 @@ select tests.ok((select modules @> array['reservas', 'tienda', 'caja', 'transfer
 select tests.ok((select count(*) = 0 from public.tenant_plans where plan_key <> 'inicial'), 'plan único: todas las barberías están en Inicial');
 :as_owner_a
 select tests.ok((public.my_plan(:A) -> 'modules') = '["caja", "mercadopago", "reservas", "tienda", "transferencias"]'::jsonb,
-                'plan único: Fresas ve los 5 módulos');
+                'plan único: Lavalle ve los 5 módulos');
 :as_super
 -- Con todo prendido funciona
 select tests.ok(tests.online_appt(:'cp1', now() + interval '20 days') is not null, 'plan Inicial: entra una reserva online');
 
--- Apagar módulos en Fresas
+-- Apagar módulos en Lavalle
 update public.tenant_plans set modules_off = array['reservas', 'tienda', 'caja', 'transferencias', 'mercadopago'] where tenant_id = :A;
 select tests.throws(format('select tests.online_appt(%L, now() + interval ''21 days'')', :'cp1'),
                     'sin «reservas»: la base no deja crear reservas online', 'las reservas online');
@@ -82,7 +82,7 @@ select tests.ok((public.my_plan(:A) -> 'limits' ->> 'staff')::int = 3, 'my_plan:
 select tests.ok(public.storage_allows(:A, 1024), 'espacio: un archivo chico entra');
 select tests.ok(not public.storage_allows(:A, 600::bigint * 1024 * 1024), 'espacio: uno que pasa los 500 MB del plan no');
 :as_owner_b
-select tests.ok(not public.storage_allows(:A, 1), 'espacio: otra barbería no consulta el de Fresas');
+select tests.ok(not public.storage_allows(:A, 1), 'espacio: otra barbería no consulta el de Lavalle');
 
 -- Asistente
 :as_owner_a

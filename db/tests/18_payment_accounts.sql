@@ -8,7 +8,7 @@
 \set HB '''bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'''
 \set ENC '''v1.aaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbb'''
 
--- En el seed Fresas ya tiene pagos conectados (para el pago simulado). Se empieza de cero.
+-- En el seed Lavalle ya tiene pagos conectados (para el pago simulado). Se empieza de cero.
 :as_super
 update public.tenant_settings set payments_connected = false where tenant_id = :A;
 
@@ -52,14 +52,14 @@ select tests.throws(format('select public.claim_mp_connection(%L, %L)', :A, :H3)
 -- ---------------------------------------------------------------------
 -- Guardar la conexión
 -- ---------------------------------------------------------------------
-select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'FRESAS', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
+select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'LAVALLE', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :A, :H3, :ENC, :ENC),
                     'guardar: sin un state reclamado no se guarda nada', 'venció o ya se usó');
 
 -- Cuenta de otro país
 select public.begin_mp_connection(:A, :H2, 'v1.x.y');
 select public.claim_mp_connection(:A, :H2);
-select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'FRESAS', 'MLB', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
+select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'LAVALLE', 'MLB', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :A, :H2, :ENC, :ENC),
                     'guardar: la cuenta tiene que ser de Argentina', 'Argentina');
 
@@ -69,7 +69,7 @@ delete from public.payment_oauth_states where tenant_id = :A;
 :as_owner_a
 select public.begin_mp_connection(:A, :H1, 'v1.x.y');
 select public.claim_mp_connection(:A, :H1);
-select public.save_mp_connection(:A, :H1, 555, 'FRESAS.STUDIO', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
+select public.save_mp_connection(:A, :H1, 555, 'LAVALLE.BARBER', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
 select tests.ok((select status = 'connected' and mp_user_id = 555 and not live_mode
                  from public.payment_accounts where tenant_id = :A),
                 'dueño: conecta la cuenta y la ve como conectada');
@@ -78,7 +78,7 @@ select tests.ok((select payments_connected from public.tenant_settings where ten
 select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'X', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :A, :H1, :ENC, :ENC),
                     'guardar: el mismo state no se puede usar dos veces', 'venció o ya se usó');
-select tests.ok((select status = 'connected' and mp_nickname = 'FRESAS.STUDIO' and pending_online >= 0
+select tests.ok((select status = 'connected' and mp_nickname = 'LAVALLE.BARBER' and pending_online >= 0
                  from public.get_payments_status(:A)),
                 'dueño: ve el estado de la conexión (sin secretos)');
 
@@ -107,7 +107,7 @@ select tests.ok((select count(*) = 0 from public.payment_accounts), 'NAVA Admin:
 :as_owner_b
 select public.begin_mp_connection(:B, :HB, 'v1.x.y');
 select public.claim_mp_connection(:B, :HB);
-select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'FRESAS', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
+select tests.throws(format($$select public.save_mp_connection(%L, %L, 555, 'LAVALLE', 'MLA', false, %L, %L, 1::smallint, now() + interval '180 days')$$,
                            :B, :HB, :ENC, :ENC),
                     'una cuenta de Mercado Pago no se conecta a dos barberías', 'otra barbería');
 
@@ -151,7 +151,7 @@ select tests.ok((select count(*) = 0 from public.svc_mp_credentials(:'acc')), 'a
 :as_owner_a
 select public.begin_mp_connection(:A, :H2, 'v1.x.y');
 select public.claim_mp_connection(:A, :H2);
-select public.save_mp_connection(:A, :H2, 555, 'FRESAS.STUDIO', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
+select public.save_mp_connection(:A, :H2, 555, 'LAVALLE.BARBER', 'MLA', false, :ENC, :ENC, 1::smallint, now() + interval '180 days');
 select tests.ok((select count(*) = 1 and bool_and(status = 'connected' and id = :'acc') from public.payment_accounts where tenant_id = :A),
                 'reconectar la misma cuenta: vuelve a "conectada" con tokens nuevos');
 

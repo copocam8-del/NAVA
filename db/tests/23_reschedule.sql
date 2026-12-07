@@ -23,9 +23,9 @@ select starts_at as slot3 from app.free_slots(:A, :SEMI, :SOFI, now() + interval
 select tests.appt6(:'cp1', date_trunc('hour', now()) + interval '30 days 3 hours') as r1 \gset
 select code as r1_code from public.appointments where id = :'r1' \gset
 :as_cli1
-select tests.ok((select can_reschedule_online and keeps_deposit from public.get_my_booking_terms('fresas', :'r1_code')),
+select tests.ok((select can_reschedule_online and keeps_deposit from public.get_my_booking_terms('lavalle', :'r1_code')),
   'cliente: puede cambiar el turno online y conserva la seña');
-select code as r1_new_code from public.reschedule_my_booking('fresas', :'r1_code', :SOFI, :'slot1', 'transferred') \gset
+select code as r1_new_code from public.reschedule_my_booking('lavalle', :'r1_code', :SOFI, :'slot1', 'transferred') \gset
 :as_super
 select id as r1_new from public.appointments where code = :'r1_new_code' and tenant_id = :A \gset
 select tests.ok((select status = 'rescheduled' and deposit_outcome = 'transferred' and deposit_outcome_minor = 750000
@@ -42,13 +42,13 @@ select tests.ok(exists (select 1 from public.appointment_events where appointmen
                 and exists (select 1 from public.appointment_events where appointment_id = :'r1' and event_type = 'rescheduled'),
   'los dos turnos lo registran en su historial');
 :as_cli1
-select tests.ok((select rescheduled_to_code = :'r1_new_code' from public.my_bookings('fresas') where code = :'r1_code'),
+select tests.ok((select rescheduled_to_code = :'r1_new_code' from public.my_bookings('lavalle') where code = :'r1_code'),
   '"Mis turnos" enlaza el turno viejo con el nuevo');
 
 -- Desde el sitio, una sola vez
-select tests.ok((select not can_reschedule_online from public.get_my_booking_terms('fresas', :'r1_new_code')),
+select tests.ok((select not can_reschedule_online from public.get_my_booking_terms('lavalle', :'r1_new_code')),
   'después de cambiarlo una vez, el sitio ya no ofrece cambiarlo');
-select tests.throws(format($$select * from public.reschedule_my_booking('fresas', %L, %L, %L, 'transferred')$$, :'r1_new_code', :SOFI, :'slot2'),
+select tests.throws(format($$select * from public.reschedule_my_booking('lavalle', %L, %L, %L, 'transferred')$$, :'r1_new_code', :SOFI, :'slot2'),
   'cliente: no puede cambiar online el mismo turno dos veces', 'una vez');
 -- Desde el panel, sin límite (y puede cambiar de barbero: el precio no cambia)
 :as_owner_a
@@ -65,14 +65,14 @@ select tests.ok((select professional_id = :CARO and price_minor = 1500000 and du
 select tests.appt6(:'cp2', now() + interval '20 hours', 'confirmed', 24, :CARO) as r2 \gset
 select code as r2_code from public.appointments where id = :'r2' \gset
 :as_cli2
-select tests.ok((select can_reschedule_online and not keeps_deposit from public.get_my_booking_terms('fresas', :'r2_code')),
+select tests.ok((select can_reschedule_online and not keeps_deposit from public.get_my_booking_terms('lavalle', :'r2_code')),
   'cliente, a 20 h: ve que pierde la seña si lo cambia');
-select tests.throws(format($$select * from public.reschedule_my_booking('fresas', %L, %L, %L, 'transferred')$$, :'r2_code', :SOFI, :'slot3'),
+select tests.throws(format($$select * from public.reschedule_my_booking('lavalle', %L, %L, %L, 'transferred')$$, :'r2_code', :SOFI, :'slot3'),
   'si esperaba conservar la seña: no se hace nada', 'Pasó el plazo');
 :as_super
 select tests.ok((select status = 'confirmed' from public.appointments where id = :'r2'), '…el turno sigue igual');
 :as_cli2
-select code as r2_new_code, status as r2_new_status from public.reschedule_my_booking('fresas', :'r2_code', :SOFI, :'slot3', 'forfeited') \gset
+select code as r2_new_code, status as r2_new_status from public.reschedule_my_booking('lavalle', :'r2_code', :SOFI, :'slot3', 'forfeited') \gset
 :as_super
 select tests.ok(:'r2_new_status' = 'pending_payment', 'aceptando perderla: el turno nuevo espera el pago de una seña nueva');
 select tests.ok((select deposit_outcome = 'forfeited' from public.appointments where id = :'r2'),
@@ -161,12 +161,12 @@ select tests.throws(format($$select * from public.reschedule_booking(%L, null, n
 select tests.throws(format($$select * from public.reschedule_booking(%L, null, now() + interval '20 days', true, null, 'transferred')$$, :'perm'),
   'dueño de B: no puede reprogramar turnos de A', 'permiso');
 :as_cli2
-select tests.throws(format($$select * from public.reschedule_my_booking('fresas', %L, null, %L, 'transferred')$$, :'perm_code', :'slot2'),
+select tests.throws(format($$select * from public.reschedule_my_booking('lavalle', %L, null, %L, 'transferred')$$, :'perm_code', :'slot2'),
   'otro cliente: no puede cambiar un turno ajeno', 'No encontramos');
 :as_cli1
-select tests.throws(format($$select * from public.reschedule_my_booking('fresas', %L, null, now() + interval '1 hour', 'transferred')$$, :'perm_code'),
+select tests.throws(format($$select * from public.reschedule_my_booking('lavalle', %L, null, now() + interval '1 hour', 'transferred')$$, :'perm_code'),
   'cliente: el horario nuevo respeta la anticipación mínima', 'anticipación');
-select tests.throws(format($$select * from public.reschedule_my_booking('fresas', %L, null, %L::timestamptz + interval '7 minutes', 'transferred')$$, :'perm_code', :'slot2'),
+select tests.throws(format($$select * from public.reschedule_my_booking('lavalle', %L, null, %L::timestamptz + interval '7 minutes', 'transferred')$$, :'perm_code', :'slot2'),
   'cliente: solo horarios que ofrece el sitio', 'no está disponible');
 
 :as_super

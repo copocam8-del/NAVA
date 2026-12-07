@@ -8,12 +8,12 @@
 -- =====================================================================
 \ir lib/setup.sql
 
-\set as_owner_a_aal1   'reset role; do $x$ begin perform tests.login_mfa(''duena@fresasstudio.test'', ''aal1''); end $x$; set local role authenticated;'
-\set as_owner_a_old    'reset role; do $x$ begin perform tests.login_mfa(''duena@fresasstudio.test'', ''aal2'', 31); end $x$; set local role authenticated;'
-\set as_owner_a_29     'reset role; do $x$ begin perform tests.login_mfa(''duena@fresasstudio.test'', ''aal2'', 29); end $x$; set local role authenticated;'
-\set as_manager_a_aal1 'reset role; do $x$ begin perform tests.login_mfa(''encargada@fresasstudio.test'', ''aal1''); end $x$; set local role authenticated;'
-\set as_recep_a_aal1   'reset role; do $x$ begin perform tests.login_mfa(''recepcionista@fresasstudio.test'', ''aal1''); end $x$; set local role authenticated;'
-\set as_pro_a_aal1     'reset role; do $x$ begin perform tests.login_mfa(''profesional@fresasstudio.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_owner_a_aal1   'reset role; do $x$ begin perform tests.login_mfa(''dueno@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_owner_a_old    'reset role; do $x$ begin perform tests.login_mfa(''dueno@barberialavalle.test'', ''aal2'', 31); end $x$; set local role authenticated;'
+\set as_owner_a_29     'reset role; do $x$ begin perform tests.login_mfa(''dueno@barberialavalle.test'', ''aal2'', 29); end $x$; set local role authenticated;'
+\set as_manager_a_aal1 'reset role; do $x$ begin perform tests.login_mfa(''encargado@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_recep_a_aal1   'reset role; do $x$ begin perform tests.login_mfa(''recepcionista@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_pro_a_aal1     'reset role; do $x$ begin perform tests.login_mfa(''barbero@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
 \set as_admin_aal1     'reset role; do $x$ begin perform tests.login_mfa(''admin@cleo.test'', ''aal1''); end $x$; set local role authenticated;'
 
 -- Con el código: todo normal
@@ -21,7 +21,7 @@
 select tests.ok(app.session_mfa_fresh(), 'dueño con código: sesión verificada');
 select tests.ok(app.has_permission(:A, 'cash.read'), 'dueño con código: tiene sus permisos');
 select tests.ok((select count(*) > 0 from public.services where tenant_id = :A), 'dueño con código: ve los servicios');
-select tests.ok(public.my_mfa_requirement('fresas') = 'ok', 'dueño con código: puede entrar al panel');
+select tests.ok(public.my_mfa_requirement('lavalle') = 'ok', 'dueño con código: puede entrar al panel');
 
 -- Sin el código (aal1)
 :as_owner_a_aal1
@@ -32,8 +32,8 @@ select tests.ok((select count(*) = 0 from public.services where tenant_id = :A),
 select tests.ok((select count(*) = 0 from public.client_profiles where tenant_id = :A and user_id is distinct from auth.uid()), 'dueño sin código: no ve fichas de clientes (RLS)');
 select tests.ok((select count(*) = 0 from public.cash_movements where tenant_id = :A), 'dueño sin código: no ve la caja');
 select tests.throws(format('select public.cash_status(%L::uuid)', :A), 'dueño sin código: no puede consultar la caja', null);
-select tests.ok(public.my_mfa_requirement('fresas') = 'verify', 'dueño sin código: la app le pide el código');
-select tests.ok((select count(*) = 1 from public.my_studios() where slug = 'fresas'), 'dueño sin código: igual sabe en qué barbería trabaja (para pedirle el código)');
+select tests.ok(public.my_mfa_requirement('lavalle') = 'verify', 'dueño sin código: la app le pide el código');
+select tests.ok((select count(*) = 1 from public.my_studios() where slug = 'lavalle'), 'dueño sin código: igual sabe en qué barbería trabaja (para pedirle el código)');
 
 :as_owner_a_old
 select tests.ok(not app.session_mfa_fresh() and not app.has_permission(:A, 'cash.read'), 'dueño con código de hace 31 días: se lo vuelven a pedir');
@@ -47,7 +47,7 @@ select tests.throws(format('select public.confirm_transfer(%L::uuid, gen_random_
 -- Recepción y barbero: opcional
 :as_recep_a_aal1
 select tests.ok(app.has_permission(:A, 'cash.read'), 'recepción sin código: trabaja normal');
-select tests.ok(public.my_mfa_requirement('fresas') = 'ok', 'recepción sin código: entra al panel');
+select tests.ok(public.my_mfa_requirement('lavalle') = 'ok', 'recepción sin código: entra al panel');
 :as_pro_a_aal1
 select tests.ok(app.is_member(:A), 'barbero sin código: trabaja normal');
 

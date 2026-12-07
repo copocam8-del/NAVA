@@ -1,6 +1,6 @@
 -- =====================================================================
 -- SEED DE DESARROLLO (nunca en producción)
--- Dos barberías para probar aislamiento: Fresas Studio y Barbería Prueba.
+-- Dos barberías para probar aislamiento: Barbería Lavalle y Barbería Prueba.
 -- Los emails usan el dominio reservado .test (no existen).
 --
 -- Las usuarias se crean listas para iniciar sesión con email y contraseña en
@@ -24,13 +24,13 @@ end $$;
 
 with seed_users (id, email) as (values
   ('00000000-0000-4000-a000-000000000001'::uuid, 'admin@cleo.test'),
-  ('00000000-0000-4000-a000-000000000002'::uuid, 'duena@fresasstudio.test'),
-  ('00000000-0000-4000-a000-000000000003'::uuid, 'encargada@fresasstudio.test'),
-  ('00000000-0000-4000-a000-000000000004'::uuid, 'profesional@fresasstudio.test'),
+  ('00000000-0000-4000-a000-000000000002'::uuid, 'dueno@barberialavalle.test'),
+  ('00000000-0000-4000-a000-000000000003'::uuid, 'encargado@barberialavalle.test'),
+  ('00000000-0000-4000-a000-000000000004'::uuid, 'barbero@barberialavalle.test'),
   ('00000000-0000-4000-a000-000000000005'::uuid, 'duena@estudioprueba.test'),
-  ('00000000-0000-4000-a000-000000000006'::uuid, 'nueva@fresasstudio.test'),
+  ('00000000-0000-4000-a000-000000000006'::uuid, 'nueva@barberialavalle.test'),
   ('00000000-0000-4000-a000-000000000007'::uuid, 'externa@otro.test'),
-  ('00000000-0000-4000-a000-000000000008'::uuid, 'recepcionista@fresasstudio.test')
+  ('00000000-0000-4000-a000-000000000008'::uuid, 'recepcionista@barberialavalle.test')
 )
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -58,7 +58,7 @@ insert into public.platform_admins (user_id) values ('00000000-0000-4000-a000-00
 on conflict (user_id) do nothing;
 
 insert into public.tenants (id, slug, name, status) values
-  ('10000000-0000-4000-a000-000000000001', 'fresas',         'Fresas Studio',  'active'),
+  ('10000000-0000-4000-a000-000000000001', 'lavalle',         'Barbería Lavalle',  'active'),
   ('10000000-0000-4000-a000-000000000002', 'estudio-prueba', 'Barbería Prueba', 'trial')
 on conflict (id) do nothing;
 
@@ -86,7 +86,7 @@ join public.roles r on r.tenant_id is null and r.key = v.role_key
 on conflict (tenant_id, user_id) do nothing;
 
 -- =====================================================================
--- Catálogo, barberos y horarios de Fresas Studio (Sprint 3, solo desarrollo)
+-- Catálogo, barberos y horarios de Barbería Lavalle (Sprint 3, solo desarrollo)
 -- =====================================================================
 insert into public.service_categories (id, tenant_id, name, position) values
   ('30000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', 'Uñas',     1),
@@ -113,7 +113,7 @@ values
    'Diseño con henna', 'Todavía no se ofrece online.', 45, 0, 1300000, false, null, false, 2)
 on conflict (id) do nothing;
 
--- Sofi usa el panel (cuenta profesional@fresasstudio.test); Caro no usa la app.
+-- Sofi usa el panel (cuenta barbero@barberialavalle.test); Caro no usa la app.
 insert into public.professionals (id, tenant_id, membership_id, display_name, bio, position)
 select '32000000-0000-4000-a000-000000000001', m.tenant_id, m.id, 'Sofi', 'Especialista en uñas.', 1
 from public.memberships m
@@ -167,7 +167,7 @@ update public.tenant_settings
  where tenant_id = '10000000-0000-4000-a000-000000000001'
    and not (payments_connected and online_booking_enabled);
 
--- Fresas, SIN marca propia: se ve con la marca NAVA (regla de marca, CLAUDE.md 1b).
+-- Lavalle, SIN marca propia: se ve con la marca NAVA (regla de marca, CLAUDE.md 1b).
 update public.tenant_settings
    set brand = brand - 'enabled'
  where tenant_id = '10000000-0000-4000-a000-000000000001' and brand ? 'enabled';
@@ -253,7 +253,7 @@ revoke execute on function public.dev_restore_seed_payments(text) from public, a
 grant execute on function public.dev_restore_seed_payments(text) to authenticated;
 
 -- =====================================================================
--- Tienda de Fresas (Sprint 7, SOLO desarrollo): productos de prueba para el e2e y las
+-- Tienda de Lavalle (Sprint 7, SOLO desarrollo): productos de prueba para el e2e y las
 -- capturas, con la tienda APAGADA (se prende desde el panel). Sin fotos. Idempotente:
 -- el stock inicial se carga una sola vez (es un movimiento del libro).
 -- =====================================================================

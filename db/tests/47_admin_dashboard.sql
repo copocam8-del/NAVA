@@ -24,7 +24,7 @@ select tests.throws($$select public.admin_activity(10)$$, 'NAVA Admin sin el có
 select public.admin_movement(7, :A) as m0 \gset
 select public.admin_movement(7, :B) as b0 \gset
 
--- Movimiento de hoy en Fresas: una reserva online pagada con Mercado Pago, una manual cancelada, una falta
+-- Movimiento de hoy en Lavalle: una reserva online pagada con Mercado Pago, una manual cancelada, una falta
 :as_super
 create function tests.online_appt12(p_client uuid, p_start timestamptz) returns uuid language plpgsql as $$
 declare v_id uuid; v_pv int;
@@ -55,7 +55,7 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
   ('00000000-0000-4000-d000-000000000121', 'nueva12@s12.test', now(), '{"full_name": "Cliente Doce Secreta"}');
 do $x$ begin perform tests.login('nueva12@s12.test'); end $x$;
 set local role authenticated;
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_admin
 select public.admin_movement(7, :A) as m1 \gset
 select public.admin_movement(7, :B) as b1 \gset
@@ -114,17 +114,17 @@ select tests.ok((:'biz2'::jsonb -> 'months' -> 11 ->> 'new_studios')::int - (:'b
 
 -- Ranking y riesgo
 :as_super
-update auth.users set last_sign_in_at = now() where email = 'duena@fresasstudio.test';
+update auth.users set last_sign_in_at = now() where email = 'dueno@barberialavalle.test';
 update auth.users set last_sign_in_at = now() - interval '20 days' where email = 'duena@estudioprueba.test';
 :as_admin
 select public.admin_usage_ranking(30) as rk \gset
 :as_super
-select tests.ok((select (e ->> 'score')::int >= 10 from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'fresas'),
-                'ranking: Fresas suma por uso');
+select tests.ok((select (e ->> 'score')::int >= 10 from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'lavalle'),
+                'ranking: Lavalle suma por uso');
 select tests.ok((select e -> 'risk' ? 'nadie del equipo entró hace 20 días' from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'estudio-prueba'),
                 'riesgo: nadie del equipo entró en 14 días (con el motivo)');
-select tests.ok((select jsonb_array_length(e -> 'risk') = 0 from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'fresas'),
-                'riesgo: Fresas, usada hoy, sin riesgo');
+select tests.ok((select jsonb_array_length(e -> 'risk') = 0 from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'lavalle'),
+                'riesgo: Lavalle, usada hoy, sin riesgo');
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'rk'::jsonb) e where e ->> 'slug' = 'e2e-tablero' and jsonb_array_length(e -> 'risk') > 0),
                 'riesgo: los suspendidos no se marcan');
 update public.tenants set created_at = now() - interval '30 days' where id = :'new_t';
@@ -138,8 +138,8 @@ select tests.ok((select (e -> 'risk')::text like '%no terminó los primeros paso
 :as_admin
 select public.admin_activity(50) as act \gset
 :as_super
-select tests.ok(exists (select 1 from jsonb_array_elements(:'act'::jsonb) e where e ->> 'slug' = 'fresas' and e ->> 'kind' like 'booking_%'),
-                'actividad: «Fresas: nueva reserva»');
+select tests.ok(exists (select 1 from jsonb_array_elements(:'act'::jsonb) e where e ->> 'slug' = 'lavalle' and e ->> 'kind' like 'booking_%'),
+                'actividad: «Lavalle: nueva reserva»');
 select tests.ok(exists (select 1 from jsonb_array_elements(:'act'::jsonb) e where e ->> 'kind' = 'admin.studio_suspended'),
                 'actividad: barbería suspendida');
 select tests.ok((select bool_and(e ?& array['at', 'kind', 'studio', 'slug'] and (select count(*) from jsonb_object_keys(e)) = 4)

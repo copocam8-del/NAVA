@@ -18,7 +18,7 @@ select tests.ok((select bool_and(not winback_enabled and winback_days = 60) from
 :as_pro_a
 select tests.throws(format('select public.set_winback(%L, true, 30)', :A), 'un barbero no lo prende', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_winback(%L, true, 30)', :A), 'otra barbería no lo prende en Fresas', 'permiso');
+select tests.throws(format('select public.set_winback(%L, true, 30)', :A), 'otra barbería no lo prende en Lavalle', 'permiso');
 :as_owner_a
 select tests.throws(format('update public.tenant_settings set winback_enabled = true where tenant_id = %L', :A),
                     'la columna no se escribe directo', 'permission denied');
@@ -82,7 +82,7 @@ select tests.ok((select status = 'skipped' and last_error = 'volvió a reservar'
                  where client_profile_id = :'c_back' and kind = 'winback'), 'si volvió a reservar, no sale');
 select (select j from jsonb_array_elements(:'claimed'::jsonb) j where j ->> 'to' = 'due@wb.test' and j ->> 'kind' = 'winback') as job \gset
 select tests.ok((:'job'::jsonb ->> 'kind') = 'winback' and (:'job'::jsonb ->> 'client_name') = 'Vieja Due'
-                and (:'job'::jsonb -> 'studio' ->> 'slug') = 'fresas'
+                and (:'job'::jsonb -> 'studio' ->> 'slug') = 'lavalle'
                 and (:'job'::jsonb ->> 'unsubscribe_token') = (select unsubscribe_token::text from public.client_email_prefs where client_profile_id = :'c_due'),
                 'la app recibe el email con el nombre, la barbería y el token de baja');
 :as_service
@@ -96,10 +96,10 @@ select tests.ok(app.queue_winback_emails() = 0 and (select status = 'sent' from 
 -- ---------------------------------------------------------------------
 select unsubscribe_token as tok from public.client_email_prefs where client_profile_id = :'c_cancel' \gset
 :as_anon
-select tests.ok(not public.unsubscribe_winback('estudio-prueba', :'tok'), 'baja: el token de Fresas no sirve desde otra barbería');
-select tests.ok(not public.unsubscribe_winback('fresas', gen_random_uuid()), 'baja: un token inventado no hace nada');
-select tests.ok(public.unsubscribe_winback('fresas', :'tok'), 'baja: con el link del email, sin iniciar sesión');
-select tests.ok(public.unsubscribe_winback('fresas', :'tok'), 'baja: tocar dos veces no falla');
+select tests.ok(not public.unsubscribe_winback('estudio-prueba', :'tok'), 'baja: el token de Lavalle no sirve desde otra barbería');
+select tests.ok(not public.unsubscribe_winback('lavalle', gen_random_uuid()), 'baja: un token inventado no hace nada');
+select tests.ok(public.unsubscribe_winback('lavalle', :'tok'), 'baja: con el link del email, sin iniciar sesión');
+select tests.ok(public.unsubscribe_winback('lavalle', :'tok'), 'baja: tocar dos veces no falla');
 :as_super
 select tests.ok((select winback_unsubscribed_at is not null from public.client_email_prefs where client_profile_id = :'c_cancel'),
                 'baja: queda anotada');
@@ -126,8 +126,8 @@ select tests.throws('select unsubscribe_token from public.client_email_prefs', '
 select tests.throws(format('insert into public.client_email_prefs (tenant_id, client_profile_id) values (%L, %L)', :A, :'c_late'),
                     'nadie escribe directo', 'permission denied');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.client_email_prefs where tenant_id = :A), 'otra barbería no ve las bajas de Fresas');
-select tests.ok((select count(*) = 0 from public.email_outbox where tenant_id = :A), 'otra barbería no ve los envíos de Fresas');
+select tests.ok((select count(*) = 0 from public.client_email_prefs where tenant_id = :A), 'otra barbería no ve las bajas de Lavalle');
+select tests.ok((select count(*) = 0 from public.email_outbox where tenant_id = :A), 'otra barbería no ve los envíos de Lavalle');
 :as_cli1
 select tests.ok((select count(*) = 0 from public.client_email_prefs), 'un cliente no lee la tabla');
 :as_anon

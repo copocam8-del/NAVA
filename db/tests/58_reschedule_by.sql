@@ -70,9 +70,9 @@ select tests.ok((select status = 'confirmed' and deposit_status = 'not_required'
                 'sin seña: el turno nuevo queda confirmado, sin consecuencias');
 update public.services set requires_deposit = true where id = :SEMI;
 
--- Otra barbería no reprograma turnos de Fresas
+-- Otra barbería no reprograma turnos de Lavalle
 :as_owner_b
 select tests.throws(format($$select * from public.reschedule_booking(%L, null, %L, true, null, 'none', null, 'studio')$$, :'m_appointment_id', :'t3'),
-                    'otra barbería no reprograma turnos de Fresas', 'permiso');
+                    'otra barbería no reprograma turnos de Lavalle', 'permiso');
 
 \ir lib/finish.sql

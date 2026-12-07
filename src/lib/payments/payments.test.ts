@@ -102,9 +102,9 @@ describe("preferencia de un pedido de la tienda", () => {
     amountMinor: 2_649_000,
     currency: "ARS",
     title: "Sérum Facial",
-    studioName: "Fresas Studio",
+    studioName: "Barbería Lavalle",
     expiresAt: "2026-11-20T15:30:00.000Z",
-    returnUrl: "https://fresas.cleosuite.com.ar/compras/K7M3QX?pago=volvio",
+    returnUrl: "https://lavalle.cleosuite.com.ar/compras/K7M3QX?pago=volvio",
   };
 
   it("cobra el total del pedido con las mismas reglas que la seña", () => {
@@ -131,9 +131,9 @@ describe("preferencia de la seña", () => {
     amountMinor: 627_800,
     currency: "ARS",
     serviceName: "Kapping",
-    studioName: "Fresas Studio",
+    studioName: "Barbería Lavalle",
     expiresAt: "2026-11-20T15:00:00.000Z",
-    returnUrl: "https://fresas.cleosuite.com.ar/reserva/K7M3QX?pago=1",
+    returnUrl: "https://lavalle.cleosuite.com.ar/reserva/K7M3QX?pago=1",
   };
 
   it("monto en pesos desde centavos, vencimiento, sin efectivo, 1 cuota, binario", () => {
@@ -153,7 +153,7 @@ describe("preferencia de la seña", () => {
   it("marca blanca: en ningún lado dice NAVA salvo la URL de la barbería", () => {
     const p = buildDepositPreference(base);
     expect(JSON.stringify({ ...p, back_urls: null }).toLowerCase()).not.toContain("cleo");
-    expect(p.statement_descriptor).toBe("FRESAS STUDIO");
+    expect(p.statement_descriptor).toBe("BARBERIA LAVALLE");
   });
 
   it("resumen de tarjeta: sin acentos ni símbolos, hasta 22 caracteres", () => {

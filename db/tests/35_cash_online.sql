@@ -89,8 +89,8 @@ select tests.ok(tests.ledger('8003') = 'deposit_online:750000,chargeback:-750000
 -- Venta de la tienda
 -- ---------------------------------------------------------------------
 :as_cli1
-select code as o1 from public.create_order('fresas', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
-select intent_id as oi1 from public.start_order_checkout('fresas', :'o1') \gset
+select code as o1 from public.create_order('lavalle', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
+select intent_id as oi1 from public.start_order_checkout('lavalle', :'o1') \gset
 :as_service
 select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('8004', :'oi1', 2499000), 'webhook');
 :as_super

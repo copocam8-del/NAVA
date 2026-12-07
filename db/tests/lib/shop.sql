@@ -2,8 +2,8 @@
 -- Datos comunes de los tests de la tienda (Sprint 7).
 -- Uso: \ir lib/setup.sql y después \ir lib/shop.sql
 --
--- Crea una recepcionista de Fresas (recep), un producto sin variantes (Sérum, 5 u.)
--- y uno con talle y color (Corpiño: 4 variantes), y prende la tienda de Fresas.
+-- Crea una recepcionista de Lavalle (recep), un producto sin variantes (Sérum, 5 u.)
+-- y uno con talle y color (Corpiño: 4 variantes), y prende la tienda de Lavalle.
 -- =====================================================================
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values

@@ -1,13 +1,13 @@
 -- =====================================================================
--- Tests del catálogo público (Sprint 3 · 1400), con los datos del seed de Fresas
+-- Tests del catálogo público (Sprint 3 · 1400), con los datos del seed de Lavalle
 -- =====================================================================
 \ir lib/setup.sql
 
 :as_anon
-select public.get_public_catalog('fresas') as cat \gset
+select public.get_public_catalog('lavalle') as cat \gset
 
 select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'categories') = 3),
-                'catálogo: muestra las 3 categorías de Fresas');
+                'catálogo: muestra las 3 categorías de Lavalle');
 select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'services') = 6),
                 'catálogo: 6 servicios visibles (el que no se ofrece online no aparece)');
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'cat'::jsonb -> 'services') s
@@ -42,28 +42,28 @@ select tests.ok(not (:'cat' ~ '(membership|user_id|tenant_id|buffer|deposit|arch
 update public.services set archived_at = now() where id = '31000000-0000-4000-a000-000000000006';
 update public.professionals set show_online = false where id = '32000000-0000-4000-a000-000000000002';
 :as_anon
-select tests.ok((select jsonb_array_length(public.get_public_catalog('fresas') -> 'services') = 5),
+select tests.ok((select jsonb_array_length(public.get_public_catalog('lavalle') -> 'services') = 5),
                 'archivar un servicio lo saca del sitio');
-select tests.ok((select jsonb_array_length(public.get_public_catalog('fresas') -> 'professionals') = 1),
+select tests.ok((select jsonb_array_length(public.get_public_catalog('lavalle') -> 'professionals') = 1),
                 'ocultar a un barbero la saca del sitio');
 select tests.ok((select (s ->> 'price_minor')::bigint = 1500000 and not (s ->> 'price_is_from')::boolean
-                 from jsonb_array_elements(public.get_public_catalog('fresas') -> 'services') s
+                 from jsonb_array_elements(public.get_public_catalog('lavalle') -> 'services') s
                  where s ->> 'name' = 'Esmaltado semipermanente'),
                 'sin Caro visible, el semipermanente vuelve a su precio exacto');
 
 :as_owner_a
 update public.service_categories set is_active = false where id = '30000000-0000-4000-a000-000000000002';
 :as_anon
-select tests.ok(not exists (select 1 from jsonb_array_elements(public.get_public_catalog('fresas') -> 'services') s
+select tests.ok(not exists (select 1 from jsonb_array_elements(public.get_public_catalog('lavalle') -> 'services') s
                             where s ->> 'name' = 'Lifting de pestañas'),
                 'una categoría desactivada oculta sus servicios');
 
 select tests.ok((select public.get_public_catalog('estudio-prueba') = '{"currency": "ARS", "services": [], "categories": [], "professionals": []}'::jsonb),
-                'Barbería Prueba: catálogo vacío (no ve nada de Fresas)');
+                'Barbería Prueba: catálogo vacío (no ve nada de Lavalle)');
 select tests.ok(public.get_public_catalog('no-existe') is null, 'barbería inexistente: null');
 :as_admin
 select public.admin_set_tenant_status(:A, 'suspended');
 :as_anon
-select tests.ok(public.get_public_catalog('fresas') is null, 'barbería suspendida: no muestra catálogo');
+select tests.ok(public.get_public_catalog('lavalle') is null, 'barbería suspendida: no muestra catálogo');
 
 \ir lib/finish.sql

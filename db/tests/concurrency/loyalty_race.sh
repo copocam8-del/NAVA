@@ -20,7 +20,7 @@ q() { "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 A=10000000-0000-4000-a000-000000000001
 SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
-OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
+OWNER=$(q -c "select id from auth.users where email = 'dueno@barberialavalle.test'")
 D=$(q -c "select (current_date + 15 + ((8 - extract(isodow from current_date + 15)::int) % 7))::date")
 at() { echo "(('$D'::date + $1) + time '$2') at time zone 'America/Argentina/Buenos_Aires'"; }
 hh() { printf '%02d:00' "$1"; }

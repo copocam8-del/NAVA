@@ -2,7 +2,7 @@
 -- Datos comunes de los tests del Sprint 6 (cancelaciones, saldo, agenda, fichas).
 -- Uso: \ir lib/setup.sql y después \ir lib/sprint6.sql
 --
--- Crea dos clientes de Fresas (cli1, cli2) y una de Barbería Prueba (clib), y el
+-- Crea dos clientes de Lavalle (cli1, cli2) y una de Barbería Prueba (clib), y el
 -- helper tests.appt6 que inserta una reserva coherente como superusuario.
 -- =====================================================================
 \set SOFI '''32000000-0000-4000-a000-000000000001'''
@@ -18,9 +18,9 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''cli2@s6.test''); end $x$; set local role authenticated;'
 \set as_clib 'reset role; do $x$ begin perform tests.login(''clib@s6.test''); end $x$; set local role authenticated;'
 :as_cli1
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_cli2
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_clib
 select public.ensure_client_profile('estudio-prueba');
 :as_super
@@ -29,7 +29,7 @@ select id as cp2 from public.client_profiles where user_id = '00000000-0000-4000
 select id as cpb from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000063' \gset
 update public.client_profiles set phone = '+54 11 5555-0001' where id in (:'cp1', :'cp2', :'cpb');
 
--- Reserva coherente de Fresas (Semipermanente con Sofi por defecto).
+-- Reserva coherente de Lavalle (Semipermanente con Sofi por defecto).
 --   p_window: ventana de cancelación guardada en la reserva (la política aceptada).
 --   Las confirmadas quedan con la seña pagada en la barbería (paid_offline).
 create function tests.appt6(
@@ -55,7 +55,7 @@ begin
   return v_id;
 end $$;
 
--- Mercado Pago de Fresas conectado (cuenta 777), para pagar señas "verificadas".
+-- Mercado Pago de Lavalle conectado (cuenta 777), para pagar señas "verificadas".
 insert into public.payment_accounts (id, tenant_id, mp_user_id, site_id, live_mode, token_expires_at)
 values ('40000000-0000-4000-a000-00000000006a', :A, 777, 'MLA', false, now() + interval '180 days');
 \set ACC '''40000000-0000-4000-a000-00000000006a'''

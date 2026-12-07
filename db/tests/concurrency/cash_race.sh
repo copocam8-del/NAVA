@@ -18,7 +18,7 @@ trap 'rm -rf "$TMP"' EXIT
 q() { "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 
 A=10000000-0000-4000-a000-000000000001
-OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
+OWNER=$(q -c "select id from auth.users where email = 'dueno@barberialavalle.test'")
 CAT_RETIRO=$(q -c "select id from public.cash_categories where tenant_id = '$A' and kind = 'withdrawal' and name like 'Retiro de la due%'")
 
 session() {  # $1 = archivo de salida, $2 = SQL a correr como el dueño

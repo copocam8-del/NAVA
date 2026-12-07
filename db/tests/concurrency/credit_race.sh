@@ -21,7 +21,7 @@ q() { "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 A=10000000-0000-4000-a000-000000000001
 SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
-OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
+OWNER=$(q -c "select id from auth.users where email = 'dueno@barberialavalle.test'")
 
 # Cliente con saldo para UNA seña de semipermanente con Sofi ($ 7.500)
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source)

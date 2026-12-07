@@ -25,7 +25,7 @@ q -c "insert into auth.users (email, email_confirmed_at)
 q >/dev/null <<SQL
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true)
-  from auth.users where email = 'duena@fresasstudio.test';
+  from auth.users where email = 'dueno@barberialavalle.test';
 set local role authenticated;
 select public.save_product('$A', null, '{"name": "Última unidad", "price_minor": 100000, "variants": [{"stock": 1}]}');
 select public.save_product('$A', null, '{"name": "Cinco unidades", "price_minor": 200000, "variants": [{"stock": 5}]}');
@@ -50,7 +50,7 @@ select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'au
   from auth.users where email = '$email';
 set local role authenticated;
 select pg_advisory_xact_lock_shared(4343);
-select 'COMPRO ' || code from public.create_order('fresas',
+select 'COMPRO ' || code from public.create_order('lavalle',
   jsonb_build_array(jsonb_build_object('variant_id', '$variant', 'quantity', 1)), 'pickup_studio', null, '11 5555-0000', $price);
 commit;
 SQL
@@ -96,7 +96,7 @@ MPU=$(q -c "select mp_user_id from public.payment_accounts where id = '$ACC'")
 q >/dev/null <<SQL
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true)
-  from auth.users where email = 'duena@fresasstudio.test';
+  from auth.users where email = 'dueno@barberialavalle.test';
 set local role authenticated;
 select public.save_product('$A', null, '{"name": "Pago concurrente", "price_minor": 300000, "variants": [{"stock": 5}]}');
 commit;
@@ -109,9 +109,9 @@ begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true)
   from auth.users where email = '$1';
 set local role authenticated;
-select code as c from public.create_order('fresas', jsonb_build_array(jsonb_build_object('variant_id', '$VP', 'quantity', 2)),
+select code as c from public.create_order('lavalle', jsonb_build_array(jsonb_build_object('variant_id', '$VP', 'quantity', 2)),
   'pickup_studio', null, '11 5555-0000', 600000) \gset
-select intent_id from public.start_order_checkout('fresas', :'c');
+select intent_id from public.start_order_checkout('lavalle', :'c');
 commit;
 SQL
 }

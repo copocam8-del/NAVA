@@ -19,7 +19,7 @@ language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argen
 
 -- Sin recargos: igual que antes
 :as_anon
-select * from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00')) \gset p0_
+select * from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00')) \gset p0_
 select tests.ok(:p0_surcharge_percent = 0 and :p0_surcharge_minor = 0 and :p0_price_minor = :p0_base_price_minor,
                 'sin recargos, el precio es el de siempre');
 :as_super
@@ -34,7 +34,7 @@ select tests.throws(format($$select public.save_surcharge(%L, null, null, 20, ar
                     'un barbero no carga recargos', 'permiso');
 :as_owner_b
 select tests.throws(format($$select public.save_surcharge(%L, null, null, 20, array[6], 540, 780)$$, :A),
-                    'otra barbería no carga recargos en Fresas', 'permiso');
+                    'otra barbería no carga recargos en Lavalle', 'permiso');
 :as_owner_a
 select tests.throws(format($$insert into public.surcharges (tenant_id, percent, weekdays, start_minute, end_minute) values (%L, 20, '{6}', 540, 780)$$, :A),
                     'no se escriben directo', 'permission denied');
@@ -48,7 +48,7 @@ select public.save_surcharge(:A, null, null, 10, array[1, 2, 3, 4, 5], 840, 1440
 select public.save_surcharge(:A, null, 'Lunes pico', 25, array[1], 840, 960) as r2 \gset
 select public.save_surcharge(:A, null, null, 20, array[6, 6], 540, 780) as r3 \gset
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.surcharges), 'otra barbería no ve los recargos de Fresas');
+select tests.ok((select count(*) = 0 from public.surcharges), 'otra barbería no ve los recargos de Lavalle');
 select tests.throws(format('select public.archive_surcharge(%L, %L)', :A, :'r1'), 'ni los archiva', 'permiso');
 :as_anon
 select tests.throws('select count(*) from public.surcharges', 'sin sesión no se leen', 'permission denied');
@@ -64,27 +64,27 @@ select tests.ok((select weekdays = '{6}' from public.surcharges where id = :'r3'
 -- Antes de confirmar y al reservar
 -- ---------------------------------------------------------------------
 :as_anon
-select * from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00')) \gset p1_
+select * from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00')) \gset p1_
 select tests.ok(:p1_surcharge_percent = 25 and :'p1_surcharge_label' = 'Lunes pico',
                 'lunes 14:00 cae en dos recargos: se aplica el mayor (25 %)');
 select tests.ok(:p1_surcharge_minor = round(:p1_base_price_minor * 25 / 10000.0) * 100
                 and :p1_price_minor = :p1_base_price_minor + :p1_surcharge_minor,
                 'el recargo va sobre el precio y se suma al total');
 select tests.ok(:p1_deposit_minor = ceil(:p1_price_minor * 50 / 10000.0) * 100, 'la seña se calcula sobre el total');
-select * from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '16:00')) \gset p2_
+select * from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '16:00')) \gset p2_
 select tests.ok(:p2_surcharge_percent = 10, 'lunes 16:00: solo el de 10 % (el de 25 % termina a las 16)');
-select * from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 1, '15:00')) \gset p3_
+select * from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 1, '15:00')) \gset p3_
 select tests.ok(:p3_surcharge_percent = 10, 'martes 15:00: 10 %');
 
 :as_cli1
-select * from public.create_online_booking_checked('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001', null, :p1_price_minor) \gset b1_
+select * from public.create_online_booking_checked('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001', null, :p1_price_minor) \gset b1_
 :as_super
 select tests.ok((select surcharge_percent = 25 and surcharge_minor = :p1_surcharge_minor and base_price_minor = :p1_base_price_minor
                         and price_minor = :p1_price_minor and deposit_minor = :p1_deposit_minor and surcharge_label = 'Lunes pico'
                  from public.appointments where code = :'b1_code'),
                 'la reserva guarda en la foto el precio base, el recargo, el total y la seña sobre el total');
 :as_cli2
-select tests.throws(format($$select * from public.create_online_booking_checked('fresas', %L, %L, %L, %s, '11 5555-0002', null, %s)$$,
+select tests.throws(format($$select * from public.create_online_booking_checked('lavalle', %L, %L, %L, %s, '11 5555-0002', null, %s)$$,
                            :SEMI, :SOFI, tests.at(:'d', '16:00'), :pv, :p2_base_price_minor),
                     'si el total que vio el cliente no coincide, no se reserva', 'Cambió el precio');
 :as_super
@@ -97,7 +97,7 @@ select tests.throws(format('update public.appointments set surcharge_percent = 0
 :as_owner_a
 select public.archive_surcharge(:A, :'r2');
 :as_anon
-select tests.ok((select surcharge_percent = 10 from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 7, '14:00'))),
+select tests.ok((select surcharge_percent = 10 from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 7, '14:00'))),
                 'archivado el de 25 %, el lunes siguiente a las 14 vuelve al 10 %');
 :as_super
 select tests.ok((select surcharge_percent = 25 from public.appointments where code = :'b1_code'), 'la reserva hecha conserva su 25 %');
@@ -192,17 +192,17 @@ update public.services set requires_deposit = false where id = :SEMI;
 :as_owner_a
 select public.save_surcharge(:A, null, null, 25, array[5], 840, 1440) as r4 \gset
 :as_cli2
-select * from public.create_online_booking_checked('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 8, '15:00'), :pv, '11 5555-0002', null,
-  (select price_minor from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 8, '15:00')))) \gset c_
-select tests.ok((select due_minor = 0 from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 14, '15:00'))),
+select * from public.create_online_booking_checked('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 8, '15:00'), :pv, '11 5555-0002', null,
+  (select price_minor from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 8, '15:00')))) \gset c_
+select tests.ok((select due_minor = 0 from public.get_my_reschedule_surcharge('lavalle', :'c_code', tests.at(:'d'::date + 14, '15:00'))),
                 'sitio: a otro martes con el mismo 10 %, nada nuevo');
-select * from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 11, '15:00')) \gset s_
+select * from public.get_my_reschedule_surcharge('lavalle', :'c_code', tests.at(:'d'::date + 11, '15:00')) \gset s_
 select tests.ok(:s_percent = 25 and :s_due_minor > 0, 'sitio: al viernes (25 %) se ve la diferencia a pagar en la barbería');
-select * from public.reschedule_my_booking('fresas', :'c_code', :SOFI, tests.at(:'d'::date + 11, '15:00'), 'none', :s_due_minor) \gset n_
+select * from public.reschedule_my_booking('lavalle', :'c_code', :SOFI, tests.at(:'d'::date + 11, '15:00'), 'none', :s_due_minor) \gset n_
 select tests.ok((select surcharge_due_in_studio_minor = :s_due_minor and surcharge_label is not null
-                 from public.my_bookings('fresas') where code = :'n_code'), '«Mis turnos» muestra el recargo a pagar en la barbería');
+                 from public.my_bookings('lavalle') where code = :'n_code'), '«Mis turnos» muestra el recargo a pagar en la barbería');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.get_my_reschedule_surcharge('fresas', :'c_code', tests.at(:'d'::date + 11, '15:00'))),
+select tests.ok((select count(*) = 0 from public.get_my_reschedule_surcharge('lavalle', :'c_code', tests.at(:'d'::date + 11, '15:00'))),
                 'otro cliente no ve el recargo de una reserva ajena');
 :as_super
 update public.services set requires_deposit = true where id = :SEMI;

@@ -18,11 +18,11 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const png = (n) => ({ bytes: Buffer.concat([PNG, Buffer.from(`e2e-${n}-${Date.now()}`)]), type: "image/png", name: `comprobante-${n}.png` });
 const TXT = { bytes: Buffer.from("esto no es un comprobante"), type: "image/png", name: "falso.png" };
 
-const owner = await supabaseAs("duena@fresasstudio.test");
-const recepSb = await supabaseAs("recepcionista@fresasstudio.test");
+const owner = await supabaseAs("dueno@barberialavalle.test");
+const recepSb = await supabaseAs("recepcionista@barberialavalle.test");
 const cli1 = await supabaseAs(CLI1);
 const cli2 = await supabaseAs(CLI2);
-for (const c of [cli1, cli2]) await c.rpc("ensure_client_profile", { p_slug: "fresas" });
+for (const c of [cli1, cli2]) await c.rpc("ensure_client_profile", { p_slug: "lavalle" });
 const methodsBefore = (await owner.rpc("get_payment_methods", { p_tenant: FRESAS_ID })).data;
 const shopBefore = (await owner.from("shop_settings").select("shop_enabled").eq("tenant_id", FRESAS_ID).single()).data;
 
@@ -36,10 +36,10 @@ async function cleanup() {
     }
   }
   for (const c of [cli1, cli2]) {
-    const { data: bks } = await c.rpc("my_bookings", { p_slug: "fresas" });
-    for (const b of bks ?? []) if (b.status === "pending_payment") await c.rpc("release_my_pending_booking", { p_slug: "fresas", p_code: b.code });
-    const { data: ords } = await c.rpc("my_orders", { p_slug: "fresas" });
-    for (const o of ords ?? []) if (o.status === "pending_payment") await c.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o.code });
+    const { data: bks } = await c.rpc("my_bookings", { p_slug: "lavalle" });
+    for (const b of bks ?? []) if (b.status === "pending_payment") await c.rpc("release_my_pending_booking", { p_slug: "lavalle", p_code: b.code });
+    const { data: ords } = await c.rpc("my_orders", { p_slug: "lavalle" });
+    for (const o of ords ?? []) if (o.status === "pending_payment") await c.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: o.code });
   }
   const { data: left } = await owner.from("appointments").select("id").eq("tenant_id", FRESAS_ID).eq("status", "confirmed")
     .like("client_note", `${NOTE}%`).gt("starts_at", new Date().toISOString());
@@ -64,14 +64,14 @@ await cleanup();
 
 /** Reserva online en el primer horario libre de Esmaltado. */
 async function book(sb, phone) {
-  const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "fresas" });
+  const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "lavalle" });
   const from = new Date().toISOString().slice(0, 10);
-  const { data: days } = await sb.rpc("get_available_days", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_from: from, p_days: 50 });
+  const { data: days } = await sb.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_from: from, p_days: 50 });
   for (const d of (days ?? []).filter((x) => x.slots > 0).reverse()) {
-    const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_day: d.day });
+    const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_day: d.day });
     for (const s of (slots ?? []).reverse()) {
       const { data, error } = await sb.rpc("create_online_booking", {
-        p_slug: "fresas", p_service: SEMI, p_professional: null, p_starts_at: s.starts_at ?? s,
+        p_slug: "lavalle", p_service: SEMI, p_professional: null, p_starts_at: s.starts_at ?? s,
         p_accepted_policy_version: studio[0].policy_version, p_phone: phone, p_client_note: NOTE,
       });
       if (!error) return data[0].code;
@@ -80,11 +80,11 @@ async function book(sb, phone) {
   }
   throw new Error("No encontré horarios libres para reservar");
 }
-const transferOf = async (sb, kind, code) => (await sb.rpc("my_transfer", { p_slug: "fresas", p_kind: kind, p_code: code })).data;
+const transferOf = async (sb, kind, code) => (await sb.rpc("my_transfer", { p_slug: "lavalle", p_kind: kind, p_code: code })).data;
 
-const ownerC = await login(F, "duena@fresasstudio.test");
-const recepC = await login(F, "recepcionista@fresasstudio.test");
-const proC = await login(F, "profesional@fresasstudio.test");
+const ownerC = await login(F, "dueno@barberialavalle.test");
+const recepC = await login(F, "recepcionista@barberialavalle.test");
+const proC = await login(F, "barbero@barberialavalle.test");
 const cli1C = await login(F, CLI1, "/admin/invitacion?token=x");
 const cli2C = await login(F, CLI2, "/admin/invitacion?token=x");
 
@@ -97,9 +97,9 @@ ok(r.status === 200 && h.includes("Medios de pago") && h.includes("Automático:"
   && h.includes("comprobantes falsos") && h.includes("Consultalo con tu contador"), "panel: «Medios de pago» explica cada opción y la nota del contador");
 r = await req(F, "/admin/pagos", { cookies: recepC });
 ok(r.status === 404, "la recepción no ve «Medios de pago»");
-r = await submit(F, "/admin/pagos", 'name="holder_name"', { holder_name: "Fresas Studio SRL", alias: "fresas.studio", cbu: "2850590940090418135202", bank_name: "Banco Galicia" }, ownerC);
+r = await submit(F, "/admin/pagos", 'name="holder_name"', { holder_name: "Barbería Lavalle SRL", alias: "lavalle.barber", cbu: "2850590940090418135202", bank_name: "Banco Galicia" }, ownerC);
 ok(strip(r.html).includes("CBU/CVU no es válido"), "un CBU mal escrito no se guarda");
-r = await submit(F, "/admin/pagos", 'name="holder_name"', { holder_name: "Fresas Studio SRL", alias: "fresas.studio", cbu: CBU, bank_name: "Banco Galicia" }, ownerC);
+r = await submit(F, "/admin/pagos", 'name="holder_name"', { holder_name: "Barbería Lavalle SRL", alias: "lavalle.barber", cbu: CBU, bank_name: "Banco Galicia" }, ownerC);
 ok(strip(r.html).includes("Guardamos los datos"), "el dueño guarda alias, CBU y titular");
 r = await submit(F, "/admin/pagos", "Guardar medios de pago", { mercadopago: "on", transfer: "on" }, ownerC);
 ok(strip(r.html).includes("el cliente va a elegir cómo pagar"), "ofrece Mercado Pago y transferencia");
@@ -119,7 +119,7 @@ ok(r.status === 303, "«Pagar por transferencia»: vuelve a la reserva");
 const t1 = await transferOf(cli1, "booking", c1);
 r = await req(F, `/reserva/${c1}`, { cookies: cli1C });
 h = strip(r.html);
-ok(t1?.status === "awaiting_receipt" && h.includes("fresas.studio") && h.includes("2850 5909 4009 0418 1352 01") && h.includes("Fresas Studio SRL")
+ok(t1?.status === "awaiting_receipt" && h.includes("lavalle.barber") && h.includes("2850 5909 4009 0418 1352 01") && h.includes("Barbería Lavalle SRL")
   && h.includes(`Reserva ${c1}`) && h.includes("Ya transferí: subir comprobante"), "ve el monto exacto, alias, CBU, titular y el concepto");
 r = await submit(F, `/reserva/${c1}`, 'name="transfer_id"', {}, cli1C, { receipt: TXT });
 ok(strip(r.html).includes("tiene que ser una foto"), "un archivo que no es foto ni PDF se rechaza (por el contenido)");
@@ -200,7 +200,7 @@ const { data: pid, error: pe } = await owner.rpc("save_product", { p_tenant: FRE
 if (pe) throw new Error(`save_product: ${pe.message}`);
 const { data: vrow } = await owner.from("product_variants").select("id").eq("product_id", pid).single();
 const { data: ord, error: oe } = await cli1.rpc("create_order", {
-  p_slug: "fresas", p_items: [{ variant_id: vrow.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
+  p_slug: "lavalle", p_items: [{ variant_id: vrow.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
   p_phone: "11 5000-0004", p_expected_total: 1_200_000 });
 if (oe) throw new Error(`create_order: ${oe.message}`);
 const oc = ord[0].code;

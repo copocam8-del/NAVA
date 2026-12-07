@@ -10,7 +10,7 @@ import {
 
 describe("emailSchema", () => {
   it("normaliza espacios y mayúsculas", () => {
-    expect(emailSchema.parse("  Duena@FresasStudio.Test ")).toBe("duena@fresasstudio.test");
+    expect(emailSchema.parse("  dueno@barberialavalle.Test ")).toBe("dueno@barberialavalle.test");
   });
   it("rechaza formatos inválidos y demasiado largos", () => {
     for (const bad of ["", "sin-arroba", "a@b", "a b@c.com", "a".repeat(250) + "@x.com"]) {

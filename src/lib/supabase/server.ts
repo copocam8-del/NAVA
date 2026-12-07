@@ -7,7 +7,7 @@ import { publicEnv } from "@/lib/env";
  * Cliente con la sesión de la persona (cookies del host actual). Todo lo que hace
  * pasa por RLS como "authenticated" (o "anon" si no hay sesión).
  *
- * Las cookies son del host: iniciar sesión en fresas.cleosuite.com.ar no abre sesión en
+ * Las cookies son del host: iniciar sesión en lavalle.cleosuite.com.ar no abre sesión en
  * otra barbería ni en NAVA Admin.
  *
  * Crear uno nuevo por request (no reutilizar entre requests).

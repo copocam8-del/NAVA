@@ -7,7 +7,7 @@
  *   cualquier otro dominio válido                 → posible dominio propio de una barbería
  *
  * En local el dominio raíz es "localhost" (NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000):
- * fresas.localhost:3000, admin.localhost:3000, etc.
+ * lavalle.localhost:3000, admin.localhost:3000, etc.
  *
  * Esto solo decide A DÓNDE va la request. Que la barbería exista, esté activo o que
  * la persona tenga permisos se verifica siempre en el servidor.

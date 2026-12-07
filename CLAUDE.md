@@ -5,7 +5,7 @@
 **Cleo** es una plataforma SaaS **multi-tenant** para estudios de belleza (marca Cleo por defecto
 y marca propia opcional por estudio, ver regla 1b):
 sitio público de cada estudio, Cleo Manager (panel del estudio) y Cleo Admin
-(superadministración). Fresas Studio es el primer estudio cliente. Contexto completo en
+(superadministración). Barbería Lavalle es el primer estudio cliente. Contexto completo en
 `README.md` y en `docs/` (brief y backlog técnico con IDs como ARC-01, BOOK-05, POL-03).
 
 ## Stack
@@ -22,7 +22,7 @@ sitio público de cada estudio, Cleo Manager (panel del estudio) y Cleo Admin
 ## Infraestructura (así está hoy, 02/12/2026)
 
 - **Producción = el proyecto de Supabase `bitfpryusoonfbgdtxkg`** (región Oregon, plan **Free**), con los
-  datos REALES de Fresas Studio desde el 01/12/2026. Está marcada como producción en `app.environment_mark`
+  datos REALES de Barbería Lavalle desde el 01/12/2026. Está marcada como producción en `app.environment_mark`
   (`app.environment()` = `production`): el seed y las funciones `dev_*` se niegan a correr ahí.
   - **Nunca** se le aplica el seed, ni tests, ni e2e, ni scripts de prueba. Nada de `--remote` ni
     `supabase link` contra ella.
@@ -91,7 +91,7 @@ sitio público de cada estudio, Cleo Manager (panel del estudio) y Cleo Admin
   logo). «Logo» sin logo cargado no se guarda (acción y `app.validate_brand`). Lo decide `studioBrand()`
   (`src/lib/studio-brand.ts`: `logoSrc` solo con «Logo») y lo dibujan `BrandLarge` / `BrandCompact`
   (`src/components/cleo/brand.tsx`) en el sitio, los login, la bienvenida, el menú del panel y la vista previa
-  de Marca. El título de la pestaña siempre lleva el nombre del estudio. En el seed, Fresas va sin marca propia.
+  de Marca. El título de la pestaña siempre lleva el nombre del estudio. En el seed, Lavalle va sin marca propia.
 - **App instalable** (`src/lib/app-manifest.ts`): cada estudio tiene su manifest (`/app/manifest`, abre en `/`) y
   el de su panel (`/app/manifest-panel`, abre en `/admin`), con íconos en `/app/icono/180|192|512`. Rutas SIN
   extensión (el matcher del proxy saltea `.png`/`.webmanifest`) dentro de `/sites/[site]`: salen del host y
@@ -128,7 +128,7 @@ sitio público de cada estudio, Cleo Manager (panel del estudio) y Cleo Admin
 - Capturas para comparar con las referencias: `node scripts/screenshots.mjs p-` (y `cmp-`).
 - Sitio de clientas en el celular: `node scripts/mobile-check.mjs` (375 px; `MOBILE_WIDTHS="320 375"`) falla si
   un texto se corta, se sale de su botón o tarjeta, queda tapado o encimado, o hay desplazamiento lateral.
-- `mobile-check` y `decor-check` corren con tres marcas de Fresas (`scripts/brand-variants.mjs`: `cleo`, `nombre`
+- `mobile-check` y `decor-check` corren con tres marcas de Lavalle (`scripts/brand-variants.mjs`: `cleo`, `nombre`
   sin ícono, `logo` con ícono; `MARCAS="logo"` para elegir) y al final la dejan como estaba. Solo en el Supabase
   local. decor-check completo tarda más de 10 minutos: correrlo por marca (`MARCAS=…`).
   «Mis turnos» (`/mis-turnos`) y «Mis datos» (`/mi-ficha`) son pantallas separadas.

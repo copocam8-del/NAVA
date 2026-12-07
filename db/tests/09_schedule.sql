@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de horarios, bloqueos y working_intervals (Sprint 3 · 1300)
--- Fechas: lunes 16/11/2026 … domingo 22/11/2026. Fresas está en Buenos Aires (UTC-3).
+-- Fechas: lunes 16/11/2026 … domingo 22/11/2026. Lavalle está en Buenos Aires (UTC-3).
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/clean_catalog.sql

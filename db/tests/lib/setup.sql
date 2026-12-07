@@ -90,7 +90,7 @@ begin
   return n;
 end $$;
 
--- Plan único (20261130000100): Inicial permite 5 personas y el seed ya tiene 4 en Fresas. Los tests que
+-- Plan único (20261130000100): Inicial permite 5 personas y el seed ya tiene 4 en Lavalle. Los tests que
 -- suman gente al equipo para probar otra cosa le dan a la barbería un plan amplio, solo dentro del test.
 create function tests.roomy_plan(p_tenant uuid) returns void
 language sql as $f$
@@ -123,11 +123,11 @@ grant execute on function tests.attach_receipt(uuid, uuid, text, text, integer) 
 \set as_super     'reset role;'
 \set as_anon      'reset role; do $x$ begin perform tests.login(null); end $x$; set local role anon;'
 \set as_admin     'reset role; do $x$ begin perform tests.login(''admin@cleo.test''); end $x$; set local role authenticated;'
-\set as_owner_a   'reset role; do $x$ begin perform tests.login(''duena@fresasstudio.test''); end $x$; set local role authenticated;'
-\set as_manager_a 'reset role; do $x$ begin perform tests.login(''encargada@fresasstudio.test''); end $x$; set local role authenticated;'
-\set as_pro_a     'reset role; do $x$ begin perform tests.login(''profesional@fresasstudio.test''); end $x$; set local role authenticated;'
+\set as_owner_a   'reset role; do $x$ begin perform tests.login(''dueno@barberialavalle.test''); end $x$; set local role authenticated;'
+\set as_manager_a 'reset role; do $x$ begin perform tests.login(''encargado@barberialavalle.test''); end $x$; set local role authenticated;'
+\set as_pro_a     'reset role; do $x$ begin perform tests.login(''barbero@barberialavalle.test''); end $x$; set local role authenticated;'
 \set as_owner_b   'reset role; do $x$ begin perform tests.login(''duena@estudioprueba.test''); end $x$; set local role authenticated;'
-\set as_nueva     'reset role; do $x$ begin perform tests.login(''nueva@fresasstudio.test''); end $x$; set local role authenticated;'
+\set as_nueva     'reset role; do $x$ begin perform tests.login(''nueva@barberialavalle.test''); end $x$; set local role authenticated;'
 \set as_service   'reset role; do $x$ begin perform tests.login(null); end $x$; set local role service_role;'
 \set as_externa   'reset role; do $x$ begin perform tests.login(''externa@otro.test''); end $x$; set local role authenticated;'
 
@@ -137,6 +137,6 @@ grant execute on function tests.attach_receipt(uuid, uuid, text, text, integer) 
 :as_super
 select id as role_receptionist from public.roles where tenant_id is null and key = 'receptionist' \gset
 select id as role_owner        from public.roles where tenant_id is null and key = 'owner' \gset
-select id as uid_owner_a from auth.users where email = 'duena@fresasstudio.test' \gset
-select id as uid_pro_a   from auth.users where email = 'profesional@fresasstudio.test' \gset
+select id as uid_owner_a from auth.users where email = 'dueno@barberialavalle.test' \gset
+select id as uid_pro_a   from auth.users where email = 'barbero@barberialavalle.test' \gset
 select id as uid_owner_b from auth.users where email = 'duena@estudioprueba.test' \gset

@@ -81,10 +81,10 @@ select tests.throws(format($$select * from public.create_manual_booking(%L, null
 -- Un rol con agenda.manage pero SIN cash.manage
 insert into public.roles (id, tenant_id, key, name) values ('50000000-0000-4000-a000-000000000001', :A, 'agenda_solo', 'Solo agenda');
 insert into public.role_permissions (role_id, permission_code) values ('50000000-0000-4000-a000-000000000001', 'agenda.manage');
-insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-f000-000000000001', 'agenda@fresasstudio.test', now());
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-f000-000000000001', 'agenda@barberialavalle.test', now());
 select tests.roomy_plan('10000000-0000-4000-a000-000000000001');  -- más gente en el equipo que el plan Inicial
 insert into public.memberships (tenant_id, user_id, role_id) values (:A, '00000000-0000-4000-f000-000000000001', '50000000-0000-4000-a000-000000000001');
-\set as_agenda 'reset role; do $x$ begin perform tests.login(''agenda@fresasstudio.test''); end $x$; set local role authenticated;'
+\set as_agenda 'reset role; do $x$ begin perform tests.login(''agenda@barberialavalle.test''); end $x$; set local role authenticated;'
 :as_agenda
 select tests.throws(format($$select * from public.create_manual_booking(%L, null, 'X', '11 4444-7777', %L, %L, %L, false, 'cash')$$,
                            :A, :SEMI, :SOFI, tests.at(:'d', '17:00')),
@@ -159,14 +159,14 @@ insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-40
 \set as_mia 'reset role; do $x$ begin perform tests.login(''mia@gmail.test''); end $x$; set local role authenticated;'
 \set as_noa 'reset role; do $x$ begin perform tests.login(''noa@gmail.test''); end $x$; set local role authenticated;'
 :as_mia
-select code as mia_code from public.create_online_booking('fresas', :SEMI, :CARO, tests.at(:'d', '14:00'),
-  (select (public.get_booking_context('fresas') ->> 'policy_version')::int), '11 4222-0000') \gset
+select code as mia_code from public.create_online_booking('lavalle', :SEMI, :CARO, tests.at(:'d', '14:00'),
+  (select (public.get_booking_context('lavalle') ->> 'policy_version')::int), '11 4222-0000') \gset
 :as_noa
-select tests.throws(format($$select public.dev_simulate_deposit_payment('fresas', %L)$$, :'mia_code'),
+select tests.throws(format($$select public.dev_simulate_deposit_payment('lavalle', %L)$$, :'mia_code'),
                     'simulación: otra persona no puede "pagar" una reserva ajena', 'No encontramos');
 :as_mia
-select public.dev_simulate_deposit_payment('fresas', :'mia_code');
-select tests.ok((select status = 'confirmed' and deposit_status = 'paid' from public.my_bookings('fresas') where code = :'mia_code'),
+select public.dev_simulate_deposit_payment('lavalle', :'mia_code');
+select tests.ok((select status = 'confirmed' and deposit_status = 'paid' from public.my_bookings('lavalle') where code = :'mia_code'),
                 'simulación (desarrollo): confirma por el mismo camino que el webhook real');
 
 \ir lib/finish.sql

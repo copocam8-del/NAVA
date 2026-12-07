@@ -20,9 +20,9 @@ const toInput = (minor) => {
 // 1x1 PNG
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
-const owner = await supabaseAs("duena@fresasstudio.test");
+const owner = await supabaseAs("dueno@barberialavalle.test");
 const cli = await supabaseAs(CLI);
-await cli.rpc("ensure_client_profile", { p_slug: "fresas" });
+await cli.rpc("ensure_client_profile", { p_slug: "lavalle" });
 const cp = (await owner.from("client_profiles").select("id").eq("tenant_id", FRESAS_ID).eq("email", CLI).single()).data.id;
 const charge = async (id) => (await owner.rpc("appointment_charge", { p_tenant: FRESAS_ID, p_appointment: id })).data;
 const due = async (id) => Number((await charge(id)).balance.due_minor);
@@ -65,9 +65,9 @@ async function manual(daysAhead, pro = SOFI) {
   throw new Error("No encontré un horario libre");
 }
 
-const staff = await login(F, "duena@fresasstudio.test");
-const recep = await login(F, "recepcionista@fresasstudio.test");
-const pro = await login(F, "profesional@fresasstudio.test");
+const staff = await login(F, "dueno@barberialavalle.test");
+const recep = await login(F, "recepcionista@barberialavalle.test");
+const pro = await login(F, "barbero@barberialavalle.test");
 
 // ---------------------------------------------------------------------
 // 1) La recepción abre la caja

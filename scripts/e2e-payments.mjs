@@ -17,7 +17,7 @@ const WEBHOOK_SECRET = "e2e-webhook-secret-0123456789";
 const CRON_SECRET = "e2e-cron-secret-0123456789abcdefghijklmnop";
 const FAKE = `http://localhost:${FAKE_PORT}`;
 const SEMI = "31000000-0000-4000-a000-000000000001";
-const OWNER = "duena@fresasstudio.test";
+const OWNER = "dueno@barberialavalle.test";
 const clientEmail = (i) => `cliente${String(i).padStart(2, "0")}@e2e.test`;
 const clientSession = (i) => login(F, clientEmail(i), "/admin/invitacion?token=x");
 const strip = (h) => h.replace(/<!-- -->/g, "");
@@ -93,18 +93,18 @@ if (methodsBefore?.transfer_enabled) {
   await owner.rpc("set_payment_methods", { p_tenant: FRESAS_ID, p_mercadopago: true, p_transfer: false });
 }
 const status = async () => (await owner.rpc("get_payments_status", { p_tenant: FRESAS_ID })).data?.[0];
-const booking = async (sb, code) => (await sb.rpc("my_bookings", { p_slug: "fresas" })).data.find((b) => b.code === code);
+const booking = async (sb, code) => (await sb.rpc("my_bookings", { p_slug: "lavalle" })).data.find((b) => b.code === code);
 
 /** Reserva online de un cliente en el primer horario libre de Esmaltado. */
 async function book(sb) {
-  const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "fresas" });
+  const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "lavalle" });
   const from = new Date().toISOString().slice(0, 10);
-  const { data: days } = await sb.rpc("get_available_days", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_from: from, p_days: 40 });
+  const { data: days } = await sb.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_from: from, p_days: 40 });
   for (const d of (days ?? []).filter((x) => x.slots > 0)) {
-    const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_day: d.day });
+    const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_day: d.day });
     for (const s of slots ?? []) {
       const { data, error } = await sb.rpc("create_online_booking", {
-        p_slug: "fresas", p_service: SEMI, p_professional: null, p_starts_at: s.starts_at,
+        p_slug: "lavalle", p_service: SEMI, p_professional: null, p_starts_at: s.starts_at,
         p_accepted_policy_version: studio[0].policy_version, p_phone: "11 5000-0099",
       });
       if (!error) return data[0].code;
@@ -145,8 +145,8 @@ try {
   if ((await status())?.status) await owner.rpc("disconnect_mp", { p_tenant: FRESAS_ID });
   for (const i of [2, 3]) {
     const sb = await supabaseAs(clientEmail(i));
-    for (const b of (await sb.rpc("my_bookings", { p_slug: "fresas" })).data ?? []) {
-      if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "fresas", p_code: b.code });
+    for (const b of (await sb.rpc("my_bookings", { p_slug: "lavalle" })).data ?? []) {
+      if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "lavalle", p_code: b.code });
     }
   }
 
@@ -156,14 +156,14 @@ try {
   let r = await req(F, "/admin/pagos", { cookies: ownerCookies });
   ok(r.status === 200 && r.html.includes("Mercado Pago no está conectado") && r.html.includes("Conectar Mercado Pago") && r.html.includes('aria-label="NAVA"'),
      "panel: Mercado Pago sin conectar, con el botón");
-  const manager = await login(F, "encargada@fresasstudio.test");
+  const manager = await login(F, "encargado@barberialavalle.test");
   r = await req(F, "/admin/pagos", { cookies: manager });
   ok(r.status === 200 && !r.html.includes(">Conectar Mercado Pago<") && r.html.includes("Solo el dueño"), "encargado: ve el estado pero no puede conectar (P5)");
 
   const flow = await connectFlow(ownerCookies);
   const auth = new URL(flow.toMp);
   ok(flow.toMp.startsWith(`${FAKE}/authorization`) && auth.searchParams.get("code_challenge_method") === "S256"
-     && auth.searchParams.get("state").startsWith("fresas.") && auth.searchParams.get("redirect_uri") === "http://localhost:3000/api/pagos/mp/vuelta",
+     && auth.searchParams.get("state").startsWith("lavalle.") && auth.searchParams.get("redirect_uri") === "http://localhost:3000/api/pagos/mp/vuelta",
      "conectar: manda a Mercado Pago con state, PKCE y la URL de vuelta única");
   ok(flow.toStudio.host === F && flow.toStudio.pathname === "/admin/pagos/vuelta", "la vuelta del dominio raíz reenvía al subdominio de la barbería");
   ok(flow.final.endsWith("/admin/pagos?ok=conectado"), "vuelta: conectado");
@@ -199,7 +199,7 @@ try {
   ok(pref.items[0].unit_price * 100 === b0.deposit_minor && pref.items[0].currency_id === "ARS", `preferencia: el monto es la seña de la base ($ ${b0.deposit_minor / 100})`);
   ok(pref.binary_mode === true && pref.payment_methods.installments === 1
      && pref.payment_methods.excluded_payment_types.map((x) => x.id).join() === "ticket,atm"
-     && pref.statement_descriptor === "FRESAS STUDIO" && !("marketplace_fee" in pref),
+     && pref.statement_descriptor === "BARBERIA LAVALLE" && !("marketplace_fee" in pref),
      "preferencia: binaria, 1 cuota, sin efectivo, nombre de la barbería, sin comisión de NAVA (P1–P3, P10)");
   ok(pref.back_urls.success === `http://${F}/reserva/${code}?pago=volvio` && new Date(pref.expiration_date_to).getTime() === new Date(b0.hold_expires_at).getTime(),
      "preferencia: vuelve a la reserva y vence junto con ella");
@@ -271,7 +271,7 @@ try {
   // -------------------------------------------------------------------
   const code4 = await book(sb2);
   const pref4 = (await payButton(code4, c2)).split("/checkout/")[1];
-  await sb2.rpc("release_my_pending_booking", { p_slug: "fresas", p_code: code4 });
+  await sb2.rpc("release_my_pending_booking", { p_slug: "lavalle", p_code: code4 });
   const { id: pay4 } = await fakePost("/__pay", { preference_id: pref4 });
   w = await webhook(pay4);
   const refunds = (await fakeState()).refunds;
@@ -292,7 +292,7 @@ try {
   r = await req(F, "/admin/pagos/movimientos/csv", { cookies: ownerCookies });
   ok(r.status === 200 && r.html.includes("Operación Mercado Pago") && r.html.includes(String(payId)) && r.html.includes(String(pay4)),
      "panel: CSV de pagos para cruzar con Mercado Pago");
-  const pro = await login(F, "profesional@fresasstudio.test");
+  const pro = await login(F, "barbero@barberialavalle.test");
   r = await req(F, "/admin/pagos/movimientos/csv", { cookies: pro });
   ok(r.status === 404, "barbero: no puede bajar el CSV de pagos");
   r = await req(F, `/admin/turnos/${payRow.appointment_id}`, { cookies: ownerCookies });
@@ -330,10 +330,10 @@ try {
   const stockOf = async () => (await owner.from("product_variants").select("stock_on_hand, stock_reserved").eq("id", shopVar).single()).data;
   const order = async (i) => {
     const sb = await supabaseAs(clientEmail(i));
-    await sb.rpc("ensure_client_profile", { p_slug: "fresas" });
-    const { data: mine } = await sb.rpc("my_orders", { p_slug: "fresas" });
-    for (const o of mine ?? []) if (o.status === "pending_payment") await sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o.code });
-    const { data, error } = await sb.rpc("create_order", { p_slug: "fresas", p_items: [{ variant_id: shopVar, quantity: 1 }],
+    await sb.rpc("ensure_client_profile", { p_slug: "lavalle" });
+    const { data: mine } = await sb.rpc("my_orders", { p_slug: "lavalle" });
+    for (const o of mine ?? []) if (o.status === "pending_payment") await sb.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: o.code });
+    const { data, error } = await sb.rpc("create_order", { p_slug: "lavalle", p_items: [{ variant_id: shopVar, quantity: 1 }],
       p_delivery: "pickup_studio", p_address: null, p_phone: "11 5000-0099", p_expected_total: 1_250_000 });
     if (error) throw new Error(`No se pudo comprar: ${error.message}`);
     return { sb, code: data[0].code };
@@ -343,7 +343,7 @@ try {
     const fd = formFields(page.html, "con Mercado Pago");
     return (await req(F, `/compras/${code}`, { method: "POST", body: fd, cookies })).location;
   };
-  const myOrder = async (sb, code) => (await sb.rpc("my_order", { p_slug: "fresas", p_code: code })).data;
+  const myOrder = async (sb, code) => (await sb.rpc("my_order", { p_slug: "lavalle", p_code: code })).data;
 
   const o4 = await order(4);
   const c4 = await clientSession(4);
@@ -368,7 +368,7 @@ try {
   const o5 = await order(5);
   const c5 = await clientSession(5);
   const late = (await orderPay(o5.code, c5)).split("/").pop();
-  await o5.sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o5.code });
+  await o5.sb.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: o5.code });
   const o6 = await order(6);
   const { id: latePay } = await fakePost("/__pay", { preference_id: late });
   w = await webhook(latePay);
@@ -377,7 +377,7 @@ try {
   ok(late5.status === "cancelled" && late5.payment_status === "refunded" && (await fakeState()).refunds.some((x) => x.payment === latePay),
      "tienda: pedido cancelado «sin stock» y devolución hecha en Mercado Pago");
   ok((await stockOf()).stock_reserved === 1, "tienda: la unidad sigue reservada para quien la compró (nunca se vende dos veces)");
-  await o6.sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o6.code });
+  await o6.sb.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: o6.code });
 
   // La barbería cancela un pedido pagado: devolución del 100% y la unidad vuelve.
   const o4id = (await owner.from("orders").select("id").eq("tenant_id", FRESAS_ID).eq("code", o4.code).single()).data.id;
@@ -414,8 +414,8 @@ try {
   ok(false, `error inesperado: ${e instanceof Error ? e.stack : e}`);
   console.error(appLog.split("\n").slice(-30).join("\n"));
 } finally {
-  // Deja Fresas como lo deja el seed (pagos "conectados" para el pago simulado de los otros e2e).
-  const { error } = await owner.rpc("dev_restore_seed_payments", { p_slug: "fresas" });
+  // Deja Lavalle como lo deja el seed (pagos "conectados" para el pago simulado de los otros e2e).
+  const { error } = await owner.rpc("dev_restore_seed_payments", { p_slug: "lavalle" });
   if (error) console.error("No se pudo restaurar el estado del seed:", error.message);
   await finish();
 }

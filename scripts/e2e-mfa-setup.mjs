@@ -16,7 +16,7 @@ import { totp } from "./totp.mjs";
 
 export const MFA_FILE = ".e2e-totp.json";
 export const MFA_ACCOUNTS = [
-  "admin@cleo.test", "duena@fresasstudio.test", "encargada@fresasstudio.test", "duena@estudioprueba.test",
+  "admin@cleo.test", "dueno@barberialavalle.test", "encargado@barberialavalle.test", "duena@estudioprueba.test",
 ];
 
 const env = envLocal();

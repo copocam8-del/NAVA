@@ -15,15 +15,15 @@ trap 'rm -rf "$TMP"' EXIT
 q() { "${PSQL[@]}" -d "$DB" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 
 A=10000000-0000-4000-a000-000000000001
-OWNER=$(q -c "select id from auth.users where email = 'duena@fresasstudio.test'")
-MANAGER=$(q -c "select id from auth.users where email = 'encargada@fresasstudio.test'")
+OWNER=$(q -c "select id from auth.users where email = 'dueno@barberialavalle.test'")
+MANAGER=$(q -c "select id from auth.users where email = 'encargado@barberialavalle.test'")
 SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
 PV=$(q -c "select policy_version from public.tenant_settings where tenant_id = '$A'")
 
-# Fresas recibe transferencias; una cuenta de Mercado Pago conectada para los pagos
+# Lavalle recibe transferencias; una cuenta de Mercado Pago conectada para los pagos
 q <<SQL >/dev/null
-insert into public.transfer_accounts (tenant_id, holder_name, alias) values ('$A', 'Fresas Studio SRL', 'fresas.carrera')
+insert into public.transfer_accounts (tenant_id, holder_name, alias) values ('$A', 'Barbería Lavalle SRL', 'lavalle.carrera')
 on conflict (tenant_id) do nothing;
 update public.tenant_settings set transfer_enabled = true where tenant_id = '$A';
 insert into public.payment_accounts (tenant_id, mp_user_id, site_id, live_mode, token_expires_at)
@@ -48,7 +48,7 @@ mk() {  # $1 = días adelante
       'pending_payment', 'pending', date_trunc('hour', now()) + make_interval(days => $1), 'staff') returning id" | head -1)
   tp=$(q -c "insert into public.transfer_payments (tenant_id, appointment_id, client_profile_id, amount_minor, currency,
       account_snapshot, status, submitted_at)
-    values ('$A', '$appt', '$CP', 750000, 'ARS', '{\"holder_name\": \"Fresas Studio SRL\", \"alias\": \"fresas.carrera\"}',
+    values ('$A', '$appt', '$CP', 750000, 'ARS', '{\"holder_name\": \"Barbería Lavalle SRL\", \"alias\": \"lavalle.carrera\"}',
       'verifying', now()) returning id" | head -1)
   echo "$appt $tp"
 }

@@ -21,33 +21,33 @@ if (!browserPath) { console.error("No encontré Chrome ni Edge."); process.exit(
 const OUT = process.env.SHOT_OUT ?? "docs/diseno/capturas";
 // Puerto de la app (si el 3000 está ocupado: compilar con NEXT_PUBLIC_ROOT_DOMAIN=localhost:<puerto>).
 const PORT = process.env.SHOT_PORT ?? "3000";
-const HOST = `fresas.localhost:${PORT}`;
+const HOST = `lavalle.localhost:${PORT}`;
 mkdirSync(OUT, { recursive: true });
 
 const ALL_SHOTS = [
   { name: "01-inicio-estudio-celular", url: `http://${F}/`, width: 390, height: 844, full: true, as: "clienta02@e2e.test", clientLogin: true },
-  { name: "02-inicio-panel-celular", url: `http://${F}/admin`, width: 390, height: 844, full: true, as: "duena@fresasstudio.test" },
-  { name: "03-inicio-panel-escritorio", url: `http://${F}/admin`, width: 1440, height: 900, full: false, as: "duena@fresasstudio.test" },
+  { name: "02-inicio-panel-celular", url: `http://${F}/admin`, width: 390, height: 844, full: true, as: "dueno@barberialavalle.test" },
+  { name: "03-inicio-panel-escritorio", url: `http://${F}/admin`, width: 1440, height: 900, full: false, as: "dueno@barberialavalle.test" },
   // Mismo tamaño que las referencias de docs/diseno (para compararlas lado a lado)
   { name: "cmp-inicio-clienta", url: `http://${F}/`, width: 426, height: 923, full: false, scale: 2, as: "clienta02@e2e.test", clientLogin: true },
-  { name: "cmp-inicio-panel", url: `http://${F}/admin`, width: 1536, height: 1024, full: false, scale: 1, as: "duena@fresasstudio.test" },
+  { name: "cmp-inicio-panel", url: `http://${F}/admin`, width: 1536, height: 1024, full: false, scale: 1, as: "dueno@barberialavalle.test" },
 ];
 // Pantallas principales (sprint de diseño): node scripts/screenshots.mjs p-
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const sbClient = await supabaseAs("clienta02@e2e.test");
-const myCode = ((await sbClient.rpc("my_bookings", { p_slug: "fresas" })).data ?? []).find((b) => b.status === "confirmed")?.code;
-const OWNER = "duena@fresasstudio.test";
+const myCode = ((await sbClient.rpc("my_bookings", { p_slug: "lavalle" })).data ?? []).find((b) => b.status === "confirmed")?.code;
+const OWNER = "dueno@barberialavalle.test";
 const C6 = "clienta06@e2e.test";
 const SOFI = "32000000-0000-4000-a000-000000000001";
 const sb6 = await supabaseAs(C6);
-const mine6 = (await sb6.rpc("my_bookings", { p_slug: "fresas" })).data ?? [];
+const mine6 = (await sb6.rpc("my_bookings", { p_slug: "lavalle" })).data ?? [];
 const c6Pending = mine6.find((b) => b.status === "pending_payment" && b.credit_applied_minor > 0)?.code;
 const c6Cancelled = mine6.find((b) => b.status === "cancelled" && b.deposit_outcome === "credited")?.code;
 // Primer horario libre de Sofi para el resumen (con el saldo de C6 cubriendo parte de la seña)
-const { data: days } = await sb6.rpc("get_available_days", { p_slug: "fresas", p_service: SEMI, p_professional: SOFI,
+const { data: days } = await sb6.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI, p_professional: SOFI,
   p_from: new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10), p_days: 14 });
 const firstDay = (days ?? []).find((x) => x.slots > 0)?.day;
-const slots = firstDay ? (await sb6.rpc("get_available_slots", { p_slug: "fresas", p_service: SEMI, p_professional: SOFI, p_day: firstDay })).data : [];
+const slots = firstDay ? (await sb6.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI, p_professional: SOFI, p_day: firstDay })).data : [];
 const confirmPath = slots?.[0] ? `/reservar/confirmar?${new URLSearchParams({ s: SEMI, p: SOFI, t: slots[0].starts_at })}` : null;
 const sbOwner = await supabaseAs(OWNER);
 const fichaId = (await sbOwner.from("client_profiles").select("id").eq("email", "clienta08@e2e.test").maybeSingle()).data?.id;
@@ -59,7 +59,7 @@ const n = (name, path, as) => ({ name: `p-${name}`, url: `http://${HOST}${path}`
 const d = (name, path, as, extra = {}) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 1440, height: 900, full: true, scale: 1, as, ...extra });
 // Tienda (Sprint 7): productos del seed, un pedido pagado y uno esperando pago del cliente.
 const shopOn = (await sbOwner.from("shop_settings").select("shop_enabled").eq("tenant_id", "10000000-0000-4000-a000-000000000001").single()).data?.shop_enabled;
-const myOrders = shopOn ? ((await sbClient.rpc("my_orders", { p_slug: "fresas" })).data ?? []) : [];
+const myOrders = shopOn ? ((await sbClient.rpc("my_orders", { p_slug: "lavalle" })).data ?? []) : [];
 const paidOrder = myOrders.find((o) => o.status !== "pending_payment" && o.status !== "expired" && o.status !== "cancelled")?.code;
 const pendingOrder = myOrders.find((o) => o.status === "pending_payment")?.code;
 const ownerOrders = shopOn ? ((await sbOwner.rpc("list_orders", { p_tenant: "10000000-0000-4000-a000-000000000001" })).data ?? []) : [];
@@ -76,7 +76,7 @@ const ymdAR = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argen
 const owing = ((await sbOwner.rpc("pending_balances", { p_tenant: FRESAS, p_from: ymdAR(new Date()), p_to: ymdAR(new Date(Date.now() + 360 * 86_400_000)) })).data ?? [])[0]?.appointment_id;
 const lastClose = ((await sbOwner.rpc("cash_sessions_list", { p_tenant: FRESAS, p_from: ymdAR(new Date(Date.now() - 30 * 86_400_000)), p_to: ymdAR(new Date()) })).data ?? [])
   .find((x) => x.status === "closed")?.id;
-// Transferencias (Sprint 9): Fresas ofrece los dos medios mientras se sacan las capturas; una
+// Transferencias (Sprint 9): Lavalle ofrece los dos medios mientras se sacan las capturas; una
 // reserva esperando el comprobante (clienta05) y otra verificándose (clienta04). Las limpia e2e-transfer.
 const methodsBefore = (await sbOwner.rpc("get_payment_methods", { p_tenant: FRESAS })).data;
 let trAwaiting = null, trVerifying = null, trVerifyingId = null;
@@ -85,15 +85,15 @@ if (methodsBefore?.account) {
   const SEMI_ = "31000000-0000-4000-a000-000000000001";
   const bookFor = async (email) => {
     const sb = await supabaseAs(email);
-    await sb.rpc("ensure_client_profile", { p_slug: "fresas" });
-    const mine = ((await sb.rpc("my_bookings", { p_slug: "fresas" })).data ?? []).find((b) => b.status === "pending_payment");
+    await sb.rpc("ensure_client_profile", { p_slug: "lavalle" });
+    const mine = ((await sb.rpc("my_bookings", { p_slug: "lavalle" })).data ?? []).find((b) => b.status === "pending_payment");
     if (mine) return { sb, code: mine.code };
-    const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "fresas" });
-    const { data: days } = await sb.rpc("get_available_days", { p_slug: "fresas", p_service: SEMI_, p_professional: null, p_from: ymdAR(new Date()), p_days: 50 });
+    const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "lavalle" });
+    const { data: days } = await sb.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI_, p_professional: null, p_from: ymdAR(new Date()), p_days: 50 });
     for (const dd of (days ?? []).filter((x) => x.slots > 0).reverse()) {
-      const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "fresas", p_service: SEMI_, p_professional: null, p_day: dd.day });
+      const { data: slots } = await sb.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI_, p_professional: null, p_day: dd.day });
       for (const sl of (slots ?? []).reverse()) {
-        const { data, error } = await sb.rpc("create_online_booking", { p_slug: "fresas", p_service: SEMI_, p_professional: null,
+        const { data, error } = await sb.rpc("create_online_booking", { p_slug: "lavalle", p_service: SEMI_, p_professional: null,
           p_starts_at: sl.starts_at ?? sl, p_accepted_policy_version: studio[0].policy_version, p_phone: "11 5000-0099", p_client_note: "e2e sprint 9 capturas" });
         if (!error) return { sb, code: data[0].code };
       }
@@ -101,12 +101,12 @@ if (methodsBefore?.account) {
     return { sb, code: null };
   };
   const a = await bookFor("clienta05@e2e.test");
-  if (a.code) { await a.sb.rpc("start_transfer_payment", { p_slug: "fresas", p_kind: "booking", p_code: a.code }); trAwaiting = a.code; }
+  if (a.code) { await a.sb.rpc("start_transfer_payment", { p_slug: "lavalle", p_kind: "booking", p_code: a.code }); trAwaiting = a.code; }
   const v = await bookFor("clienta04@e2e.test");
   if (v.code) {
-    const t = (await v.sb.rpc("start_transfer_payment", { p_slug: "fresas", p_kind: "booking", p_code: v.code })).data;
+    const t = (await v.sb.rpc("start_transfer_payment", { p_slug: "lavalle", p_kind: "booking", p_code: v.code })).data;
     if (t?.status === "awaiting_receipt") {
-      const prefix = (await v.sb.rpc("transfer_upload_prefix", { p_slug: "fresas", p_transfer: t.id })).data;
+      const prefix = (await v.sb.rpc("transfer_upload_prefix", { p_slug: "lavalle", p_transfer: t.id })).data;
       const PNG1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
       const path = `${prefix}${crypto.randomUUID()}.png`;
       await v.sb.storage.from("transfer-receipts").upload(path, PNG1, { contentType: "image/png" });
@@ -114,11 +114,11 @@ if (methodsBefore?.account) {
       const sha = createHash("sha256").update(PNG1).update(String(Date.now())).digest("hex");
       // Sprint 10 · S8: firmado como lo firma el servidor (RECEIPT_SIGNING_KEY de .env.local).
       const sig = createHmac("sha256", envLocal().RECEIPT_SIGNING_KEY ?? "").update(["transfer", t.id, path, sha, "image/png", String(PNG1.length)].join("|")).digest("hex");
-      await v.sb.rpc("submit_transfer_receipt", { p_slug: "fresas", p_transfer: t.id, p_path: path, p_mime: "image/png",
+      await v.sb.rpc("submit_transfer_receipt", { p_slug: "lavalle", p_transfer: t.id, p_path: path, p_mime: "image/png",
         p_size: PNG1.length, p_sha256: sha, p_signature: sig });
     }
     trVerifying = v.code;
-    trVerifyingId = (await v.sb.rpc("my_transfer", { p_slug: "fresas", p_kind: "booking", p_code: v.code })).data?.id ?? null;
+    trVerifyingId = (await v.sb.rpc("my_transfer", { p_slug: "lavalle", p_kind: "booking", p_code: v.code })).data?.id ?? null;
   }
 }
 ALL_SHOTS.push(
@@ -183,7 +183,7 @@ ALL_SHOTS.push(
   ...(turnoId ? [m("39-cel-detalle-turno", `/admin/turnos/${turnoId}`, OWNER)] : []),
   ...(myCode ? [m("40-cel-cancelar", `/reserva/${myCode}/cancelar`, C, { clientLogin: true }),
                 m("41-cel-cambiar", `/reserva/${myCode}/cambiar`, C, { clientLogin: true })] : []),
-  m("42-cel-agenda-profesional", "/admin/agenda", "profesional@fresasstudio.test"),
+  m("42-cel-agenda-profesional", "/admin/agenda", "barbero@barberialavalle.test"),
   // A 375 px (iPhone SE/mini), con el cliente de las capturas (saldo parcial, turno cancelado).
   ...(c6Pending ? [n("50-375-reserva-esperando-pago", `/reserva/${c6Pending}`, C6)] : []),
   ...(c6Cancelled ? [n("51-375-turno-cancelado", `/reserva/${c6Cancelled}`, C6)] : []),
@@ -248,7 +248,7 @@ for (const s of SHOTS) {
   await send("Network.clearBrowserCookies");
   const cookies = s.as ? await login(F, s.as, s.clientLogin ? "/admin/invitacion?token=x" : undefined) : {};
   for (const [name, value] of Object.entries(cookies)) {
-    await send("Network.setCookie", { name, value, domain: "fresas.localhost", path: "/" });
+    await send("Network.setCookie", { name, value, domain: "lavalle.localhost", path: "/" });
   }
   await send("Emulation.setDeviceMetricsOverride", {
     width: s.width, height: s.height, deviceScaleFactor: s.scale ?? 2, mobile: s.width < 600,

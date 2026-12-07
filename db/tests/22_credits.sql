@@ -72,7 +72,7 @@ select code as b2_code from public.appointments where id = :'b2' \gset
 select tests.ok((select status = 'pending_payment' and credit_applied_minor = 200000 from public.appointments where id = :'b2'),
   'saldo de $ 2.000: se usa y la reserva espera el resto');
 :as_cli2
-select tests.ok((select amount_minor = 550000 from public.start_deposit_checkout('fresas', :'b2_code')),
+select tests.ok((select amount_minor = 550000 from public.start_deposit_checkout('lavalle', :'b2_code')),
   'el link de pago es por lo que falta: $ 5.500');
 :as_super
 select id as b2_intent from public.payment_intents where appointment_id = :'b2' and status = 'open' \gset
@@ -115,7 +115,7 @@ select tests.book(:'cp1', 14) as b4 \gset
 :as_super
 select code as b4_code from public.appointments where id = :'b4' \gset
 :as_cli1
-select public.release_my_pending_booking('fresas', :'b4_code');
+select public.release_my_pending_booking('lavalle', :'b4_code');
 :as_super
 select tests.ok(tests.credit(:'cp1') = 300000, 'si el cliente libera la reserva, el saldo vuelve');
 
@@ -181,11 +181,11 @@ select tests.ok((select amount_minor = -500000 from public.client_credit_entries
 select tests.ok(app.expire_credits() = 0, 'correrla de nuevo no duplica nada');
 select app.credit_expiry(:A, 90) as exp90 \gset
 :as_cli2
-select tests.ok((select count(*) = 1 and sum(remaining_minor) = 100000 from public.my_credit('fresas')),
+select tests.ok((select count(*) = 1 and sum(remaining_minor) = 100000 from public.my_credit('lavalle')),
   'el cliente ve cuánto le queda y hasta cuándo (solo lo vigente)');
-select tests.ok((select expires_at = :'exp90' from public.my_credit('fresas')),
+select tests.ok((select expires_at = :'exp90' from public.my_credit('lavalle')),
   '…con la fecha de vencimiento del lote');
-select tests.ok((select count(*) > 0 from public.my_credit_movements('fresas') where kind = 'expired'),
+select tests.ok((select count(*) > 0 from public.my_credit_movements('lavalle') where kind = 'expired'),
   'en sus movimientos figura lo vencido');
 
 -- ---------------------------------------------------------------------
@@ -214,7 +214,7 @@ select tests.ok((select count(*) = 0 from public.client_credit_entries), 'NAVA A
 select tests.ok((select count(*) > 0 from public.client_credit_entries)
                 and not exists (select 1 from public.client_credit_entries where client_profile_id = :'cp2'),
   'cliente: ve solo sus movimientos');
-select tests.ok((select count(*) = 0 from public.my_credit('estudio-prueba')), 'cliente: su saldo de Fresas no aparece en otra barbería');
+select tests.ok((select count(*) = 0 from public.my_credit('estudio-prueba')), 'cliente: su saldo de Lavalle no aparece en otra barbería');
 select tests.throws(format($$insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, expires_at)
                             values (%L, %L, 'manual_credit', 100000, 'ARS', now() + interval '1 day')$$, :A, :'cp1'),
   'cliente: no puede cargarse saldo', 'permission denied');

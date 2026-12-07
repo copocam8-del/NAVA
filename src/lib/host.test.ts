@@ -6,14 +6,14 @@ const LOCAL = "localhost:3000";
 
 describe("normalizeHost", () => {
   it("pasa a minúsculas y quita puerto y punto final", () => {
-    expect(normalizeHost("Fresas.CleoSuite.com.ar")).toBe("fresas.cleosuite.com.ar");
-    expect(normalizeHost("fresas.localhost:3000")).toBe("fresas.localhost");
-    expect(normalizeHost("fresas.cleosuite.com.ar.")).toBe("fresas.cleosuite.com.ar");
+    expect(normalizeHost("Lavalle.CleoSuite.com.ar")).toBe("lavalle.cleosuite.com.ar");
+    expect(normalizeHost("lavalle.localhost:3000")).toBe("lavalle.localhost");
+    expect(normalizeHost("lavalle.cleosuite.com.ar.")).toBe("lavalle.cleosuite.com.ar");
   });
 
   it("rechaza vacíos, IPs y caracteres inválidos", () => {
     for (const bad of [null, undefined, "", "127.0.0.1", "127.0.0.1:3000", "[::1]:3000",
-      "a..b.com", "-a.com", "a-.com", "fre_sas.cleosuite.com.ar", "fresas cleosuite.com.ar",
+      "a..b.com", "-a.com", "a-.com", "fre_sas.cleosuite.com.ar", "lavalle cleosuite.com.ar",
       "evil.com/path", "evil.com@cleosuite.com.ar", "a".repeat(64) + ".com"]) {
       expect(normalizeHost(bad as string)).toBeNull();
     }
@@ -22,10 +22,10 @@ describe("normalizeHost", () => {
 
 describe("rutas de pagos de la plataforma", () => {
   it("/api/pagos/… no se reescribe en ningún host (webhook y OAuth de Mercado Pago)", () => {
-    for (const host of ["cleosuite.com.ar", "fresas.cleosuite.com.ar", "admin.cleosuite.com.ar", "abc.trycloudflare.com"]) {
+    for (const host of ["cleosuite.com.ar", "lavalle.cleosuite.com.ar", "admin.cleosuite.com.ar", "abc.trycloudflare.com"]) {
       expect(rewritePath(classifyHost(host, PROD), "/api/pagos/mp/webhook")).toBe("/api/pagos/mp/webhook");
     }
-    expect(rewritePath(classifyHost("fresas.cleosuite.com.ar", PROD), "/api/otra")).toBe("/sites/fresas/api/otra");
+    expect(rewritePath(classifyHost("lavalle.cleosuite.com.ar", PROD), "/api/otra")).toBe("/sites/lavalle/api/otra");
   });
 });
 
@@ -46,20 +46,20 @@ describe("classifyHost (producción)", () => {
   });
 
   it("{slug}.cleosuite.com.ar → sitio de la barbería", () => {
-    expect(classifyHost("fresas.cleosuite.com.ar", PROD)).toEqual({ kind: "site", slug: "fresas" });
+    expect(classifyHost("lavalle.cleosuite.com.ar", PROD)).toEqual({ kind: "site", slug: "lavalle" });
     expect(classifyHost("Estudio-Prueba.cleosuite.com.ar", PROD)).toEqual({ kind: "site", slug: "estudio-prueba" });
   });
 
   it("subdominios inválidos → 404", () => {
     for (const host of ["a.b.cleosuite.com.ar", "xn--abc.cleosuite.com.ar", "ab.cleosuite.com.ar".replace("ab", "a"),
-      "-fresas.cleosuite.com.ar", "fresas-.cleosuite.com.ar"]) {
+      "-lavalle.cleosuite.com.ar", "lavalle-.cleosuite.com.ar"]) {
       expect(classifyHost(host, PROD)).toEqual({ kind: "invalid" });
     }
   });
 
   it("otros dominios → posible dominio propio", () => {
-    expect(classifyHost("turnos.fresasstudio.com", PROD)).toEqual({ kind: "custom", domain: "turnos.fresasstudio.com" });
-    expect(classifyHost("fresasstudio.com.ar", PROD)).toEqual({ kind: "custom", domain: "fresasstudio.com.ar" });
+    expect(classifyHost("turnos.barberialavalle.com", PROD)).toEqual({ kind: "custom", domain: "turnos.barberialavalle.com" });
+    expect(classifyHost("barberialavalle.com.ar", PROD)).toEqual({ kind: "custom", domain: "barberialavalle.com.ar" });
   });
 
   it("no confunde dominios que solo contienen la raíz", () => {
@@ -79,7 +79,7 @@ describe("classifyHost (local)", () => {
   it("usa localhost como raíz", () => {
     expect(classifyHost("localhost:3000", LOCAL)).toEqual({ kind: "root" });
     expect(classifyHost("admin.localhost:3000", LOCAL)).toEqual({ kind: "platform" });
-    expect(classifyHost("fresas.localhost:3000", LOCAL)).toEqual({ kind: "site", slug: "fresas" });
+    expect(classifyHost("lavalle.localhost:3000", LOCAL)).toEqual({ kind: "site", slug: "lavalle" });
     expect(classifyHost("estudio-prueba.localhost:3000", LOCAL)).toEqual({ kind: "site", slug: "estudio-prueba" });
   });
 });
@@ -89,13 +89,13 @@ describe("rewritePath", () => {
     expect(rewritePath({ kind: "root" }, "/")).toBe("/");
     expect(rewritePath({ kind: "platform" }, "/")).toBe("/platform");
     expect(rewritePath({ kind: "platform" }, "/login")).toBe("/platform/login");
-    expect(rewritePath({ kind: "site", slug: "fresas" }, "/")).toBe("/sites/fresas");
-    expect(rewritePath({ kind: "site", slug: "fresas" }, "/admin/equipo")).toBe("/sites/fresas/admin/equipo");
-    expect(rewritePath({ kind: "custom", domain: "turnos.fresas.com" }, "/mi-ficha")).toBe("/sites/turnos.fresas.com/mi-ficha");
+    expect(rewritePath({ kind: "site", slug: "lavalle" }, "/")).toBe("/sites/lavalle");
+    expect(rewritePath({ kind: "site", slug: "lavalle" }, "/admin/equipo")).toBe("/sites/lavalle/admin/equipo");
+    expect(rewritePath({ kind: "custom", domain: "turnos.lavalle.com" }, "/mi-ficha")).toBe("/sites/turnos.lavalle.com/mi-ficha");
   });
 
   it("bloquea el acceso directo a las rutas internas desde cualquier host", () => {
-    for (const kind of [{ kind: "root" }, { kind: "platform" }, { kind: "site", slug: "fresas" }] as const) {
+    for (const kind of [{ kind: "root" }, { kind: "platform" }, { kind: "site", slug: "lavalle" }] as const) {
       expect(rewritePath(kind, "/sites/estudio-prueba")).toBeNull();
       expect(rewritePath(kind, "/sites")).toBeNull();
       expect(rewritePath(kind, "/platform")).toBeNull();
@@ -113,12 +113,12 @@ describe("rewritePath", () => {
 
 describe("siteKeyFromParam", () => {
   it("slug sin puntos, dominio con puntos", () => {
-    expect(siteKeyFromParam("fresas")).toEqual({ by: "slug", slug: "fresas" });
-    expect(siteKeyFromParam("turnos.fresas.com")).toEqual({ by: "domain", domain: "turnos.fresas.com" });
+    expect(siteKeyFromParam("lavalle")).toEqual({ by: "slug", slug: "lavalle" });
+    expect(siteKeyFromParam("turnos.lavalle.com")).toEqual({ by: "domain", domain: "turnos.lavalle.com" });
   });
 
   it("rechaza valores inválidos", () => {
-    for (const bad of ["x", "xn--abc", "../admin", "fresas%2F..", "127.0.0.1", "a..b"]) {
+    for (const bad of ["x", "xn--abc", "../admin", "lavalle%2F..", "127.0.0.1", "a..b"]) {
       expect(siteKeyFromParam(bad)).toBeNull();
     }
   });

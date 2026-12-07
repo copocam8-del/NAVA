@@ -17,7 +17,7 @@ select tests.throws(format('select public.set_professional_commission(%L, 50)', 
 :as_recep
 select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'recepción (sin team.manage) no carga %', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'otra barbería no carga % en Fresas', 'permiso');
+select tests.throws(format('select public.set_professional_commission(%L, 50)', :SOFI), 'otra barbería no carga % en Lavalle', 'permiso');
 :as_owner_a
 select tests.throws(format('select public.set_professional_commission(%L, 120)', :SOFI), 'más de 100 % no', 'de 0 a 100');
 select tests.throws(format('select public.set_professional_commission(%L, 10.555)', :SOFI), 'más de dos decimales no', 'de 0 a 100');
@@ -39,7 +39,7 @@ select tests.ok((select array_agg(professional_id) = array[:SOFI]::uuid[] from p
 :as_recep
 select tests.ok((select count(*) = 0 from public.professional_commissions), 'recepción no ve los %');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.professional_commissions), 'otra barbería no ve los % de Fresas');
+select tests.ok((select count(*) = 0 from public.professional_commissions), 'otra barbería no ve los % de Lavalle');
 
 -- ---------------------------------------------------------------------
 -- Turnos atendidos: foto del %
@@ -117,8 +117,8 @@ select tests.throws(format('select * from public.commission_report(%L, %L, %L)',
 select tests.ok((select count(*) = 0 from public.appointment_commissions), 'recepción no lee las fotos');
 :as_owner_b
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, :'d_from', :'d_to'),
-                    'otra barbería no ve el reporte de Fresas', 'permiso');
-select tests.ok((select count(*) = 0 from public.appointment_commissions where tenant_id = :A), 'otra barbería no lee las fotos de Fresas');
+                    'otra barbería no ve el reporte de Lavalle', 'permiso');
+select tests.ok((select count(*) = 0 from public.appointment_commissions where tenant_id = :A), 'otra barbería no lee las fotos de Lavalle');
 :as_anon
 select tests.throws(format('select * from public.commission_report(%L, %L, %L)', :A, :'d_from', :'d_to'),
                     'anon no ve el reporte', 'permission denied');

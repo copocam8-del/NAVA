@@ -6,10 +6,10 @@
 -- Usuarias extra para estos tests
 :as_super
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-4000-b000-000000000001', 'sinconfirmar@fresasstudio.test', null, '{}'),
-  ('00000000-0000-4000-b000-000000000002', 'recepcion@fresasstudio.test', now(), '{}');
-\set as_sinconfirmar 'reset role; do $x$ begin perform tests.login(''sinconfirmar@fresasstudio.test''); end $x$; set local role authenticated;'
-\set as_recepcion    'reset role; do $x$ begin perform tests.login(''recepcion@fresasstudio.test''); end $x$; set local role authenticated;'
+  ('00000000-0000-4000-b000-000000000001', 'sinconfirmar@barberialavalle.test', null, '{}'),
+  ('00000000-0000-4000-b000-000000000002', 'recepcion@barberialavalle.test', now(), '{}');
+\set as_sinconfirmar 'reset role; do $x$ begin perform tests.login(''sinconfirmar@barberialavalle.test''); end $x$; set local role authenticated;'
+\set as_recepcion    'reset role; do $x$ begin perform tests.login(''recepcion@barberialavalle.test''); end $x$; set local role authenticated;'
 
 -- ---------------------------------------------------------------------
 -- Vista previa de invitaciones
@@ -24,15 +24,15 @@ select tests.ok((select status = 'invalid' and studio_name is null
                 'preview: un token bien formado pero inexistente da "invalid" sin datos');
 
 :as_owner_a
-select public.create_invitation(:A, 'recepcion@fresasstudio.test', :'role_receptionist') as tok_rec \gset
-select public.create_invitation(:A, 'sinconfirmar@fresasstudio.test', :'role_receptionist') as tok_sin \gset
+select public.create_invitation(:A, 'recepcion@barberialavalle.test', :'role_receptionist') as tok_rec \gset
+select public.create_invitation(:A, 'sinconfirmar@barberialavalle.test', :'role_receptionist') as tok_sin \gset
 
 :as_anon
-select tests.ok((select status = 'valid' and studio_slug = 'fresas' and studio_name = 'Fresas Studio'
+select tests.ok((select status = 'valid' and studio_slug = 'lavalle' and studio_name = 'Barbería Lavalle'
                         and role_name = 'Recepción' and expires_at > now()
                  from public.get_invitation_preview(:'tok_rec')),
                 'preview (anon): invitación válida muestra barbería, rol y vencimiento');
-select tests.ok((select email_masked = 'r***@fresasstudio.test' from public.get_invitation_preview(:'tok_rec')),
+select tests.ok((select email_masked = 'r***@barberialavalle.test' from public.get_invitation_preview(:'tok_rec')),
                 'preview: el email se muestra enmascarado');
 select tests.ok(not exists (
                   select 1 from information_schema.routines r
@@ -62,17 +62,17 @@ select tests.ok((select status = 'used' from public.get_invitation_preview(:'tok
                 'preview: una invitación aceptada da "used"');
 
 :as_owner_a
-select public.create_invitation(:A, 'otra@fresasstudio.test', :'role_receptionist') as tok_rev \gset
-select id as inv_rev from public.invitations where email = 'otra@fresasstudio.test' and revoked_at is null \gset
+select public.create_invitation(:A, 'otra@barberialavalle.test', :'role_receptionist') as tok_rev \gset
+select id as inv_rev from public.invitations where email = 'otra@barberialavalle.test' and revoked_at is null \gset
 select public.revoke_invitation(:'inv_rev');
 :as_anon
 select tests.ok((select status = 'revoked' from public.get_invitation_preview(:'tok_rev')),
                 'preview: una invitación anulada da "revoked"');
 
 :as_owner_a
-select public.create_invitation(:A, 'vencida@fresasstudio.test', :'role_receptionist') as tok_exp \gset
+select public.create_invitation(:A, 'vencida@barberialavalle.test', :'role_receptionist') as tok_exp \gset
 :as_super
-update public.invitations set expires_at = now() - interval '1 minute' where email = 'vencida@fresasstudio.test';
+update public.invitations set expires_at = now() - interval '1 minute' where email = 'vencida@barberialavalle.test';
 :as_anon
 select tests.ok((select status = 'expired' from public.get_invitation_preview(:'tok_exp')),
                 'preview: una invitación vencida da "expired"');
@@ -112,7 +112,7 @@ select tests.ok((select full_name is null from public.profiles where id = '00000
 :as_owner_a
 select tests.ok((select count(*) = 5 from public.team_members(:A)),
                 'equipo: el dueño de A ve a las 5 personas de A (incluida la recepcionista nueva)');
-select tests.ok((select bool_and(email like '%@fresasstudio.test') from public.team_members(:A)),
+select tests.ok((select bool_and(email like '%@barberialavalle.test') from public.team_members(:A)),
                 'equipo: ve los emails del equipo');
 select tests.ok((select count(*) = 1 from public.team_members(:A) where is_me and role_key = 'owner'),
                 'equipo: se marca a sí misma');

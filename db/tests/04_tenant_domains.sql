@@ -7,15 +7,15 @@
 -- Alta: solo NAVA Admin, con validación de formato
 -- ---------------------------------------------------------------------
 :as_owner_a
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.fresas.test')$$, :A),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.lavalle.test')$$, :A),
                     'dueño: no puede agregar dominios', 'Solo NAVA Admin');
 select tests.throws($$insert into public.tenant_domains (tenant_id, domain) values ('10000000-0000-4000-a000-000000000001', 'x.test')$$,
                     'dueño: no puede insertar dominios directo', 'permission denied');
 
 :as_admin
-select public.admin_add_tenant_domain(:A, '  Turnos.FresasStudio.com. ') as dom_a \gset
+select public.admin_add_tenant_domain(:A, '  Turnos.BarberiaLavalle.com. ') as dom_a \gset
 select public.admin_add_tenant_domain(:B, 'estudioprueba.com.ar') as dom_b \gset
-select tests.ok((select domain = 'turnos.fresasstudio.com' and status = 'pending'
+select tests.ok((select domain = 'turnos.barberialavalle.com' and status = 'pending'
                  from public.tenant_domains where id = :'dom_a'),
                 'admin: el dominio se normaliza (minúsculas, sin espacios ni punto final) y nace pendiente');
 select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'otro.cleo.com.ar')$$, :A),
@@ -24,20 +24,20 @@ select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.c
                     'admin: no acepta subdominios del dominio real de la plataforma', 'tenant_domains_not_platform');
 select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'cleosuite.com.ar')$$, :A),
                     'admin: no acepta el dominio raíz de la plataforma', 'tenant_domains_not_platform');
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'fresas.localhost')$$, :A),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'lavalle.localhost')$$, :A),
                     'admin: no acepta localhost', 'tenant_domains_not_platform');
 select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'no es un dominio')$$, :A),
                     'admin: rechaza formatos inválidos', 'tenant_domains_format');
 select tests.throws(format($$select public.admin_add_tenant_domain(%L, '127.0.0.1')$$, :A),
                     'admin: rechaza IPs', 'tenant_domains_format');
-select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.fresasstudio.com')$$, :B),
+select tests.throws(format($$select public.admin_add_tenant_domain(%L, 'turnos.barberialavalle.com')$$, :B),
                     'admin: un dominio no puede ser de dos barberías', 'duplicate');
 
 -- ---------------------------------------------------------------------
 -- Resolución: solo dominios verificados de barberías operativas
 -- ---------------------------------------------------------------------
 :as_anon
-select tests.ok((select public.resolve_custom_domain('turnos.fresasstudio.com')) is null,
+select tests.ok((select public.resolve_custom_domain('turnos.barberialavalle.com')) is null,
                 'anon: un dominio pendiente no resuelve');
 
 :as_admin
@@ -46,9 +46,9 @@ select tests.ok((select verified_at is not null from public.tenant_domains where
                 'admin: al verificar queda la fecha');
 
 :as_anon
-select tests.ok((select public.resolve_custom_domain('turnos.fresasstudio.com')) = 'fresas',
+select tests.ok((select public.resolve_custom_domain('turnos.barberialavalle.com')) = 'lavalle',
                 'anon: un dominio verificado resuelve al slug de la barbería');
-select tests.ok((select public.resolve_custom_domain('TURNOS.fresasstudio.com.')) = 'fresas',
+select tests.ok((select public.resolve_custom_domain('TURNOS.barberialavalle.com.')) = 'lavalle',
                 'anon: resuelve sin importar mayúsculas ni punto final');
 select tests.ok((select public.resolve_custom_domain('nada.test')) is null,
                 'anon: un dominio desconocido no resuelve');
@@ -67,7 +67,7 @@ select public.admin_set_domain_status(:'dom_a', 'disabled');
 select tests.ok((select verified_at is null from public.tenant_domains where id = :'dom_a'),
                 'admin: al deshabilitar se borra la fecha de verificación');
 :as_anon
-select tests.ok((select public.resolve_custom_domain('turnos.fresasstudio.com')) is null,
+select tests.ok((select public.resolve_custom_domain('turnos.barberialavalle.com')) is null,
                 'anon: un dominio deshabilitado no resuelve');
 
 -- ---------------------------------------------------------------------

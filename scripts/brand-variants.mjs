@@ -1,4 +1,4 @@
-// Marcas de prueba para los controles visuales (mobile-check, decor-check): pone a Fresas, en el Supabase
+// Marcas de prueba para los controles visuales (mobile-check, decor-check): pone a Lavalle, en el Supabase
 // LOCAL, con cada variante de marca y al final deja la marca como estaba (y borra los archivos de prueba).
 //
 //   cleo     sin marca propia (como el seed)
@@ -13,7 +13,7 @@ import { envLocal, FRESAS_ID } from "./e2e-lib.mjs";
 
 export const BRAND_VARIANTS = ["cleo", "nombre", "logo"];
 
-/** Corre `fn(variante)` con Fresas en cada marca de MARCAS y restaura la marca original. */
+/** Corre `fn(variante)` con Lavalle en cada marca de MARCAS y restaura la marca original. */
 export async function forEachBrand(fn) {
   const wanted = (process.env.MARCAS ?? BRAND_VARIANTS.join(" ")).split(/\s+/).filter(Boolean);
   const unknown = wanted.filter((v) => !BRAND_VARIANTS.includes(v));
@@ -26,7 +26,7 @@ export async function forEachBrand(fn) {
   const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
   const before = (await db.from("tenant_settings").select("brand").eq("tenant_id", FRESAS_ID).single()).data.brand;
 
-  // Logo ancho (como muchos logos reales) e ícono cuadrado, en la carpeta de Fresas.
+  // Logo ancho (como muchos logos reales) e ícono cuadrado, en la carpeta de Lavalle.
   const logoPath = `${FRESAS_ID}/logo-${crypto.randomUUID()}.webp`;
   const iconPath = `${FRESAS_ID}/icon-${crypto.randomUUID()}.webp`;
   const svg = (w, h, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);

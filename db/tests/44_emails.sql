@@ -44,7 +44,7 @@ select tests.ok((select count(*) from jsonb_array_elements(:'batch'::jsonb) e wh
                 'toma las confirmaciones con el email de la ficha');
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'batch'::jsonb) e where e ->> 'kind' = 'booking_reminder'),
                 'los recordatorios no salen antes de tiempo');
-select tests.ok((select bool_and(e -> 'studio' ->> 'slug' = 'fresas' and e ->> 'service' is not null and e ->> 'starts_at' is not null)
+select tests.ok((select bool_and(e -> 'studio' ->> 'slug' = 'lavalle' and e ->> 'service' is not null and e ->> 'starts_at' is not null)
                  from jsonb_array_elements(:'batch'::jsonb) e), 'trae los datos del turno y de la barbería');
 select (e ->> 'id') as e1 from jsonb_array_elements(:'batch'::jsonb) e where e ->> 'code' = (select code from public.appointments where id = :'a1') \gset
 :as_service

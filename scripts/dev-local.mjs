@@ -179,6 +179,6 @@ run(process.execPath, ["scripts/e2e-mfa-setup.mjs", "--reset"], { shell: false }
 
 console.log(`
 Listo: Supabase local en ${apiUrl} con migraciones y datos de prueba.
-  App:   npm run dev   (o npm run build && npx next start -p 3000)  →  http://fresas.localhost:3000
+  App:   npm run dev   (o npm run build && npx next start -p 3000)  →  http://lavalle.localhost:3000
   e2e:   con la app en el puerto 3000, npm run e2e
   Apagar: node scripts/dev-local.mjs --stop`);

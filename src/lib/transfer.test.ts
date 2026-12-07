@@ -24,8 +24,8 @@ describe("CBU/CVU", () => {
 
 describe("alias", () => {
   it("de 6 a 20 letras, números, puntos o guiones", () => {
-    expect(validAlias("fresas.studio")).toBe(true);
-    expect(validAlias("FRESAS-MP")).toBe(true);
+    expect(validAlias("lavalle.barber")).toBe(true);
+    expect(validAlias("LAVALLE-MP")).toBe(true);
     expect(validAlias("corto")).toBe(false);
     expect(validAlias("con espacio")).toBe(false);
     expect(validAlias("abcdefghijklmnopqrstu")).toBe(false);
@@ -34,13 +34,13 @@ describe("alias", () => {
 
 describe("datos de la cuenta", () => {
   it("pide titular y alias o CBU", () => {
-    expect(transferAccountSchema.safeParse({ holder_name: "Fresas SRL", alias: "", cbu: "", bank_name: "" }).success).toBe(false);
-    expect(transferAccountSchema.safeParse({ holder_name: "F", alias: "fresas.studio", cbu: "", bank_name: "" }).success).toBe(false);
-    const ok = transferAccountSchema.safeParse({ holder_name: " Fresas SRL ", alias: "", cbu: "2850 5909 4009 0418 1352 01", bank_name: "" });
-    expect(ok.success && ok.data).toEqual({ holder_name: "Fresas SRL", alias: null, cbu: "2850590940090418135201", bank_name: null });
+    expect(transferAccountSchema.safeParse({ holder_name: "Lavalle SRL", alias: "", cbu: "", bank_name: "" }).success).toBe(false);
+    expect(transferAccountSchema.safeParse({ holder_name: "F", alias: "lavalle.barber", cbu: "", bank_name: "" }).success).toBe(false);
+    const ok = transferAccountSchema.safeParse({ holder_name: " Lavalle SRL ", alias: "", cbu: "2850 5909 4009 0418 1352 01", bank_name: "" });
+    expect(ok.success && ok.data).toEqual({ holder_name: "Lavalle SRL", alias: null, cbu: "2850590940090418135201", bank_name: null });
   });
   it("avisa un CBU mal escrito", () => {
-    const r = transferAccountSchema.safeParse({ holder_name: "Fresas SRL", alias: "", cbu: "2850590940090418135202", bank_name: "" });
+    const r = transferAccountSchema.safeParse({ holder_name: "Lavalle SRL", alias: "", cbu: "2850590940090418135202", bank_name: "" });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0]?.message).toMatch(/CBU\/CVU no es válido/);
   });

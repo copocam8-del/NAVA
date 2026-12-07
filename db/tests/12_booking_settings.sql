@@ -4,13 +4,13 @@
 \ir lib/setup.sql
 
 :as_anon
-select tests.ok((select cancellation_window_hours = 24 from public.get_public_studio('fresas')),
-                'Fresas: la ventana de cancelación es de 24 h');
+select tests.ok((select cancellation_window_hours = 24 from public.get_public_studio('lavalle')),
+                'Lavalle: la ventana de cancelación es de 24 h');
 
 :as_super
 select tests.ok((select cancellation_window_hours = 24 from public.tenant_policy_versions v
                  where v.tenant_id = :A order by version desc limit 1),
-                'Fresas: el cambio a 24 h quedó como versión nueva de la política');
+                'Lavalle: el cambio a 24 h quedó como versión nueva de la política');
 select tests.ok((select column_default = '24' from information_schema.columns
                  where table_schema = 'public' and table_name = 'tenant_settings' and column_name = 'cancellation_window_hours'),
                 'valor por defecto de la ventana: 24 h');

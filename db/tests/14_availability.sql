@@ -1,5 +1,5 @@
 -- =====================================================================
--- Tests de disponibilidad (Sprint 4 · migración 1800), con el seed de Fresas:
+-- Tests de disponibilidad (Sprint 4 · migración 1800), con el seed de Lavalle:
 --   barbería lun–vie 9–13 y 14–19, sáb 9–14 · Sofi lun–vie 14–19 · Caro = barbería
 --   semipermanente 60 min + 10 extra, $ 15.000 · Caro: 75 min, $ 13.000
 -- Fechas relativas a hoy: D = un lunes entre 8 y 14 días adelante.
@@ -19,10 +19,10 @@ select (:'d'::date + 6)::date as sunday \gset
 create function tests.slots(p_pro uuid, p_day date, p_service uuid default '31000000-0000-4000-a000-000000000001') returns text
 language sql as $$
   select coalesce(string_agg(to_char(s.starts_at at time zone 'America/Argentina/Buenos_Aires', 'HH24:MI'), ', ' order by s.starts_at), '(nada)')
-  from public.get_available_slots('fresas', p_service, p_pro, p_day) s
+  from public.get_available_slots('lavalle', p_service, p_pro, p_day) s
 $$;
 create function tests.nslots(p_pro uuid, p_day date) returns int
-language sql as $$ select count(*)::int from public.get_available_slots('fresas', '31000000-0000-4000-a000-000000000001', p_pro, p_day) $$;
+language sql as $$ select count(*)::int from public.get_available_slots('lavalle', '31000000-0000-4000-a000-000000000001', p_pro, p_day) $$;
 
 select tests.ok(extract(isodow from :'d'::date) = 1, 'el día de prueba es lunes');
 
@@ -40,19 +40,19 @@ select tests.ok(tests.nslots(null, :'d') = 29, '"cualquiera disponible": la uni�
 select tests.ok(tests.slots(null, :'sunday') = '(nada)', 'domingo: no hay horarios');
 
 -- Días con lugar
-select tests.ok((select slots = 29 from public.get_available_days('fresas', :SEMI, null, :'d', 7) where day = :'d'),
+select tests.ok((select slots = 29 from public.get_available_days('lavalle', :SEMI, null, :'d', 7) where day = :'d'),
                 'calendario: el lunes muestra la misma cantidad que los horarios');
-select tests.ok((select slots = 0 from public.get_available_days('fresas', :SEMI, null, :'d', 7) where day = :'sunday'),
+select tests.ok((select slots = 0 from public.get_available_days('lavalle', :SEMI, null, :'d', 7) where day = :'sunday'),
                 'calendario: el domingo, 0');
-select tests.ok((select count(*) = 0 from public.get_available_days('fresas', :SEMI, null, :'d', 63)),
+select tests.ok((select count(*) = 0 from public.get_available_days('lavalle', :SEMI, null, :'d', 63)),
                 'calendario: más de 62 días de una vez se rechaza (vacío)');
 
 -- Opciones del servicio
 select tests.ok((select array_agg(display_name || ':' || duration_minutes || ':' || price_minor || ':' || deposit_minor order by display_name)
                  = array['Caro:75:1300000:650000', 'Sofi:60:1500000:750000']
-                 from public.get_service_options('fresas', :SEMI)),
+                 from public.get_service_options('lavalle', :SEMI)),
                 'opciones: cada barbero con su duración, precio y seña (50%)');
-select tests.ok((select bool_and(deposit_minor = 750000) from public.get_service_options('fresas', '31000000-0000-4000-a000-000000000004')),
+select tests.ok((select bool_and(deposit_minor = 750000) from public.get_service_options('lavalle', '31000000-0000-4000-a000-000000000004')),
                 'opciones: el lifting usa su seña propia (30% de $ 25.000 = $ 7.500)');
 
 -- ---------------------------------------------------------------------
@@ -135,16 +135,16 @@ select tests.ok(tests.nslots(:CARO, :'d') = 0 and tests.nslots(null, :'d') = 8,
 update public.professionals set accepts_online_booking = true where id = :CARO;
 update public.tenant_settings set online_booking_enabled = false where tenant_id = :A;
 :as_anon
-select tests.ok(tests.nslots(null, :'d') = 0 and (select count(*) = 0 from public.get_service_options('fresas', :SEMI)),
+select tests.ok(tests.nslots(null, :'d') = 0 and (select count(*) = 0 from public.get_service_options('lavalle', :SEMI)),
                 'reservas online apagadas: no hay horarios ni opciones');
-select tests.ok((select (public.get_booking_context('fresas') ->> 'online_booking_enabled')::boolean = false
-                        and (public.get_booking_context('fresas') ->> 'cancellation_window_hours')::int = 24),
+select tests.ok((select (public.get_booking_context('lavalle') ->> 'online_booking_enabled')::boolean = false
+                        and (public.get_booking_context('lavalle') ->> 'cancellation_window_hours')::int = 24),
                 'contexto: indica que están apagadas y la ventana de 24 h');
 select tests.ok(tests.nslots(:SOFI, :'d') = 0, 'reservas apagadas: tampoco por barbero');
 
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.get_available_slots('estudio-prueba', :SEMI, :SOFI, :'d')),
-                'otra barbería: no puede consultar servicios ni barberos de Fresas');
+                'otra barbería: no puede consultar servicios ni barberos de Lavalle');
 :as_anon
 select tests.throws(format($$select * from app.free_slots(%L, %L, null, now(), now() + interval '1 day')$$, :A, :SEMI),
                     'la función interna no se puede llamar desde la API', 'permission denied');

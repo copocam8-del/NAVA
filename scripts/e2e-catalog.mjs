@@ -3,13 +3,13 @@
 // DESARROLLO con el seed. Uso: node scripts/e2e-catalog.mjs (limpia lo que crea).
 import { done, F, FRESAS_ID, login, ok, req, submit, supabaseAs } from "./e2e-lib.mjs";
 
-const owner = await login(F, "duena@fresasstudio.test");
-const pro = await login(F, "profesional@fresasstudio.test");
+const owner = await login(F, "dueno@barberialavalle.test");
+const pro = await login(F, "barbero@barberialavalle.test");
 const stamp = Date.now().toString(36);
 
 // Si una corrida anterior se cortó a mitad de camino, archiva lo que dejó (nombres "E2E…"/"Prueba E2E…").
 {
-  const sb0 = await supabaseAs("duena@fresasstudio.test");
+  const sb0 = await supabaseAs("dueno@barberialavalle.test");
   const now = new Date().toISOString();
   const leftovers = (await sb0.from("professionals").select("id").like("display_name", "E2E %").is("archived_at", null)).data ?? [];
   for (const p of leftovers) {
@@ -27,7 +27,7 @@ const stamp = Date.now().toString(36);
 let r = await req(F, "/admin/servicios", { cookies: owner });
 ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Lo hacen: Sofi, Caro"),
    "servicios: el dueño ve el catálogo con quién hace cada servicio");
-ok(r.html.includes('aria-label="NAVA"'), "servicios: con la marca NAVA (Fresas no activó la propia)");
+ok(r.html.includes('aria-label="NAVA"'), "servicios: con la marca NAVA (Lavalle no activó la propia)");
 
 r = await req(F, "/admin/servicios", { cookies: pro });
 ok(r.status === 200 && r.html.includes("Solo lectura") && !r.html.includes("+ Nuevo servicio"), "servicios: el barbero ve en solo lectura");
@@ -44,12 +44,12 @@ ok(r.html.includes("pasos de 5 minutos"), "nuevo servicio: duración que no es m
 r = await submit(F, "/admin/servicios/nuevo", "Crear servicio", base, owner);
 ok(r.status === 303 && r.location === "/admin/servicios", "nuevo servicio: se crea y vuelve a la lista");
 
-const sb = await supabaseAs("duena@fresasstudio.test");
+const sb = await supabaseAs("dueno@barberialavalle.test");
 const { data: created } = await sb.from("services").select("*").eq("name", name).single();
 ok(created?.price_minor === 850000 && created.duration_minutes === 45 && created.deposit_percent === 20 && created.buffer_after_minutes === 5,
    "nuevo servicio: guardado en centavos, con seña propia y tiempo extra");
 
-const publicCatalog = async () => (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "fresas" })).data;
+const publicCatalog = async () => (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "lavalle" })).data;
 ok((await publicCatalog()).services.some((s) => s.name === name && s.duration_minutes === 45),
    "catálogo público: el servicio nuevo aparece con su duración");
 
@@ -93,7 +93,7 @@ r = await submit(F, `${proUrl}?tab=servicios`, "Guardar servicios", { [`svc_${se
 ok(r.html.includes("Guardamos 1 servicio"), "servicios del barbero: se asigna con precio y duración propios");
 const { data: asg } = await sb.from("professional_services").select("*").eq("professional_id", newId).single();
 ok(asg?.price_minor_override === 1100000 && asg.duration_minutes_override === 70, "asignación guardada en centavos y minutos");
-const cat1 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "fresas" })).data;
+const cat1 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "lavalle" })).data;
 ok(cat1.services.find((s) => s.id === semi)?.price_minor === 1100000, "catálogo público: el semipermanente pasa a «desde $ 11.000»");
 
 const hours = (ranges) => ({ mode: "own", ranges: JSON.stringify(ranges) });
@@ -125,7 +125,7 @@ ok(Boolean(quitar), "bloqueo: tiene botón para quitarlo");
 await sb.from("schedule_blocks").delete().eq("id", blockId);
 r = await submit(F, `${proUrl}?tab=datos`, "Archivar barbero", {}, owner);
 ok(r.status === 303 && r.location === "/admin/profesionales", "archivar barbero: vuelve a la lista");
-const cat2 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "fresas" })).data;
+const cat2 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "lavalle" })).data;
 ok(!cat2.professionals.some((p) => p.id === newId) && cat2.services.find((s) => s.id === semi)?.price_minor === 1300000,
    "archivada: sale del sitio y el semipermanente vuelve a «desde $ 13.000»");
 
@@ -190,7 +190,7 @@ ok(site.includes('aria-label="NAVA"'), "sitio: con la marca NAVA por defecto");
 ok(site.includes('href="/reservar"') && site.includes("Reservar turno"),
    "sitio: con las reservas online prendidas (seed de desarrollo) ofrece «Reservar turno»");
 r = await req("estudio-prueba.localhost:3000", "/");
-ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">Servicios<") && !r.html.includes("Esmaltado"), "Barbería Prueba: no muestra nada del catálogo de Fresas (ni la sección Servicios)");
+ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">Servicios<") && !r.html.includes("Esmaltado"), "Barbería Prueba: no muestra nada del catálogo de Lavalle (ni la sección Servicios)");
 
 // ---------------------------------------------------------------------
 // Fotos (bucket "catalog", Storage real)

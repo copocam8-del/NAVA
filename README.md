@@ -5,7 +5,7 @@ panel (Cleo Manager, en `{slug}.cleosuite.com.ar/admin`), y la plataforma se adm
 Admin (`admin.cleosuite.com.ar`). Por defecto, el sitio y el panel de cada estudio se ven con la marca
 Cleo; si el estudio activa su **marca propia** (en «Marca»), se ven su nombre, su logo y sus
 colores, con el logo de Cleo chiquito.
-**Fresas Studio** (`fresas`) es el primer estudio cliente.
+**Barbería Lavalle** (`lavalle`) es el primer estudio cliente.
 
 - Sprint 1: base de datos multi-tenant (estudios, roles, permisos, invitaciones, auditoría).
 - Sprint 2 ([plan](docs/sprint-2-plan.md)): renombre a Cleo, subdominios, acceso del equipo,
@@ -101,7 +101,7 @@ supabase/
     20261110000400_rls.sql             privilegios por columna + Row Level Security
     20261110000500_rpc.sql             funciones de servidor (página pública, invitar, aceptar, Cleo Admin)
     20261110000600_function_search_path.sql  search_path = '' en las funciones que no lo fijaban
-    20261110000700_cleo_rename.sql     renombre a Cleo: slugs reservados, "fresas" liberado, mensajes
+    20261110000700_cleo_rename.sql     renombre a Cleo: slugs reservados, "lavalle" liberado, mensajes
     20261110000800_tenant_domains.sql  dominios propios (preparación): tabla, RLS, resolución y RPC de Cleo Admin
     20261110000900_team_auth.sql       vista previa de invitación, email confirmado, equipo con emails
     20261110001000_client_profiles.sql fichas de clientas por estudio (vinculación por email, auditoría sin datos personales)
@@ -140,7 +140,7 @@ supabase/
     20261110002920_cash_charges.sql    saldo del turno y cobro (combinado, parcial, adicionales, descuentos, saldo a favor)
     20261110002930_cash_online.sql     Mercado Pago online, devoluciones y contracargos entran solos al libro; importación
     20261110002940_cash_reports.sql    movimientos, totales por día y período, «Debe», cierres e inicio
-  seed.sql                             SOLO desarrollo: Fresas Studio + Estudio Prueba (idempotente)
+  seed.sql                             SOLO desarrollo: Barbería Lavalle + Estudio Prueba (idempotente)
 db/
   local/00_supabase_shim.sql           SOLO local: imita auth, roles y Storage de Supabase
   tests/lib/setup.sql, finish.sql      framework común (transacción, asserts, atajos de sesión)
@@ -186,18 +186,18 @@ Todo contra el **Supabase local en Docker** (nunca contra producción). Hace fal
 | URL | Qué es |
 |---|---|
 | `http://localhost:3000` | Sitio de Cleo |
-| `http://fresas.localhost:3000` | Sitio de Fresas Studio |
-| `http://fresas.localhost:3000/reservar` | Reservar un turno (como clienta) |
-| `http://fresas.localhost:3000/tienda` | Tienda (se prende en el panel: Productos → Ajustes de la tienda) |
-| `http://fresas.localhost:3000/admin` | Panel de Fresas Studio (Turnos, Servicios, Profesionales, Horarios, Bloqueos, Equipo, Reservas, Marca) |
+| `http://lavalle.localhost:3000` | Sitio de Barbería Lavalle |
+| `http://lavalle.localhost:3000/reservar` | Reservar un turno (como clienta) |
+| `http://lavalle.localhost:3000/tienda` | Tienda (se prende en el panel: Productos → Ajustes de la tienda) |
+| `http://lavalle.localhost:3000/admin` | Panel de Barbería Lavalle (Turnos, Servicios, Profesionales, Horarios, Bloqueos, Equipo, Reservas, Marca) |
 | `http://estudio-prueba.localhost:3000` | Sitio de Estudio Prueba |
 | `http://admin.localhost:3000` | Cleo Admin |
 
 Los navegadores resuelven `*.localhost` solos. Cada subdominio tiene sus propias cookies,
-igual que en producción: iniciar sesión en Fresas no abre sesión en otro estudio.
+igual que en producción: iniciar sesión en Lavalle no abre sesión en otro estudio.
 
 En Windows, Node, `curl` y otras herramientas de terminal **no** resuelven `*.localhost`.
-Para probar desde la terminal: `curl -H "Host: fresas.localhost:3000" http://localhost:3000/`
+Para probar desde la terminal: `curl -H "Host: lavalle.localhost:3000" http://localhost:3000/`
 (o agregar entradas en `C:\Windows\System32\drivers\etc\hosts`).
 
 Al terminar: `node scripts/dev-local.mjs --stop` (apaga el Supabase local y Docker).
@@ -209,10 +209,10 @@ en `.env.local` (la genera `dev-local.mjs`): **no está en el repo**. Para volve
 | Email | Rol |
 |---|---|
 | `admin@cleo.test` | Cleo Admin |
-| `duena@fresasstudio.test` | Dueña de Fresas Studio |
-| `encargada@fresasstudio.test` | Encargada de Fresas Studio |
-| `profesional@fresasstudio.test` | Profesional de Fresas Studio |
-| `recepcionista@fresasstudio.test` | Recepción de Fresas Studio (cobra; no registra gastos ni cierra la caja) |
+| `dueno@barberialavalle.test` | Dueña de Barbería Lavalle |
+| `encargado@barberialavalle.test` | Encargada de Barbería Lavalle |
+| `barbero@barberialavalle.test` | Profesional de Barbería Lavalle |
+| `recepcionista@barberialavalle.test` | Recepción de Barbería Lavalle (cobra; no registra gastos ni cierra la caja) |
 | `duena@estudioprueba.test` | Dueña de Estudio Prueba |
 | `externa@otro.test` | Sin estudio (para probar invitaciones) |
 | `clienta01@e2e.test` … `clienta10@e2e.test` | Clientas con contraseña para los e2e de reservas |
@@ -247,7 +247,7 @@ npm run e2e:pagos
 `e2e:pagos` conecta Mercado Pago por OAuth (con PKCE), paga señas, manda avisos firmados (y
 mal firmados, repetidos y en paralelo), prueba la revisión sin webhook, la devolución de un
 pago tardío, la renovación y la revocación de tokens, la conciliación y desconectar. Al final
-deja Fresas como el seed (`dev_restore_seed_payments`, que solo existe en el seed).
+deja Lavalle como el seed (`dev_restore_seed_payments`, que solo existe en el seed).
 
 **CI (Sprint 10):** cada push a `main` corre en GitHub Actions lint, unitarios, build, `npm audit
 --omit=dev` y todos los tests de base (`.github/workflows/ci.yml`). Render despliega solo si pasa.
@@ -273,7 +273,7 @@ archiva lo que quedó. No prueba el login real con Google (ver el checklist manu
 2. Correr el script desde **Git Bash** (no desde PowerShell ni cmd):
 
    ```bash
-   cd "/c/Fresas Studio/fresas-saas"
+   cd "/c/Barbería Lavalle/lavalle-saas"
    ./scripts/test-db.sh
    ```
 
@@ -287,7 +287,7 @@ archiva lo que quedó. No prueba el login real con Google (ver el checklist manu
 
 | Entorno | Dónde | Migraciones | Seed, tests, e2e |
 |---|---|---|---|
-| **Producción** | Proyecto `bitfpryusoonfbgdtxkg` (Oregon, plan Free), datos reales de Fresas desde el 01/12/2026, marcado en `app.environment_mark` | **Solo a mano**, con backup, dry-run y `--db-url` | **Nunca** |
+| **Producción** | Proyecto `bitfpryusoonfbgdtxkg` (Oregon, plan Free), datos reales de Lavalle desde el 01/12/2026, marcado en `app.environment_mark` | **Solo a mano**, con backup, dry-run y `--db-url` | **Nunca** |
 | **Desarrollo** | Supabase local en Docker (`node scripts/dev-local.mjs`, `127.0.0.1:54321`) | Las aplica el script | Sí |
 | Tests de base | Postgres descartable de `./scripts/test-db.sh` (puerto 54329) | Todas, en cada corrida | Sí |
 
@@ -410,7 +410,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 ## Checklist manual (lo que el e2e no cubre)
 
 **Sprint 9 — transferencias (con un celular real; dos personas ayudan: una clienta y la dueña):**
-- [ ] Como dueña (`duena@fresasstudio.test`): «Medios de pago» → leer las dos explicaciones y la nota del
+- [ ] Como dueña (`dueno@barberialavalle.test`): «Medios de pago» → leer las dos explicaciones y la nota del
       contador. Cargar alias, CBU y titular **reales del estudio** (la vista previa muestra cómo lo ve la
       clienta) y ofrecer los dos medios.
 - [ ] Como clienta (otra cuenta, en el celular): reservar → elegir «Pagar por transferencia» → tocar
@@ -426,14 +426,14 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 - [ ] Subir **el mismo comprobante** en otra reserva: el panel avisa «Comprobante repetido».
 - [ ] Cancelar desde el panel (con devolución) una reserva pagada por transferencia → «Devolución
       pendiente» → devolver desde el banco → «Ya devolví»: la caja anota la devolución.
-- [ ] La recepción (`recepcionista@fresasstudio.test`) ve las transferencias y los comprobantes, pero no
+- [ ] La recepción (`recepcionista@barberialavalle.test`) ve las transferencias y los comprobantes, pero no
       puede confirmar ni rechazar.
 - [ ] Un pedido de la tienda pagado por transferencia: «Verificando», el stock queda reservado; confirmarlo.
 - [ ] Al cerrar la caja: la nota «Señas y ventas por transferencia confirmadas hoy» coincide con el banco.
 - [ ] Solo transferencia (Mercado Pago apagado): la clienta ve directamente «Ver los datos para transferir».
 
 **Sprint 8 — caja (un día de prueba en un celular real o 375 px):**
-- [ ] Como `recepcionista@fresasstudio.test`: «Caja» → abrir con el efectivo que hay. Desde la agenda,
+- [ ] Como `recepcionista@barberialavalle.test`: «Caja» → abrir con el efectivo que hay. Desde la agenda,
       «Cobrar» un turno: efectivo con «Recibí» (ver el vuelto), y otro dividido en efectivo y transferencia.
 - [ ] Cobrar un turno en parte: la agenda y el detalle muestran «Debe $ …»; después cobrar el resto.
 - [ ] Un turno manual esperando pago: «Cobrar el turno completo» cobra seña y saldo en un paso.
@@ -531,8 +531,8 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 
 **Sprint 2:**
 
-- [ ] **Google:** en `fresas.localhost:3000/ingresar`, "Continuar con Google" muestra
-      "Cleo Suite" y vuelve a "Mis datos" de Fresas con nombre y email de la cuenta.
+- [ ] **Google:** en `lavalle.localhost:3000/ingresar`, "Continuar con Google" muestra
+      "Cleo Suite" y vuelve a "Mis datos" de Lavalle con nombre y email de la cuenta.
 - [ ] **Google en dos estudios:** la misma cuenta en `estudio-prueba.localhost:3000/ingresar`
       tiene otra ficha, independiente.
 - [ ] **Vinculación (D7):** una ficha cargada por el estudio con tu Gmail (sin cuenta) se
@@ -859,7 +859,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 - **Tienda: promociones / cupones y favoritos** (SHOP-08). Las referencias muestran un corazón en
   cada producto y un banner «20% OFF»: no se muestran hasta que existan de verdad.
 - **Estudio Prueba** sigue con ventana de 48 h: la migración cambió el valor por defecto y
-  Fresas; los estudios existentes conservan su configuración.
+  Lavalle; los estudios existentes conservan su configuración.
 
 ## Pendientes técnicos
 

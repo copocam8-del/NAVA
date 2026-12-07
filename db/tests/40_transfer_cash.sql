@@ -25,11 +25,11 @@ select app.tenant_today(:A) as today \gset
 select tests.appt6(:'cp1', date_trunc('hour', now()) + interval '3 days', 'pending_payment') as t1 \gset
 select tests.code_of(:'t1') as c1 \gset
 :as_cli1
-select (public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') as tp1 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c1') ->> 'id') as tp1 \gset
 :as_super
 select tests.receipt(:'tp1', 1) as p1 \gset
 :as_cli1
-select tests.submit_receipt('fresas', :'tp1', :'p1', 'image/jpeg', 1000, tests.sha(1)) is not null;
+select tests.submit_receipt('lavalle', :'tp1', :'p1', 'image/jpeg', 1000, tests.sha(1)) is not null;
 :as_super
 select tests.ok(tests.tledger(:'tp1') is null, 'subir el comprobante no anota nada en la caja');
 select tests.ok(not exists (select 1 from public.cash_sessions where tenant_id = :A and status = 'open'), 'la caja está cerrada');
@@ -93,12 +93,12 @@ select tests.ok((public.cash_status(:A) ->> 'transfers_today_minor')::bigint = 0
 
 -- Venta de la tienda
 :as_cli2
-select code as o1 from public.create_order('fresas', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550002', 2499000) \gset
-select (public.start_transfer_payment('fresas', 'order', :'o1') ->> 'id') as otp1 \gset
+select code as o1 from public.create_order('lavalle', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550002', 2499000) \gset
+select (public.start_transfer_payment('lavalle', 'order', :'o1') ->> 'id') as otp1 \gset
 :as_super
 select tests.receipt(:'otp1', 2) as p2 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'otp1', :'p2', 'application/pdf', 1000, tests.sha(2)) is not null;
+select tests.submit_receipt('lavalle', :'otp1', :'p2', 'application/pdf', 1000, tests.sha(2)) is not null;
 :as_owner_a
 select public.confirm_transfer(:A, :'otp1', 2499000);
 :as_super
@@ -110,11 +110,11 @@ select tests.ok((select order_id is not null and appointment_id is null and clie
 select tests.appt6(:'cp2', date_trunc('hour', now()) + interval '4 days', 'pending_payment') as t2 \gset
 select tests.code_of(:'t2') as c2 \gset
 :as_cli2
-select (public.start_transfer_payment('fresas', 'booking', :'c2') ->> 'id') as tp2 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c2') ->> 'id') as tp2 \gset
 :as_super
 select tests.receipt(:'tp2', 3) as p3 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'tp2', :'p3', 'image/jpeg', 1000, tests.sha(3)) is not null;
+select tests.submit_receipt('lavalle', :'tp2', :'p3', 'image/jpeg', 1000, tests.sha(3)) is not null;
 :as_owner_a
 select public.reject_transfer(:A, :'tp2', 'amount_mismatch', null);
 :as_super

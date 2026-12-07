@@ -14,9 +14,9 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
 \set as_cli1 'reset role; do $x$ begin perform tests.login(''pago1@gmail.test''); end $x$; set local role authenticated;'
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''pago2@gmail.test''); end $x$; set local role authenticated;'
 :as_cli1
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_cli2
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 
 :as_super
 select id as cp1 from public.client_profiles where user_id = '00000000-0000-4000-e000-000000000001' \gset
@@ -78,17 +78,17 @@ select tests.appt(:SOFI, :'cp1', '2027-02-01 13:00Z', 'pending_payment') as a1 \
 select code as a1_code from public.appointments where id = :'a1' \gset
 
 :as_cli1
-select * from public.start_deposit_checkout('fresas', :'a1_code') \gset ck_
+select * from public.start_deposit_checkout('lavalle', :'a1_code') \gset ck_
 select tests.ok(:'ck_amount_minor'::bigint = 750000 and :'ck_currency' = 'ARS' and :'ck_account_id' = :ACC
-                and :'ck_studio_name' = 'Fresas Studio',
+                and :'ck_studio_name' = 'Barbería Lavalle',
                 'pagar seña: el monto sale de la reserva (7.500) y se cobra en la cuenta de la barbería');
-select tests.ok((select intent_id = :'ck_intent_id' from public.start_deposit_checkout('fresas', :'a1_code')),
+select tests.ok((select intent_id = :'ck_intent_id' from public.start_deposit_checkout('lavalle', :'a1_code')),
                 'pagar seña dos veces: reutiliza el mismo link');
 :as_cli2
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'a1_code'),
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'a1_code'),
                     'pagar seña: otro cliente no puede pagar (ni ver) una reserva ajena', 'No encontramos');
 :as_anon
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'a1_code'),
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'a1_code'),
                     'pagar seña: sin sesión, no', 'permission denied');
 
 :as_service
@@ -218,7 +218,7 @@ select tests.appt(:CARO, :'cp1', '2027-02-04 13:00Z', 'pending_payment') as l4 \
 select code as l4_code from public.appointments where id = :'l4' \gset
 select tests.intent(:'l4') as il4 \gset
 :as_cli1
-select public.release_my_pending_booking('fresas', :'l4_code');
+select public.release_my_pending_booking('lavalle', :'l4_code');
 :as_service
 select * from public.svc_mp_sync_payment(:ACC, tests.mp('3004', :'il4'), 'webhook') \gset l4_
 :as_super
@@ -317,10 +317,10 @@ select tests.ok((select count(*) = 0 from public.payments) and (select count(*) 
 select tests.ok((select count(*) = 0 from public.payments), 'NAVA Admin: no ve pagos');
 :as_cli1
 select tests.ok((select count(*) = 0 from public.payments), 'cliente: no lee la tabla de pagos');
-select tests.ok((select outcome = 'applied' and amount_minor = 750000 from public.get_my_booking_payment('fresas', :'a1_code'))
+select tests.ok((select outcome = 'applied' and amount_minor = 750000 from public.get_my_booking_payment('lavalle', :'a1_code'))
                 is not false, 'cliente: ve el resultado del pago de SU reserva');
 :as_cli2
-select tests.ok((select count(*) = 0 from public.get_my_booking_payment('fresas', :'a1_code')), 'otro cliente: no ve ese pago');
+select tests.ok((select count(*) = 0 from public.get_my_booking_payment('lavalle', :'a1_code')), 'otro cliente: no ve ese pago');
 
 -- =====================================================================
 -- Reglas de la base
@@ -349,7 +349,7 @@ select public.disconnect_mp(:A);
 select tests.ok((select status = 'cancelled' from public.payment_intents where id = :'ir1'), 'desconectar: cancela los links de pago abiertos');
 :as_cli1
 select code as r1_code from public.appointments where id = :'r1' \gset
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'r1_code'),
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'r1_code'),
                     'sin Mercado Pago conectado no se puede pagar online', 'todavía no puede cobrar');
 
 \ir lib/finish.sql

@@ -21,12 +21,12 @@ select code as t_exact_code from public.appointments where id = :'t_exact' \gset
 select code as t_late_code from public.appointments where id = :'t_late' \gset
 
 :as_cli1
-select tests.ok((select keeps_deposit and can_cancel and amount_minor = 750000 from public.get_my_booking_terms('fresas', :'t_exact_code')),
+select tests.ok((select keeps_deposit and can_cancel and amount_minor = 750000 from public.get_my_booking_terms('lavalle', :'t_exact_code')),
   'cliente: a exactamente 24 h ve que conserva la seña ($ 7.500)');
-select tests.ok((select not keeps_deposit from public.get_my_booking_terms('fresas', :'t_late_code')),
+select tests.ok((select not keeps_deposit from public.get_my_booking_terms('lavalle', :'t_late_code')),
   'cliente: a 23:59 ve que pierde la seña');
 
-select tests.ok((select outcome = 'credited' and amount_minor = 750000 from public.cancel_my_booking('fresas', :'t_exact_code', 'credited')),
+select tests.ok((select outcome = 'credited' and amount_minor = 750000 from public.cancel_my_booking('lavalle', :'t_exact_code', 'credited')),
   'cancelar a exactamente 24 h: la seña pasa al saldo a favor');
 :as_super
 select tests.ok((select status = 'cancelled' and cancelled_by = 'client' and deposit_outcome = 'credited'
@@ -40,13 +40,13 @@ select tests.ok((select expires_at = app.credit_expiry(:A, 90) and kind = 'cance
 
 -- La consecuencia cambió entre lo que vio y lo que confirmó: no se hace nada.
 :as_cli1
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'t_late_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'credited')$$, :'t_late_code'),
   'cancelar a 23:59 esperando conservar la seña: no se hace nada y se avisa', 'Pasó el plazo');
 :as_super
 select tests.ok((select status = 'confirmed' from public.appointments where id = :'t_late'),
   '…y el turno sigue confirmado');
 :as_cli1
-select tests.ok((select outcome = 'forfeited' from public.cancel_my_booking('fresas', :'t_late_code', 'forfeited')),
+select tests.ok((select outcome = 'forfeited' from public.cancel_my_booking('lavalle', :'t_late_code', 'forfeited')),
   'cancelar a 23:59 aceptando perder la seña: se pierde');
 :as_super
 select tests.ok(tests.credit(:'cp1') = 750000, 'la seña perdida no suma saldo');
@@ -54,12 +54,12 @@ select tests.ok(not exists (select 1 from public.client_credit_entries where app
   'sin movimientos de saldo para la cancelación tardía');
 
 :as_cli1
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'t_exact_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'credited')$$, :'t_exact_code'),
   'un turno cancelado no se vuelve a cancelar (ni acredita dos veces)', 'cerrado');
 :as_cli2
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'t_exact_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'credited')$$, :'t_exact_code'),
   'otro cliente no puede cancelar (ni ver) un turno ajeno', 'No encontramos');
-select tests.throws(format($$select * from public.get_my_booking_terms('fresas', %L)$$, :'t_exact_code'),
+select tests.throws(format($$select * from public.get_my_booking_terms('lavalle', %L)$$, :'t_exact_code'),
   'otro cliente no ve las condiciones de un turno ajeno', 'No encontramos');
 
 -- Un turno que ya empezó no se cancela desde el sitio
@@ -67,7 +67,7 @@ select tests.throws(format($$select * from public.get_my_booking_terms('fresas',
 select tests.appt6(:'cp2', now() - interval '10 minutes', 'confirmed', 24, :SOFI, 30) as t_started \gset
 select code as t_started_code from public.appointments where id = :'t_started' \gset
 :as_cli2
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'forfeited')$$, :'t_started_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'forfeited')$$, :'t_started_code'),
   'cliente: no puede cancelar un turno que ya empezó', 'ya empezó');
 
 -- Una reserva esperando pago no se "cancela con seña": se libera
@@ -75,7 +75,7 @@ select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L
 select tests.appt6(:'cp2', now() + interval '3 days', 'pending_payment') as t_pend \gset
 select code as t_pend_code from public.appointments where id = :'t_pend' \gset
 :as_cli2
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'t_pend_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'credited')$$, :'t_pend_code'),
   'esperando pago: no se cancela con seña (se libera)', 'libera');
 
 -- ---------------------------------------------------------------------
@@ -195,7 +195,7 @@ update public.tenants set status = 'suspended' where id = :A;
 select tests.throws(format($$select * from public.cancel_booking(%L, 'client', null, null, null, 'credited')$$, :'perm'),
   'barbería suspendida: no se cancela desde el panel', 'permiso');
 :as_cli2
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', (select code from public.appointments where id = %L), 'credited')$$, :'perm'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', (select code from public.appointments where id = %L), 'credited')$$, :'perm'),
   'barbería suspendida: no se cancela desde el sitio');
 
 :as_super

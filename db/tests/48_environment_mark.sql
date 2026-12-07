@@ -34,9 +34,9 @@ select tests.ok((public.svc_environment_report() ->> 'marked')::boolean
 -- Las funciones de desarrollo se niegan (como dueño, con la marca de la tabla, sin parámetro)
 :as_owner_a
 select tests.ok(app.environment() = 'production', 'marca: una sesión de la app ve producción');
-select tests.throws($$select public.dev_simulate_deposit_payment('fresas', 'AAAAAA')$$,
+select tests.throws($$select public.dev_simulate_deposit_payment('lavalle', 'AAAAAA')$$,
                     'marca: la simulación de seña se niega', 'no existe en producción');
-select tests.throws($$select public.dev_simulate_order_payment('fresas', 'AAAAAA')$$,
+select tests.throws($$select public.dev_simulate_order_payment('lavalle', 'AAAAAA')$$,
                     'marca: la simulación de pedido se niega', 'no existe en producción');
 
 -- La traba del seed (misma condición que su primer bloque) se niega

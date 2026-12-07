@@ -5,12 +5,12 @@ describe("NAVA Admin (Sprint 11)", () => {
   it("sugiere la dirección a partir del nombre", () => {
     expect(suggestSlug("Estética Lú & Co")).toBe("estetica-lu-co");
     expect(suggestSlug("  Uñas de Ñandú  ")).toBe("unas-de-nandu");
-    expect(suggestSlug("Fresas Studio")).toBe("fresas-studio");
+    expect(suggestSlug("Barbería Lavalle")).toBe("barberia-lavalle");
     expect(suggestSlug("x".repeat(80))).toHaveLength(63);
   });
 
   it("valida la dirección como la base", () => {
-    expect(isValidStudioSlug("fresas")).toBe(true);
+    expect(isValidStudioSlug("lavalle")).toBe(true);
     expect(isValidStudioSlug("ab")).toBe(false);
     expect(isValidStudioSlug("admin")).toBe(false);
     expect(isValidStudioSlug("xn--abc")).toBe(false);

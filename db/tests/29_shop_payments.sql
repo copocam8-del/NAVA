@@ -30,14 +30,14 @@ grant execute on function tests.order_id(text) to authenticated;
 -- A tiempo
 -- ---------------------------------------------------------------------
 :as_cli1
-select code as o1 from public.create_order('fresas', tests.cart(:'var_s' || ':2'), 'pickup_studio', null, '1155550001', 6000000) \gset
-select * from public.start_order_checkout('fresas', :'o1') \gset ck1_
-select tests.ok(:'ck1_amount_minor'::bigint = 6000000 and :'ck1_title' = 'Corpiño Encaje' and :'ck1_studio_name' = 'Fresas Studio',
+select code as o1 from public.create_order('lavalle', tests.cart(:'var_s' || ':2'), 'pickup_studio', null, '1155550001', 6000000) \gset
+select * from public.start_order_checkout('lavalle', :'o1') \gset ck1_
+select tests.ok(:'ck1_amount_minor'::bigint = 6000000 and :'ck1_title' = 'Corpiño Encaje' and :'ck1_studio_name' = 'Barbería Lavalle',
                 'pagar: link de pago por el total del pedido, en la cuenta de la barbería');
-select tests.ok((select intent_id = :'ck1_intent_id' from public.start_order_checkout('fresas', :'o1')),
+select tests.ok((select intent_id = :'ck1_intent_id' from public.start_order_checkout('lavalle', :'o1')),
                 'pagar dos veces: el mismo link de pago');
 :as_cli2
-select tests.throws(format($$select * from public.start_order_checkout('fresas', %L)$$, :'o1'), 'otro cliente no paga un pedido ajeno', 'No encontramos');
+select tests.throws(format($$select * from public.start_order_checkout('lavalle', %L)$$, :'o1'), 'otro cliente no paga un pedido ajeno', 'No encontramos');
 
 :as_service
 select tests.ok((select outcome = 'applied' from public.svc_mp_sync_payment(:ACC, tests.mp6('2001', :'ck1_intent_id', 6000000), 'webhook')),
@@ -76,8 +76,8 @@ select tests.ok((select reason = 'duplicate' from public.payment_refunds r join 
 -- Monto distinto: no se confirma
 -- ---------------------------------------------------------------------
 :as_cli2
-select code as o2 from public.create_order('fresas', tests.cart(:'var_xxl' || ':1'), 'pickup_studio', null, '1155550002', 3500000) \gset
-select intent_id as ck2 from public.start_order_checkout('fresas', :'o2') \gset
+select code as o2 from public.create_order('lavalle', tests.cart(:'var_xxl' || ':1'), 'pickup_studio', null, '1155550002', 3500000) \gset
+select intent_id as ck2 from public.start_order_checkout('lavalle', :'o2') \gset
 :as_service
 select tests.ok((select outcome = 'needs_review' from public.svc_mp_sync_payment(:ACC, tests.mp6('2003', :'ck2', 100), 'webhook')),
                 'monto distinto al total: a revisar, no se confirma');
@@ -100,8 +100,8 @@ select tests.ok((select status = 'paid' from public.orders where code = :'o2') a
 
 -- Vencido y liberado, con stock: se vuelve a reservar y se confirma
 :as_cli2
-select code as o3 from public.create_order('fresas', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550002', 2499000) \gset
-select intent_id as ck3 from public.start_order_checkout('fresas', :'o3') \gset
+select code as o3 from public.create_order('lavalle', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550002', 2499000) \gset
+select intent_id as ck3 from public.start_order_checkout('lavalle', :'o3') \gset
 :as_super
 select tests.expire_order(:'o3');
 select app.expire_orders();
@@ -118,12 +118,12 @@ select tests.ok((select status = 'paid' from public.orders where code = :'o3') a
 
 -- Vencido y sin stock (otro cliente lo compró): devolución y cancelado
 :as_cli1
-select code as o4 from public.create_order('fresas', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550001', 3000000) \gset
-select intent_id as ck4 from public.start_order_checkout('fresas', :'o4') \gset
+select code as o4 from public.create_order('lavalle', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550001', 3000000) \gset
+select intent_id as ck4 from public.start_order_checkout('lavalle', :'o4') \gset
 :as_super
 select tests.expire_order(:'o4');
 :as_cli2
-select code as o5 from public.create_order('fresas', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
+select code as o5 from public.create_order('lavalle', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
 :as_service
 select tests.ok((select outcome = 'refund_pending' from public.svc_mp_sync_payment(:ACC, tests.mp6('2006', :'ck4', 3000000), 'webhook')),
                 'pago tardío sin stock: se devuelve');
@@ -141,7 +141,7 @@ select tests.ok((select payment_status = 'refunded' from public.orders where cod
                 'devolución hecha: el pedido queda "devuelto"');
 :as_cli1
 select tests.ok((select o ->> 'status' = 'cancelled' and o ->> 'payment_status' = 'refunded' and o ->> 'cancel_reason' like 'Pagaste cuando ya no quedaba stock%'
-                 from public.my_order('fresas', :'o4') o),
+                 from public.my_order('lavalle', :'o4') o),
                 'el cliente ve por qué se canceló y que se le devolvió');
 
 -- ---------------------------------------------------------------------
@@ -182,9 +182,9 @@ select tests.throws(format($$select * from public.cancel_order(%L, 'Otra vez')$$
 
 -- Pedido pagado por la simulación de desarrollo (sin pago de Mercado Pago)
 :as_cli1
-select code as o6 from public.create_order('fresas', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
-select public.dev_simulate_order_payment('fresas', :'o6');
-select tests.throws(format($$select public.dev_simulate_order_payment('fresas', %L)$$, :'o5'), 'simulación: solo pedidos propios', 'No encontramos');
+select code as o6 from public.create_order('lavalle', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
+select public.dev_simulate_order_payment('lavalle', :'o6');
+select tests.throws(format($$select public.dev_simulate_order_payment('lavalle', %L)$$, :'o5'), 'simulación: solo pedidos propios', 'No encontramos');
 :as_super
 select tests.ok((select status = 'paid' from public.orders where code = :'o6') and tests.stock(:'var_serum') = '3/0',
                 'simulación de desarrollo: confirma por el camino real');

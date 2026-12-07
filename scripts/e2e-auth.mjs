@@ -60,25 +60,25 @@ async function login(host, email, password = PASS, next) {
   return req(host, "/admin/login", { method: "POST", body: fd });
 }
 
-const F = "fresas.localhost:3000", E = "estudio-prueba.localhost:3000";
+const F = "lavalle.localhost:3000", E = "estudio-prueba.localhost:3000";
 
 let r = await req(F, "/admin");
 ok(r.status === 307 && r.location?.includes("/admin/login?next=%2Fadmin"), `sin sesión, /admin redirige al login (HTTP ${r.status})`);
 
 r = await req(F, "/admin/login");
-ok(r.status === 200 && r.html.includes("<title>Ingresar al panel · Fresas Studio</title>"), "login con el nombre de la barbería en el título");
-ok(r.html.includes('aria-label="NAVA"'), "el login de la barbería muestra la marca NAVA (Fresas no activó su marca propia)");
+ok(r.status === 200 && r.html.includes("<title>Ingresar al panel · Barbería Lavalle</title>"), "login con el nombre de la barbería en el título");
+ok(r.html.includes('aria-label="NAVA"'), "el login de la barbería muestra la marca NAVA (Lavalle no activó su marca propia)");
 
-r = await login(F, "duena@fresasstudio.test", "incorrecta-123");
+r = await login(F, "dueno@barberialavalle.test", "incorrecta-123");
 ok(r.html.includes("Email o contraseña incorrectos.") && !Object.keys(r.set).some((k) => k.startsWith("sb-")), "contraseña incorrecta: error genérico y sin sesión");
 
 r = await login(F, "duena@estudioprueba.test");
 ok(r.html.includes("Email o contraseña incorrectos.") && !Object.values(r.set).some((v) => v && v.length > 20),
    "dueño de OTRA barbería: mismo error genérico y sin sesión");
 
-r = await login(F, "duena@fresasstudio.test");
+r = await login(F, "dueno@barberialavalle.test");
 const sessPw = Object.fromEntries(Object.entries(r.set).filter(([k, v]) => k.startsWith("sb-") && v));
-ok(r.status === 303 && r.location === "/admin" && Object.keys(sessPw).length > 0, `dueño de Fresas: login ok → 303 /admin con cookie de sesión`);
+ok(r.status === 303 && r.location === "/admin" && Object.keys(sessPw).length > 0, `dueño de Lavalle: login ok → 303 /admin con cookie de sesión`);
 
 // Dos pasos (Sprint 10 · §5): con la contraseña sola, el panel pide el código.
 r = await req(F, "/admin", { cookies: sessPw });
@@ -92,7 +92,7 @@ ok(r.status === 200 && r.html.includes("Código de verificación") && r.html.inc
   const bad = await req(F, "/admin/dos-pasos", { method: "POST", body: fd, cookies: sessPw });
   ok(bad.html.includes("El código no es correcto"), "dos pasos: un código incorrecto no entra");
 }
-const sess = await completeMfa(F, sessPw, "duena@fresasstudio.test");
+const sess = await completeMfa(F, sessPw, "dueno@barberialavalle.test");
 ok(Object.keys(sess).length > 0 && sess !== sessPw, "dos pasos: con el código de la app, la sesión queda verificada");
 
 r = await req(F, "/admin", { cookies: sess });
@@ -101,7 +101,7 @@ ok(r.html.includes("Equipo") && r.html.includes("Marca"), "dueño: ve Equipo y M
 ok(r.html.includes('aria-label="NAVA"'), "el panel de la barbería muestra la marca NAVA por defecto");
 
 r = await req(E, "/admin", { cookies: sess });
-ok(r.status === 404, `la sesión de Fresas llevada a mano a Barbería Prueba → 404 (HTTP ${r.status})`);
+ok(r.status === 404, `la sesión de Lavalle llevada a mano a Barbería Prueba → 404 (HTTP ${r.status})`);
 
 r = await req("admin.localhost:3000", "/", { cookies: sess });
 ok(r.status === 404, `la sesión del dueño en NAVA Admin → 404 (HTTP ${r.status})`);
@@ -109,13 +109,13 @@ ok(r.status === 404, `la sesión del dueño en NAVA Admin → 404 (HTTP ${r.stat
 r = await req(F, "/admin/login", { cookies: sess });
 ok(r.status === 307 && r.location === "/admin", "con sesión, /admin/login lleva al panel");
 
-r = await login(F, "profesional@fresasstudio.test");
+r = await login(F, "barbero@barberialavalle.test");
 const pro = Object.fromEntries(Object.entries(r.set).filter(([k, v]) => k.startsWith("sb-") && v));
 r = await req(F, "/admin", { cookies: pro });
 ok(r.status === 200 && r.html.includes("Barbero") && !r.html.includes(">Equipo<") && !r.html.includes(">Marca<"),
    "barbero: entra, sin Equipo ni Marca en la navegación");
 
-r = await login(F, "duena@fresasstudio.test", PASS, "//evil.com");
+r = await login(F, "dueno@barberialavalle.test", PASS, "//evil.com");
 ok(r.status === 303 && r.location === "/admin", `next=//evil.com se ignora (va a ${r.location})`);
 
 r = await req(F, "/admin/invitacion?token=abc");
@@ -134,7 +134,7 @@ ok(r.status === 307 && r.location === "/dos-pasos", "NAVA Admin sin el código �
 const adm = await completeMfa("admin.localhost:3000", admPw, "admin@cleo.test", "/dos-pasos");
 r = await req("admin.localhost:3000", "/", { cookies: adm });
 ok(r.status === 200 && r.html.includes("admin@cleo.test"), "NAVA Admin: la superadministradora entra");
-const bfd = formFields(ap.html, 'name="email"'); bfd.append("email", "duena@fresasstudio.test"); bfd.append("password", PASS);
+const bfd = formFields(ap.html, 'name="email"'); bfd.append("email", "dueno@barberialavalle.test"); bfd.append("password", PASS);
 r = await req("admin.localhost:3000", "/login", { method: "POST", body: bfd });
 ok(r.html.includes("Email o contraseña incorrectos.") || r.html.includes("Hubo demasiados intentos"), "NAVA Admin: un dueño no puede entrar");
 
@@ -153,7 +153,7 @@ for (const [host, path] of [[F, "/"], [F, "/admin/login"], ["admin.localhost:300
 }
 
 r = await req(F, "/");
-ok(r.status === 200 && r.html.includes("<title>Fresas Studio</title>") && r.html.includes('aria-label="NAVA"'), "sitio público de Fresas: 200, su nombre en el título y la marca NAVA");
+ok(r.status === 200 && r.html.includes("<title>Barbería Lavalle</title>") && r.html.includes('aria-label="NAVA"'), "sitio público de Lavalle: 200, su nombre en el título y la marca NAVA");
 r = await req("no-existe.localhost:3000", "/");
 ok(r.status === 404, `barbería inexistente → 404 real (HTTP ${r.status})`);
 
@@ -178,7 +178,7 @@ async function invite(email) {
   return req(F, "/admin/equipo", { method: "POST", body: fd, cookies: owner });
 }
 
-r = await invite("duena@fresasstudio.test");
+r = await invite("dueno@barberialavalle.test");
 ok(r.html.includes("Esa persona ya forma parte de la barbería"), "invitar a alguien que ya está: mensaje claro");
 
 r = await invite("externa@otro.test");
@@ -212,7 +212,7 @@ ok(r.html.includes("ya se usó"), "el link no sirve dos veces");
 // Limpieza: el dueño da de baja a la persona (por la API, con RLS) para poder repetir.
 const { readFileSync } = await import("node:fs");
 // Con el código de dos pasos (la base lo exige al dueño).
-const sb = await supabaseAs("duena@fresasstudio.test");
+const sb = await supabaseAs("dueno@barberialavalle.test");
 const team = await sb.rpc("team_members", { p_tenant: "10000000-0000-4000-a000-000000000001" });
 const extId = team.data?.find((m) => m.email === "externa@otro.test")?.membership_id;
 const baja = await sb.from("memberships").update({ status: "revoked" }).eq("id", extId).select("id");
@@ -232,13 +232,13 @@ r = await req(F, "/ingresar", { method: "POST", body: gfd });
 const authorize = r.location ? new URL(r.location) : null;
 ok(r.status === 303 && authorize?.pathname === "/auth/v1/authorize" && authorize.searchParams.get("provider") === "google",
    "Google: redirige al authorize de Supabase con provider=google");
-ok(authorize?.searchParams.get("redirect_to") === "http://fresas.localhost:3000/auth/callback?next=%2Fmi-ficha",
+ok(authorize?.searchParams.get("redirect_to") === "http://lavalle.localhost:3000/auth/callback?next=%2Fmi-ficha",
    "Google: vuelve al callback de la MISMA barbería");
 ok(Boolean(authorize?.searchParams.get("code_challenge")) && Object.keys(r.set).some((k) => k.endsWith("-code-verifier")),
    "Google: usa PKCE (code_challenge + verificador en cookie del host)");
 
 r = await req(F, "/auth/callback");
-ok(r.status === 307 && r.location === "http://fresas.localhost:3000/ingresar?error=google", "callback sin código → vuelve a ingresar con error");
+ok(r.status === 307 && r.location === "http://lavalle.localhost:3000/ingresar?error=google", "callback sin código → vuelve a ingresar con error");
 r = await req(F, "/auth/callback?code=falso");
 ok(r.status === 307 && r.location?.endsWith("/ingresar?error=google"), "callback con código inválido → error, sin sesión");
 r = await req(F, "/mi-ficha");
@@ -267,7 +267,7 @@ ok(r.html.includes("guardamos tus datos"), "mis datos: guarda nombre y teléfono
 // otra barbería sigue siendo el mismo cliente: ahí ve solo su ficha de ESA barbería.
 r = await req(E, "/mi-ficha", { cookies: cli });
 ok(r.status === 200 && r.html.includes("Crear mi ficha") && !r.html.includes("Externa E2E") && !r.html.includes("5555-0000"),
-   "en otra barbería, la misma cuenta no ve los datos que cargó en Fresas");
+   "en otra barbería, la misma cuenta no ve los datos que cargó en Lavalle");
 
 // ---------------------------------------------------------------------
 // Marca de la barbería: colores y logo (Storage real), con limpieza al final
@@ -312,17 +312,17 @@ r = await req(F, "/");
 const logoSrc = /<img src="([^"]+\/storage\/v1\/object\/public\/brand\/[^"]+\.webp)"/.exec(r.html)?.[1];
 ok(r.html.includes("--primary:#e91e63") && r.html.includes("--primary-foreground:#000000") && r.html.includes("--background:#1a1416"),
    "marca propia: el sitio aplica los colores de la barbería");
-ok(Boolean(logoSrc) && !r.html.includes(">Fresas Studio</span>") && r.html.includes('aria-label="NAVA"'),
+ok(Boolean(logoSrc) && !r.html.includes(">Barbería Lavalle</span>") && r.html.includes('aria-label="NAVA"'),
    "«Logo»: el logo de la barbería, SIN el nombre, con el logo de NAVA chiquito");
 const logoRes = logoSrc ? await fetch(logoSrc.replace(/&amp;/g, "&")) : null;
 ok(logoRes?.status === 200 && logoRes.headers.get("content-type") === "image/webp", "el logo se guarda comprimido (WebP) y se sirve desde Storage");
 const iconV0 = /rel="icon" href="(\/app\/icono\/192\?v=[0-9a-f]{12})"/.exec(r.html)?.[1];
 r = await req(E, "/");
-ok(!r.html.includes("#e91e63") && !r.html.includes("/public/brand/"), "Barbería Prueba no hereda la marca de Fresas");
+ok(!r.html.includes("#e91e63") && !r.html.includes("/public/brand/"), "Barbería Prueba no hereda la marca de Lavalle");
 
 r = await saveBrand({ enabled: "on", show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" });
 r = await req(F, "/");
-ok(r.html.includes(">Fresas Studio</span>") && !r.html.includes("/public/brand/") && !/<img[^>]*data-brand-text/.test(r.html),
+ok(r.html.includes(">Barbería Lavalle</span>") && !r.html.includes("/public/brand/") && !/<img[^>]*data-brand-text/.test(r.html),
    "«Nombre»: el nombre de la barbería grande, SIN el logo");
 r = await saveBrand({ enabled: "on", show: "logo", primary: "#e91e63", accent: "#b28324", background: "#1a1416", remove_logo: "on" });
 ok(r.html.includes("no hay ningún logo cargado"), "«Logo» y «Quitar el logo» a la vez: no se guarda");
@@ -345,13 +345,13 @@ const left = await brandFiles();
 ok(left.filter((n) => n.startsWith("logo-") || n.startsWith("icon-")).length === 0,
    "limpieza: los archivos del logo y el ícono anteriores se borraron de Storage");
 r = await req(F, "/");
-ok(!r.html.includes("--primary:") && !r.html.includes("/public/brand/") && r.html.includes('aria-label="NAVA"'), "sitio de Fresas: con la marca NAVA otra vez");
+ok(!r.html.includes("--primary:") && !r.html.includes("/public/brand/") && r.html.includes('aria-label="NAVA"'), "sitio de Lavalle: con la marca NAVA otra vez");
 
 console.log(fails ? `\n${fails} FALLARON` : "\nTodo ok");
 // Captcha (Sprint 10 · §4): con la clave del sitio configurada, sin token no se intenta.
 if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || readFileSync(".env.local", "utf8").includes("NEXT_PUBLIC_TURNSTILE_SITE_KEY=1")) {
   const p = await req(F, "/admin/login");
-  const f = formFields(p.html, 'name="email"'); f.append("email", "duena@fresasstudio.test"); f.append("password", PASS);
+  const f = formFields(p.html, 'name="email"'); f.append("email", "dueno@barberialavalle.test"); f.append("password", PASS);
   r = await req(F, "/admin/login", { method: "POST", body: f, captcha: false });
   ok(r.html.includes("No pudimos comprobar que no sos un robot") && !Object.keys(r.set).some((k) => k.startsWith("sb-")), "captcha: login del panel sin token → no entra y pide recargar");
 }

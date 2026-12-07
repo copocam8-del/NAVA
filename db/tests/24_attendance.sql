@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de asistencia (Sprint 6 · migración 2740 · ATT-01, POL-06, CAL-05, C12–C14)
--- El barbero del seed (profesional@fresasstudio.test) es Sofi.
+-- El barbero del seed (barbero@barberialavalle.test) es Sofi.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql

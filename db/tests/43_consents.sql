@@ -17,10 +17,10 @@ select tests.throws(format($$select public.record_paper_consent(%L, %L, 'salud-v
 
 -- El cliente lo da desde «Mi ficha»
 :as_cli1
-select tests.ok((public.my_health_consent('fresas') ->> 'active')::boolean = false, 'cliente: todavía no lo dio');
-select public.give_health_consent('fresas', 'salud-2026-11-18');
-select public.give_health_consent('fresas', 'salud-2026-11-18');
-select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'client_online', 'cliente: lo dio online');
+select tests.ok((public.my_health_consent('lavalle') ->> 'active')::boolean = false, 'cliente: todavía no lo dio');
+select public.give_health_consent('lavalle', 'salud-2026-11-18');
+select public.give_health_consent('lavalle', 'salud-2026-11-18');
+select tests.ok((public.my_health_consent('lavalle') ->> 'via') = 'client_online', 'cliente: lo dio online');
 select tests.ok((select count(*) = 1 from public.client_consents where client_profile_id = :'cp1' and revoked_at is null),
                 'cliente: darlo dos veces deja uno solo vigente');
 :as_owner_a
@@ -30,13 +30,13 @@ select tests.ok((select allergies = 'Alergia al látex' from public.client_prefe
 select tests.ok((select count(*) = 1 from public.client_consents where client_profile_id = :'cp1'),
                 'la barbería ve el consentimiento de su cliente');
 :as_cli1
-select tests.ok((public.my_health_consent('fresas') ->> 'allergies') = 'Alergia al látex', 'cliente: ve qué alergias tiene guardadas');
+select tests.ok((public.my_health_consent('lavalle') ->> 'allergies') = 'Alergia al látex', 'cliente: ve qué alergias tiene guardadas');
 
 -- Aislamiento
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otra barbería no ve el consentimiento');
 select tests.throws(format($$select public.record_paper_consent(%L, %L, 'salud-v1')$$, :A, :'cp2'),
-                    'otra barbería no puede marcar un consentimiento de Fresas', 'permiso');
+                    'otra barbería no puede marcar un consentimiento de Lavalle', 'permiso');
 :as_cli2
 select tests.ok((select count(*) = 0 from public.client_consents where client_profile_id = :'cp1'), 'otro cliente no ve el consentimiento ajeno');
 select tests.ok(public.my_health_consent('estudio-prueba') is null, 'cliente sin ficha en esa barbería: nada');
@@ -53,8 +53,8 @@ select tests.throws(format($$update public.client_consents set revoked_at = now(
 
 -- Retirarlo borra las alergias
 :as_cli1
-select public.revoke_health_consent('fresas');
-select tests.ok((public.my_health_consent('fresas') ->> 'active')::boolean = false, 'retirado: ya no está vigente');
+select public.revoke_health_consent('lavalle');
+select tests.ok((public.my_health_consent('lavalle') ->> 'active')::boolean = false, 'retirado: ya no está vigente');
 :as_super
 select tests.ok((select allergies is null and preferences = 'Música baja' from public.client_preferences where client_profile_id = :'cp1'),
                 'retirado: las alergias se borran y el resto queda');
@@ -72,7 +72,7 @@ select tests.throws(format($$select public.set_client_preferences(%L, 'Látex', 
 select public.record_paper_consent(:A, :'cp2', 'salud-2026-11-18');
 select public.set_client_preferences(:'cp2', 'Nueces', null, null);
 :as_cli2
-select tests.ok((public.my_health_consent('fresas') ->> 'via') = 'staff_paper', 'en papel: el cliente lo ve si después entra');
+select tests.ok((public.my_health_consent('lavalle') ->> 'via') = 'staff_paper', 'en papel: el cliente lo ve si después entra');
 
 -- Términos y privacidad
 :as_cli1

@@ -2,7 +2,7 @@
 -- Datos comunes de los tests de la caja (Sprint 8).
 -- Uso: \ir lib/setup.sql y después \ir lib/cash.sql
 --
--- Crea una recepcionista de Fresas (recep: cash.read y cash.manage, sin gastos ni
+-- Crea una recepcionista de Lavalle (recep: cash.read y cash.manage, sin gastos ni
 -- cierres) y deja en variables las categorías que usan los tests.
 -- =====================================================================
 :as_super

@@ -35,7 +35,7 @@ select tests.throws(format($$update public.tenant_settings set brand = jsonb_bui
                     'un logo no sirve como ícono (otro nombre de archivo)', 'ícono de la app no es válido');
 
 :as_anon
-select tests.ok((select brand ->> 'icon_path' = :ICON_A from public.get_public_studio('fresas')),
+select tests.ok((select brand ->> 'icon_path' = :ICON_A from public.get_public_studio('lavalle')),
                 'la página pública recibe el ícono (para el manifest)');
 
 -- Sin settings.manage no se cambia

@@ -66,7 +66,7 @@ export function TransferAccountForm({ account }: { account: TransferAccount | nu
         maxLength={80} required autoComplete="off" hint="Como figura en el banco: el cliente lo ve antes de transferir." />
       <Field label="Alias" name="alias" value={alias} onChange={(e) => setAlias(e.target.value)} maxLength={20}
         autoComplete="off" autoCapitalize="none" spellCheck={false}
-        hint={aliasBad ? "El alias tiene de 6 a 20 letras, números, puntos o guiones." : "Por ejemplo, fresas.studio"} />
+        hint={aliasBad ? "El alias tiene de 6 a 20 letras, números, puntos o guiones." : "Por ejemplo, lavalle.barber"} />
       <Field label="CBU o CVU" name="cbu" value={cbu} onChange={(e) => setCbu(e.target.value)} inputMode="numeric" maxLength={30}
         autoComplete="off"
         hint={cbuBad ? "Este CBU/CVU no es válido: revisá que estén los 22 números (puede haber uno mal escrito)." : "22 números. Conviene cargar alias y CBU."} />

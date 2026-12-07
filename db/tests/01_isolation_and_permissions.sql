@@ -12,8 +12,8 @@
 :as_anon
 select tests.throws('select * from public.tenants', 'anon: no puede leer la tabla de barberías', 'permission denied');
 select tests.throws('select * from public.memberships', 'anon: no puede leer membresías', 'permission denied');
-select tests.ok((select count(*) = 1 from public.get_public_studio('fresas')), 'anon: ve la página pública de Fresas Studio');
-select tests.ok((select deposit_percent = 50 and cancellation_window_hours = 24 from public.get_public_studio(' Fresas ')),
+select tests.ok((select count(*) = 1 from public.get_public_studio('lavalle')), 'anon: ve la página pública de Barbería Lavalle');
+select tests.ok((select deposit_percent = 50 and cancellation_window_hours = 24 from public.get_public_studio(' Lavalle ')),
                 'anon: la página pública muestra seña 50% y 24 h (y normaliza la URL)');
 select tests.ok((select count(*) = 0 from public.get_public_studio('no-existe')), 'anon: URL inexistente no devuelve nada');
 select tests.throws($$select public.accept_invitation('x')$$, 'anon: no puede aceptar invitaciones', 'permission denied');
@@ -104,9 +104,9 @@ select tests.ok(tests.affected(format('update public.roles set name = %L where t
 select tests.ok(tests.affected($$delete from public.role_permissions rp using public.roles r
                                  where r.id = rp.role_id and r.tenant_id is null$$) = 0,
                 'encargado A: no puede quitar permisos a los roles de sistema');
-select public.create_invitation(:A, '  Nueva@FresasStudio.test ', :'role_receptionist') as tok_nueva \gset
+select public.create_invitation(:A, '  Nueva@BarberiaLavalle.test ', :'role_receptionist') as tok_nueva \gset
 select tests.ok(length(:'tok_nueva') = 64, 'encargado A: puede invitar a una recepcionista (token de 64 caracteres)');
-select tests.ok((select count(*) = 1 from public.invitations where email = 'nueva@fresasstudio.test' and accepted_at is null),
+select tests.ok((select count(*) = 1 from public.invitations where email = 'nueva@barberialavalle.test' and accepted_at is null),
                 'la invitación queda pendiente y con el email normalizado');
 select tests.ok((select count(*) = 0 from public.invitations where encode(token_hash, 'hex') = :'tok_nueva'),
                 'el token NO se guarda en claro en la base');
@@ -184,7 +184,7 @@ select tests.ok((select count(*) = 1 from public.invitations i join public.roles
 select tests.throws($$select * from public.admin_create_studio('admin', 'X', 'x@x.test')$$, 'URL reservada rechazada', 'reservada');
 select tests.throws($$select * from public.admin_create_studio('Mi Barbería', 'X', 'x@x.test')$$, 'URL con espacios/mayúsculas rechazada', null);
 select tests.throws($$select * from public.admin_create_studio('ok-estudio', 'X', 'x@x.test', 'Marte/Olympus')$$, 'zona horaria inválida rechazada', 'Zona horaria');
-select tests.throws($$select * from public.admin_create_studio('fresas', 'Copia', 'x@x.test')$$, 'URL duplicada rechazada', 'duplicate');
+select tests.throws($$select * from public.admin_create_studio('lavalle', 'Copia', 'x@x.test')$$, 'URL duplicada rechazada', 'duplicate');
 select tests.throws($$select * from public.admin_create_studio('otro-ok', 'Otro', 'no-es-un-email')$$, 'email inválido rechazado', 'email');
 select public.admin_set_tenant_status(:B, 'suspended');
 select tests.ok((select status = 'suspended' and suspended_at is not null from public.tenants where id = :B),

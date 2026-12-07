@@ -217,7 +217,7 @@ select tests.ok(tests.affected(format('update public.shop_settings set shipping_
                 'ajustes: la recepción no los cambia');
 
 :as_anon
-select public.get_public_shop('fresas') as shop \gset
+select public.get_public_shop('lavalle') as shop \gset
 select tests.ok((:'shop'::jsonb -> 'products') @> jsonb_build_array(jsonb_build_object('slug', 'corpino-encaje', 'price_minor', 3000000, 'price_is_from', true)),
                 'tienda pública: precio "desde" cuando las variantes cobran distinto');
 select tests.ok(:'shop'::text not like '%stock_on_hand%' and :'shop'::text not like '%stock_reserved%'
@@ -225,7 +225,7 @@ select tests.ok(:'shop'::text not like '%stock_on_hand%' and :'shop'::text not l
                 'tienda pública: sin stock exacto ni id de la barbería');
 select tests.ok(not ((:'shop'::jsonb -> 'products') @> '[{"slug": "serum-facial-2"}]'),
                 'tienda pública: los archivados no aparecen');
-select public.get_public_product('fresas', 'corpino-encaje') as prod \gset
+select public.get_public_product('lavalle', 'corpino-encaje') as prod \gset
 select tests.ok((select bool_and(case v ->> 'option1_value'
                    when 'S' then v -> 'availability' = '{"state": "in_stock"}'
                    when 'M' then v -> 'availability' = '{"state": "low", "left": 1}'
@@ -238,7 +238,7 @@ select tests.ok((select bool_and(case v ->> 'option1_value'
 :as_owner_a
 select public.adjust_stock(:'var_serum', 'count', 0, 'Conteo de prueba');
 :as_anon
-select tests.ok((select (public.get_public_shop('fresas') -> 'products' -> -1 ->> 'slug') = 'serum-facial'),
+select tests.ok((select (public.get_public_shop('lavalle') -> 'products' -> -1 ->> 'slug') = 'serum-facial'),
                 'tienda pública: los agotados van al final');
 
 -- Oculto y categoría oculta
@@ -246,8 +246,8 @@ select tests.ok((select (public.get_public_shop('fresas') -> 'products' -> -1 ->
 update public.products set is_visible = false where id = :'prod_serum';
 update public.product_categories set is_active = false where id = :'pcat_len';
 :as_anon
-select tests.ok((select jsonb_array_length(public.get_public_shop('fresas') -> 'products') = 0)
-                and public.get_public_product('fresas', 'corpino-encaje') is null,
+select tests.ok((select jsonb_array_length(public.get_public_shop('lavalle') -> 'products') = 0)
+                and public.get_public_product('lavalle', 'corpino-encaje') is null,
                 'tienda pública: sin productos ocultos ni de categorías ocultas');
 :as_owner_a
 update public.products set is_visible = true where id = :'prod_serum';
@@ -259,7 +259,7 @@ select app.set_payments_connected(:A, false);
 select tests.ok((select not shop_enabled from public.shop_settings where tenant_id = :A),
                 'Mercado Pago desconectado: la tienda se apaga sola');
 :as_anon
-select tests.ok(public.get_public_shop('fresas') is null and public.get_public_product('fresas', 'corpino-encaje') is null,
+select tests.ok(public.get_public_shop('lavalle') is null and public.get_public_product('lavalle', 'corpino-encaje') is null,
                 'tienda apagada: no se muestra nada');
 :as_owner_a
 select tests.throws(format('update public.shop_settings set shop_enabled = true where tenant_id = %L', :A),

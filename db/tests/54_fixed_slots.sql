@@ -21,7 +21,7 @@ language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argen
 create function tests.slots(p_pro uuid, p_day date) returns text
 language sql stable as $$
   select coalesce(string_agg(to_char(starts_at at time zone 'America/Argentina/Buenos_Aires', 'HH24:MI'), ' ' order by starts_at), '')
-  from public.get_available_slots('fresas', '31000000-0000-4000-a000-000000000001', p_pro, p_day)
+  from public.get_available_slots('lavalle', '31000000-0000-4000-a000-000000000001', p_pro, p_day)
 $$;
 grant execute on function tests.slots(uuid, date) to anon, authenticated;
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
@@ -47,10 +47,10 @@ select tests.throws(format($$select public.set_fixed_start_times(%L, null, '[{"w
 select tests.throws(format('select public.set_slot_mode(%L, %L)', :A, 'interval'), 'un barbero no cambia el modo', 'permiso');
 :as_owner_b
 select tests.throws(format($$select public.set_fixed_start_times(%L, null, '[{"weekday": 1, "minute": 600}]')$$, :A),
-                    'otra barbería no carga horarios en Fresas', 'permiso');
-select tests.throws(format('select public.set_slot_mode(%L, %L)', :A, 'interval'), 'otra barbería no cambia el modo de Fresas', 'permiso');
+                    'otra barbería no carga horarios en Lavalle', 'permiso');
+select tests.throws(format('select public.set_slot_mode(%L, %L)', :A, 'interval'), 'otra barbería no cambia el modo de Lavalle', 'permiso');
 select tests.throws(format($$select public.set_fixed_start_times(%L, %L, '[{"weekday": 1, "minute": 600}]')$$, :B, :SOFI),
-                    'ni le carga horarios a un barbero de Fresas desde su barbería', 'no es de esta barbería');
+                    'ni le carga horarios a un barbero de Lavalle desde su barbería', 'no es de esta barbería');
 
 :as_owner_a
 select tests.throws(format($$select public.set_fixed_start_times(%L, null, '[{"weekday": 1, "minute": 601}]')$$, :A),
@@ -64,10 +64,10 @@ select public.set_fixed_start_times(:A, null,
   '[{"weekday": 1, "minute": 600}, {"weekday": 1, "minute": 720}, {"weekday": 1, "minute": 960}, {"weekday": 1, "minute": 600}, {"weekday": 7, "minute": 1200}]');
 select tests.ok((select count(*) = 4 from public.fixed_start_times where tenant_id = :A), 'guarda los horarios (sin repetir)');
 :as_owner_b
-select tests.ok((select count(*) = 0 from public.fixed_start_times), 'otra barbería no ve los horarios de Fresas');
+select tests.ok((select count(*) = 0 from public.fixed_start_times), 'otra barbería no ve los horarios de Lavalle');
 select tests.ok(tests.affected(format('delete from public.fixed_start_times where tenant_id = %L', :A)) = 0, 'ni los borra');
 :as_pro_a
-select tests.ok((select count(*) = 4 from public.fixed_start_times), 'el equipo de Fresas los ve');
+select tests.ok((select count(*) = 4 from public.fixed_start_times), 'el equipo de Lavalle los ve');
 select tests.ok(tests.affected(format('delete from public.fixed_start_times where tenant_id = %L', :A)) = 0, 'un barbero no los borra');
 :as_anon
 select tests.throws('select count(*) from public.fixed_start_times', 'sin sesión no se leen', 'permission denied');
@@ -87,7 +87,7 @@ select tests.ok(exists (select 1 from public.audit_logs where action = 'settings
 select tests.ok(tests.slots(:SOFI, :'d') = '10:00 12:00 16:00', 'con horarios fijos, solo esas horas (aunque Sofi atienda de 14 a 19)');
 select tests.ok(tests.slots(:SOFI, (:'d'::date + 1)) = '', 'el martes no tiene horarios fijos: nada');
 select tests.ok(tests.slots(:SOFI, :'sun') = '20:00', 'el domingo a las 20, sin guiarse por el horario de la barbería');
-select tests.ok(exists (select 1 from public.get_available_days('fresas', :SEMI, :SOFI, :'d', 7) where day = :'d' and slots = 3),
+select tests.ok(exists (select 1 from public.get_available_days('lavalle', :SEMI, :SOFI, :'d', 7) where day = :'d' and slots = 3),
                 'los días cuentan los horarios fijos');
 
 -- Horarios propios de un barbero: reemplazan a las de la barbería
@@ -107,18 +107,18 @@ select tests.ok(tests.slots(:SOFI, :'d') = '10:00 12:00 16:00', 'sin horarios pr
 
 -- Lista de espera: un día sin horarios fijos «no se atiende»
 :as_cli1
-select tests.throws(format($$select public.join_waitlist('fresas', %L, %L, %L)$$, :SEMI, :SOFI, (:'d'::date + 1)),
+select tests.throws(format($$select public.join_waitlist('lavalle', %L, %L, %L)$$, :SEMI, :SOFI, (:'d'::date + 1)),
                     'lista de espera: un día sin horarios fijos no se atiende', 'no se atiende');
 
 -- Reservar: solo en esas horas
 :as_cli1
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0001')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0001')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
                     'online no se reserva fuera de los horarios fijos', 'no está disponible');
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv, '11 5555-0001') \gset r1_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv, '11 5555-0001') \gset r1_
 :as_anon
 select tests.ok(tests.slots(:SOFI, :'d') = '12:00 16:00', 'el horario reservado deja de ofrecerse');
 :as_cli2
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0002')$$, :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv),
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0002')$$, :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv),
                     'la misma hora no se reserva dos veces', 'no está disponible');
 
 -- Capacidad: con 2 a la vez, la hora vuelve a ofrecerse hasta llenarse
@@ -127,13 +127,13 @@ select public.set_professional_capacity(:SOFI, 2);
 :as_anon
 select tests.ok(tests.slots(:SOFI, :'d') = '10:00 12:00 16:00', 'con capacidad 2, las 10 vuelven a tener lugar');
 :as_cli2
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv, '11 5555-0002') \gset r2_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv, '11 5555-0002') \gset r2_
 :as_super
 select tests.ok((select array_agg(lane order by lane) = array[0, 1]::smallint[] from public.appointments
                  where code in (:'r1_code', :'r2_code')), 'dos turnos a las 10: lugares 0 y 1');
 :as_cli4
-select public.ensure_client_profile('fresas');
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv),
+select public.ensure_client_profile('lavalle');
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '10:00'), :pv),
                     'la tercera a las 10 no entra', 'no está disponible');
 
 -- Bloqueos: siguen valiendo (también si tocan solo una parte del turno)

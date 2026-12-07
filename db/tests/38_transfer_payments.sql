@@ -14,10 +14,10 @@ select tests.appt6(:'cp1', date_trunc('hour', now()) + interval '3 days', 'pendi
 select tests.code_of(:'t1') as c1 \gset
 
 :as_cli1
-select (public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') as tp1 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c1') ->> 'id') as tp1 \gset
 
 :as_super
-select tests.ok((select status = 'awaiting_receipt' and amount_minor = 750000 and account_snapshot ->> 'alias' = 'fresas.studio'
+select tests.ok((select status = 'awaiting_receipt' and amount_minor = 750000 and account_snapshot ->> 'alias' = 'lavalle.barber'
                         and account_snapshot ->> 'cbu' = :CBU_OK and hold_until is not null
                  from public.transfer_payments where id = :'tp1'),
                 'el pago guarda monto y foto de los datos de la cuenta');
@@ -44,7 +44,7 @@ select tests.throws(format($$insert into public.transfer_payments (tenant_id, ap
 -- Comprobante: solo agregado
 select tests.receipt(:'tp1', 1) as path1 \gset
 :as_cli1
-select tests.submit_receipt('fresas', :'tp1', :'path1', 'image/jpeg', 120000, tests.sha(1)) is not null;
+select tests.submit_receipt('lavalle', :'tp1', :'path1', 'image/jpeg', 120000, tests.sha(1)) is not null;
 :as_super
 select tests.throws(format($$update public.transfer_receipts set mime = 'application/pdf' where transfer_payment_id = %L$$, :'tp1'),
                     'un comprobante no se cambia', 'solo agregado');
@@ -83,10 +83,10 @@ select tests.throws(format($$select public.transfer_detail(%L, %L)$$, :B, :'tp1'
 select tests.ok((select count(*) = 0 from public.transfer_payments), 'cliente: no lee la tabla (solo por funciones)');
 select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'transfer-receipts' and name = :'path1'),
                 'cliente: ve su archivo');
-select tests.ok((select (public.my_transfer('fresas', 'booking', :'c1') ->> 'status') = 'verifying'), 'cliente: ve su pago por función');
+select tests.ok((select (public.my_transfer('lavalle', 'booking', :'c1') ->> 'status') = 'verifying'), 'cliente: ve su pago por función');
 :as_cli2
 select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'transfer-receipts'), 'otro cliente: no ve el archivo');
-select tests.throws(format($$select public.my_transfer('fresas', 'booking', %L)$$, :'c1'), 'otro cliente: no ve el pago', 'No encontramos');
+select tests.throws(format($$select public.my_transfer('lavalle', 'booking', %L)$$, :'c1'), 'otro cliente: no ve el pago', 'No encontramos');
 select tests.throws(format($$insert into storage.objects (bucket_id, name) values ('transfer-receipts', %L)$$,
                            :A || '/' || :'tp1' || '/0000000a-0000-4000-a000-000000000000.jpg'),
                     'otro cliente: no sube archivos a un pago ajeno', 'row-level security');

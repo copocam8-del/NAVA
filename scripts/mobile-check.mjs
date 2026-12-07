@@ -7,7 +7,7 @@
 //      node scripts/mobile-check.mjs ficha      → solo las que contienen «ficha»
 //      MOBILE_WIDTHS="320 375" node scripts/mobile-check.mjs
 //      MOBILE_OUT=carpeta → guarda la captura de las pantallas con problemas
-//      MARCAS="cleo nombre logo" → con qué marcas de Fresas (por defecto, las tres; brand-variants.mjs)
+//      MARCAS="cleo nombre logo" → con qué marcas de Lavalle (por defecto, las tres; brand-variants.mjs)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { openBrowser } from "./cdp-lib.mjs";
@@ -15,22 +15,22 @@ import { forEachBrand } from "./brand-variants.mjs";
 import { supabaseAs } from "./e2e-lib.mjs";
 
 const PORT = process.env.SHOT_PORT ?? "3000";
-const HOST = `http://fresas.localhost:${PORT}`;
+const HOST = `http://lavalle.localhost:${PORT}`;
 const WIDTHS = (process.env.MOBILE_WIDTHS ?? "375").split(/\s+/).filter(Boolean).map(Number);
 const OUT = process.env.MOBILE_OUT;
 if (OUT) mkdirSync(OUT, { recursive: true });
 
 const C = "clienta02@e2e.test";
-const OWNER = "duena@fresasstudio.test";
+const OWNER = "dueno@barberialavalle.test";
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const sb = await supabaseAs(C);
-const mine = (await sb.rpc("my_bookings", { p_slug: "fresas" })).data ?? [];
+const mine = (await sb.rpc("my_bookings", { p_slug: "lavalle" })).data ?? [];
 const code = (mine.find((b) => b.status === "confirmed") ?? mine.find((b) => b.status === "pending_payment"))?.code;
-const order = ((await sb.rpc("my_orders", { p_slug: "fresas" })).data ?? [])[0]?.code;
+const order = ((await sb.rpc("my_orders", { p_slug: "lavalle" })).data ?? [])[0]?.code;
 const from = new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10);
-const day = ((await sb.rpc("get_available_days", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_from: from, p_days: 14 })).data ?? [])
+const day = ((await sb.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_from: from, p_days: 14 })).data ?? [])
   .find((x) => x.slots > 0)?.day;
-const slot = day ? ((await sb.rpc("get_available_slots", { p_slug: "fresas", p_service: SEMI, p_professional: null, p_day: day })).data ?? [])[0] : null;
+const slot = day ? ((await sb.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI, p_professional: null, p_day: day })).data ?? [])[0] : null;
 const confirm = slot ? `/reservar/confirmar?${new URLSearchParams({ s: SEMI, p: slot.professional_id ?? "any", t: slot.starts_at ?? slot })}` : null;
 
 const P = (name, path, as = C) => ({ name, path, as });

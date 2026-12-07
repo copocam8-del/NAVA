@@ -76,10 +76,10 @@ describe("textos de la tienda", () => {
   });
 
   it("mensaje de WhatsApp por estado", () => {
-    expect(orderWhatsAppMessage({ code: "K7M3QX", status: "ready_for_pickup", studioName: "Fresas Studio", firstName: "Sofi", pickupText: "Lunes a viernes de 10 a 19." }))
-      .toBe("Hola Sofi! Te escribimos de Fresas Studio. Tu pedido K7M3QX está listo para retirar. Lunes a viernes de 10 a 19.");
-    expect(orderWhatsAppMessage({ code: "K7M3QX", status: "shipped", studioName: "Fresas", carrier: "Andreani", tracking: "AB12" }))
-      .toBe("Hola! Te escribimos de Fresas. Tu pedido K7M3QX está en camino. Lo lleva Andreani, código de seguimiento AB12.");
+    expect(orderWhatsAppMessage({ code: "K7M3QX", status: "ready_for_pickup", studioName: "Barbería Lavalle", firstName: "Sofi", pickupText: "Lunes a viernes de 10 a 19." }))
+      .toBe("Hola Sofi! Te escribimos de Barbería Lavalle. Tu pedido K7M3QX está listo para retirar. Lunes a viernes de 10 a 19.");
+    expect(orderWhatsAppMessage({ code: "K7M3QX", status: "shipped", studioName: "Lavalle", carrier: "Andreani", tracking: "AB12" }))
+      .toBe("Hola! Te escribimos de Lavalle. Tu pedido K7M3QX está en camino. Lo lleva Andreani, código de seguimiento AB12.");
   });
 
   it("dirección en una línea", () => {

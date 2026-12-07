@@ -15,7 +15,7 @@ if (PASS.length < 16) throw new Error("Falta SEED_PASSWORD (16+ caracteres) en .
 // Puerto del dominio raíz con el que se compiló la app (NEXT_PUBLIC_ROOT_DOMAIN); E2E_PORT es
 // el puerto donde escucha. Normalmente los dos son 3000.
 const ROOT_PORT = process.env.E2E_ROOT_PORT ?? "3000";
-export const F = `fresas.localhost:${ROOT_PORT}`;
+export const F = `lavalle.localhost:${ROOT_PORT}`;
 export const E = `estudio-prueba.localhost:${ROOT_PORT}`;
 export const FRESAS_ID = "10000000-0000-4000-a000-000000000001";
 // IP de mentira por corrida (Sprint 10): el límite por IP no se acumula entre corridas de los e2e.

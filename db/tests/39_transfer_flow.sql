@@ -36,20 +36,20 @@ select tests.intent6(:'t1') as i1 \gset
 :as_owner_a
 select public.set_payment_methods(:A, true, false);
 :as_cli1
-select tests.throws(format($$select public.start_transfer_payment('fresas', 'booking', %L)$$, :'c1'),
+select tests.throws(format($$select public.start_transfer_payment('lavalle', 'booking', %L)$$, :'c1'),
                     'la barbería sin transferencia: no se puede elegir', 'no recibe transferencias');
 :as_owner_a
 select public.set_payment_methods(:A, true, true);
 :as_cli1
-select (public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') as tp1 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c1') ->> 'id') as tp1 \gset
 select tests.ok((select (j ->> 'amount_minor')::bigint = 750000 and j ->> 'status' = 'awaiting_receipt'
-                        and j -> 'account' ->> 'alias' = 'fresas.studio' and (j ->> 'can_upload')::boolean
-                 from public.my_transfer('fresas', 'booking', :'c1') j),
+                        and j -> 'account' ->> 'alias' = 'lavalle.barber' and (j ->> 'can_upload')::boolean
+                 from public.my_transfer('lavalle', 'booking', :'c1') j),
                 'el cliente ve el monto exacto y el alias');
-select tests.ok((public.start_transfer_payment('fresas', 'booking', :'c1') ->> 'id') = :'tp1',
+select tests.ok((public.start_transfer_payment('lavalle', 'booking', :'c1') ->> 'id') = :'tp1',
                 'volver a tocar «Pagar por transferencia» devuelve el mismo pago');
 :as_cli2
-select tests.throws(format($$select public.start_transfer_payment('fresas', 'booking', %L)$$, :'c1'),
+select tests.throws(format($$select public.start_transfer_payment('lavalle', 'booking', %L)$$, :'c1'),
                     'otro cliente: no puede pagar una reserva ajena', 'No encontramos');
 
 -- ---------------------------------------------------------------------
@@ -59,27 +59,27 @@ select tests.throws(format($$select public.start_transfer_payment('fresas', 'boo
 select tests.receipt(:'tp1', 1) as p1 \gset
 :as_cli1
 -- Sprint 10 · S8: sin la firma del servidor no se registra (aunque el archivo esté en el bucket).
-select tests.throws(format($$select public.submit_transfer_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L, null)$$, :'tp1', :'p1', tests.sha(1)),
+select tests.throws(format($$select public.submit_transfer_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L, null)$$, :'tp1', :'p1', tests.sha(1)),
                     'firma: sin firma, no se registra', 'verificar el comprobante');
-select tests.throws(format($$select public.submit_transfer_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L, %L)$$, :'tp1', :'p1', tests.sha(1), repeat('a', 64)),
+select tests.throws(format($$select public.submit_transfer_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L, %L)$$, :'tp1', :'p1', tests.sha(1), repeat('a', 64)),
                     'firma: una firma inventada no sirve', 'verificar el comprobante');
 -- Firma válida, pero de OTRO hash (el comprobante repetido no se puede disimular cambiando el hash).
-select tests.throws(format($$select public.submit_transfer_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L, %L)$$, :'tp1', :'p1', tests.sha(99),
+select tests.throws(format($$select public.submit_transfer_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L, %L)$$, :'tp1', :'p1', tests.sha(99),
                            tests.sig(concat_ws('|', 'transfer', :'tp1', :'p1', tests.sha(1), 'image/jpeg', '1000'))),
                     'firma: la firma de otro hash no sirve', 'verificar el comprobante');
-select tests.throws(format($$select app.submit_transfer_receipt_base('fresas', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1', :'p1', tests.sha(1)),
+select tests.throws(format($$select app.submit_transfer_receipt_base('lavalle', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1', :'p1', tests.sha(1)),
                     'firma: la función sin firma no se puede llamar directo', 'permission denied');
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/gif', 1000, %L)$$, :'tp1', :'p1', tests.sha(1)),
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/gif', 1000, %L)$$, :'tp1', :'p1', tests.sha(1)),
                     'formato que no es foto ni PDF: rechazado', 'foto');
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 3145729, %L)$$, :'tp1', :'p1', tests.sha(1)),
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/jpeg', 3145729, %L)$$, :'tp1', :'p1', tests.sha(1)),
                     'más de 3 MB: rechazado', '3 MB');
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1',
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1',
                            :A || '/' || :'tp1' || '/000000ff-0000-4000-a000-000000000000.jpg', tests.sha(1)),
                     'archivo que no está en el bucket: rechazado', 'No encontramos el archivo');
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1',
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp1',
                            :B || '/' || :'tp1' || '/00000001-0000-4000-a000-000000000000.jpg', tests.sha(1)),
                     'ruta de otra barbería: rechazada', 'no es válido');
-select tests.ok((tests.submit_receipt('fresas', :'tp1', :'p1', 'image/jpeg', 120000, tests.sha(1)) ->> 'status') = 'verifying',
+select tests.ok((tests.submit_receipt('lavalle', :'tp1', :'p1', 'image/jpeg', 120000, tests.sha(1)) ->> 'status') = 'verifying',
                 'comprobante subido: «Verificando transferencia»');
 :as_super
 select tests.ok((select a.status = 'pending_payment' and a.hold_expires_at = a.starts_at from public.appointments a where a.id = :'t1'),
@@ -95,11 +95,11 @@ select tests.ok((select p.outcome = 'refund_pending' from public.payments p wher
 select tests.ok((select r.reason = 'duplicate' from public.payment_refunds r join public.payments p on p.id = r.payment_id
                  where p.provider_payment_id = '9101'), 'motivo: duplicado');
 :as_cli1
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'c1'),
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'c1'),
                     'con comprobante subido no se abre Mercado Pago', 'Ya mandaste el comprobante');
-select tests.throws(format($$select public.release_my_pending_booking('fresas', %L)$$, :'c1'),
+select tests.throws(format($$select public.release_my_pending_booking('lavalle', %L)$$, :'c1'),
                     'mientras se verifica, el cliente no libera desde la web (T14)', 'Esperá que la barbería');
-select tests.throws($$select * from public.create_online_booking('fresas', '31000000-0000-4000-a000-000000000001', null, now() + interval '5 days', 1, '1155550001', null)$$,
+select tests.throws($$select * from public.create_online_booking('lavalle', '31000000-0000-4000-a000-000000000001', null, now() + interval '5 days', 1, '1155550001', null)$$,
                     'con una transferencia en revisión no reserva otra (B7)', 'transferencia en revisión');
 :as_owner_a
 select public.open_cash_session(:A, 0, null);
@@ -117,12 +117,12 @@ select tests.receipt(:'tp1', 4) as p4 \gset
 select tests.receipt(:'tp1', 5) as p5 \gset
 select tests.receipt(:'tp1', 6) as p6 \gset
 :as_cli1
-select tests.submit_receipt('fresas', :'tp1', :'p2', 'application/pdf', 50000, tests.sha(2)) is not null;
-select tests.submit_receipt('fresas', :'tp1', :'p3', 'image/jpeg', 50000, tests.sha(3)) is not null;
-select tests.submit_receipt('fresas', :'tp1', :'p4', 'image/jpeg', 50000, tests.sha(4)) is not null;
-select tests.ok((select (tests.submit_receipt('fresas', :'tp1', :'p5', 'image/jpeg', 50000, tests.sha(5)) ->> 'can_upload')::boolean = false),
+select tests.submit_receipt('lavalle', :'tp1', :'p2', 'application/pdf', 50000, tests.sha(2)) is not null;
+select tests.submit_receipt('lavalle', :'tp1', :'p3', 'image/jpeg', 50000, tests.sha(3)) is not null;
+select tests.submit_receipt('lavalle', :'tp1', :'p4', 'image/jpeg', 50000, tests.sha(4)) is not null;
+select tests.ok((select (tests.submit_receipt('lavalle', :'tp1', :'p5', 'image/jpeg', 50000, tests.sha(5)) ->> 'can_upload')::boolean = false),
                 'puede agregar comprobantes mientras se verifica');
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 50000, %L)$$, :'tp1', :'p6', tests.sha(6)),
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/jpeg', 50000, %L)$$, :'tp1', :'p6', tests.sha(6)),
                     'hasta 5 comprobantes por pago', '5 comprobantes');
 
 -- ---------------------------------------------------------------------
@@ -163,11 +163,11 @@ select tests.ok((select count(*) = 1 from jsonb_array_elements(public.list_trans
 select tests.appt6(:'cp2', date_trunc('hour', now()) + interval '4 days', 'pending_payment') as t2 \gset
 select tests.code_of(:'t2') as c2 \gset
 :as_cli2
-select (public.start_transfer_payment('fresas', 'booking', :'c2') ->> 'id') as tp2 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c2') ->> 'id') as tp2 \gset
 :as_super
 select tests.receipt(:'tp2', 11) as q1 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'tp2', :'q1', 'image/jpeg', 1000, tests.sha(1)) is not null;
+select tests.submit_receipt('lavalle', :'tp2', :'q1', 'image/jpeg', 1000, tests.sha(1)) is not null;
 :as_owner_a
 select tests.ok((select (r ->> 'duplicate')::boolean from jsonb_array_elements(public.list_transfers(:A, 'pending')) r where r ->> 'id' = :'tp2'),
                 'comprobante repetido (mismo archivo que otra reserva): se marca (T8)');
@@ -190,10 +190,10 @@ select tests.ok((select t.status = 'awaiting_receipt' and t.resubmit_reason = 'L
                 'pedir otro: el horario sigue apartado el «tiempo para pagar» de la barbería');
 :as_cli2
 select tests.ok((select j ->> 'status' = 'awaiting_receipt' and j ->> 'resubmit_reason' = 'La foto está cortada'
-                 from public.my_transfer('fresas', 'booking', :'c2') j), 'el cliente ve el motivo');
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'c2'),
+                 from public.my_transfer('lavalle', 'booking', :'c2') j), 'el cliente ve el motivo');
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'c2'),
                     'después de mandar un comprobante no se pasa a Mercado Pago', 'Ya mandaste');
-select tests.throws(format($$select public.release_my_pending_booking('fresas', %L)$$, :'c2'),
+select tests.throws(format($$select public.release_my_pending_booking('lavalle', %L)$$, :'c2'),
                     'ni libera desde la web', 'Esperá');
 :as_owner_a
 select tests.throws(format($$select public.confirm_transfer(%L, %L, 750000)$$, :A, :'tp2'),
@@ -201,7 +201,7 @@ select tests.throws(format($$select public.confirm_transfer(%L, %L, 750000)$$, :
 :as_super
 select tests.receipt(:'tp2', 12) as q2 \gset
 :as_cli2
-select tests.ok((tests.submit_receipt('fresas', :'tp2', :'q2', 'image/jpeg', 1000, tests.sha(12)) ->> 'status') = 'verifying',
+select tests.ok((tests.submit_receipt('lavalle', :'tp2', :'q2', 'image/jpeg', 1000, tests.sha(12)) ->> 'status') = 'verifying',
                 'sube uno nuevo: vuelve a «Verificando»');
 :as_super
 select tests.ok((select a.hold_expires_at = a.starts_at from public.appointments a where a.id = :'t2'),
@@ -218,7 +218,7 @@ select tests.ok((select a.status = 'expired' and t.status = 'expired' from publi
                 'sin comprobante nuevo a tiempo: la reserva y el pago vencen');
 select tests.receipt(:'tp2', 13) as q3 \gset
 :as_cli2
-select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp2', :'q3', tests.sha(13)),
+select tests.throws(format($$select tests.submit_receipt('lavalle', %L, %L, 'image/jpeg', 1000, %L)$$, :'tp2', :'q3', tests.sha(13)),
                     'vencido: no se sube más', 'ya no espera comprobante');
 
 -- ---------------------------------------------------------------------
@@ -228,11 +228,11 @@ select tests.throws(format($$select tests.submit_receipt('fresas', %L, %L, 'imag
 select tests.appt6(:'cp2', date_trunc('hour', now()) + interval '5 days', 'pending_payment') as t3 \gset
 select tests.code_of(:'t3') as c3 \gset
 :as_cli2
-select (public.start_transfer_payment('fresas', 'booking', :'c3') ->> 'id') as tp3 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c3') ->> 'id') as tp3 \gset
 :as_super
 select tests.receipt(:'tp3', 21) as r1 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'tp3', :'r1', 'image/png', 1000, tests.sha(21)) is not null;
+select tests.submit_receipt('lavalle', :'tp3', :'r1', 'image/png', 1000, tests.sha(21)) is not null;
 :as_owner_a
 select tests.throws(format($$select public.reject_transfer(%L, %L, 'other', null)$$, :A, :'tp3'),
                     '«Otro» sin texto: no', 'Escribí el motivo');
@@ -246,8 +246,8 @@ select tests.ok((select a.status = 'cancelled' and a.cancelled_by = 'studio' and
                 'rechazar: la reserva se cancela y queda el motivo');
 :as_cli2
 select tests.ok((select j ->> 'status' = 'rejected' and j ->> 'reject_reason' = 'not_received'
-                 from public.my_transfer('fresas', 'booking', :'c3') j), 'el cliente ve que se rechazó y por qué');
-select tests.ok((select status = 'cancelled' and cancel_reason = 'No llegó la transferencia' from public.my_bookings('fresas') where code = :'c3'),
+                 from public.my_transfer('lavalle', 'booking', :'c3') j), 'el cliente ve que se rechazó y por qué');
+select tests.ok((select status = 'cancelled' and cancel_reason = 'No llegó la transferencia' from public.my_bookings('lavalle') where code = :'c3'),
                 'y su reserva aparece cancelada por la barbería');
 :as_owner_a
 select tests.throws(format($$select public.reject_transfer(%L, %L, 'not_received', null)$$, :A, :'tp3'),
@@ -260,11 +260,11 @@ select tests.throws(format($$select public.reject_transfer(%L, %L, 'not_received
 select tests.appt6(:'cp2', date_trunc('hour', now()) + interval '6 days', 'pending_payment') as t4 \gset
 select tests.code_of(:'t4') as c4 \gset
 :as_cli2
-select (public.start_transfer_payment('fresas', 'booking', :'c4') ->> 'id') as tp4 \gset
+select (public.start_transfer_payment('lavalle', 'booking', :'c4') ->> 'id') as tp4 \gset
 :as_super
 select tests.receipt(:'tp4', 31) as s1 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'tp4', :'s1', 'image/jpeg', 1000, tests.sha(31)) is not null;
+select tests.submit_receipt('lavalle', :'tp4', :'s1', 'image/jpeg', 1000, tests.sha(31)) is not null;
 :as_super
 -- Simula que llegó la hora del turno (el apartado vence a esa hora)
 update public.appointments set hold_expires_at = now() - interval '1 second' where id = :'t4';
@@ -288,14 +288,14 @@ select tests.ok((select status = 'confirmed' and deposit_status = 'paid' from pu
 -- Tienda (T12): stock reservado mientras se verifica, sin vencer
 -- ---------------------------------------------------------------------
 :as_cli1
-select code as o1 from public.create_order('fresas', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
-select intent_id as oi1 from public.start_order_checkout('fresas', :'o1') \gset
-select (public.start_transfer_payment('fresas', 'order', :'o1') ->> 'id') as otp1 \gset
+select code as o1 from public.create_order('lavalle', tests.cart(:'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2499000) \gset
+select intent_id as oi1 from public.start_order_checkout('lavalle', :'o1') \gset
+select (public.start_transfer_payment('lavalle', 'order', :'o1') ->> 'id') as otp1 \gset
 :as_super
 select tests.ok((select amount_minor = 2499000 from public.transfer_payments where id = :'otp1'), 'el pago del pedido es por el total');
 select tests.receipt(:'otp1', 41) as op1 \gset
 :as_cli1
-select tests.submit_receipt('fresas', :'otp1', :'op1', 'application/pdf', 1000, tests.sha(41)) is not null;
+select tests.submit_receipt('lavalle', :'otp1', :'op1', 'application/pdf', 1000, tests.sha(41)) is not null;
 :as_super
 select tests.age_order(:'o1');
 select app.expire_orders();
@@ -303,7 +303,7 @@ select tests.ok((select status = 'pending_payment' from public.orders where code
                 and (select stock_reserved = 1 from public.product_variants where id = :'var_serum'),
                 'con el comprobante subido, el pedido no vence y el stock sigue reservado');
 :as_cli1
-select tests.ok((select status = 'pending_payment' from jsonb_to_record(public.my_order('fresas', :'o1')) as x(status text)),
+select tests.ok((select status = 'pending_payment' from jsonb_to_record(public.my_order('lavalle', :'o1')) as x(status text)),
                 'el cliente lo sigue viendo esperando (no vencido)');
 :as_service
 select outcome from public.svc_mp_sync_payment(:ACC, tests.mp6('9102', :'oi1', 2499000), 'webhook');
@@ -314,7 +314,7 @@ select tests.ok((select p.outcome = 'refund_pending' from public.payments p wher
 
 -- Un pedido nuevo NO libera el que tiene el comprobante subido (uno esperando por cliente)
 :as_cli1
-select tests.throws(format($$select * from public.create_order('fresas', tests.cart(%L), 'pickup_studio', null, '1155550001', 3000000)$$,
+select tests.throws(format($$select * from public.create_order('lavalle', tests.cart(%L), 'pickup_studio', null, '1155550001', 3000000)$$,
                            :'var_s' || ':1'),
                     'con un pedido en revisión no se hace otro (y el que está no se libera)', 'transferencia en revisión');
 :as_super
@@ -329,12 +329,12 @@ select tests.ok((select status = 'paid' and payment_status = 'approved' from pub
                 'el pedido queda pagado y lo reservado pasa a vendido');
 :as_owner_a
 :as_cli2
-select code as o2 from public.create_order('fresas', tests.cart(:'var_s' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
-select (public.start_transfer_payment('fresas', 'order', :'o2') ->> 'id') as otp2 \gset
+select code as o2 from public.create_order('lavalle', tests.cart(:'var_s' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
+select (public.start_transfer_payment('lavalle', 'order', :'o2') ->> 'id') as otp2 \gset
 :as_super
 select tests.receipt(:'otp2', 42) as op2 \gset
 :as_cli2
-select tests.submit_receipt('fresas', :'otp2', :'op2', 'image/jpeg', 1000, tests.sha(42)) is not null;
+select tests.submit_receipt('lavalle', :'otp2', :'op2', 'image/jpeg', 1000, tests.sha(42)) is not null;
 :as_owner_a
 select public.request_transfer_receipt(:A, :'otp2', 'No se ve el monto') as ohold \gset
 :as_super

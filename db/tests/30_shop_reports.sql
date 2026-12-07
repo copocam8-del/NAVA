@@ -13,20 +13,20 @@ grant execute on function tests.cart(text[]) to authenticated;
 
 -- Tres pedidos pagados (uno con envío), uno cancelado después de pagarse y uno sin pagar.
 :as_cli1
-select code as o1 from public.create_order('fresas', tests.cart(:'var_s' || ':2', :'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2 * 3000000 + 2499000) \gset
-select public.dev_simulate_order_payment('fresas', :'o1');
-select code as o2 from public.create_order('fresas', tests.cart(:'var_serum' || ':2'), 'shipping',
+select code as o1 from public.create_order('lavalle', tests.cart(:'var_s' || ':2', :'var_serum' || ':1'), 'pickup_studio', null, '1155550001', 2 * 3000000 + 2499000) \gset
+select public.dev_simulate_order_payment('lavalle', :'o1');
+select code as o2 from public.create_order('lavalle', tests.cart(:'var_serum' || ':2'), 'shipping',
   '{"street": "Av. Siempreviva 742", "city": "CABA", "province": "Buenos Aires", "postal_code": "C1425"}', '1155550001', 2 * 2499000 + 150000) \gset
-select public.dev_simulate_order_payment('fresas', :'o2');
+select public.dev_simulate_order_payment('lavalle', :'o2');
 :as_cli2
-select code as o3 from public.create_order('fresas', tests.cart(:'var_xxl' || ':1'), 'pickup_studio', null, '1155550002', 3500000) \gset
-select public.dev_simulate_order_payment('fresas', :'o3');
-select code as o4 from public.create_order('fresas', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
-select public.dev_simulate_order_payment('fresas', :'o4');
+select code as o3 from public.create_order('lavalle', tests.cart(:'var_xxl' || ':1'), 'pickup_studio', null, '1155550002', 3500000) \gset
+select public.dev_simulate_order_payment('lavalle', :'o3');
+select code as o4 from public.create_order('lavalle', tests.cart(:'var_m' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
+select public.dev_simulate_order_payment('lavalle', :'o4');
 :as_owner_a
 select * from public.cancel_order((select id from public.orders where code = :'o4'), 'Prueba de cancelación');
 :as_cli2
-select code as o5 from public.create_order('fresas', tests.cart(:'var_s' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
+select code as o5 from public.create_order('lavalle', tests.cart(:'var_s' || ':1'), 'pickup_studio', null, '1155550002', 3000000) \gset
 
 :as_owner_a
 select public.shop_sales(:A, now() - interval '1 day', now() + interval '1 day') as s \gset

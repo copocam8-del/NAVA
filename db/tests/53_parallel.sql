@@ -27,7 +27,7 @@ select tests.ok((select count(*) = 0 from public.appointments where lane <> 0), 
 :as_pro_a
 select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'un barbero no cambia su capacidad', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'otra barbería no cambia la de Fresas', 'permiso');
+select tests.throws(format('select public.set_professional_capacity(%L, 2)', :SOFI), 'otra barbería no cambia la de Lavalle', 'permiso');
 :as_owner_a
 select tests.throws(format('update public.professionals set max_parallel = 2 where id = %L', :SOFI), 'no se cambia directo', 'permission denied');
 select tests.throws(format('select public.set_professional_capacity(%L, 4)', :SOFI), 'más de 3 no', 'de 1 a 3');
@@ -42,24 +42,24 @@ select tests.ok(exists (select 1 from public.audit_logs where action = 'professi
 -- Reservas online con capacidad 2
 -- ---------------------------------------------------------------------
 :as_anon
-select tests.ok(tests.at(:'d', '14:00') in (select starts_at from public.get_available_slots('fresas', :SEMI, :SOFI, :'d')),
+select tests.ok(tests.at(:'d', '14:00') in (select starts_at from public.get_available_slots('lavalle', :SEMI, :SOFI, :'d')),
                 'a las 14 hay lugar');
 :as_cli1
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001') \gset r1_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001') \gset r1_
 :as_anon
-select tests.ok(tests.at(:'d', '14:00') in (select starts_at from public.get_available_slots('fresas', :SEMI, :SOFI, :'d')),
+select tests.ok(tests.at(:'d', '14:00') in (select starts_at from public.get_available_slots('lavalle', :SEMI, :SOFI, :'d')),
                 'con una reserva, a las 14 sigue habiendo lugar');
 :as_cli2
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0002') \gset r2_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0002') \gset r2_
 :as_super
 select tests.ok((select array_agg(lane order by lane) = array[0, 1]::smallint[] from public.appointments
                  where code in (:'r1_code', :'r2_code')), 'dos turnos a la misma hora: lugares 0 y 1');
 :as_anon
-select tests.ok(tests.at(:'d', '14:00') not in (select starts_at from public.get_available_slots('fresas', :SEMI, :SOFI, :'d'))
-                and tests.at(:'d', '14:30') not in (select starts_at from public.get_available_slots('fresas', :SEMI, :SOFI, :'d')),
+select tests.ok(tests.at(:'d', '14:00') not in (select starts_at from public.get_available_slots('lavalle', :SEMI, :SOFI, :'d'))
+                and tests.at(:'d', '14:30') not in (select starts_at from public.get_available_slots('lavalle', :SEMI, :SOFI, :'d')),
                 'con las dos ocupadas, ni las 14 ni las 14:30 (se superpone) están libres');
 :as_cli4
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
                     'la tercera a la misma hora no entra', 'no está disponible');
 
 -- Panel: igual
@@ -109,7 +109,7 @@ select public.set_professional_capacity(:SOFI, 1);
 select tests.ok((select max_parallel = 1 from public.professionals where id = :SOFI),
                 'sin turnos futuros en el lugar 1, baja a 1');
 :as_cli4
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0004')$$, :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv),
                     'con capacidad 1 vuelve a ser de a una', 'no está disponible');
 
 \ir lib/finish.sql

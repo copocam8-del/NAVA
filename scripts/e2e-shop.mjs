@@ -12,23 +12,23 @@ const strip = (html) => html.replace(/<!-- -->/g, "").replace(/ /g, " ").replace
 const CLI = "clienta09@e2e.test";
 const tag = Math.random().toString(36).slice(2, 7);
 
-const owner = await supabaseAs("duena@fresasstudio.test");
+const owner = await supabaseAs("dueno@barberialavalle.test");
 await ensureCashOpen(owner); // el turno manual con seña cobrada entra en la caja (Sprint 8)
 const cli = await supabaseAs(CLI);
-await cli.rpc("ensure_client_profile", { p_slug: "fresas" });
+await cli.rpc("ensure_client_profile", { p_slug: "lavalle" });
 const settingsBefore = (await owner.from("shop_settings").select("*").eq("tenant_id", FRESAS_ID).single()).data;
 
 // Limpieza: pedidos sin pagar y productos de corridas anteriores.
 for (let i = 1; i <= 10; i++) {
   const sb = i === 9 ? cli : await supabaseAs(`cliente${String(i).padStart(2, "0")}@e2e.test`);
-  const { data } = await sb.rpc("my_orders", { p_slug: "fresas" });
-  for (const o of data ?? []) if (o.status === "pending_payment") await sb.rpc("release_my_pending_order", { p_slug: "fresas", p_code: o.code });
+  const { data } = await sb.rpc("my_orders", { p_slug: "lavalle" });
+  for (const o of data ?? []) if (o.status === "pending_payment") await sb.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: o.code });
 }
 await owner.from("products").update({ archived_at: new Date().toISOString() }).eq("tenant_id", FRESAS_ID).like("name", "% e2e %").is("archived_at", null);
 
-const ownerC = await login(F, "duena@fresasstudio.test", "/admin/productos");
-const managerC = await login(F, "encargada@fresasstudio.test", "/admin/pedidos");
-const proC = await login(F, "profesional@fresasstudio.test", "/admin");
+const ownerC = await login(F, "dueno@barberialavalle.test", "/admin/productos");
+const managerC = await login(F, "encargado@barberialavalle.test", "/admin/pedidos");
+const proC = await login(F, "barbero@barberialavalle.test", "/admin");
 const cliC = await login(F, CLI, "/admin/invitacion?token=x");
 
 // ---------------------------------------------------------------------
@@ -74,10 +74,10 @@ ok(strip(r.html).includes("Tienda") && strip(r.html).includes("Mis compras"), "i
 // 3) Comprar y pagar (simulado: solo desarrollo, mismo camino real en la base)
 // ---------------------------------------------------------------------
 const cart = [{ variant_id: vS.id, quantity: 2 }];
-const { data: q } = await cli.rpc("quote_cart", { p_slug: "fresas", p_items: cart, p_delivery: "pickup_studio" });
+const { data: q } = await cli.rpc("quote_cart", { p_slug: "lavalle", p_items: cart, p_delivery: "pickup_studio" });
 ok(q?.total_minor === 3_000_000 && q.delivery_options.length >= 2, "carrito: la base calcula el total y ofrece las entregas");
 const { data: o1, error: o1e } = await cli.rpc("create_order", {
-  p_slug: "fresas", p_items: cart, p_delivery: "pickup_studio", p_address: null, p_phone: "11 5000-0009", p_expected_total: 3_000_000,
+  p_slug: "lavalle", p_items: cart, p_delivery: "pickup_studio", p_address: null, p_phone: "11 5000-0009", p_expected_total: 3_000_000,
 });
 ok(!o1e && o1?.[0]?.code, "comprar: crea el pedido esperando pago");
 const code1 = o1?.[0]?.code;
@@ -113,29 +113,29 @@ ok(strip(r.html).includes("Pedido entregado"), "el cliente ve el pedido entregad
 // 5) Nunca se vende lo que no hay: 10 compras a la vez por la última unidad (M)
 // ---------------------------------------------------------------------
 const buyers = await Promise.all(Array.from({ length: 10 }, (_, i) => supabaseAs(`cliente${String(i + 1).padStart(2, "0")}@e2e.test`)));
-await Promise.all(buyers.map((b) => b.rpc("ensure_client_profile", { p_slug: "fresas" })));
+await Promise.all(buyers.map((b) => b.rpc("ensure_client_profile", { p_slug: "lavalle" })));
 const results = await Promise.all(buyers.map((b) => b.rpc("create_order", {
-  p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
+  p_slug: "lavalle", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
   p_phone: "11 5000-0000", p_expected_total: 1_500_000,
 })));
 const wins = results.filter((x) => !x.error);
 ok(wins.length === 1, `10 compras simultáneas por la última unidad: exactamente 1 pedido (hubo ${wins.length})`);
 ok(results.filter((x) => x.error && /Ya no queda/.test(x.error.message)).length === 9, "las otras 9 reciben «Ya no queda…»");
 const winner = buyers[results.findIndex((x) => !x.error)];
-await winner.rpc("release_my_pending_order", { p_slug: "fresas", p_code: wins[0].data[0].code });
+await winner.rpc("release_my_pending_order", { p_slug: "lavalle", p_code: wins[0].data[0].code });
 const mAfter = (await owner.from("product_variants").select("stock_on_hand, stock_reserved").eq("id", vM.id).single()).data;
 ok(mAfter.stock_on_hand === 1 && mAfter.stock_reserved === 0, "liberado: la unidad vuelve a estar disponible");
 
 // ---------------------------------------------------------------------
 // 6) Cambió el precio con el carrito abierto: no se crea el pedido y se avisa
 // ---------------------------------------------------------------------
-const { data: qOld } = await cli.rpc("quote_cart", { p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio" });
+const { data: qOld } = await cli.rpc("quote_cart", { p_slug: "lavalle", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio" });
 await owner.rpc("save_product", { p_tenant: FRESAS_ID, p_product: productId, p_data: {
   name, price_minor: 1_700_000, option1_name: "Talle", low_stock_threshold: 1, is_visible: true, photos: [],
   variants: [{ id: vS.id, option1_value: "S" }, { id: vM.id, option1_value: "M" }],
 } });
 const { error: changed } = await cli.rpc("create_order", {
-  p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
+  p_slug: "lavalle", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_studio", p_address: null,
   p_phone: "11 5000-0009", p_expected_total: qOld.total_minor,
 });
 ok(changed && /Cambió el precio/.test(changed.message), "precio cambiado: la base no crea el pedido y avisa");
@@ -154,13 +154,13 @@ for (let i = 0; i < 40 && !appt; i++) {
   appt = data?.[0];
 }
 ok(Boolean(appt), "turno confirmado para retirar el pedido");
-const { data: qa } = await cli.rpc("quote_cart", { p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_appointment" });
+const { data: qa } = await cli.rpc("quote_cart", { p_slug: "lavalle", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_appointment" });
 ok(qa?.delivery_options.some((d) => d.method === "pickup_appointment"), "con un turno: se ofrece retirar en el turno");
 const { data: o2 } = await cli.rpc("create_order", {
-  p_slug: "fresas", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_appointment", p_address: null,
+  p_slug: "lavalle", p_items: [{ variant_id: vM.id, quantity: 1 }], p_delivery: "pickup_appointment", p_address: null,
   p_phone: "11 5000-0009", p_expected_total: qa.total_minor,
 });
-await cli.rpc("dev_simulate_order_payment", { p_slug: "fresas", p_code: o2[0].code });
+await cli.rpc("dev_simulate_order_payment", { p_slug: "lavalle", p_code: o2[0].code });
 const apptId = (await owner.from("appointments").select("id, starts_at").eq("tenant_id", FRESAS_ID).eq("code", appt.code).single()).data;
 r = await req(F, `/admin/turnos/${apptId.id}`, { cookies: managerC });
 ok(strip(r.html).includes("Retira un pedido de la tienda") && strip(r.html).includes(`#${o2[0].code}`), "detalle del turno: «Retira pedido»");

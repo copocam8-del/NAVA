@@ -61,7 +61,7 @@ update public.tenant_settings
 select tests.ok((select brand ? 'logo_path' from public.tenant_settings where tenant_id = :A), 'logo de su propia carpeta: aceptado');
 
 :as_anon
-select tests.ok((select brand ->> 'primary' = '#e91e63' and brand ? 'logo_path' from public.get_public_studio('fresas')),
+select tests.ok((select brand ->> 'primary' = '#e91e63' and brand ? 'logo_path' from public.get_public_studio('lavalle')),
                 'la página pública recibe la marca de la barbería');
 
 -- Sin settings.manage no se cambia la marca

@@ -45,17 +45,17 @@ select tests.ok(tests.affected(format('update public.services set requires_depos
                 'un barbero no cambia la seña del servicio');
 :as_owner_b
 select tests.ok(tests.affected(format('update public.services set requires_deposit = false where id = %L', :SEMI)) = 0,
-                'otra barbería no cambia la seña de un servicio de Fresas');
+                'otra barbería no cambia la seña de un servicio de Lavalle');
 :as_owner_a
 select tests.ok(tests.affected(format('update public.services set requires_deposit = false where id = %L', :SEMI)) = 1,
                 'el dueño marca el servicio «no pide seña»');
 
 -- Lo que ve el sitio antes de reservar
 :as_anon
-select tests.ok((select bool_and(deposit_minor = 0 and not requires_deposit) from public.get_service_options('fresas', :SEMI)),
+select tests.ok((select bool_and(deposit_minor = 0 and not requires_deposit) from public.get_service_options('lavalle', :SEMI)),
                 'sitio: las opciones del servicio dicen «sin seña» y seña $0');
 select tests.ok((select deposit_minor = 0 and not requires_deposit and price_minor = 1500000
-                 from public.preview_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'))),
+                 from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00'))),
                 'sitio: la vista previa dice «sin seña» y mantiene el precio');
 
 -- ---------------------------------------------------------------------
@@ -64,7 +64,7 @@ select tests.ok((select deposit_minor = 0 and not requires_deposit and price_min
 :as_super
 select app.add_credit_lot(:A, :'cp1', 'manual_credit', 300000, null, 90, 'Saldo de prueba');
 :as_cli1
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001') \gset b1_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '14:00'), :pv, '11 5555-0001') \gset b1_
 :as_super
 select * from public.appointments where code = :'b1_code' \gset r_
 select tests.ok(:'r_status' = 'confirmed' and :'r_deposit_status' = 'not_required' and :'r_requires_deposit' = 'f'
@@ -76,10 +76,10 @@ select tests.ok(exists (select 1 from public.email_outbox where appointment_id =
                 'online sin seña: sale el email de turno confirmado');
 select tests.ok(not exists (select 1 from public.cash_movements where appointment_id = :'r_id'), 'online sin seña: nada en la caja');
 :as_cli1
-select tests.throws(format($$select * from public.start_deposit_checkout('fresas', %L)$$, :'b1_code'),
+select tests.throws(format($$select * from public.start_deposit_checkout('lavalle', %L)$$, :'b1_code'),
                     'sin seña: no hay pago que iniciar', null);
 -- Como no queda esperando pago, el mismo cliente puede reservar otro turno sin seña
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '16:00'), :pv, '11 5555-0001') \gset b2_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '16:00'), :pv, '11 5555-0001') \gset b2_
 select tests.ok(:'b2_code' <> '', 'sin seña: puede reservar otro turno (no hay reserva esperando pago)');
 
 -- La foto de lo acordado no cambia
@@ -105,7 +105,7 @@ update public.services set requires_deposit = true where id = :SEMI;
 select tests.ok((select not requires_deposit and status = 'confirmed' from public.appointments where id = :'r_id'),
                 'volver a pedir seña no cambia los turnos ya reservados');
 :as_cli2
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '17:15'), :pv, '11 5555-0002') \gset b3_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '17:15'), :pv, '11 5555-0002') \gset b3_
 :as_super
 select tests.ok((select status = 'pending_payment' and deposit_status = 'pending' and requires_deposit and deposit_minor = 750000
                  from public.appointments where code = :'b3_code'), 'con seña de nuevo: la reserva nueva espera el pago (50 %)');
@@ -120,12 +120,12 @@ select * from app.deposit_terms(:'r_id', tests.at(:'d', '13:30')) \gset t_
 select tests.ok(:'t_keeps_deposit' = 't' and :t_deposit_minor = 0 and :t_amount_minor = 0,
                 'deposit_terms: a 30 minutos del turno, sin seña no hay nada que perder');
 :as_cli1
-select * from public.get_my_booking_terms('fresas', :'b1_code') \gset mt_
+select * from public.get_my_booking_terms('lavalle', :'b1_code') \gset mt_
 select tests.ok(:'mt_requires_deposit' = 'f' and :'mt_keeps_deposit' = 't' and :mt_amount_minor = 0,
                 'el cliente ve que su turno no pide seña');
-select tests.throws(format($$select * from public.cancel_my_booking('fresas', %L, 'credited')$$, :'b1_code'),
+select tests.throws(format($$select * from public.cancel_my_booking('lavalle', %L, 'credited')$$, :'b1_code'),
                     'cancelar: si la pantalla esperaba otra consecuencia, no hace nada', 'Revisá y confirmá');
-select * from public.cancel_my_booking('fresas', :'b1_code', 'none') \gset c_
+select * from public.cancel_my_booking('lavalle', :'b1_code', 'none') \gset c_
 select tests.ok(:'c_outcome' = 'none' and :c_amount_minor = 0, 'el cliente cancela: «sin seña», $0');
 :as_super
 select tests.ok((select status = 'cancelled' and deposit_outcome = 'none' and deposit_outcome_minor = 0
@@ -188,7 +188,7 @@ select tests.appt_nodep(:'cp1', now() - interval '3 hours') as ns \gset
 :as_pro_a
 select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'la falta la marca solo quien tiene agenda.manage', 'permiso');
 :as_owner_b
-select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'otra barbería no marca faltas en Fresas', 'permiso');
+select tests.throws(format('select public.mark_no_show(%L)', :'ns'), 'otra barbería no marca faltas en Lavalle', 'permiso');
 :as_owner_a
 select tests.ok(public.mark_no_show(:'ns') = 'none', 'falta sin seña: resultado «sin seña»');
 :as_super
@@ -210,9 +210,9 @@ select tests.ok((select status = 'completed' and deposit_outcome = 'none' from p
 -- ---------------------------------------------------------------------
 :as_owner_b
 select tests.throws(format('select * from public.get_booking_terms(%L)', :'att'), 'otra barbería no ve el turno', 'No encontramos');
-select tests.ok((select count(*) = 0 from public.appointments where tenant_id = :A), 'otra barbería no lee turnos de Fresas');
+select tests.ok((select count(*) = 0 from public.appointments where tenant_id = :A), 'otra barbería no lee turnos de Lavalle');
 :as_clib
-select tests.throws(format($$select * from public.get_my_booking_terms('fresas', %L)$$, :'b2_code'),
+select tests.throws(format($$select * from public.get_my_booking_terms('lavalle', %L)$$, :'b2_code'),
                     'otro cliente no ve el turno sin seña de cli1', 'No encontramos');
 
 \ir lib/finish.sql

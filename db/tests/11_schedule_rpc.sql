@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de set_working_hours y create_schedule_block (Sprint 3 · 1500)
--- Usa el seed: Fresas lun-vie 9-13/14-19 y sáb 9-14; Sofi lun-vie 14-19.
+-- Usa el seed: Lavalle lun-vie 9-13/14-19 y sáb 9-14; Sofi lun-vie 14-19.
 -- =====================================================================
 \ir lib/setup.sql
 \set SOFI '''32000000-0000-4000-a000-000000000001'''

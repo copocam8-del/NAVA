@@ -46,7 +46,7 @@ select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'au
   from auth.users where email = '$email';
 set local role authenticated;
 select pg_advisory_xact_lock_shared(4242);
-select 'RESERVO ' || code from public.create_online_booking('fresas', '$SEMI', $pro_sql,
+select 'RESERVO ' || code from public.create_online_booking('lavalle', '$SEMI', $pro_sql,
   ('$day'::date + time '$time') at time zone 'America/Argentina/Buenos_Aires', $PV, '11 5555-0000');
 commit;
 SQL
@@ -159,7 +159,7 @@ begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2', 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, true)
   from auth.users where email = '$email';
 set local role authenticated;
-select code from public.create_online_booking('fresas', '$SEMI', '$SOFI', ('$D5'::date + time '$t') at time zone 'America/Argentina/Buenos_Aires', $PV, '11 5555-0000');
+select code from public.create_online_booking('lavalle', '$SEMI', '$SOFI', ('$D5'::date + time '$t') at time zone 'America/Argentina/Buenos_Aires', $PV, '11 5555-0000');
 commit;
 SQL
 done
@@ -179,9 +179,9 @@ select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'au
   from auth.users where email = '$email';
 set local role authenticated;
 select (select a.code from public.appointments a where a.client_profile_id = (select id from public.client_profiles where user_id = auth.uid()) and a.status = 'confirmed' limit 1) as code \gset
-select due_minor as due from public.get_my_reschedule_surcharge('fresas', :'code', ('$D4'::date + time '17:30') at time zone 'America/Argentina/Buenos_Aires') \gset
+select due_minor as due from public.get_my_reschedule_surcharge('lavalle', :'code', ('$D4'::date + time '17:30') at time zone 'America/Argentina/Buenos_Aires') \gset
 select pg_advisory_xact_lock_shared(4343);
-select 'CAMBIO ' || code from public.reschedule_my_booking('fresas', :'code', '$SOFI', ('$D4'::date + time '17:30') at time zone 'America/Argentina/Buenos_Aires', 'none', :due);
+select 'CAMBIO ' || code from public.reschedule_my_booking('lavalle', :'code', '$SOFI', ('$D4'::date + time '17:30') at time zone 'America/Argentina/Buenos_Aires', 'none', :due);
 commit;
 SQL
   ) &
@@ -221,7 +221,7 @@ select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'au
   from auth.users where email = '$email';
 set local role authenticated;
 select pg_advisory_xact_lock_shared(4444);
-select 'RESERVO ' || code from public.create_online_booking('fresas', '$SEMI', $pro_sql,
+select 'RESERVO ' || code from public.create_online_booking('lavalle', '$SEMI', $pro_sql,
   ('$D6'::date + time '15:00') at time zone 'America/Argentina/Buenos_Aires', $PV, '11 5555-0000');
 commit;
 SQL

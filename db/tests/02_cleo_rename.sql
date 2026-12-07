@@ -23,14 +23,14 @@ select tests.ok((select count(*) = 1 from public.admin_create_studio('xna-estudi
 :as_super
 select tests.ok(not exists (select 1 from app.reserved_slugs where slug = 'fresas'),
                 '"fresas" ya no está reservado');
-select tests.ok((select status = 'active' from public.tenants where slug = 'fresas'),
-                'Fresas Studio usa el slug "fresas"');
+select tests.ok((select status = 'active' from public.tenants where slug = 'lavalle'),
+                'Barbería Lavalle usa el slug "lavalle"');
 select tests.ok((select count(*) >= 40 from app.reserved_slugs),
                 'la lista de reservados conserva los anteriores y suma los nuevos');
 
 :as_anon
-select tests.ok((select name = 'Fresas Studio' from public.get_public_studio('fresas')),
-                'anon: ve la página pública en el slug "fresas"');
+select tests.ok((select name = 'Barbería Lavalle' from public.get_public_studio('lavalle')),
+                'anon: ve la página pública en el slug "lavalle"');
 
 -- ---------------------------------------------------------------------
 -- Mensajes con "NAVA Admin" y ninguno con "Fresas Admin"
@@ -40,7 +40,7 @@ select tests.throws($$select * from public.admin_create_studio('otro', 'Otro', '
                     'dueño: mensaje de crear barbería dice NAVA Admin', 'Solo NAVA Admin');
 -- Cambiar la URL ya lo frena el permiso de columna (antes del trigger); el trigger
 -- es una segunda defensa, así que se controla su texto directamente.
-select tests.throws($$update public.tenants set slug = 'fresas-nuevo' where slug = 'fresas'$$,
+select tests.throws($$update public.tenants set slug = 'lavalle-nuevo' where slug = 'lavalle'$$,
                     'dueño: no puede cambiar la URL de su barbería', 'permission denied');
 
 :as_super

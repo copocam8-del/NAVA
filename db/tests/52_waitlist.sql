@@ -20,7 +20,7 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
   ('00000000-0000-4000-d000-000000000064', 'cli3@s6.test', now(), '{"full_name": "Cliente Tres"}');
 \set as_cli3 'reset role; do $x$ begin perform tests.login(''cli3@s6.test''); end $x$; set local role authenticated;'
 :as_cli3
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_super
 select id as cp3 from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000064' \gset
 
@@ -35,31 +35,31 @@ select tests.appt6(:'cp2', tests.at(:'d', '18:00')) as x18 \gset
 -- Anotarse
 -- ---------------------------------------------------------------------
 :as_anon
-select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, :'d'),
+select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, :'d'),
                     'sin sesión no se anota', 'permission denied');
 :as_cli1
-select public.join_waitlist('fresas', :SEMI, :SOFI, :'d') as w1 \gset
+select public.join_waitlist('lavalle', :SEMI, :SOFI, :'d') as w1 \gset
 select tests.ok(:'w1' <> '', 'el cliente se anota para Sofi el lunes (día completo)');
-select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, :'d'),
+select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, :'d'),
                     'no se anota dos veces para lo mismo', 'Ya estás en la lista');
-select tests.throws(format('select public.join_waitlist(%L, %L, null, %L)', 'fresas', :SEMI, :'d'),
+select tests.throws(format('select public.join_waitlist(%L, %L, null, %L)', 'lavalle', :SEMI, :'d'),
                     'con «cualquiera» Caro tiene lugar: que reserve directo', 'todavía hay horarios');
-select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, (:'d'::date + 6)),
+select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, (:'d'::date + 6)),
                     'un domingo (nadie atiende) no', 'no se atiende');
-select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, current_date - 1),
+select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, current_date - 1),
                     'un día que ya pasó no', 'Elegí un día');
 :as_cli2
-select public.join_waitlist('fresas', :SEMI, :SOFI, :'d') as w2 \gset
+select public.join_waitlist('lavalle', :SEMI, :SOFI, :'d') as w2 \gset
 :as_clib
-select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'fresas', :SEMI, :SOFI, :'d'),
-                    'un cliente sin ficha en Fresas no se anota', 'Completá tus datos');
+select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, :'d'),
+                    'un cliente sin ficha en Lavalle no se anota', 'Completá tus datos');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'estudio-prueba', :SEMI, :SOFI, :'d'),
-                    'no se anota en otra barbería con un servicio de Fresas', null);
+                    'no se anota en otra barbería con un servicio de Lavalle', null);
 
 -- Lo que ve cada una
 :as_cli1
 select tests.ok((select array_agg(id) = array[:'w1']::uuid[] and bool_and(service_name = 'Esmaltado semipermanente' and professional_name = 'Sofi')
-                 from public.my_waitlist('fresas')), '«Mis turnos»: ve solo su anotación');
+                 from public.my_waitlist('lavalle')), '«Mis turnos»: ve solo su anotación');
 select tests.ok((select count(*) = 1 from public.waitlist_entries), 'la tabla le muestra solo lo suyo');
 select tests.throws(format('insert into public.waitlist_entries (tenant_id, client_profile_id, service_id, day) values (%L, %L, %L, %L)', :A, :'cp1', :SEMI, :'d'),
                     'nadie escribe la tabla directo', 'permission denied');
@@ -68,8 +68,8 @@ select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'l
 :as_pro_a
 select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'Sofi ve las anotaciones para ella');
 :as_owner_b
-select tests.throws(format('select * from public.waitlist_for_day(%L, %L)', :A, :'d'), 'otra barbería no ve la lista de Fresas', 'permiso');
-select tests.ok((select count(*) = 0 from public.waitlist_entries where tenant_id = :A), 'otra barbería no lee la tabla de Fresas');
+select tests.throws(format('select * from public.waitlist_for_day(%L, %L)', :A, :'d'), 'otra barbería no ve la lista de Lavalle', 'permiso');
+select tests.ok((select count(*) = 0 from public.waitlist_entries where tenant_id = :A), 'otra barbería no lee la tabla de Lavalle');
 
 -- ---------------------------------------------------------------------
 -- Se libera un horario: llega el aviso (el servicio dura 60 min + 10 de tiempo extra)
@@ -90,9 +90,9 @@ select tests.ok((select count(*) = 2 from public.email_outbox where kind = 'wait
 
 -- La primera que reserva se lo queda (la reserva pasa por app.create_appointment)
 :as_cli1
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d', '18:00'), :pv, '11 5555-0001') \gset r1_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '18:00'), :pv, '11 5555-0001') \gset r1_
 :as_cli2
-select tests.throws(format($$select * from public.create_online_booking('fresas', %L, %L, %L, %s, '11 5555-0002')$$, :SEMI, :SOFI, tests.at(:'d', '18:00'), :pv),
+select tests.throws(format($$select * from public.create_online_booking('lavalle', %L, %L, %L, %s, '11 5555-0002')$$, :SEMI, :SOFI, tests.at(:'d', '18:00'), :pv),
                     'la segunda ya no puede tomar el mismo horario', 'no está disponible');
 :as_super
 select tests.ok((select booked_at is not null from public.waitlist_entries where id = :'w1'), 'quien reservó queda «cumplida»');
@@ -105,7 +105,7 @@ select public.svc_email_claim(50) as claimed \gset
 select (select j from jsonb_array_elements(:'claimed'::jsonb) j where j ->> 'kind' = 'waitlist') as job \gset
 select tests.ok((:'job'::jsonb ->> 'to') = 'cli2@s6.test' and (:'job'::jsonb ->> 'day') = :'d'
                 and (:'job'::jsonb ->> 'service') = 'Esmaltado semipermanente' and (:'job'::jsonb ->> 'professional') = 'Sofi'
-                and (:'job'::jsonb ->> 'service_id') = :SEMI and (:'job'::jsonb -> 'studio' ->> 'slug') = 'fresas',
+                and (:'job'::jsonb ->> 'service_id') = :SEMI and (:'job'::jsonb -> 'studio' ->> 'slug') = 'lavalle',
                 'sale el aviso de la otra (todavía queda lugar a las 16): servicio, día, barbero y barbería');
 
 -- Si el horario se vuelve a ocupar antes de confirmar la operación, no se avisa
@@ -129,7 +129,7 @@ select tests.appt6(:'cp2', tests.at(:'d2', '16:00')) as y16 \gset
 select tests.appt6(:'cp2', tests.at(:'d2', '17:00')) as y17 \gset
 select tests.appt6(:'cp1', tests.at(:'d2', '18:00'), 'pending_payment') as y18 \gset
 :as_cli3
-select public.join_waitlist('fresas', :SEMI, :SOFI, :'d2') as w3 \gset
+select public.join_waitlist('lavalle', :SEMI, :SOFI, :'d2') as w3 \gset
 :as_super
 update public.appointments set hold_expires_at = now() - interval '1 minute' where id = :'y18';
 select app.expire_holds('32000000-0000-4000-a000-000000000001', tstzrange(tests.at(:'d2', '00:00'), tests.at(:'d2', '23:59')));
@@ -142,16 +142,16 @@ select tests.ok((select status = 'expired' from public.appointments where id = :
 -- Salir de la lista y vencimiento
 -- ---------------------------------------------------------------------
 :as_cli1
-select tests.ok(not public.leave_waitlist('fresas', :'w3'), 'un cliente no borra la anotación de otra');
+select tests.ok(not public.leave_waitlist('lavalle', :'w3'), 'un cliente no borra la anotación de otra');
 :as_cli3
-select tests.ok(public.leave_waitlist('fresas', :'w3'), 'el cliente sale de la lista desde «Mis turnos»');
-select tests.ok(not public.leave_waitlist('fresas', :'w3'), 'salir dos veces no hace nada');
-select tests.ok((select count(*) = 0 from public.my_waitlist('fresas')), 'ya no la ve');
+select tests.ok(public.leave_waitlist('lavalle', :'w3'), 'el cliente sale de la lista desde «Mis turnos»');
+select tests.ok(not public.leave_waitlist('lavalle', :'w3'), 'salir dos veces no hace nada');
+select tests.ok((select count(*) = 0 from public.my_waitlist('lavalle')), 'ya no la ve');
 :as_super
 select tests.ok((select status = 'skipped' from public.email_outbox where waitlist_entry_id = :'w3'), 'su aviso pendiente ya no sale');
 select tests.appt6(:'cp2', tests.at(:'d2', '18:00'));   -- el martes se vuelve a llenar
 :as_cli3
-select public.join_waitlist('fresas', :SEMI, :SOFI, :'d2') as w4 \gset
+select public.join_waitlist('lavalle', :SEMI, :SOFI, :'d2') as w4 \gset
 select tests.ok(:'w4' <> :'w3', 'después de salir se puede volver a anotar');
 
 -- Vence al terminar el día
@@ -160,7 +160,7 @@ update public.waitlist_entries set day = current_date - 1 where id = :'w4';
 insert into public.email_outbox (tenant_id, client_profile_id, waitlist_entry_id, kind, scheduled_for)
 values (:A, :'cp3', :'w4', 'waitlist', now());
 :as_cli3
-select tests.ok((select count(*) = 0 from public.my_waitlist('fresas')), 'una anotación de un día que pasó ya no aparece');
+select tests.ok((select count(*) = 0 from public.my_waitlist('lavalle')), 'una anotación de un día que pasó ya no aparece');
 :as_service
 select public.svc_email_claim(50);
 :as_super

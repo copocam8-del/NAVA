@@ -17,14 +17,14 @@ beforeAll(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const studio = (brand: Record<string, unknown>, name = "Fresas Studio"): PublicStudio =>
-  ({ slug: "fresas", name, description: null, brand } as unknown as PublicStudio);
+const studio = (brand: Record<string, unknown>, name = "Barbería Lavalle"): PublicStudio =>
+  ({ slug: "lavalle", name, description: null, brand } as unknown as PublicStudio);
 const own = { enabled: true, primary: "#f0a6c4", accent: "#e7b75f", background: "#1a1014", logo_path: LOGO, icon_path: ICON };
 
 describe("manifest de la barbería", () => {
   it("sitio: nombre, standalone, colores del tema e íconos 192 y 512 propios del host", () => {
     const m = mod.buildManifest(studio(own), "site");
-    expect(m).toMatchObject({ name: "Fresas Studio", display: "standalone", start_url: "/", scope: "/", id: "/",
+    expect(m).toMatchObject({ name: "Barbería Lavalle", display: "standalone", start_url: "/", scope: "/", id: "/",
       theme_color: "#1a1014", background_color: "#1a1014" });
     expect(m.icons.map((i) => i.sizes)).toEqual(["192x192", "512x512"]);
     // Rutas relativas (mismo origen): nunca la dirección de Storage ni la de otra barbería.
@@ -33,7 +33,7 @@ describe("manifest de la barbería", () => {
 
   it("panel: su propia app que abre en /admin", () => {
     const m = mod.buildManifest(studio(own), "panel");
-    expect(m).toMatchObject({ id: "/admin", start_url: "/admin", scope: "/admin", name: "Fresas Studio · Panel", display: "standalone" });
+    expect(m).toMatchObject({ id: "/admin", start_url: "/admin", scope: "/admin", name: "Barbería Lavalle · Panel", display: "standalone" });
   });
 
   it("sin marca propia (o con el ícono pero apagada): colores e ícono de NAVA", () => {

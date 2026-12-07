@@ -47,7 +47,7 @@ select tests.ok(not exists (select 1 from public.loyalty_stamps where appointmen
 :as_pro_a
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'un barbero no la cambia', 'permiso');
 :as_owner_b
-select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'otra barbería no cambia la de Fresas', 'permiso');
+select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, 'Un esmaltado de regalo', null)$$, :A), 'otra barbería no cambia la de Lavalle', 'permiso');
 :as_owner_a
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 1, 'Un esmaltado de regalo', null)$$, :A), 'de 2 a 50 turnos', '2 a 50');
 select tests.throws(format($$select public.set_loyalty_program(%L, true, 3, '  ', null)$$, :A), 'el premio se escribe', 'Escribí el premio');
@@ -90,10 +90,10 @@ select tests.throws($$update public.loyalty_rewards set status = 'used'$$, 'un p
 
 -- Quién la ve
 :as_cli1
-select tests.ok((select rewards_available = 1 and reward_text = 'Un esmaltado de regalo' and stamps_required = 3 from public.my_loyalty('fresas')),
+select tests.ok((select rewards_available = 1 and reward_text = 'Un esmaltado de regalo' and stamps_required = 3 from public.my_loyalty('lavalle')),
                 'el cliente ve su tarjeta con el premio');
 :as_cli2
-select tests.ok((select rewards_available = 0 and stamps = 0 from public.my_loyalty('fresas')), 'otro cliente ve la suya (vacía)');
+select tests.ok((select rewards_available = 0 and stamps = 0 from public.my_loyalty('lavalle')), 'otro cliente ve la suya (vacía)');
 select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'un cliente no lee la tabla de premios');
 :as_owner_a
 select tests.ok((select rewards_available = 1 from public.loyalty_card(:A, :'cp1')), 'el dueño ve la tarjeta del cliente');
@@ -102,7 +102,7 @@ select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp
 select tests.ok((select count(*) = 0 from public.loyalty_rewards), 'un barbero no lee los premios');
 :as_owner_b
 select tests.throws(format('select * from public.loyalty_card(%L, %L)', :A, :'cp1'), 'otra barbería no ve la tarjeta', 'permiso');
-select tests.ok((select count(*) = 0 from public.loyalty_rewards) and (select count(*) = 0 from public.loyalty_stamps), 'otra barbería no lee nada de Fresas');
+select tests.ok((select count(*) = 0 from public.loyalty_rewards) and (select count(*) = 0 from public.loyalty_stamps), 'otra barbería no lee nada de Lavalle');
 
 -- ---------------------------------------------------------------------
 -- El premio al reservar: sin seña y reservado para ese turno
@@ -110,7 +110,7 @@ select tests.ok((select count(*) = 0 from public.loyalty_rewards) and (select co
 :as_super
 update public.services set requires_deposit = true where id = :SEMI;
 :as_cli1
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 7, '15:00'), :pv, '11 5555-0001') \gset r1_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 7, '15:00'), :pv, '11 5555-0001') \gset r1_
 :as_super
 select id as r1 from public.appointments where code = :'r1_code' \gset
 select tests.ok((select status = 'confirmed' and not requires_deposit and deposit_minor = 0 and deposit_percent = 0
@@ -119,9 +119,9 @@ select tests.ok((select status = 'confirmed' and not requires_deposit and deposi
                 'con el premio, el turno online queda confirmado y sin seña (en la foto)');
 select tests.ok(tests.premio(:'r1') = 'reserved' and tests.tarjeta(:'cp1') = '0/0', 'el premio queda reservado para ese turno');
 :as_cli1
-select tests.ok((select reserved_starts_at = tests.at(:'d'::date + 7, '15:00') from public.my_loyalty('fresas')),
+select tests.ok((select reserved_starts_at = tests.at(:'d'::date + 7, '15:00') from public.my_loyalty('lavalle')),
                 'el cliente ve para qué turno está reservado');
-select * from public.create_online_booking('fresas', :SEMI, :SOFI, tests.at(:'d'::date + 7, '17:00'), :pv, '11 5555-0001') \gset r2_
+select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d'::date + 7, '17:00'), :pv, '11 5555-0001') \gset r2_
 :as_super
 select tests.ok((select status = 'pending_payment' and requires_deposit and deposit_minor > 0 from public.appointments where code = :'r2_code')
                 and not exists (select 1 from public.loyalty_rewards r join public.appointments a on a.id = r.appointment_id where a.code = :'r2_code'),
@@ -130,7 +130,7 @@ update public.appointments set status = 'expired', closed_at = now() where code 
 
 -- Cancelado (por el cliente): el premio vuelve
 :as_cli1
-select * from public.cancel_my_booking('fresas', :'r1_code', 'none');
+select * from public.cancel_my_booking('lavalle', :'r1_code', 'none');
 :as_super
 select tests.ok(tests.premio(:'r1') is null and tests.tarjeta(:'cp1') = '1/0', 'si el cliente cancela, el premio vuelve a estar disponible');
 
@@ -214,7 +214,7 @@ select tests.turno(:'cp1', :'d'::date + 3, '12:00') as off1 \gset
 select tests.ok(tests.premio(:'off1') is null and (select requires_deposit from public.appointments where id = :'off1'),
                 'con la tarjeta apagada, el turno pide seña como siempre');
 :as_cli1
-select tests.ok((select count(*) = 0 from public.my_loyalty('fresas')), 'apagada, el cliente no ve la tarjeta');
+select tests.ok((select count(*) = 0 from public.my_loyalty('lavalle')), 'apagada, el cliente no ve la tarjeta');
 :as_super
 update public.services set requires_deposit = true where id = :SEMI;
 

@@ -14,12 +14,12 @@ const clientSession = (email) => login(F, email, "/admin/invitacion?token=x");
 const CLI = "clienta07@e2e.test";
 const CLI2 = "clienta08@e2e.test";
 
-const owner = await supabaseAs("duena@fresasstudio.test");
+const owner = await supabaseAs("dueno@barberialavalle.test");
 await ensureCashOpen(owner); // las señas cobradas en la barbería entran en la caja (Sprint 8)
 const cli = await supabaseAs(CLI);
 const cli2 = await supabaseAs(CLI2);
-await cli.rpc("ensure_client_profile", { p_slug: "fresas" });
-await cli2.rpc("ensure_client_profile", { p_slug: "fresas" });
+await cli.rpc("ensure_client_profile", { p_slug: "lavalle" });
+await cli2.rpc("ensure_client_profile", { p_slug: "lavalle" });
 const profileId = async (email) =>
   (await owner.from("client_profiles").select("id").eq("tenant_id", FRESAS_ID).eq("email", email).single()).data.id;
 const cp = await profileId(CLI);
@@ -27,8 +27,8 @@ const cp2 = await profileId(CLI2);
 
 // Limpieza: reservas pendientes de corridas anteriores.
 for (const sb of [cli, cli2]) {
-  const { data } = await sb.rpc("my_bookings", { p_slug: "fresas" });
-  for (const b of data ?? []) if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "fresas", p_code: b.code });
+  const { data } = await sb.rpc("my_bookings", { p_slug: "lavalle" });
+  for (const b of data ?? []) if (b.status === "pending_payment") await sb.rpc("release_my_pending_booking", { p_slug: "lavalle", p_code: b.code });
 }
 
 // Limpieza: turnos futuros que dejaron corridas anteriores de este e2e (los cancela el
@@ -90,7 +90,7 @@ const hourFromNow = (h) => { const d = new Date(Date.now() + h * 3600_000); d.se
 // 1) El cliente cancela con más de 24 h: la seña pasa a su saldo
 // ---------------------------------------------------------------------
 const c1 = await clientSession(CLI);
-const creditBefore = ((await cli.rpc("my_credit", { p_slug: "fresas" })).data ?? []).reduce((s, l) => s + l.remaining_minor, 0);
+const creditBefore = ((await cli.rpc("my_credit", { p_slug: "lavalle" })).data ?? []).reduce((s, l) => s + l.remaining_minor, 0);
 const t1 = await manual(cp, hourFromNow(24 * 45 + Math.floor(Math.random() * 24 * 10)));
 let r = await req(F, `/reserva/${t1.code}`, { cookies: c1 });
 ok(r.status === 200 && strip(r.html).includes("Cambios y cancelación") && strip(r.html).includes("sin perder la seña hasta el"),
@@ -102,7 +102,7 @@ r = await submit(F, `/reserva/${t1.code}/cancelar`, 'name="expected"', {}, c1);
 ok(r.status === 303 && r.location === `/reserva/${t1.code}`, "cancelar: confirma y vuelve a la reserva");
 r = await req(F, `/reserva/${t1.code}`, { cookies: c1 });
 ok(/Cancelaste con tiempo: sumamos \$ 7\.500 a tu saldo a favor/.test(strip(r.html)), "la reserva explica que la seña pasó al saldo");
-const creditAfter = ((await cli.rpc("my_credit", { p_slug: "fresas" })).data ?? []).reduce((s, l) => s + l.remaining_minor, 0);
+const creditAfter = ((await cli.rpc("my_credit", { p_slug: "lavalle" })).data ?? []).reduce((s, l) => s + l.remaining_minor, 0);
 ok(creditAfter - creditBefore === 750000, "el saldo a favor sube $ 7.500");
 r = await req(F, "/mis-turnos", { cookies: c1 });
 ok(strip(r.html).includes("Saldo a favor") && /hasta el \d{1,2} de \w+ de \d{4}/.test(strip(r.html)),
@@ -110,7 +110,7 @@ ok(strip(r.html).includes("Saldo a favor") && /hasta el \d{1,2} de \w+ de \d{4}/
 
 // La consecuencia vieja ya no sirve: si se manda "credited" sobre un turno a menos de 24 h, no hace nada.
 const tLate = await manual(cp, hourFromNow(6));
-const { error: lateErr } = await cli.rpc("cancel_my_booking", { p_slug: "fresas", p_code: tLate.code, p_expected: "credited" });
+const { error: lateErr } = await cli.rpc("cancel_my_booking", { p_slug: "lavalle", p_code: tLate.code, p_expected: "credited" });
 ok(lateErr && /Pasó el plazo/.test(lateErr.message), "a menos de 24 h, si esperaba conservar la seña: no se cancela y se avisa");
 r = await req(F, `/reserva/${tLate.code}/cancelar`, { cookies: c1 });
 ok(strip(r.html).includes("Perdés la seña") && strip(r.html).includes("Cancelar igual y perder la seña"), "a menos de 24 h: avisa que pierde la seña");
@@ -164,7 +164,7 @@ ok(strip(r.html).includes("la seña pasó entera al turno nuevo"), "el turno vie
 // ---------------------------------------------------------------------
 // 4) Panel: cancela la barbería → el cliente conserva la seña y ve el motivo
 // ---------------------------------------------------------------------
-const ownerC = await login(F, "duena@fresasstudio.test");
+const ownerC = await login(F, "dueno@barberialavalle.test");
 const id3 = (await owner.from("appointments").select("id").eq("tenant_id", FRESAS_ID).eq("code", code3).single()).data.id;
 r = await req(F, `/admin/turnos/${id3}`, { cookies: ownerC });
 ok(r.status === 200 && strip(r.html).includes("Cancelar el turno") && strip(r.html).includes("¿Quién cancela?"), "detalle del turno: pregunta quién cancela");
@@ -211,8 +211,8 @@ const a5 = (await owner.from("appointments").select("status, deposit_outcome").e
 ok(a5.status === "completed" && a5.deposit_outcome === "applied", "«Terminó»: atendida y la seña cuenta como pago");
 
 // Barbero (Sofi): solo lo suyo, marca su turno, no marca faltas
-const pro = await supabaseAs("profesional@fresasstudio.test");
-const proC = await login(F, "profesional@fresasstudio.test");
+const pro = await supabaseAs("barbero@barberialavalle.test");
+const proC = await login(F, "barbero@barberialavalle.test");
 r = await req(F, "/admin/agenda?vista=semana", { cookies: proC });
 ok(r.status === 200 && !strip(r.html).includes(">Todos<"), "barbero: agenda sin filtro de barberos (ve solo la suya)");
 const tCaro = await manual(cp2, hourFromNow(24 * 70 + Math.floor(Math.random() * 200)), CARO);

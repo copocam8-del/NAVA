@@ -60,28 +60,28 @@ insert into public.client_profiles (tenant_id, full_name, email, phone, source)
 values (:A, 'Vinculada', 'mail2@s8.test', '11 4444-0000', 'staff');
 
 :as_m1
-select public.ensure_client_profile('fresas');
-select tests.ok((select full_name = 'Cliente Mail' and phone = '11 5555-0081' from public.my_client_profile('fresas')),
+select public.ensure_client_profile('lavalle');
+select tests.ok((select full_name = 'Cliente Mail' and phone = '11 5555-0081' from public.my_client_profile('lavalle')),
                 'registro con email: la ficha nace con el nombre y el WhatsApp de la cuenta');
 select public.ensure_client_profile('estudio-prueba');
 select tests.ok((select phone = '11 5555-0081' from public.my_client_profile('estudio-prueba'))
-                and (select count(*) = 1 from public.my_client_profile('fresas')),
+                and (select count(*) = 1 from public.my_client_profile('lavalle')),
                 'la misma cuenta en otra barbería: su propia ficha (con el mismo WhatsApp)');
 :as_owner_b
 select tests.ok((select count(*) = 0 from public.client_profiles where tenant_id = :A),
-                'la otra barbería no ve la ficha de Fresas');
+                'la otra barbería no ve la ficha de Lavalle');
 :as_m2
-select public.ensure_client_profile('fresas');
-select tests.ok((select phone = '11 4444-0000' from public.my_client_profile('fresas')),
+select public.ensure_client_profile('lavalle');
+select tests.ok((select phone = '11 4444-0000' from public.my_client_profile('lavalle')),
                 'ficha vinculada (D7): no pisa el teléfono que cargó la barbería');
 :as_m3
-select public.ensure_client_profile('fresas');
-select tests.ok((select phone is null from public.my_client_profile('fresas')), 'un teléfono inválido en la cuenta no se copia');
+select public.ensure_client_profile('lavalle');
+select tests.ok((select phone is null from public.my_client_profile('lavalle')), 'un teléfono inválido en la cuenta no se copia');
 -- Ficha existente sin teléfono: se completa
 :as_super
 update public.client_profiles set phone = null where user_id = '00000000-0000-4000-d000-000000000081' and tenant_id = :A;
 :as_m1
-select public.ensure_client_profile('fresas');
-select tests.ok((select phone = '11 5555-0081' from public.my_client_profile('fresas')), 'ficha sin teléfono: se completa con el de la cuenta');
+select public.ensure_client_profile('lavalle');
+select tests.ok((select phone = '11 5555-0081' from public.my_client_profile('lavalle')), 'ficha sin teléfono: se completa con el de la cuenta');
 
 \ir lib/finish.sql

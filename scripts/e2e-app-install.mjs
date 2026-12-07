@@ -29,13 +29,13 @@ const json = async (host, path) => {
 // 1) Sin marca propia: cada barbería, su nombre; colores e ícono de NAVA
 const mf = await json(F, "/app/manifest");
 const me = await json(E, "/app/manifest");
-ok(mf.status === 200 && /application\/manifest\+json/.test(mf.headers["content-type"]), "fresas: /app/manifest responde con el tipo de manifest");
-ok(mf.data?.name === "Fresas Studio" && me.data?.name === "Barbería Prueba", "cada host, el nombre de SU barbería");
+ok(mf.status === 200 && /application\/manifest\+json/.test(mf.headers["content-type"]), "lavalle: /app/manifest responde con el tipo de manifest");
+ok(mf.data?.name === "Barbería Lavalle" && me.data?.name === "Barbería Prueba", "cada host, el nombre de SU barbería");
 ok(mf.data?.display === "standalone" && mf.data?.start_url === "/" && mf.data?.theme_color === "#0e0b0c", "standalone, abre en / y con el color de NAVA");
 ok(mf.data?.icons?.every((i) => i.src.startsWith("/app/icono/")) && mf.data.icons.map((i) => i.sizes).join() === "192x192,512x512", "íconos 192 y 512 del mismo origen");
 ok(/default-src 'self'/.test(mf.headers["content-security-policy"] ?? "") && /manifest-src 'self'/.test(mf.headers["content-security-policy"]), "el manifest sale con la CSP (manifest-src 'self')");
 const mp = await json(F, "/app/manifest-panel");
-ok(mp.data?.start_url === "/admin" && mp.data?.scope === "/admin" && mp.data?.name === "Fresas Studio · Panel", "panel: su propia app que abre en /admin");
+ok(mp.data?.start_url === "/admin" && mp.data?.scope === "/admin" && mp.data?.name === "Barbería Lavalle · Panel", "panel: su propia app que abre en /admin");
 
 // Nada de otra barbería: la ruta interna no se puede pedir, ni desde otro host
 ok((await req(F, "/sites/estudio-prueba/app/manifest")).status === 404, "la ruta interna de otra barbería da 404");
@@ -57,7 +57,7 @@ const login = (await req(F, "/admin/login")).html;
 ok(login.includes('rel="manifest" href="/app/manifest-panel"'), "panel (login): enlaza el manifest del panel");
 
 // 2) Marca propia en Barbería Prueba. El ícono de la app es SU ícono (no el logo): con logo y sin ícono, va
-//    el de NAVA; con ícono (no cuadrado), su ícono centrado sobre su color. Fresas sigue con NAVA.
+//    el de NAVA; con ícono (no cuadrado), su ícono centrado sobre su color. Lavalle sigue con NAVA.
 //    Y en las páginas se ve el logo O el nombre, nunca los dos.
 const before = (await db.from("tenant_settings").select("brand").eq("tenant_id", PRUEBA_ID).single()).data.brand;
 const logoPath = `${PRUEBA_ID}/logo-${crypto.randomUUID()}.webp`;
@@ -110,7 +110,7 @@ try {
   const apple = await getBytes(E, (await req(E, "/")).html.match(/rel="apple-touch-icon" href="([^"]+)"/)?.[1].replace(/&amp;/g, "&") ?? "/x");
   ok(apple.status === 200 && (await sharp(apple.body).metadata()).width === 180, "apple-touch-icon 180 con su ícono");
   const fresasIcon = await getBytes(F, b.m.icons[1].src);
-  ok(fresasIcon.body.equals(cleo512) && !fresasIcon.body.equals(b.body), "la misma dirección en Fresas da el ícono de Fresas (NAVA), nunca el de otro");
+  ok(fresasIcon.body.equals(cleo512) && !fresasIcon.body.equals(b.body), "la misma dirección en Lavalle da el ícono de Lavalle (NAVA), nunca el de otro");
   ok(/<meta name="theme-color" content="#1a1014"/.test((await req(E, "/")).html), "sitio con marca propia: color del tema de la barbería");
 
   // Marca propia apagada: NAVA, aunque tenga ícono

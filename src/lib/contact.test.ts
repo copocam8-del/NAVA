@@ -7,13 +7,13 @@ describe("contactItems", () => {
       address: "Av. Siempre Viva 742, CABA",
       whatsapp: "+54 9 11 5555-1234",
       phone: "011 4555-1234",
-      instagram: "@fresas.studio",
-      email: "Hola@Fresas.test",
+      instagram: "@lavalle.barber",
+      email: "Hola@Lavalle.test",
     });
     expect(items.map((i) => i.key)).toEqual(["address", "whatsapp", "phone", "instagram", "email"]);
     expect(items.find((i) => i.key === "whatsapp")?.href).toBe("https://wa.me/5491155551234");
-    expect(items.find((i) => i.key === "instagram")?.href).toBe("https://www.instagram.com/fresas.studio/");
-    expect(items.find((i) => i.key === "email")?.href).toBe("mailto:hola@fresas.test");
+    expect(items.find((i) => i.key === "instagram")?.href).toBe("https://www.instagram.com/lavalle.barber/");
+    expect(items.find((i) => i.key === "email")?.href).toBe("mailto:hola@lavalle.test");
     expect(items.find((i) => i.key === "address")?.href).toContain("query=Av.%20Siempre%20Viva%20742%2C%20CABA");
   });
 

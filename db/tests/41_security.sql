@@ -66,11 +66,11 @@ select set_config('app.environment', 'production', true);
 select tests.ok(app.environment() = 'production', 'entorno: la marca se lee');
 :as_owner_a
 select set_config('app.environment', 'production', true);
-select tests.throws($$select public.dev_simulate_deposit_payment('fresas', 'AAAAAA')$$,
+select tests.throws($$select public.dev_simulate_deposit_payment('lavalle', 'AAAAAA')$$,
                     'producción: la simulación de seña se niega', 'no existe en producción');
-select tests.throws($$select public.dev_simulate_order_payment('fresas', 'AAAAAA')$$,
+select tests.throws($$select public.dev_simulate_order_payment('lavalle', 'AAAAAA')$$,
                     'producción: la simulación de pedido se niega', 'no existe en producción');
-select tests.throws($$select public.dev_restore_seed_payments('fresas')$$,
+select tests.throws($$select public.dev_restore_seed_payments('lavalle')$$,
                     'producción: restaurar pagos del seed se niega', 'no existe en producción');
 -- El primer bloque del seed (misma condición) se niega con la marca:
 select tests.throws($q$do $b$ begin

@@ -55,12 +55,12 @@ export async function openBrowser(port) {
   // La bienvenida se ve una vez por sesión: acá se da por vista.
   await send("Page.addScriptToEvaluateOnNewDocument", { source: 'try{sessionStorage.setItem("cleo-welcome","1")}catch(e){}' });
 
-  /** Sesión de una usuaria del seed (o ninguna) en el sitio de Fresas. */
+  /** Sesión de una usuaria del seed (o ninguna) en el sitio de Lavalle. */
   async function signIn(as, clientLogin) {
     await send("Network.clearBrowserCookies");
     const cookies = as ? await login(F, as, clientLogin ? "/admin/invitacion?token=x" : undefined) : {};
     for (const [name, value] of Object.entries(cookies)) {
-      await send("Network.setCookie", { name, value, domain: "fresas.localhost", path: "/" });
+      await send("Network.setCookie", { name, value, domain: "lavalle.localhost", path: "/" });
     }
   }
 

@@ -15,9 +15,9 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
 \set as_cli1 'reset role; do $x$ begin perform tests.login(''cli1@gmail.test''); end $x$; set local role authenticated;'
 \set as_cli2 'reset role; do $x$ begin perform tests.login(''cli2@gmail.test''); end $x$; set local role authenticated;'
 :as_cli1
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_cli2
-select public.ensure_client_profile('fresas');
+select public.ensure_client_profile('lavalle');
 :as_super
 select id as cp1 from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000001' \gset
 select id as cp2 from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000002' \gset

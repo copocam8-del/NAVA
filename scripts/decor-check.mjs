@@ -8,7 +8,7 @@
 //      node scripts/decor-check.mjs inicio       → solo las que contienen «inicio»
 //      DECOR_OUT=carpeta node scripts/decor-check.mjs → guarda las capturas con problemas
 //      (con DECOR_ALL=1, todas)
-//      MARCAS="cleo nombre logo" → con qué marcas de Fresas (por defecto, las tres; brand-variants.mjs)
+//      MARCAS="cleo nombre logo" → con qué marcas de Lavalle (por defecto, las tres; brand-variants.mjs)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -16,12 +16,12 @@ import { forEachBrand } from "./brand-variants.mjs";
 import { openBrowser } from "./cdp-lib.mjs";
 
 const PORT = process.env.SHOT_PORT ?? "3000";
-const HOST = `fresas.localhost:${PORT}`;
+const HOST = `lavalle.localhost:${PORT}`;
 const OUT = process.env.DECOR_OUT;
 if (OUT) mkdirSync(OUT, { recursive: true });
 
 const C = "clienta02@e2e.test";
-const OWNER = "duena@fresasstudio.test";
+const OWNER = "dueno@barberialavalle.test";
 const PHONES = [320, 360, 375, 390, 430];
 const WIDE = [768, 1024, 1440];
 const page = (name, url, as, widths, extra = {}) => ({ name, url, as, widths, ...extra });

@@ -2,7 +2,7 @@
 -- Datos comunes de los tests de transferencias (Sprint 9).
 -- Uso: \ir lib/setup.sql, lib/sprint6.sql, lib/shop.sql, lib/cash.sql y después este.
 --
--- Fresas ofrece Mercado Pago y transferencia (alias fresas.studio). Helpers:
+-- Lavalle ofrece Mercado Pago y transferencia (alias lavalle.barber). Helpers:
 --   tests.receipt(pago, n): "sube" un archivo al bucket (como el servidor) y devuelve la ruta.
 --   tests.sha(n): una huella sha256 distinta por número.
 --   tests.tp(reserva | pedido): el pago por transferencia activo.
@@ -10,7 +10,7 @@
 \set CBU_OK '''2850590940090418135201'''
 
 :as_owner_a
-select public.save_transfer_account(:A, 'Fresas Studio SRL', 'fresas.studio', :CBU_OK, 'Banco Galicia');
+select public.save_transfer_account(:A, 'Barbería Lavalle SRL', 'lavalle.barber', :CBU_OK, 'Banco Galicia');
 select public.set_payment_methods(:A, true, true);
 
 :as_super

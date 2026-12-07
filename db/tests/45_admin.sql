@@ -38,7 +38,7 @@ select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.st
 -- Alta con invitación para el dueño
 :as_admin
 select tests.throws($$select public.admin_create_studio_v2('Mal Slug!', 'X', 'a@b.co')$$, 'alta: dirección inválida', 'no es válida');
-select tests.throws($$select public.admin_create_studio_v2('fresas', 'Otra', 'a@b.co')$$, 'alta: dirección ocupada', 'Ya existe');
+select tests.throws($$select public.admin_create_studio_v2('lavalle', 'Otra', 'a@b.co')$$, 'alta: dirección ocupada', 'Ya existe');
 select public.admin_create_studio_v2('nuevo-estudio', 'Nueva Barbería', 'duena@nuevo.test', 'inicial', 14) as alta \gset
 :as_super
 select (:'alta'::jsonb ->> 'tenant_id') as nt \gset
@@ -90,7 +90,7 @@ select tests.throws(format('select public.admin_record_payment(%L, current_date,
 
 -- Buscador: solo equipo
 :as_admin
-select public.admin_search_staff('fresasstudio') as found \gset
+select public.admin_search_staff('barberialavalle') as found \gset
 select public.admin_search_staff('e2e.test') as clients \gset
 :as_super
 select tests.ok(jsonb_array_length(:'found'::jsonb) >= 4 and (:'found'::jsonb -> 0) ? 'studios', 'buscador: encuentra al equipo con sus barberías y roles');
@@ -103,7 +103,7 @@ select tests.throws($$select public.admin_search_staff('ab')$$, 'buscador: al me
 :as_admin
 select tests.throws($$select public.admin_mfa_reset_check('00000000-0000-4000-a000-000000000001')$$,
                     'dos pasos: no se reinicia a NAVA Admin desde acá', 'Supabase');
-select tests.ok((public.admin_mfa_reset_check(:'uid_owner_a') ->> 'email') = 'duena@fresasstudio.test', 'dos pasos: chequea al dueño');
+select tests.ok((public.admin_mfa_reset_check(:'uid_owner_a') ->> 'email') = 'dueno@barberialavalle.test', 'dos pasos: chequea al dueño');
 select public.admin_log_mfa_reset(:'uid_owner_a', 'Perdió el celular (verificado por videollamada)');
 :as_super
 select tests.ok(exists (select 1 from public.audit_logs where action = 'admin.mfa_reset' and entity_id = :'uid_owner_a' and tenant_id = :A),
@@ -123,11 +123,11 @@ select tests.throws($$select public.admin_audit_log(10)$$, 'registro: un dueño 
 :as_admin
 select public.admin_suspend_studio(:A, 'Abono vencido: escribinos por WhatsApp');
 :as_anon
-select tests.ok((select count(*) = 0 from public.get_public_studio('fresas')), 'suspendido: el sitio público no se muestra');
-select tests.ok((select status = 'suspended' and status_reason is null from public.get_studio_shell('fresas')),
+select tests.ok((select count(*) = 0 from public.get_public_studio('lavalle')), 'suspendido: el sitio público no se muestra');
+select tests.ok((select status = 'suspended' and status_reason is null from public.get_studio_shell('lavalle')),
                 'suspendido: el login sabe que existe, sin mostrar el motivo a cualquiera');
 :as_owner_a
-select tests.ok((select status_reason = 'Abono vencido: escribinos por WhatsApp' from public.get_studio_shell('fresas')),
+select tests.ok((select status_reason = 'Abono vencido: escribinos por WhatsApp' from public.get_studio_shell('lavalle')),
                 'suspendido: el dueño ve el motivo');
 select tests.ok((select count(*) > 0 from public.services where tenant_id = :A), 'suspendido: el equipo sigue viendo sus datos');
 select tests.ok(tests.affected(format($q$update public.services set name = 'X' where tenant_id = %L$q$, :A)) = 0,
