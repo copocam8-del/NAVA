@@ -9,13 +9,13 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 
 ## Origen: copia de Cleo Suite (que NO se toca)
 
-- NAVA nació como copia de **Cleo Suite** (plataforma para estudios de belleza, repo
-  `copocam8-del/CleoSuite`). Son apps **independientes**: NAVA tiene su propio repo, su propia base y,
+- NAVA nació como copia de **Cleo Suite** (plataforma para estudios de belleza). Son
+  apps **independientes**: NAVA tiene su propio repo, su propia base y,
   cuando exista, su propia infraestructura.
 - **Cleo no se modifica desde acá:** nada de editar, commitear ni hacer push en el repo de Cleo, y
-  **nunca** usar su base de producción, sus claves, su dominio ni su Render/Resend/Mercado Pago.
+  **nunca** usar su base de producción, sus claves, su dominio ni su hosting, Resend o Mercado Pago.
 - Los nombres internos en inglés (`tenant`, `professional`, `client`, `studio`…) y los identificadores
-  heredados (`cleo_*`, `src/components/cleo/`, `FRESAS_ID`…) quedan como estaban; lo que ve la gente dice
+  heredados (`cleo_*`, `src/components/cleo/`, constantes de los tests…) quedan como estaban; lo que ve la gente dice
   NAVA, barbería, barbero, cliente, dueño y encargado.
 
 ## Stack
@@ -23,7 +23,7 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 - Next.js (App Router, `src/`), React, TypeScript estricto, Tailwind CSS v4, shadcn/ui
   (`components.json`, componentes en `src/components/ui`, alias `@/*`).
 - Supabase: PostgreSQL + Auth + Storage. Migraciones en `supabase/migrations/`.
-- Mercado Pago (OAuth por barbería), Resend, Render (ver "Infraestructura").
+- Mercado Pago (OAuth por barbería), Resend y un hosting todavía por definir (ver «Infraestructura»).
 - Comandos: `npm run dev`, `npm run build`, `npm run lint`, `npm test` (Vitest),
   `./scripts/test-db.sh` (tests de BD; `ONLY="21 22"` para algunos archivos, `ONLY=race` para la
   concurrencia) y `npm run e2e` (contra `next start` y el Supabase LOCAL de `scripts/dev-local.mjs`;
@@ -42,11 +42,11 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   Cleo: nunca seed, tests, e2e, `--remote` ni `supabase link` contra ella; migraciones solo a mano con
   backup (`pg_dump -Fc`), `npx supabase db push --db-url "<cadena>" --dry-run` y después `--yes`. La
   cadena de conexión la pasa el dueño en el momento: nunca en el repo ni en archivos.
-- El código heredado espera hosting tipo Render (Web Service con `next start`, health check `/api/salud`),
+- El código espera un hosting de Node (servicio web con `next start`, health check `/api/salud`),
   tareas periódicas con `pg_cron` + `pg_net` en Supabase y el dominio raíz en `NEXT_PUBLIC_ROOT_DOMAIN`
   (`{slug}.<raíz>`, `admin.<raíz>`). El dominio de NAVA está por definir.
-- `.github/workflows/backup.yml` y `restore-test.yml` vinieron de Cleo: sin los secretos del entorno
-  `production` de GitHub avisan y terminan sin hacer nada.
+- `backup.yml` y `restore-test.yml` (vinieron de Cleo) están **deshabilitados** en
+  `.github/workflows-deshabilitados/` hasta que NAVA tenga su propia base de producción. La CI (`ci.yml`) sí corre.
 
 ## Desarrollo local
 
@@ -362,7 +362,7 @@ El frontend **muestra** importes y consecuencias; el servidor/base **decide**.
 - **Comprobantes:** se registran solo con la firma del servidor (`signReceipt`, `RECEIPT_SIGNING_KEY` =
   Vault `cleo_receipt_key`). Links firmados de 60 s con `receiptRedirect` (los PDF se descargan).
 - **Imágenes:** toda subida pasa por `processImage` (`src/lib/image.ts`: WebP, tamaño máximo, sin metadatos).
-- **Nada de desarrollo en producción:** `APP_ENV=production` en Render; la app no arranca con pago
+- **Nada de desarrollo en producción:** `APP_ENV=production` en el hosting de producción; la app no arranca con pago
   simulado, Mercado Pago simulado, `SEED_PASSWORD`, dominio localhost o la clave de prueba del captcha
   (`src/lib/app-env.ts`). La base de producción lleva la fila de `app.environment_mark` (`app.environment()`; en Supabase no se
   puede `alter database … set`), y el seed y las `dev_*` se niegan. La contraseña de las cuentas de prueba está solo en `.env.local` (`SEED_PASSWORD`).
@@ -374,7 +374,8 @@ El frontend **muestra** importes y consecuencias; el servidor/base **decide**.
   `app.queue_winback_emails()` (pg_cron diario) si la barbería lo prendió (`set_winback`); la baja va por
   token (`client_email_prefs`, que nadie del equipo lee) con botón en `/emails/baja`.
 - **Dominio:** sale de `NEXT_PUBLIC_ROOT_DOMAIN` (un test falla si aparece escrito en el código).
-- **Backups:** `.github/workflows/backup.yml` (diario, .7z cifrado) y `restore-test.yml` (mensual).
+- **Backups:** `backup.yml` (diario, .7z cifrado) y `restore-test.yml` (mensual), hoy deshabilitados en
+  `.github/workflows-deshabilitados/` (se activan cuando NAVA tenga producción).
 - Cambios en seguridad o accesos: `./scripts/test-db.sh` (incluye `41`–`44`), `npm run e2e` y `npm run e2e:pagos`.
 
 ## Regla 7 — NAVA Admin, planes y módulos (Sprint 11)

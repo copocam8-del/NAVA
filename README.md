@@ -253,7 +253,7 @@ pago tardío, la renovación y la revocación de tokens, la conciliación y desc
 deja Lavalle como el seed (`dev_restore_seed_payments`, que solo existe en el seed).
 
 **CI (Sprint 10):** cada push a `main` corre en GitHub Actions lint, unitarios, build, `npm audit
---omit=dev` y todos los tests de base (`.github/workflows/ci.yml`). Render despliega solo si pasa.
+--omit=dev` y todos los tests de base (`.github/workflows/ci.yml`). Cuando NAVA tenga hosting, que despliegue solo si pasa.
 Los e2e necesitan el `.env.local` que arma `node scripts/dev-local.mjs` (Supabase local, `SEED_PASSWORD`,
 `RECEIPT_SIGNING_KEY`, `CRON_SECRET`, la clave de prueba del captcha y el Resend simulado). Nunca se corren
 contra producción.
@@ -320,16 +320,16 @@ npx supabase db push --db-url "<cadena>" --yes
 
 1. Crear la aplicación de NAVA en Mercado Pago Developers.
 2. Cargar las variables de `.env.example` (sección Mercado Pago) en `.env.local` (desarrollo) o
-   en **Render → el Web Service → Environment** (producción). Ninguna lleva `NEXT_PUBLIC_`.
+   en las variables de entorno del hosting (producción). Ninguna lleva `NEXT_PUBLIC_`.
    `PAYMENTS_ENCRYPTION_KEY` tiene que ser distinta en cada entorno.
 3. Revisión cada 10 minutos: en el **SQL editor** de Supabase, una sola vez por entorno:
    ```sql
-   select vault.create_secret('https://<dominio raíz>', 'cleo_app_url');      -- URL de la app en Render
-   select vault.create_secret('<el mismo CRON_SECRET de Render>', 'cleo_cron_secret');
+   select vault.create_secret('https://<dominio raíz>', 'cleo_app_url');      -- URL de la app en producción
+   select vault.create_secret('<el mismo CRON_SECRET del hosting>', 'cleo_cron_secret');
    ```
    Sin esos secretos la tarea no hace nada (los avisos de Mercado Pago siguen funcionando).
    Para cambiar uno: `select vault.update_secret((select id from vault.secrets where name = 'cleo_app_url'), '<nuevo>');`
-4. **Render:** una instancia gratuita se duerme sin tráfico y el primer aviso de Mercado Pago
+4. **Hosting:** una instancia gratuita se duerme sin tráfico y el primer aviso de Mercado Pago
    puede perderse (Mercado Pago reintenta y la revisión lo levanta). En producción, instancia paga.
 
 ### Configuración de Auth (en el panel de Supabase, por entorno)
@@ -384,7 +384,7 @@ hora y rechaza direcciones de dominios que no reciben correo. Con eso:
   con la API de administración (clave de servidor de desarrollo).
 
 **Límites de intentos de Supabase Auth (Authentication → Rate Limits):** se aplican por IP de quien
-llama, y las llamadas de login salen del servidor (Render), así que todos los clientes comparten esa
+llama, y las llamadas de login salen del servidor (hosting), así que todos los clientes comparten esa
 IP. La app tiene su propio límite por email y por IP real del cliente (`auth_rate_limits`); en producción conviene **subir** los límites de «sign-ups and
 sign-ins» y «token refreshes» de Supabase para que no corten a todas a la vez.
 
@@ -527,7 +527,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
       «desde» en el sitio.
 - [ ] Cargar el horario de la barbería con descanso al mediodía y «Copiar a martes–viernes».
 - [ ] Darle a un barbero un horario propio y probar uno fuera del horario de la barbería.
-- [ ] Cargar un feriado de todo la barbería y vacaciones de un barbero; quitarlos.
+- [ ] Cargar un feriado de toda la barbería y vacaciones de un barbero; quitarlos.
 
 **Sprint 2:**
 
@@ -639,7 +639,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 - Cada barbería cobra en **su** cuenta: la conecta solo el dueño (`payments.manage`) por OAuth con
   PKCE y un `state` de un solo uso, atado a ella y a la barbería. Una cuenta de Mercado Pago no se
   puede conectar a dos barberías.
-- Los tokens se cifran en el servidor (AES-256-GCM, clave en Render, atados a la barbería) y la
+- Los tokens se cifran en el servidor (AES-256-GCM, clave en el servidor, atados a la barbería) y la
   tabla no tiene políticas ni grants: ni el dueño ni NAVA Admin la leen. Se renuevan solos (una
   renovación a la vez); si Mercado Pago revoca el acceso, la barbería queda «volver a conectar» y
   se apagan las reservas online.
@@ -793,7 +793,8 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
 - **Producción de NAVA:** crear con cuentas de NAVA (nunca las de Cleo) el proyecto de Supabase (aplicarle
   las migraciones **sin seed** y marcarlo en `app.environment_mark`), el hosting (Web Service con
   `next start`), el dominio raíz, Resend, Turnstile, Sentry/Telegram, Google OAuth, la aplicación de
-  Mercado Pago y los secretos del backup (`backup.yml`).
+  Mercado Pago y los secretos del backup (y mover `backup.yml` y `restore-test.yml` de
+  `.github/workflows-deshabilitados/` a `.github/workflows/`).
 - **Links de email de Auth (pendiente del lanzamiento, en este orden):**
   1. **Comprar el dominio** de NAVA y apuntarlo al hosting.
   2. **Configurar Resend como SMTP en Supabase** con ese dominio (ver «Emails» en Configuración de
@@ -814,7 +815,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
   link venció o ya se usó, «Reenviarme el link». Los mensajes piden abrir el link en el mismo
   navegador. Nunca se ve otra cuenta: si el link falla, el navegador queda sin sesión.
 - **Dominios propios de barberías:** la tabla y la resolución ya existen; falta la
-  verificación DNS, el alta en Render y las pantallas de NAVA Admin.
+  verificación DNS, el alta en el hosting y las pantallas de NAVA Admin.
 - **Pantallas de NAVA Admin** (barberías, planes, módulos) y **límites por plan (SAAS-04)**.
 - **Activar lo del Sprint 10 con cuentas propias** (captcha, Sentry, Telegram, UptimeRobot, Resend,
   backup en Drive), todo con cuentas de NAVA.
@@ -838,7 +839,7 @@ Para producción, agregar en el mismo cliente el URI del proyecto de producción
   código funciona con las credenciales de la aplicación sin `test_token`; y qué formato tiene
   el `scope` de los tokens (`offline_access`). Si algo difiere, se ajusta antes de lanzar.
 - **Mercado Pago en producción:** credenciales de producción de la aplicación (pide datos del
-  negocio), URL de vuelta y de webhooks con `<dominio raíz>`, variables en Render y secretos del
+  negocio), URL de vuelta y de webhooks con `<dominio raíz>`, variables en el hosting y secretos del
   Vault (ver "Mercado Pago (por entorno)").
 - **Caja, más adelante:** comisiones de los barberos (FIN-05: el libro ya guarda el barbero de
   cada cobro), propinas, venta de productos en el mostrador (con stock), cobrar el saldo con un link de
