@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Backup diario de NAVA (Sprint 10 · §11, D7, D8). Lo corre .github/workflows/backup.yml.
+# Backup diario de NAVA (Sprint 10 · §11, D7, D8). Lo corre backup.yml (hoy en .github/workflows-deshabilitados/).
 #
 #   1. Base: roles, estructura y datos con la CLI de Supabase (`supabase db dump`, método oficial;
 #      incluye auth y la información de Storage).

@@ -1,5 +1,5 @@
 // Chequeo de producción (Sprint 10 · §7, §8). Lo corre todos los días el workflow del backup
-// (.github/workflows/backup.yml) y se puede correr a mano. Mira, con la clave de servidor:
+// (backup.yml, hoy en .github/workflows-deshabilitados/) y se puede correr a mano. Mira, con la clave de servidor:
 //   - que la base esté marcada como producción (fila de app.environment_mark);
 //   - que no existan funciones dev_*, cuentas de prueba ni barberías del seed;
 //   - que las tareas de pg_cron no estén fallando y no haya avisos de Mercado Pago trabados.
