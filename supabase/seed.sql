@@ -149,12 +149,15 @@ select '10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-00000000
 from generate_series(1, 5) d
 on conflict do nothing;
 
--- Feriado del 8 de diciembre (todo la barbería) y vacaciones de Caro
+-- Feriado del 8 de diciembre (toda la barbería) y vacaciones de Caro
 insert into public.schedule_blocks (id, tenant_id, professional_id, kind, period, all_day, note) values
   ('34000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', null, 'holiday',
    '[2026-12-08 03:00Z, 2026-12-09 03:00Z)', true, 'Inmaculada Concepción'),
   ('34000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-000000000002', 'vacation',
-   '[2026-12-21 03:00Z, 2026-12-25 03:00Z)', true, null)
+   -- Relativas a hoy (dentro de 70 días, 4 días): con fechas fijas, los tests que eligen un día
+   -- cercano caían en estas vacaciones según la fecha en que se corrían.
+   tstzrange(((current_date + 70) + time '00:00') at time zone 'America/Argentina/Buenos_Aires',
+             ((current_date + 74) + time '00:00') at time zone 'America/Argentina/Buenos_Aires'), true, null)
 on conflict (id) do nothing;
 
 -- =====================================================================

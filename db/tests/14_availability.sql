@@ -12,7 +12,13 @@
 
 :as_super
 update public.tenant_settings set payments_connected = true, online_booking_enabled = true where tenant_id = :A;
-select (current_date + 8 + ((8 - extract(isodow from current_date + 8)::int) % 7))::date as d \gset
+-- D: el primer lunes desde dentro de 8 días sin bloqueos del seed (feriados, vacaciones), para que el
+-- resultado no dependa del día en que se corre.
+select min(x)::date as d from generate_series(current_date + 8, current_date + 50, interval '1 day') x
+ where extract(isodow from x) = 1
+   and not exists (select 1 from public.schedule_blocks b where b.tenant_id = :A and b.period && tstzrange(
+          (x::date + time '00:00') at time zone 'America/Argentina/Buenos_Aires',
+          (x::date + 1 + time '00:00') at time zone 'America/Argentina/Buenos_Aires')) \gset
 select (:'d'::date + 6)::date as sunday \gset
 
 -- Horarios de un día en hora local: "14:00, 14:15, …"
@@ -107,9 +113,13 @@ update public.tenant_settings set slot_interval_minutes = 15, booking_horizon_da
 select tests.ok(tests.nslots(null, :'d') = 0, 'horizonte de 3 días: el lunes de dentro de más de una semana no se ofrece');
 :as_super
 update public.tenant_settings set booking_horizon_days = 60 where tenant_id = :A;
--- Anticipación mínima: con 7 días, mañana no se ofrece; con 0, sí (si mañana es día hábil)
-select (select d::date from generate_series(current_date + 1, current_date + 5, interval '1 day') d
-        where extract(isodow from d) between 1 and 5 limit 1) as soon \gset
+-- Anticipación mínima: con 7 días, un día hábil cercano (sin feriado) no se ofrece; con 0, sí
+select (select d::date from generate_series(current_date + 1, current_date + 6, interval '1 day') d
+        where extract(isodow from d) between 1 and 5
+          and not exists (select 1 from public.schedule_blocks b where b.tenant_id = :A and b.period && tstzrange(
+          (d::date + time '00:00') at time zone 'America/Argentina/Buenos_Aires',
+          (d::date + 1 + time '00:00') at time zone 'America/Argentina/Buenos_Aires'))
+        order by d limit 1) as soon \gset
 update public.tenant_settings set booking_min_notice_minutes = 10080 where tenant_id = :A;
 :as_anon
 select tests.ok(tests.nslots(null, :'soon') = 0, 'anticipación mínima de 7 días: un día hábil cercano no se ofrece');
@@ -120,7 +130,7 @@ select tests.ok(tests.nslots(null, :'soon') > 0, 'anticipación 0: ese día sí 
 :as_super
 update public.tenant_settings set booking_min_notice_minutes = 720 where tenant_id = :A;
 
--- Feriado y vacaciones (seed: 8/12 feriado; Caro de vacaciones 21–24/12/2026)
+-- Feriado y vacaciones (seed: 8/12 feriado; Caro de vacaciones dentro de 70 días)
 :as_anon
 select tests.ok(tests.nslots(null, '2026-12-08') = 0 or current_date > '2026-12-08', 'feriado del 8/12: no se ofrece nada');
 
