@@ -100,12 +100,13 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 
 ## Diseño (tema de NAVA)
 
-- Tema único **oscuro** heredado de Cleo: negro cálido, champagne / rosado dorado, seda y vidrio (las
-  referencias de diseño quedaron en el repo de Cleo). El rediseño de NAVA está pendiente. Tokens en
+- Tema único **oscuro** heredado de Cleo: negro cálido, champagne / rosado dorado, seda y vidrio (referencias
+  de NAVA en `docs/referencias/`). El rediseño de NAVA está en curso. Tokens en
   `src/app/globals.css`; los colores propios de una barbería se validan para fondo oscuro.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,
-  `ActionTile`, `PageTitle`, `InitialsAvatar`, seda (`silk.tsx`), logo (`cleo-logo.tsx`: el logo de Cleo
-  vectorizado, a reemplazar por el de NAVA; trazos en `cleo-logo-paths.ts`, no editar a mano), menú y barra
+  `ActionTile`, `PageTitle`, `InitialsAvatar`, seda (`silk.tsx`), logo (`cleo-logo.tsx`: el de NAVA,
+  redibujado de `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`;
+  trazos en `cleo-logo-paths.ts`; el ícono de la app es solo la N), menú y barra
   inferior (`nav.tsx`), calendario del mes y bienvenida (`welcome.tsx`, ≤ 2 s, una vez por sesión).
 - Los degradados SVG compartidos se definen UNA vez (`svg-defs.tsx`): un id repetido dentro de un
   elemento oculto hace que no se pinte en ningún lado.
