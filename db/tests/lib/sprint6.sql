@@ -29,7 +29,7 @@ select id as cp2 from public.client_profiles where user_id = '00000000-0000-4000
 select id as cpb from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000063' \gset
 update public.client_profiles set phone = '+54 11 5555-0001' where id in (:'cp1', :'cp2', :'cpb');
 
--- Reserva coherente de Lavalle (Semipermanente con Sofi por defecto).
+-- Reserva coherente de Lavalle (Corte clásico con Mateo por defecto).
 --   p_window: ventana de cancelación guardada en la reserva (la política aceptada).
 --   Las confirmadas quedan con la seña pagada en la barbería (paid_offline).
 create function tests.appt6(
@@ -47,7 +47,7 @@ begin
     hold_expires_at, source)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), p_client, p_pro,
     '31000000-0000-4000-a000-000000000001', p_start, p_start + make_interval(mins => p_minutes),
-    p_start + make_interval(mins => p_minutes), 'Esmaltado semipermanente', 'Sofi', p_minutes, 0,
+    p_start + make_interval(mins => p_minutes), 'Corte clásico', 'Mateo', p_minutes, 0,
     p_price, false, 'ARS', p_pct, (ceil(p_price * p_pct / 10000.0) * 100)::bigint, v_pv, p_window, p_status,
     case when p_status = 'pending_payment' then 'pending'::public.deposit_status else 'paid_offline'::public.deposit_status end,
     case when p_status = 'pending_payment' then least(now() + interval '2 hours', p_start) end, 'staff')

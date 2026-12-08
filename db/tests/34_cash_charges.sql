@@ -102,7 +102,7 @@ select tests.throws(format($$select public.charge_appointment(%L, %L, null, %L, 
 select tests.throws(format($$select public.charge_appointment(%L, %L, null, %L, 750000)$$, :A, :'t3',
                            '[{"kind": "extra", "amount_minor": 200000, "description": ""}]'),
                     'el adicional lleva descripción', 'adicional');
-select public.charge_appointment(:A, :'t3', null, '[{"kind": "extra", "amount_minor": 200000, "description": "Diseño de cejas"}]', 750000) is not null;
+select public.charge_appointment(:A, :'t3', null, '[{"kind": "extra", "amount_minor": 200000, "description": "Diseño de barba"}]', 750000) is not null;
 select tests.ok(tests.due(:'t3') = 950000, 'la recepción agrega un adicional: el saldo sube a $ 9.500');
 :as_super
 select tests.ok((select price_minor = 1500000 from public.appointments where id = :'t3'), 'lo acordado de la reserva no cambia');

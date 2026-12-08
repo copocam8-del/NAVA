@@ -165,7 +165,7 @@ update public.shop_settings set shipping_enabled = true where tenant_id = :A;
 select tests.appt6(:'cp1', date_trunc('hour', now()) + interval '10 days') as ap1 \gset
 :as_cli1
 select tests.ok(exists (select 1 from jsonb_array_elements(public.quote_cart('lavalle', tests.cart(:'var_s' || ':1'), null) -> 'delivery_options') o
-                        where o ->> 'method' = 'pickup_appointment' and o -> 'appointment' ->> 'service_name' = 'Esmaltado semipermanente'),
+                        where o ->> 'method' = 'pickup_appointment' and o -> 'appointment' ->> 'service_name' = 'Corte clásico'),
                 'con un turno confirmado: se ofrece retirar en ese turno');
 select code as o6 from public.create_order('lavalle', tests.cart(:'var_s' || ':1'), 'pickup_appointment', null, '1155550001', 3000000) \gset
 :as_super

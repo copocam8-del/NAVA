@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Tests de disponibilidad (Sprint 4 · migración 1800), con el seed de Lavalle:
---   barbería lun–vie 9–13 y 14–19, sáb 9–14 · Sofi lun–vie 14–19 · Caro = barbería
---   semipermanente 60 min + 10 extra, $ 15.000 · Caro: 75 min, $ 13.000
+--   barbería lun–vie 9–13 y 14–19, sáb 9–14 · Mateo lun–vie 14–19 · Lucas = barbería
+--   corte clásico 60 min + 10 extra, $ 15.000 · Lucas: 75 min, $ 13.000
 -- Fechas relativas a hoy: D = un lunes entre 8 y 14 días adelante.
 -- =====================================================================
 \ir lib/setup.sql
@@ -37,9 +37,9 @@ select tests.ok(extract(isodow from :'d'::date) = 1, 'el día de prueba es lunes
 -- ---------------------------------------------------------------------
 :as_anon
 select tests.ok(tests.slots(:SOFI, :'d') = '14:00, 14:15, 14:30, 14:45, 15:00, 15:15, 15:30, 15:45, 16:00, 16:15, 16:30, 16:45, 17:00, 17:15, 17:30, 17:45, 18:00',
-                'Sofi (solo tardes): de 14:00 a 18:00 cada 15 min; el servicio de 60 min termina antes de las 19 (B12)');
+                'Mateo (solo tardes): de 14:00 a 18:00 cada 15 min; el servicio de 60 min termina antes de las 19 (B12)');
 select tests.ok(tests.nslots(:CARO, :'d') = 28 and tests.slots(:CARO, :'d') like '09:00, %, 11:45, 14:00, %, 17:45',
-                'Caro (75 min propios): 9:00–11:45 y 14:00–17:45; nada que pise el descanso de 13 a 14');
+                'Lucas (75 min propios): 9:00–11:45 y 14:00–17:45; nada que pise el descanso de 13 a 14');
 select tests.ok(tests.slots(:CARO, :'d') not like '%12:00%' and tests.slots(:CARO, :'d') not like '%13:%',
                 'descanso: no se ofrece ni 12:00 (no entra) ni 13:xx');
 select tests.ok(tests.nslots(null, :'d') = 29, '"cualquiera disponible": la unión de los horarios (29 distintos)');
@@ -55,11 +55,11 @@ select tests.ok((select count(*) = 0 from public.get_available_days('lavalle', :
 
 -- Opciones del servicio
 select tests.ok((select array_agg(display_name || ':' || duration_minutes || ':' || price_minor || ':' || deposit_minor order by display_name)
-                 = array['Caro:75:1300000:650000', 'Sofi:60:1500000:750000']
+                 = array['Lucas:75:1300000:650000', 'Mateo:60:1500000:750000']
                  from public.get_service_options('lavalle', :SEMI)),
                 'opciones: cada barbero con su duración, precio y seña (50%)');
 select tests.ok((select bool_and(deposit_minor = 750000) from public.get_service_options('lavalle', '31000000-0000-4000-a000-000000000004')),
-                'opciones: el lifting usa su seña propia (30% de $ 25.000 = $ 7.500)');
+                'opciones: la barba usa su seña propia (30% de $ 25.000 = $ 7.500)');
 
 -- ---------------------------------------------------------------------
 -- Turnos existentes y bloqueos temporales
@@ -77,7 +77,7 @@ begin
     policy_version, cancellation_window_hours, status, deposit_status, hold_expires_at, source)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), '40000000-0000-4000-a000-000000000009', p_pro,
     '31000000-0000-4000-a000-000000000001', v_start, v_start + interval '60 minutes', v_start + interval '70 minutes',
-    'Esmaltado semipermanente', 'Pro', 60, 10, 1500000, false, 'ARS', 50, 750000,
+    'Corte clásico', 'Pro', 60, 10, 1500000, false, 'ARS', 50, 750000,
     (select policy_version from public.tenant_settings where tenant_id = '10000000-0000-4000-a000-000000000001'), 24,
     p_status, case when p_status = 'confirmed' then 'paid'::public.deposit_status else 'pending'::public.deposit_status end,
     case when p_status = 'pending_payment' then now() + p_hold end, 'staff')  -- 'staff': el límite B7 (una pendiente online) no aplica
@@ -88,7 +88,7 @@ select tests.put(:SOFI, :'d'::date + time '15:00', 'confirmed');
 
 :as_anon
 select tests.ok(tests.slots(:SOFI, :'d') = '16:15, 16:30, 16:45, 17:00, 17:15, 17:30, 17:45, 18:00',
-                'turno de Sofi 15:00–16:00 (+10 extra): no se ofrece nada que lo pise; libre desde 16:15');
+                'turno de Mateo 15:00–16:00 (+10 extra): no se ofrece nada que lo pise; libre desde 16:15');
 
 :as_super
 -- Un bloqueo temporal ACTIVO ocupa; uno VENCIDO no.
@@ -96,9 +96,9 @@ select tests.put(:CARO, :'d'::date + time '09:00', 'pending_payment') as hold_ok
 select tests.put(:CARO, :'d'::date + time '16:00', 'pending_payment', interval '-1 minute') as hold_exp \gset
 :as_anon
 select tests.ok(tests.slots(:CARO, :'d') not like '09:%' and tests.slots(:CARO, :'d') like '10:15, %',
-                'bloqueo temporal activo (Caro 9:00): ocupa el horario');
+                'bloqueo temporal activo (Lucas 9:00): ocupa el horario');
 select tests.ok(tests.slots(:CARO, :'d') like '%, 16:00, %',
-                'bloqueo temporal VENCIDO (Caro 16:00): ya no ocupa, aunque nadie lo haya limpiado');
+                'bloqueo temporal VENCIDO (Lucas 16:00): ya no ocupa, aunque nadie lo haya limpiado');
 
 -- ---------------------------------------------------------------------
 -- Reglas de la barbería
@@ -130,7 +130,7 @@ select tests.ok(tests.nslots(null, :'soon') > 0, 'anticipación 0: ese día sí 
 :as_super
 update public.tenant_settings set booking_min_notice_minutes = 720 where tenant_id = :A;
 
--- Feriado y vacaciones (seed: 8/12 feriado; Caro de vacaciones dentro de 70 días)
+-- Feriado y vacaciones (seed: 8/12 feriado; Lucas de vacaciones dentro de 70 días)
 :as_anon
 select tests.ok(tests.nslots(null, '2026-12-08') = 0 or current_date > '2026-12-08', 'feriado del 8/12: no se ofrece nada');
 

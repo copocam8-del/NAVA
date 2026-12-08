@@ -29,10 +29,10 @@ describe("días cerrados: calendario del mes", () => {
     ];
     const studio = monthStates(rows, null, "2026-12-01", TZ);
     expect(studio["2026-12-08"]).toEqual({ state: "own", kind: "holiday", note: "Inmaculada" });
-    expect(studio["2026-12-21"]).toBeUndefined(); // vacaciones de Caro: no son de la barbería
+    expect(studio["2026-12-21"]).toBeUndefined(); // vacaciones de Lucas: no son de la barbería
     const caro = monthStates(rows, "caro", "2026-12-01", TZ);
     expect(caro["2026-12-08"]).toEqual({ state: "fixed", reason: "Feriado de toda la barbería" });
     expect(caro["2026-12-22"]).toEqual({ state: "fixed", reason: "Vacaciones (varios días: se edita en Bloqueos)" });
-    expect(caro["2026-12-10"]).toBeUndefined(); // el día libre de Sofi
+    expect(caro["2026-12-10"]).toBeUndefined(); // el día libre de Mateo
   });
 });

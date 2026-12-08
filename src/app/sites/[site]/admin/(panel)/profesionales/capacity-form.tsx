@@ -21,7 +21,7 @@ export function CapacityForm({ professionalId, capacity }: { professionalId: str
           <option value="3">3 a la vez</option>
         </select>
         <p id="max_parallel-hint" className="text-sm text-muted-foreground">
-          Por ejemplo, si mientras se seca un esmalte atiende a otro cliente. No se puede bajar si hay turnos por venir que se superponen.
+          Por ejemplo, si mientras actúa el color de un cliente atiende a otro. No se puede bajar si hay turnos por venir que se superponen.
         </p>
       </div>
       <FormMessage state={state} />

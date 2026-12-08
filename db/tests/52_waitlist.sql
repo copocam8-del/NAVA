@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Lista de espera (20261201000200/210).
--- D = un lunes entre 8 y 14 días adelante. Sofi atiende lun–vie de 14 a 19 (el seed); se llena su
--- día con turnos para que no quede lugar. Caro atiende en el horario de la barbería.
+-- D = un lunes entre 8 y 14 días adelante. Mateo atiende lun–vie de 14 a 19 (el seed); se llena su
+-- día con turnos para que no quede lugar. Lucas atiende en el horario de la barbería.
 -- El aviso es un trigger DIFERIDO (al confirmar la transacción): acá se dispara con
 -- «set constraints all immediate», que lo corre en ese momento como lo haría el commit.
 -- =====================================================================
@@ -24,7 +24,7 @@ select public.ensure_client_profile('lavalle');
 :as_super
 select id as cp3 from public.client_profiles where user_id = '00000000-0000-4000-d000-000000000064' \gset
 
--- El lunes D, Sofi completa de 14 a 19
+-- El lunes D, Mateo completa de 14 a 19
 select tests.appt6(:'cp2', tests.at(:'d', '14:00')) as x14 \gset
 select tests.appt6(:'cp2', tests.at(:'d', '15:00')) as x15 \gset
 select tests.appt6(:'cp2', tests.at(:'d', '16:00')) as x16 \gset
@@ -39,11 +39,11 @@ select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'laval
                     'sin sesión no se anota', 'permission denied');
 :as_cli1
 select public.join_waitlist('lavalle', :SEMI, :SOFI, :'d') as w1 \gset
-select tests.ok(:'w1' <> '', 'el cliente se anota para Sofi el lunes (día completo)');
+select tests.ok(:'w1' <> '', 'el cliente se anota para Mateo el lunes (día completo)');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, :'d'),
                     'no se anota dos veces para lo mismo', 'Ya estás en la lista');
 select tests.throws(format('select public.join_waitlist(%L, %L, null, %L)', 'lavalle', :SEMI, :'d'),
-                    'con «cualquiera» Caro tiene lugar: que reserve directo', 'todavía hay horarios');
+                    'con «cualquiera» Lucas tiene lugar: que reserve directo', 'todavía hay horarios');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, (:'d'::date + 6)),
                     'un domingo (nadie atiende) no', 'no se atiende');
 select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'lavalle', :SEMI, :SOFI, current_date - 1),
@@ -58,7 +58,7 @@ select tests.throws(format('select public.join_waitlist(%L, %L, %L, %L)', 'estud
 
 -- Lo que ve cada una
 :as_cli1
-select tests.ok((select array_agg(id) = array[:'w1']::uuid[] and bool_and(service_name = 'Esmaltado semipermanente' and professional_name = 'Sofi')
+select tests.ok((select array_agg(id) = array[:'w1']::uuid[] and bool_and(service_name = 'Corte clásico' and professional_name = 'Mateo')
                  from public.my_waitlist('lavalle')), '«Mis turnos»: ve solo su anotación');
 select tests.ok((select count(*) = 1 from public.waitlist_entries), 'la tabla le muestra solo lo suyo');
 select tests.throws(format('insert into public.waitlist_entries (tenant_id, client_profile_id, service_id, day) values (%L, %L, %L, %L)', :A, :'cp1', :SEMI, :'d'),
@@ -66,7 +66,7 @@ select tests.throws(format('insert into public.waitlist_entries (tenant_id, clie
 :as_owner_a
 select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'la barbería ve la lista del día en su agenda');
 :as_pro_a
-select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'Sofi ve las anotaciones para ella');
+select tests.ok((select count(*) = 2 from public.waitlist_for_day(:A, :'d')), 'Mateo ve las anotaciones para él');
 :as_owner_b
 select tests.throws(format('select * from public.waitlist_for_day(%L, %L)', :A, :'d'), 'otra barbería no ve la lista de Lavalle', 'permiso');
 select tests.ok((select count(*) = 0 from public.waitlist_entries where tenant_id = :A), 'otra barbería no lee la tabla de Lavalle');
@@ -104,7 +104,7 @@ select public.svc_email_claim(50) as claimed \gset
 :as_super
 select (select j from jsonb_array_elements(:'claimed'::jsonb) j where j ->> 'kind' = 'waitlist') as job \gset
 select tests.ok((:'job'::jsonb ->> 'to') = 'cli2@s6.test' and (:'job'::jsonb ->> 'day') = :'d'
-                and (:'job'::jsonb ->> 'service') = 'Esmaltado semipermanente' and (:'job'::jsonb ->> 'professional') = 'Sofi'
+                and (:'job'::jsonb ->> 'service') = 'Corte clásico' and (:'job'::jsonb ->> 'professional') = 'Mateo'
                 and (:'job'::jsonb ->> 'service_id') = :SEMI and (:'job'::jsonb -> 'studio' ->> 'slug') = 'lavalle',
                 'sale el aviso de la otra (todavía queda lugar a las 16): servicio, día, barbero y barbería');
 

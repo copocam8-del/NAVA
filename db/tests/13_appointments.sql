@@ -36,7 +36,7 @@ begin
     hold_expires_at, source)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), p_client, p_pro,
     '31000000-0000-4000-a000-000000000001', p_start, p_start + make_interval(mins => p_minutes),
-    p_start + make_interval(mins => p_minutes + p_buffer), 'Esmaltado semipermanente', 'Pro', p_minutes, p_buffer,
+    p_start + make_interval(mins => p_minutes + p_buffer), 'Corte clásico', 'Pro', p_minutes, p_buffer,
     p_price, false, 'ARS', p_pct, (ceil(p_price * p_pct / 10000.0) * 100)::bigint, v_pv, 24, p_status,
     case when p_status = 'confirmed' then 'paid'::public.deposit_status else 'pending'::public.deposit_status end,
     case when p_status = 'pending_payment' then now() + interval '2 hours' end, 'staff')  -- 'staff': el límite B7 (una pendiente online) no aplica
@@ -141,7 +141,7 @@ select tests.throws(format($$insert into public.appointments (tenant_id) values 
 
 :as_pro_a
 select tests.ok((select count(*) > 0 and bool_and(professional_id = :SOFI) from public.appointments),
-                'barbero (Sofi, agenda.read_own): ve solo sus turnos');
+                'barbero (Mateo, agenda.read_own): ve solo sus turnos');
 :as_owner_a
 select tests.ok((select count(distinct professional_id) = 2 from public.appointments), 'dueño: ve los turnos de todos los barberos');
 select tests.throws(format($$update public.appointments set status = 'cancelled' where id = %L$$, :'a1'),

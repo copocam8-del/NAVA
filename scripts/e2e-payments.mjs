@@ -95,7 +95,7 @@ if (methodsBefore?.transfer_enabled) {
 const status = async () => (await owner.rpc("get_payments_status", { p_tenant: FRESAS_ID })).data?.[0];
 const booking = async (sb, code) => (await sb.rpc("my_bookings", { p_slug: "lavalle" })).data.find((b) => b.code === code);
 
-/** Reserva online de un cliente en el primer horario libre de Esmaltado. */
+/** Reserva online de un cliente en el primer horario libre de Corte clásico. */
 async function book(sb) {
   const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "lavalle" });
   const from = new Date().toISOString().slice(0, 10);

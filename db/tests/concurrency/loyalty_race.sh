@@ -31,8 +31,8 @@ check() { if [ "$1" = "$2" ]; then echo "ok    $3"; else echo "FAIL  $3 (esperad
 # Un cliente nuevo, la tarjeta prendida (3 sellos) y 3 turnos atendidos (sin seña): un premio.
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source) values ('$A', 'Cliente Fidelidad', '11 5555-7777', 'staff') returning id")
 q -c "update public.services set requires_deposit = false where id = '$SEMI';
-      insert into public.loyalty_programs (tenant_id, enabled, stamps_required, reward_text) values ('$A', true, 3, 'Un esmaltado de regalo')
-        on conflict (tenant_id) do update set enabled = true, stamps_required = 3, reward_text = 'Un esmaltado de regalo', stamp_months = null" >/dev/null
+      insert into public.loyalty_programs (tenant_id, enabled, stamps_required, reward_text) values ('$A', true, 3, 'Un corte de regalo')
+        on conflict (tenant_id) do update set enabled = true, stamps_required = 3, reward_text = 'Un corte de regalo', stamp_months = null" >/dev/null
 for i in 0 1 2; do
   id=$(q -c "select (app.create_appointment('$A', '$CP', '$SEMI', '$SOFI', $(at $i '08:00'), 'staff', true, null, null)).id")
   q -c "update public.appointments set status = 'completed', checked_in_at = now(), started_at = now(), finished_at = now(),

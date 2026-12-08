@@ -3,7 +3,7 @@
 --   * Capacidad 1 a 3 (por defecto 1); la cambia services.manage, auditada, nunca directo.
 --   * Cada turno ocupa un lugar; la exclusión es por (barbero, lugar, horario).
 --   * La disponibilidad cuenta lugares; bajar la capacidad no deja turnos inválidos.
--- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
+-- D = un lunes entre 8 y 14 días adelante (Mateo atiende lun–vie de 14 a 19).
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -34,7 +34,7 @@ select tests.throws(format('select public.set_professional_capacity(%L, 4)', :SO
 select tests.throws(format('select public.set_professional_capacity(%L, 0)', :SOFI), 'menos de 1 no', 'de 1 a 3');
 select public.set_professional_capacity(:SOFI, 2);
 :as_super
-select tests.ok((select max_parallel = 2 from public.professionals where id = :SOFI), 'el dueño pone a Sofi en 2 a la vez');
+select tests.ok((select max_parallel = 2 from public.professionals where id = :SOFI), 'el dueño pone a Mateo en 2 a la vez');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'professional.capacity_changed' and entity_id = :SOFI),
                 'el cambio queda en la auditoría');
 
@@ -77,7 +77,7 @@ select tests.throws(format($$insert into public.appointments (tenant_id, code, c
                              ends_at, occupied_until, service_name, professional_name, duration_minutes, buffer_minutes, price_minor,
                              price_is_from, currency, deposit_percent, deposit_minor, policy_version, cancellation_window_hours,
                              status, deposit_status, source, lane)
-                             values (%L, 'ZZZZZZ', %L, %L, %L, %L, %L, %L, 'Esmaltado', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, %s, 24,
+                             values (%L, 'ZZZZZZ', %L, %L, %L, %L, %L, %L, 'Corte clásico', 'Mateo', 60, 0, 1500000, false, 'ARS', 50, 750000, %s, 24,
                              'confirmed', 'paid_offline', 'staff', 2)$$,
                            :A, :'cp1', :SOFI, :SEMI, tests.at(:'d', '17:00'), tests.at(:'d', '18:00'), tests.at(:'d', '18:00'), :pv),
                     'un lugar fuera de la capacidad no entra', 'hasta 2 clientes');

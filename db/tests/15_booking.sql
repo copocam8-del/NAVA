@@ -32,7 +32,7 @@ select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d
 select * from public.appointments where code = :'ana_code' \gset r_
 select tests.ok(:'r_status' = 'pending_payment' and :'r_deposit_status' = 'pending' and :'r_source' = 'online',
                 'reserva online: queda esperando pago (B9: toda reserva lleva seña)');
-select tests.ok(:'r_service_name' = 'Esmaltado semipermanente' and :'r_professional_name' = 'Sofi'
+select tests.ok(:'r_service_name' = 'Corte clásico' and :'r_professional_name' = 'Mateo'
                 and :r_duration_minutes = 60 and :r_buffer_minutes = 10 and :r_price_minor = 1500000
                 and :r_deposit_percent = 50 and :r_deposit_minor = 750000 and :r_policy_version = :pv
                 and :r_cancellation_window_hours = 24 and :'r_currency' = 'ARS',
@@ -44,27 +44,27 @@ select tests.ok((select phone = '11 5555-0001' and full_name = 'Ana' from public
 select tests.ok((select array_agg(event_type) = array['created'] from public.appointment_events where appointment_id = :'r_id'),
                 'historial: "created"');
 
--- Duración y precio propios (Caro: 75 min, $ 13.000, seña $ 6.500)
+-- Duración y precio propios (Lucas: 75 min, $ 13.000, seña $ 6.500)
 :as_bea
 select * from public.create_online_booking('lavalle', :SEMI, :CARO, tests.at(:'d', '09:00'), :pv, '11 5555-0002') \gset bea_
 :as_super
 select tests.ok((select duration_minutes = 75 and price_minor = 1300000 and deposit_minor = 650000
                         and ends_at = tests.at(:'d', '10:15') and occupied_until = tests.at(:'d', '10:25')
                  from public.appointments where code = :'bea_code'),
-                'con Caro: 75 min, $ 13.000, seña $ 6.500; ocupa hasta las 10:25 con el tiempo extra');
+                'con Lucas: 75 min, $ 13.000, seña $ 6.500; ocupa hasta las 10:25 con el tiempo extra');
 
 -- B4: "cualquiera" asigna a la que tenga menos turnos ese día
 :as_cata
 select * from public.create_online_booking('lavalle', :SEMI, null, tests.at(:'d', '16:00'), :pv, '11 5555-0003') \gset cata_
-select tests.ok(:'cata_professional_name' = 'Sofi',
-                'B4: Sofi y Caro tenían 1 turno cada una ese día → empate, gana la primera del panel (Sofi)');
+select tests.ok(:'cata_professional_name' = 'Mateo',
+                'B4: Mateo y Lucas tenían 1 turno cada uno ese día → empate, gana el primero del panel (Mateo)');
 :as_super
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-e000-000000000005', 'eli@gmail.test', now());
 \set as_eli 'reset role; do $x$ begin perform tests.login(''eli@gmail.test''); end $x$; set local role authenticated;'
 :as_eli
 select * from public.create_online_booking('lavalle', :SEMI, null, tests.at(:'d', '17:30'), :pv, '11 5555-0005') \gset eli_
-select tests.ok(:'eli_professional_name' = 'Caro',
-                'B4: ahora Sofi tiene 2 y Caro 1 → "cualquiera" asigna a Caro');
+select tests.ok(:'eli_professional_name' = 'Lucas',
+                'B4: ahora Mateo tiene 2 y Lucas 1 → "cualquiera" asigna a Lucas');
 
 -- ---------------------------------------------------------------------
 -- Validaciones (todas en el servidor)
@@ -111,7 +111,7 @@ select tests.ok((select status = 'expired' from public.appointments where code =
 select tests.ok((select detail ->> 'reason' = 'hold_expired' from public.appointment_events e join public.appointments a on a.id = e.appointment_id
                  where a.code = :'ana_code' and e.event_type = 'expired'),
                 'historial: "expired" con el motivo');
-select tests.ok((select professional_name = 'Sofi' and status = 'pending_payment' from public.appointments where code = :'dani_code'),
+select tests.ok((select professional_name = 'Mateo' and status = 'pending_payment' from public.appointments where code = :'dani_code'),
                 'Dani queda con el horario de las 14:00');
 
 -- Ana puede volver a reservar (su pendiente venció)

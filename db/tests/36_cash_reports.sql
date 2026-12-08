@@ -24,7 +24,7 @@ select public.open_cash_session(:A, 1000000, null) as s1 \gset
 select public.charge_appointment(:A, :'t1', '[{"method": "cash", "amount_minor": 500000}, {"method": "transfer", "amount_minor": 250000}]', null, 750000) is not null;
 select public.charge_appointment(:A, :'t2', '[{"method": "debit_card", "amount_minor": 300000}]', null, 750000) is not null;
 :as_owner_a
-select public.record_cash_movement(:A, 'expense', :'cat_insumos', 'cash', 200000, 'Esmaltes', null) as g1 \gset
+select public.record_cash_movement(:A, 'expense', :'cat_insumos', 'cash', 200000, 'Ceras', null) as g1 \gset
 select public.record_cash_movement(:A, 'expense', :'cat_alquiler', 'transfer', 1000000, 'Alquiler', null) is not null;
 select public.record_cash_movement(:A, 'withdrawal', :'cat_retiro', 'cash', 100000, null, null) is not null;
 select public.record_cash_movement(:A, 'income', :'cat_aporte', 'cash', 50000, 'Cambio', null) as i1 \gset
@@ -60,7 +60,7 @@ select tests.ok((select bool_and(reversed) from public.list_cash_movements(:A, :
 select tests.ok((select count(*) = 1 and bool_and(client_name = 'Cliente Dos')
                  from public.list_cash_movements(:A, :HOY, :HOY, null, null, 'dos')),
                 'buscador por cliente (sin mayúsculas)');
-select tests.ok((select count(*) = 1 from public.list_cash_movements(:A, :HOY, :HOY, null, null, 'ESMALTES')),
+select tests.ok((select count(*) = 1 from public.list_cash_movements(:A, :HOY, :HOY, null, null, 'CERAS')),
                 'buscador por descripción');
 select tests.ok((select count(*) = 8 from public.list_cash_movements(:A, null, null, null, null, null, :'s1')),
                 'movimientos de una caja');

@@ -9,7 +9,7 @@
 select public.open_cash_session(:A, 100000000, null) is not null;
 
 :as_super
--- Horarios libres de verdad para el sitio (horario de Sofi, 12 h de anticipación, etc.)
+-- Horarios libres de verdad para el sitio (horario de Mateo, 12 h de anticipación, etc.)
 select starts_at as slot1 from app.free_slots(:A, :SEMI, :SOFI, now() + interval '2 days', now() + interval '20 days', true)
  order by starts_at limit 1 \gset
 select starts_at as slot2 from app.free_slots(:A, :SEMI, :SOFI, now() + interval '2 days', now() + interval '20 days', true)

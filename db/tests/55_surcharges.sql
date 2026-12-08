@@ -5,7 +5,7 @@
 --     precio y la seña sale del total. El cliente lo ve antes (preview_booking) y la reserva recibe
 --     el total que mostró la pantalla (create_online_booking_checked).
 --   * Reprogramar conserva lo acordado. El saldo de la caja incluye el recargo (price_minor = total).
--- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
+-- D = un lunes entre 8 y 14 días adelante (Mateo atiende lun–vie de 14 a 19).
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -102,7 +102,7 @@ select tests.ok((select surcharge_percent = 10 from public.preview_booking('lava
 :as_super
 select tests.ok((select surcharge_percent = 25 from public.appointments where code = :'b1_code'), 'la reserva hecha conserva su 25 %');
 
--- Panel: también aplica (sábado 10:00, «atender igual» porque Sofi no trabaja los sábados)
+-- Panel: también aplica (sábado 10:00, «atender igual» porque Mateo no trabaja los sábados)
 :as_owner_a
 select * from public.create_manual_booking(:A, :'cp1', null, null, :SEMI, :SOFI, tests.at(:'d'::date + 5, '10:00'), true, null) \gset m_
 :as_super

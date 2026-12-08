@@ -83,10 +83,10 @@ select public.set_closed_days(:A, null, :'d', '[]'::jsonb, 0);
 :as_super
 select tests.ok(exists (select 1 from public.schedule_blocks where id = :'multi'), 'un bloqueo de varios días queda como estaba');
 select tests.ok(tests.closed(null) = '' and tests.closed(:CARO) = format('%s:day_off', :'d'::date + 1),
-                'vaciar el mes de la barbería no toca el día de Caro');
+                'vaciar el mes de la barbería no toca el día de Lucas');
 :as_anon
 select tests.ok((select count(*) > 0 from public.get_available_slots('lavalle', :SEMI, :SOFI, (:'d'::date + 1)::date)),
-                'el día libre de Caro no cierra a Sofi');
+                'el día libre de Lucas no cierra a Mateo');
 
 -- ---------------------------------------------------------------------
 -- Días con turnos: se avisa cuántos y se confirma; nunca se cancelan
@@ -96,7 +96,7 @@ select (:'d'::date + 7) as d7 \gset
 select * from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d7', '14:00'), :pv, '11 5555-0001') \gset b_
 :as_owner_a
 select tests.ok(public.closed_days_appointments(:A, null, array[:'d7']::date[]) = 1, 'cuenta el turno del día que se cierra');
-select tests.ok(public.closed_days_appointments(:A, :CARO, array[:'d7']::date[]) = 0, 'para Caro, ese turno (de Sofi) no cuenta');
+select tests.ok(public.closed_days_appointments(:A, :CARO, array[:'d7']::date[]) = 0, 'para Lucas, ese turno (de Mateo) no cuenta');
 select tests.throws(format($$select public.set_closed_days(%L, null, %L, '[{"day": "%s"}]', 0)$$, :A, :'d7', :'d7'),
                     'sin confirmar los turnos no cierra', 'ahora hay 1');
 :as_super

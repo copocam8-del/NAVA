@@ -79,7 +79,7 @@ appt() {  # $1 = días adelante → id del turno
       deposit_status, source)
     values ('$A', app.generate_booking_code(), '$CP', '$SOFI', '$SEMI', date_trunc('hour', now()) + make_interval(days => $1),
       date_trunc('hour', now()) + make_interval(days => $1, mins => 60), date_trunc('hour', now()) + make_interval(days => $1, mins => 60),
-      'Esmaltado semipermanente', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
+      'Corte', 'Mateo', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
       'confirmed', 'paid_offline', 'staff') returning id" | head -1
 }
 

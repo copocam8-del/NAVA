@@ -25,7 +25,7 @@ const stamp = Date.now().toString(36);
 // Servicios
 // ---------------------------------------------------------------------
 let r = await req(F, "/admin/servicios", { cookies: owner });
-ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Lo hacen: Sofi, Caro"),
+ok(r.status === 200 && r.html.includes("Corte clásico") && r.html.includes("Lo hacen: Mateo, Lucas"),
    "servicios: el dueño ve el catálogo con quién hace cada servicio");
 ok(r.html.includes('aria-label="NAVA"'), "servicios: con la marca NAVA (Lavalle no activó la propia)");
 
@@ -67,14 +67,14 @@ const { data: archived } = await sb.from("services").select("archived_at").eq("i
 ok(Boolean(archived?.archived_at), "archivar: el servicio queda archivado, no borrado");
 
 // Categorías: repetida sin importar mayúsculas
-r = await submit(F, "/admin/servicios/categorias", "Agregar", { name: "UÑAS" }, owner);
-ok(r.html.includes("Ya existe una categoría con ese nombre"), "categorías: «UÑAS» se rechaza porque ya existe «Uñas»");
+r = await submit(F, "/admin/servicios/categorias", "Agregar", { name: "CORTES" }, owner);
+ok(r.html.includes("Ya existe una categoría con ese nombre"), "categorías: «CORTES» se rechaza porque ya existe «Cortes»");
 
 // ---------------------------------------------------------------------
 // Barberos: alta sin cuenta, servicios con precio propio, horario y bloqueos
 // ---------------------------------------------------------------------
 r = await req(F, "/admin/profesionales", { cookies: owner });
-ok(r.status === 200 && r.html.includes("Sofi") && r.html.includes("usa el panel") && r.html.includes("sin cuenta"),
+ok(r.status === 200 && r.html.includes("Mateo") && r.html.includes("usa el panel") && r.html.includes("sin cuenta"),
    "barberos: lista con quién usa el panel y quién no");
 r = await req(F, "/admin/profesionales", { cookies: pro });
 ok(r.status === 200 && !r.html.includes("+ Nuevo barbero"), "barberos: el barbero ve la lista sin poder crear");
@@ -94,7 +94,7 @@ ok(r.html.includes("Guardamos 1 servicio"), "servicios del barbero: se asigna co
 const { data: asg } = await sb.from("professional_services").select("*").eq("professional_id", newId).single();
 ok(asg?.price_minor_override === 1100000 && asg.duration_minutes_override === 70, "asignación guardada en centavos y minutos");
 const cat1 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "lavalle" })).data;
-ok(cat1.services.find((s) => s.id === semi)?.price_minor === 1100000, "catálogo público: el semipermanente pasa a «desde $ 11.000»");
+ok(cat1.services.find((s) => s.id === semi)?.price_minor === 1100000, "catálogo público: el corte clásico pasa a «desde $ 11.000»");
 
 const hours = (ranges) => ({ mode: "own", ranges: JSON.stringify(ranges) });
 r = await submit(F, `${proUrl}?tab=horario`, "Guardar horario", hours([{ weekday: 1, start: 480, end: 600 }]), owner);
@@ -127,7 +127,7 @@ r = await submit(F, `${proUrl}?tab=datos`, "Archivar barbero", {}, owner);
 ok(r.status === 303 && r.location === "/admin/profesionales", "archivar barbero: vuelve a la lista");
 const cat2 = (await (await supabaseAs()).rpc("get_public_catalog", { p_slug: "lavalle" })).data;
 ok(!cat2.professionals.some((p) => p.id === newId) && cat2.services.find((s) => s.id === semi)?.price_minor === 1300000,
-   "archivada: sale del sitio y el semipermanente vuelve a «desde $ 13.000»");
+   "archivada: sale del sitio y el corte clásico vuelve a «desde $ 13.000»");
 
 // ---------------------------------------------------------------------
 // Horario de la barbería y bloqueos generales
@@ -157,7 +157,7 @@ r = await submit(F, "/admin/horarios", "Guardar horario", { ranges: JSON.stringi
 ok(r.html.includes("Guardamos el horario"), "horarios: se restaura el horario original");
 
 r = await req(F, "/admin/bloqueos", { cookies: owner });
-ok(r.status === 200 && r.html.includes("Inmaculada Concepción") && r.html.includes("Toda la barbería") && r.html.includes("Caro"),
+ok(r.status === 200 && r.html.includes("Inmaculada Concepción") && r.html.includes("Toda la barbería") && r.html.includes("Lucas"),
    "bloqueos: lista las de la barbería y de cada barbero");
 r = await submit(F, "/admin/bloqueos", "Agregar bloqueo",
   { kind: "block", professional_id: "", from_date: "2026-12-30", to_date: "2026-12-30", from_time: "15:00", to_time: "14:00", note: `E2E ${stamp}` }, owner);
@@ -179,18 +179,18 @@ ok(r.status === 200 && !r.html.includes("Nuevo bloqueo"), "bloqueos: el barbero 
 // ---------------------------------------------------------------------
 r = await req(F, "/");
 const site = r.html.replace(/<!-- -->/g, "");
-ok(r.status === 200 && site.includes(">Servicios<") && site.includes(">Uñas<") && site.includes(">Pestañas<"),
+ok(r.status === 200 && site.includes(">Servicios<") && site.includes(">Cortes<") && site.includes(">Barba<"),
    "sitio: muestra los servicios agrupados por categoría");
 ok(/desde \$\s13\.000/.test(site) && /\$\s9\.000/.test(site) && site.includes("1 h 30 min"),
    "sitio: precios en formato argentino («desde» cuando corresponde) y duraciones legibles");
-ok(site.includes("Con Sofi o Caro") && site.includes(">Barberos<") && site.includes("Especialista en uñas."),
+ok(site.includes("Con Mateo o Lucas") && site.includes(">Barberos<") && site.includes("Cortes clásicos y degradés."),
    "sitio: muestra los barberos y quién hace cada servicio");
-ok(!site.includes("Diseño con henna"), "sitio: el servicio «no visible en el sitio» no aparece");
+ok(!site.includes("Perfilado de cejas"), "sitio: el servicio «no visible en el sitio» no aparece");
 ok(site.includes('aria-label="NAVA"'), "sitio: con la marca NAVA por defecto");
 ok(site.includes('href="/reservar"') && site.includes("Reservar turno"),
    "sitio: con las reservas online prendidas (seed de desarrollo) ofrece «Reservar turno»");
 r = await req("estudio-prueba.localhost:3000", "/");
-ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">Servicios<") && !r.html.includes("Esmaltado"), "Barbería Prueba: no muestra nada del catálogo de Lavalle (ni la sección Servicios)");
+ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">Servicios<") && !r.html.includes("Corte clásico"), "Barbería Prueba: no muestra nada del catálogo de Lavalle (ni la sección Servicios)");
 
 // ---------------------------------------------------------------------
 // Fotos (bucket "catalog", Storage real)

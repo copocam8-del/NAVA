@@ -21,7 +21,7 @@ $$;
 
 insert into public.professionals (id, tenant_id, display_name) values
   ('20000000-0000-4000-a000-000000000001', :A, 'Pro A'),
-  ('20000000-0000-4000-a000-000000000002', :A, 'Caro');
+  ('20000000-0000-4000-a000-000000000002', :A, 'Lucas');
 \set PRO_A '''20000000-0000-4000-a000-000000000001'''
 \set CARO  '''20000000-0000-4000-a000-000000000002'''
 
@@ -91,7 +91,7 @@ values (:A, 'holiday', '[2026-11-18 15:00Z, 2026-11-18 16:00Z)', true, '  Feriad
 select tests.ok((select period = tstzrange('2026-11-18 00:00-03', '2026-11-19 00:00-03', '[)') and note = 'Feriado'
                  from public.schedule_blocks where kind = 'holiday'),
                 'bloqueo de todo el día: se normaliza a 00:00–24:00 en la hora de la barbería');
--- Vacaciones de Caro jueves 19 y viernes 20
+-- Vacaciones de Lucas jueves 19 y viernes 20
 insert into public.schedule_blocks (tenant_id, professional_id, kind, period, all_day)
 values (:A, :CARO, 'vacation', '[2026-11-19 12:00Z, 2026-11-20 12:00Z)', true);
 -- Martes 17: la barbería cierra de 15 a 16
@@ -112,7 +112,7 @@ select tests.ok(tests.iv(:A, null, '2026-11-16', '2026-11-17') = '16 09:00-13:00
 select tests.ok((select lower(r) = '2026-11-16 12:00Z' from app.working_intervals(:A, null, '2026-11-16 03:00Z', '2026-11-17 03:00Z') r limit 1),
                 'zona horaria: las 9:00 de Buenos Aires son las 12:00 UTC');
 select tests.ok(tests.iv(:A, :CARO, '2026-11-16', '2026-11-17') = '16 09:00-13:00, 16 14:00-19:00',
-                'N4: Caro, sin horario propio, atiende en el horario de la barbería');
+                'N4: Lucas, sin horario propio, atiende en el horario de la barbería');
 select tests.ok(tests.iv(:A, :PRO_A, '2026-11-16', '2026-11-17') = '16 10:00-12:00',
                 'Pro A lunes: su horario propio (10–12)');
 select tests.ok(tests.iv(:A, :PRO_A, '2026-11-17', '2026-11-18') = '(nada)',
@@ -122,9 +122,9 @@ select tests.ok(tests.iv(:A, null, '2026-11-17', '2026-11-18') = '17 09:00-13:00
 select tests.ok(tests.iv(:A, :CARO, '2026-11-18', '2026-11-19') = '(nada)',
                 'feriado de la barbería: nadie atiende el miércoles');
 select tests.ok(tests.iv(:A, :PRO_A, '2026-11-19', '2026-11-20') = '19 14:00-18:00',
-                'vacaciones de Caro: Pro A atiende igual el jueves');
+                'vacaciones de Lucas: Pro A atiende igual el jueves');
 select tests.ok(tests.iv(:A, :CARO, '2026-11-19', '2026-11-21') = '(nada)',
-                'vacaciones de Caro: Caro no atiende jueves ni viernes');
+                'vacaciones de Lucas: Lucas no atiende jueves ni viernes');
 select tests.ok(tests.iv(:A, null, '2026-11-22', '2026-11-23') = '(nada)',
                 'domingo: la barbería está cerrado');
 select tests.ok((select count(*) = 0 from app.working_intervals(:A, null, '2026-11-17 03:00Z', '2026-11-17 03:00Z')),

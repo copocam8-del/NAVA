@@ -4,7 +4,7 @@
 --   * Foto en la reserva (requires_deposit) que no se puede cambiar.
 --   * Cancelar, cambiar de día, atenderse o faltar: sin consecuencias de plata (resultado «none»).
 --   * Todo lo decide la base; una barbería no toca los servicios ni los turnos del otro.
--- D = un lunes entre 8 y 14 días adelante (Sofi atiende lun–vie de 14 a 19).
+-- D = un lunes entre 8 y 14 días adelante (Mateo atiende lun–vie de 14 a 19).
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -30,7 +30,7 @@ begin
     source, requires_deposit)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), p_client, '32000000-0000-4000-a000-000000000002',
     '31000000-0000-4000-a000-000000000001', p_start, p_start + interval '60 minutes', p_start + interval '60 minutes',
-    'Esmaltado semipermanente', 'Caro', 60, 0, 1500000, false, 'ARS', 0, 0, v_pv, 24, 'confirmed', 'not_required',
+    'Corte clásico', 'Lucas', 60, 0, 1500000, false, 'ARS', 0, 0, v_pv, 24, 'confirmed', 'not_required',
     'staff', false)
   returning id into v_id;
   return v_id;
@@ -94,7 +94,7 @@ select tests.throws(format($$insert into public.appointments (tenant_id, code, c
                              price_is_from, currency, deposit_percent, deposit_minor, policy_version, cancellation_window_hours,
                              status, deposit_status, source, requires_deposit)
                              values (%L, 'ZZZZZZ', %L, %L, %L, now() + interval '30 days', now() + interval '30 days 1 hour',
-                             now() + interval '30 days 1 hour', 'Esmaltado', 'Caro', 60, 0, 1500000, false, 'ARS', 50, 750000, %s, 24,
+                             now() + interval '30 days 1 hour', 'Corte clásico', 'Lucas', 60, 0, 1500000, false, 'ARS', 50, 750000, %s, 24,
                              'confirmed', 'not_required', 'staff', false)$$, :A, :'cp1', :CARO, :SEMI, :pv),
                     'restricción: un turno sin seña no lleva porcentaje ni monto', 'appointments_deposit');
 

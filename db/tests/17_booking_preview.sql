@@ -13,14 +13,14 @@ create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
 
 :as_anon
-select tests.ok((select professional_name = 'Caro' and duration_minutes = 75 and price_minor = 1300000 and deposit_minor = 650000
+select tests.ok((select professional_name = 'Lucas' and duration_minutes = 75 and price_minor = 1300000 and deposit_minor = 650000
                         and ends_at = tests.at(:'d', '10:15') and currency = 'ARS'
                  from public.preview_booking('lavalle', :SEMI, :CARO, tests.at(:'d', '09:00'))),
-                'vista previa con Caro: 75 min, $ 13.000, seña $ 6.500, termina 10:15');
-select tests.ok((select professional_name = 'Caro' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '09:00'))),
-                '"cualquiera" a las 9:00: solo Caro trabaja a la mañana → Caro');
-select tests.ok((select professional_name = 'Sofi' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '14:00'))),
-                '"cualquiera" a las 14:00 sin turnos: empate → la primera del panel (Sofi)');
+                'vista previa con Lucas: 75 min, $ 13.000, seña $ 6.500, termina 10:15');
+select tests.ok((select professional_name = 'Lucas' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '09:00'))),
+                '"cualquiera" a las 9:00: solo Lucas trabaja a la mañana → Lucas');
+select tests.ok((select professional_name = 'Mateo' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '14:00'))),
+                '"cualquiera" a las 14:00 sin turnos: empate → el primero del panel (Mateo)');
 select tests.ok((select count(*) = 0 from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '13:00'))),
                 'horario en el descanso: sin vista previa (no disponible)');
 
@@ -31,8 +31,8 @@ insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-40
 select code as pre_code from public.create_online_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '15:00'),
   (select (public.get_booking_context('lavalle') ->> 'policy_version')::int), '11 4111-0000') \gset
 :as_anon
-select tests.ok((select professional_name = 'Caro' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '17:00'))),
-                'B4 en la vista previa: Sofi ya tiene un turno ese día → Caro');
+select tests.ok((select professional_name = 'Lucas' from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '17:00'))),
+                'B4 en la vista previa: Mateo ya tiene un turno ese día → Lucas');
 select tests.ok((select count(*) = 0 from public.preview_booking('lavalle', :SEMI, :SOFI, tests.at(:'d', '15:30'))),
                 'horario que pisa un turno: sin vista previa');
 

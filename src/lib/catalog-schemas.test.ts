@@ -3,7 +3,7 @@ import { overrideSchema, professionalSchema, serviceSchema } from "./catalog-sch
 import { userFacingDbError } from "./db-errors";
 
 const base = {
-  name: "Esmaltado",
+  name: "Corte clásico",
   category_id: "",
   description: "  ",
   duration_minutes: "60",
@@ -19,7 +19,7 @@ const base = {
 describe("serviceSchema", () => {
   it("convierte el formulario a lo que guarda la base", () => {
     expect(serviceSchema.parse(base)).toEqual({
-      name: "Esmaltado",
+      name: "Corte clásico",
       category_id: null,
       description: null,
       duration_minutes: 60,
@@ -67,8 +67,8 @@ describe("serviceSchema", () => {
 
 describe("professionalSchema y overrideSchema", () => {
   it("barbero sin cuenta", () => {
-    expect(professionalSchema.parse({ display_name: " Caro ", bio: "", membership_id: "", show_online: "on", accepts_online_booking: "", is_active: "on" }))
-      .toEqual({ display_name: "Caro", bio: null, membership_id: null, show_online: true, accepts_online_booking: false, is_active: true });
+    expect(professionalSchema.parse({ display_name: " Lucas ", bio: "", membership_id: "", show_online: "on", accepts_online_booking: "", is_active: "on" }))
+      .toEqual({ display_name: "Lucas", bio: null, membership_id: null, show_online: true, accepts_online_booking: false, is_active: true });
   });
   it("cobra o tarda distinto: vacío = igual al servicio", () => {
     expect(overrideSchema.parse({ price: "", duration: "" })).toEqual({ price: null, duration: null });

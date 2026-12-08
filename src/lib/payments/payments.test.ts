@@ -130,7 +130,7 @@ describe("preferencia de la seña", () => {
     intentId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     amountMinor: 627_800,
     currency: "ARS",
-    serviceName: "Kapping",
+    serviceName: "Corte + barba",
     studioName: "Barbería Lavalle",
     expiresAt: "2026-11-20T15:00:00.000Z",
     returnUrl: "https://lavalle.nava.example/reserva/K7M3QX?pago=1",
@@ -157,7 +157,7 @@ describe("preferencia de la seña", () => {
   });
 
   it("resumen de tarjeta: sin acentos ni símbolos, hasta 22 caracteres", () => {
-    expect(statementDescriptor("Uñas & Pestañas de Ñuñoa Estética")).toBe("UNAS PESTANAS DE NUNOA");
+    expect(statementDescriptor("Peña & Barba de Ñuñoa Estilo")).toBe("PENA BARBA DE NUNOA ES");
     expect(statementDescriptor("¡¡¡")).toBe("BARBERIA");
   });
 

@@ -12,16 +12,16 @@ select id as mem_owner_b from public.memberships where user_id = :'uid_owner_b' 
 -- Alta por quien tiene services.manage
 -- ---------------------------------------------------------------------
 :as_manager_a
-insert into public.service_categories (tenant_id, name, position) values (:A, '  Uñas ', 1) returning id as cat_unas \gset
-select tests.ok((select name = 'Uñas' from public.service_categories where id = :'cat_unas'), 'categoría: se crea con el nombre normalizado');
-select tests.throws(format($$insert into public.service_categories (tenant_id, name) values (%L, 'UÑAS')$$, :A),
+insert into public.service_categories (tenant_id, name, position) values (:A, '  Diseño ', 1) returning id as cat_unas \gset
+select tests.ok((select name = 'Diseño' from public.service_categories where id = :'cat_unas'), 'categoría: se crea con el nombre normalizado');
+select tests.throws(format($$insert into public.service_categories (tenant_id, name) values (%L, 'DISEÑO')$$, :A),
                     'categoría: nombre repetido (sin importar mayúsculas)', 'duplicate');
 
 insert into public.services (tenant_id, category_id, name, duration_minutes, buffer_after_minutes, price_minor, deposit_percent)
-values (:A, :'cat_unas', 'Esmaltado semipermanente', 60, 10, 1250000, 30)
+values (:A, :'cat_unas', 'Corte clásico', 60, 10, 1250000, 30)
 returning id as srv_semi \gset
 insert into public.services (tenant_id, category_id, name, duration_minutes, price_minor, price_is_from)
-values (:A, :'cat_unas', 'Esculpidas', 120, 2000000, true)
+values (:A, :'cat_unas', 'Mechas', 120, 2000000, true)
 returning id as srv_esc \gset
 select tests.ok((select price_minor = 1250000 and deposit_percent = 30 and buffer_after_minutes = 10 from public.services where id = :'srv_semi'),
                 'servicio: precio en centavos, seña propia y tiempo extra');
@@ -48,9 +48,9 @@ select tests.throws(format($$insert into public.services (tenant_id, name, durat
 -- Barberos: con cuenta (vinculada a la membresía) y sin cuenta
 insert into public.professionals (tenant_id, membership_id, display_name) values (:A, :'mem_pro_a', 'Pro A')
 returning id as pro_a \gset
-insert into public.professionals (tenant_id, display_name, bio) values (:A, ' Caro ', '  ')
+insert into public.professionals (tenant_id, display_name, bio) values (:A, ' Lucas ', '  ')
 returning id as pro_caro \gset
-select tests.ok((select display_name = 'Caro' and membership_id is null and bio is null from public.professionals where id = :'pro_caro'),
+select tests.ok((select display_name = 'Lucas' and membership_id is null and bio is null from public.professionals where id = :'pro_caro'),
                 'barbero sin cuenta: se crea (nombre normalizado, bio vacía = null)');
 select tests.throws(format($$insert into public.professionals (tenant_id, membership_id, display_name) values (%L, %L, 'Otra vez')$$, :A, :'mem_pro_a'),
                     'barbero: una membresía no puede ser dos barberos', 'duplicate');

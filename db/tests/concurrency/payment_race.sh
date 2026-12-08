@@ -41,7 +41,7 @@ mk() {  # $1 = inicio (UTC) → id del link de pago
             currency, deposit_percent, deposit_minor, policy_version, cancellation_window_hours, status, deposit_status,
             hold_expires_at, source)
           values ('$A', app.generate_booking_code(), '$CP', '$CARO', '$SEMI', '$1', timestamptz '$1' + interval '60 minutes',
-            timestamptz '$1' + interval '60 minutes', 'Esmaltado semipermanente', 'Caro', 60, 0, 1500000, false, 'ARS', 50, 750000,
+            timestamptz '$1' + interval '60 minutes', 'Corte', 'Lucas', 60, 0, 1500000, false, 'ARS', 50, 750000,
             $PV, 24, 'pending_payment', 'pending', now() + interval '2 hours', 'staff')
           returning id, tenant_id, deposit_minor, currency, hold_expires_at)
         insert into public.payment_intents (tenant_id, appointment_id, account_id, amount_minor, currency, expires_at)

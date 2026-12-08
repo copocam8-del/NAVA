@@ -7,7 +7,7 @@ const renderEmail = (...a: Parameters<typeof render>) => { const e = render(...a
 const job: BookingEmailJob = {
   id: "e1", kind: "booking_confirmed", to: "sofi@example.com", client_name: "Sofía Pérez", code: "ABC234",
   starts_at: "2026-11-20T17:00:00Z", ends_at: "2026-11-20T18:00:00Z",
-  service: "Esmaltado semipermanente", professional: "Sofi",
+  service: "Corte clásico", professional: "Mateo",
   price_minor: 1500000, price_is_from: false, currency: "ARS", deposit_minor: 750000, deposit_status: "paid",
   credit_applied_minor: 0, cancellation_window_hours: 24,
   studio: { name: "Barbería Lavalle", slug: "lavalle", timezone: "America/Argentina/Buenos_Aires",
@@ -20,7 +20,7 @@ describe("emails automáticos (Sprint 10 · §10)", () => {
     const e = renderEmail(job, "nava.example", now);
     expect(e.subject).toBe("Turno confirmado en Barbería Lavalle");
     expect(e.text).toContain("Hola Sofía, tu turno en Barbería Lavalle está confirmado.");
-    expect(e.text).toContain("Esmaltado semipermanente");
+    expect(e.text).toContain("Corte clásico");
     expect(e.text).toContain("viernes 20 de noviembre, 14:00");
     expect(e.text).toContain("Av. Siempreviva 742");
     expect(e.text).toContain("$ 7.500 pagada");
@@ -118,17 +118,17 @@ describe("«Te extrañamos»", () => {
 describe("lista de espera: se liberó un horario", () => {
   const wl: WaitlistEmailJob = {
     id: "l1", kind: "waitlist", to: "ana@example.com", client_name: "Ana Gómez", day: "2026-12-07",
-    service_id: "31000000-0000-4000-a000-000000000001", service: "Esmaltado <semi>", professional_id: "32000000-0000-4000-a000-000000000001",
-    professional: "Sofi", studio: { name: "Barbería Lavalle", slug: "lavalle", timezone: "America/Argentina/Buenos_Aires", contact: null },
+    service_id: "31000000-0000-4000-a000-000000000001", service: "Corte <clásico>", professional_id: "32000000-0000-4000-a000-000000000001",
+    professional: "Mateo", studio: { name: "Barbería Lavalle", slug: "lavalle", timezone: "America/Argentina/Buenos_Aires", contact: null },
   };
   it("en español, con el día, el servicio y el botón para reservar ese día", () => {
     const e = renderEmail(wl, "nava.example");
     expect(e.subject).toBe("Se liberó un horario en Barbería Lavalle");
-    expect(e.text).toContain("Hola Ana, se liberó un horario para Esmaltado <semi> con Sofi el lunes 7 de diciembre.");
+    expect(e.text).toContain("Hola Ana, se liberó un horario para Corte <clásico> con Mateo el lunes 7 de diciembre.");
     expect(e.text).toContain("la primera que reserva");
     const url = "https://lavalle.nava.example/reservar/31000000-0000-4000-a000-000000000001?p=32000000-0000-4000-a000-000000000001&amp;dia=2026-12-07";
     expect(e.html).toContain(`href="${url}"`);
-    expect(e.html).toContain("Esmaltado &lt;semi&gt;");
+    expect(e.html).toContain("Corte &lt;clásico&gt;");
     expect(e.text).toContain("https://lavalle.nava.example/mis-turnos");
   });
   it("con «cualquiera»: el link no fija barbero", () => {

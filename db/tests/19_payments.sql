@@ -45,7 +45,7 @@ begin
     hold_expires_at, source)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), p_client, p_pro,
     '31000000-0000-4000-a000-000000000001', p_start, p_start + interval '60 minutes', p_start + interval '60 minutes',
-    'Esmaltado semipermanente', 'Pro', 60, 0, 1500000, false, 'ARS', 50, 750000, v_pv, 24, p_status,
+    'Corte clásico', 'Pro', 60, 0, 1500000, false, 'ARS', 50, 750000, v_pv, 24, p_status,
     case when p_status = 'confirmed' then 'paid_offline'::public.deposit_status else 'pending'::public.deposit_status end,
     case when p_status = 'pending_payment' then now() + p_hold end, 'staff')
   returning id into v_id;
@@ -230,7 +230,7 @@ insert into public.appointments (tenant_id, code, client_profile_id, professiona
   occupied_until, service_name, professional_name, duration_minutes, buffer_minutes, price_minor, price_is_from,
   currency, deposit_percent, deposit_minor, policy_version, cancellation_window_hours, status, deposit_status, source)
 select :A, app.generate_booking_code(), :'cp1', :CARO, '31000000-0000-4000-a000-000000000001',
-  now() - interval '2 hours', now() - interval '1 hour', now() - interval '1 hour', 'Esmaltado semipermanente', 'Pro',
+  now() - interval '2 hours', now() - interval '1 hour', now() - interval '1 hour', 'Corte clásico', 'Pro',
   60, 0, 1500000, false, 'ARS', 50, 750000, policy_version, 24, 'expired', 'pending', 'staff'
 from public.tenant_settings where tenant_id = :A
 returning id as l5 \gset

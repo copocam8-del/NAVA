@@ -15,7 +15,7 @@ begin
     hold_expires_at, source)
   values ('10000000-0000-4000-a000-000000000001', app.generate_booking_code(), p_client, '32000000-0000-4000-a000-000000000001',
     '31000000-0000-4000-a000-000000000001', p_start, p_start + interval '60 minutes', p_start + interval '60 minutes',
-    'Esmaltado semipermanente', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, v_pv, 24, 'pending_payment', 'pending',
+    'Corte clásico', 'Mateo', 60, 0, 1500000, false, 'ARS', 50, 750000, v_pv, 24, 'pending_payment', 'pending',
     least(now() + interval '2 hours', p_start), 'online')
   returning id into v_id;
   return v_id;

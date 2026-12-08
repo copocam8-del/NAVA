@@ -28,7 +28,7 @@ select public.set_professional_commission(:CARO, 25.5);
 :as_super
 select tests.ok((select commission_percent = 40 from public.professional_commissions where professional_id = :SOFI)
                 and (select commission_percent = 25.5 from public.professional_commissions where professional_id = :CARO),
-                'el dueño carga 40 % (Sofi) y 25,5 % (Caro)');
+                'el dueño carga 40 % (Mateo) y 25,5 % (Lucas)');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'professional.commission_changed' and entity_id = :SOFI
                         and (new_data ->> 'commission_percent')::numeric = 40), 'el cambio queda en la auditoría');
 
@@ -96,7 +96,7 @@ select tests.ok((select base_minor = 1650000 and commission_percent = 40 and com
                  from public.commission_report(:A, :'d_from', :'d_to') where appointment_id = :'s1'),
                 'base = 15.000 + 2.000 − 500 = 16.500; 40 % = 6.600');
 select tests.ok((select commission_minor = 382500 from public.commission_report(:A, :'d_from', :'d_to') where appointment_id = :'c1'),
-                'Caro: 25,5 % de 15.000 = 3.825');
+                'Lucas: 25,5 % de 15.000 = 3.825');
 select tests.ok((select count(*) = 4 from public.commission_report(:A, :'d_from', :'d_to')),
                 'el reporte trae solo los 4 turnos atendidos');
 select tests.ok((select count(*) = 3 from public.commission_report(:A, :'d_from', :'d_to', :SOFI)), 'filtrado por barbero');

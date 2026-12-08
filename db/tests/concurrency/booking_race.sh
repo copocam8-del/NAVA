@@ -72,7 +72,7 @@ fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok    $3"; else echo "FAIL  $3 (esperado $2, obtenido $1)"; fails=$((fails + 1)); fi; }
 
 read -r w1 l1 <<< "$(race sofi "$SOFI" "14:00" 1)"
-check "$w1" 1 "$N clientes a la vez por Sofi el lunes 14:00: exactamente 1 reserva"
+check "$w1" 1 "$N clientes a la vez por Mateo el lunes 14:00: exactamente 1 reserva"
 check "$l1" $((N - 1)) "las otras $((N - 1)) reciben «se acaba de ocupar» o «no está disponible»"
 n1=$(q -c "select count(*) from public.appointments where professional_id = '$SOFI'
            and status in ('pending_payment', 'confirmed')
@@ -80,17 +80,17 @@ n1=$(q -c "select count(*) from public.appointments where professional_id = '$SO
 check "$n1" 1 "en la base queda una sola reserva activa en ese horario"
 
 read -r w2 l2 <<< "$(race cualquiera null "16:00" $((N + 1)))"
-check "$w2" 2 "$N clientes a la vez con «cualquiera» el lunes 16:00 (Sofi y Caro libres): exactamente 2 reservas"
+check "$w2" 2 "$N clientes a la vez con «cualquiera» el lunes 16:00 (Mateo y Lucas libres): exactamente 2 reservas"
 n2=$(q -c "select count(distinct professional_id) || '/' || count(*) from public.appointments
            where status in ('pending_payment', 'confirmed')
              and starts_at = ('$D'::date + time '16:00') at time zone 'America/Argentina/Buenos_Aires'")
 check "$n2" "2/2" "una para cada barbero, ninguna superpuesta"
 
 # Seña por servicio: un servicio SIN seña confirma al reservar (sin espera de pago). La restricción de la
-# base sigue siendo la única garantía: de N a la vez por Sofi, una sola queda.
+# base sigue siendo la única garantía: de N a la vez por Mateo, una sola queda.
 q -c "update public.services set requires_deposit = false where id = '$SEMI'" >/dev/null
 read -r w3 l3 <<< "$(race sin_sena "$SOFI" "18:00" $((2 * N + 1)))"
-check "$w3" 1 "$N clientes a la vez por Sofi el lunes 18:00 en un servicio sin seña: exactamente 1 reserva"
+check "$w3" 1 "$N clientes a la vez por Mateo el lunes 18:00 en un servicio sin seña: exactamente 1 reserva"
 check "$l3" $((N - 1)) "sin seña: las otras $((N - 1)) reciben «se acaba de ocupar» o «no está disponible»"
 n3=$(q -c "select count(*) || '/' || count(*) filter (where status = 'confirmed' and deposit_status = 'not_required'
                                                   and not requires_deposit and deposit_minor = 0 and hold_expires_at is null)
@@ -99,33 +99,33 @@ n3=$(q -c "select count(*) || '/' || count(*) filter (where status = 'confirmed'
 check "$n3" "1/1" "sin seña: la única reserva queda confirmada al instante, sin seña y sin bloqueo temporal"
 q -c "update public.services set requires_deposit = true where id = '$SEMI'" >/dev/null
 
-# Turnos simultáneos: Sofi atiende 2 a la vez. 20 reservas a la vez el martes a las 14: quedan
+# Turnos simultáneos: Mateo atiende 2 a la vez. 20 reservas a la vez el martes a las 14: quedan
 # exactamente 2, una en cada lugar (la exclusión por lugar es la garantía).
 D2=$(q -c "select ('$D'::date + 1)::date")
 q -c "update public.professionals set max_parallel = 2 where id = '$SOFI'" >/dev/null
 read -r w4 l4 <<< "$(race capacidad2 "$SOFI" "14:00" $((3 * N + 1)) "$D2")"
-check "$w4" 2 "$N clientes a la vez por Sofi (capacidad 2) el martes 14:00: exactamente 2 reservas"
+check "$w4" 2 "$N clientes a la vez por Mateo (capacidad 2) el martes 14:00: exactamente 2 reservas"
 check "$l4" $((N - 2)) "capacidad 2: las otras $((N - 2)) reciben «se acaba de ocupar» o «no está disponible»"
 n4=$(q -c "select count(*) || '/' || string_agg(lane::text, ',' order by lane) from public.appointments
            where professional_id = '$SOFI' and status in ('pending_payment', 'confirmed')
              and starts_at = ('$D2'::date + time '14:00') at time zone 'America/Argentina/Buenos_Aires'")
 check "$n4" "2/0,1" "capacidad 2: una en el lugar 0 y otra en el lugar 1"
 
-# Horarios fijos (20261201000400): la barbería ofrece solo el miércoles a las 11. Con Sofi en
+# Horarios fijos (20261201000400): la barbería ofrece solo el miércoles a las 11. Con Mateo en
 # capacidad 2, de 20 a la vez quedan exactamente 2; la hora no fija no se puede reservar.
 D3=$(q -c "select ('$D'::date + 2)::date")
 q -c "insert into public.fixed_start_times (tenant_id, weekday, start_minute)
       values ('10000000-0000-4000-a000-000000000001', 3, 660);
       update public.tenant_settings set slot_mode = 'fixed' where tenant_id = '10000000-0000-4000-a000-000000000001'" >/dev/null
 read -r w5 l5 <<< "$(race fijos "$SOFI" "11:00" $((4 * N + 1)) "$D3")"
-check "$w5" 2 "horarios fijos: $N clientes a la vez por Sofi (capacidad 2) el miércoles 11:00: exactamente 2 reservas"
+check "$w5" 2 "horarios fijos: $N clientes a la vez por Mateo (capacidad 2) el miércoles 11:00: exactamente 2 reservas"
 check "$l5" $((N - 2)) "horarios fijos: las otras $((N - 2)) reciben «se acaba de ocupar» o «no está disponible»"
 read -r w6 l6 <<< "$(race fijos_fuera "$SOFI" "15:00" $((5 * N + 1)) "$D3")"
-check "$w6" 0 "horarios fijos: a una hora que no es fija (15:00, dentro del horario de Sofi) no reserva nadie"
+check "$w6" 0 "horarios fijos: a una hora que no es fija (15:00, dentro del horario de Mateo) no reserva nadie"
 q -c "update public.tenant_settings set slot_mode = 'interval' where tenant_id = '10000000-0000-4000-a000-000000000001';
       delete from public.fixed_start_times where tenant_id = '10000000-0000-4000-a000-000000000001'" >/dev/null
 
-# Recargos (20261201000500): jueves desde las 16, 15 %. 20 a la vez por Sofi (capacidad 2) a las 16
+# Recargos (20261201000500): jueves desde las 16, 15 %. 20 a la vez por Mateo (capacidad 2) a las 16
 # mientras el dueño archiva otro recargo: entran 2 y la foto de cada una es coherente.
 D4=$(q -c "select ('$D'::date + 3)::date")
 q -c "insert into public.surcharges (tenant_id, percent, weekdays, start_minute, end_minute)
@@ -134,7 +134,7 @@ q -c "insert into public.surcharges (tenant_id, percent, weekdays, start_minute,
 ( sleep 3; q -c "update public.surcharges set archived_at = now() where percent = 5" >/dev/null ) &
 read -r w7 l7 <<< "$(race recargo "$SOFI" "16:00" $((6 * N + 1)) "$D4")"
 wait
-check "$w7" 2 "recargos: $N clientes a la vez por Sofi (capacidad 2) el jueves 16:00: exactamente 2 reservas"
+check "$w7" 2 "recargos: $N clientes a la vez por Mateo (capacidad 2) el jueves 16:00: exactamente 2 reservas"
 n7=$(q -c "select count(*) filter (where surcharge_percent = 15 and price_minor = base_price_minor + surcharge_minor
                                       and surcharge_minor = round(base_price_minor * 15 / 10000.0) * 100
                                       and deposit_minor = ceil(price_minor * deposit_percent / 10000.0) * 100)
@@ -146,7 +146,7 @@ bad=$(q -c "select count(*) from public.appointments where requires_deposit
 check "$bad" 0 "control final: en toda la base, la seña sale del total (con el recargo)"
 
 # Recargo al reprogramar («cobrarlo en la barbería»): 8 clientes con turno confirmado el miércoles pasan a la
-# vez al jueves 17:30 (15 %). Sofi atiende 2 a la vez: entran 2, cada una con el recargo que vio a pagar
+# vez al jueves 17:30 (15 %). Mateo atiende 2 a la vez: entran 2, cada una con el recargo que vio a pagar
 # en la barbería; las demás no cambian nada.
 q -c "update public.tenant_settings set reschedule_surcharge = 'in_studio' where tenant_id = '10000000-0000-4000-a000-000000000001';
       update public.services set requires_deposit = false where id = '$SEMI'" >/dev/null
@@ -203,7 +203,7 @@ q -c "update public.tenant_settings set reschedule_surcharge = 'none' where tena
 q -c "delete from public.surcharges where tenant_id = '10000000-0000-4000-a000-000000000001'" >/dev/null
 
 # Turnos sin barbero + máximo de turnos por horario (20261201000700): máximo 2 en la barbería. 20 a la
-# vez el viernes 15:00, mezclando «cualquiera» (sin barbero), Sofi (atiende 2 a la vez) y Caro:
+# vez el viernes 15:00, mezclando «cualquiera» (sin barbero), Mateo (atiende 2 a la vez) y Lucas:
 # quedan exactamente 2 en total, aunque entre las dos barberos entrarían 3.
 q -c "update public.tenant_settings set max_concurrent = 2, unassigned_enabled = true where tenant_id = '10000000-0000-4000-a000-000000000001'" >/dev/null
 D6=$(q -c "select ('$D'::date + 4)::date")
@@ -231,7 +231,7 @@ wait
 wait "$referee" 2>/dev/null
 w9=$(cat "$TMP"/cap.* | grep -c '^RESERVO ' || true)
 l9=$(cat "$TMP"/cap.* | grep -c 'completo\|se acaba de ocupar\|no está disponible' || true)
-check "$w9" 2 "máximo 2 por horario: $N a la vez (cualquiera, Sofi y Caro) el viernes 15:00: quedan exactamente 2"
+check "$w9" 2 "máximo 2 por horario: $N a la vez (cualquiera, Mateo y Lucas) el viernes 15:00: quedan exactamente 2"
 check "$l9" $((N - 2)) "máximo 2 por horario: las otras $((N - 2)) reciben «completo», «se acaba de ocupar» o «no está disponible»"
 n9=$(q -c "select count(*) from public.appointments where tenant_id = '10000000-0000-4000-a000-000000000001'
              and (status = 'confirmed' or (status = 'pending_payment' and hold_expires_at > now()))

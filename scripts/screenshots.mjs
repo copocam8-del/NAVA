@@ -43,7 +43,7 @@ const sb6 = await supabaseAs(C6);
 const mine6 = (await sb6.rpc("my_bookings", { p_slug: "lavalle" })).data ?? [];
 const c6Pending = mine6.find((b) => b.status === "pending_payment" && b.credit_applied_minor > 0)?.code;
 const c6Cancelled = mine6.find((b) => b.status === "cancelled" && b.deposit_outcome === "credited")?.code;
-// Primer horario libre de Sofi para el resumen (con el saldo de C6 cubriendo parte de la seña)
+// Primer horario libre de Mateo para el resumen (con el saldo de C6 cubriendo parte de la seña)
 const { data: days } = await sb6.rpc("get_available_days", { p_slug: "lavalle", p_service: SEMI, p_professional: SOFI,
   p_from: new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10), p_days: 14 });
 const firstDay = (days ?? []).find((x) => x.slots > 0)?.day;

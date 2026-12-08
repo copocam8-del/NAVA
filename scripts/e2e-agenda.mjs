@@ -52,7 +52,7 @@ async function manual(client, start, pro = SOFI, stepMinutes = 120) {
       p_paid_offline_method: "cash", p_note: "e2e sprint 6",
     });
     if (!error) return data[0];
-    if (i === 0 || i === 39) console.error("turno manual:", at.toISOString(), pro === SOFI ? "Sofi" : "Caro", error.message);
+    if (i === 0 || i === 39) console.error("turno manual:", at.toISOString(), pro === SOFI ? "Mateo" : "Lucas", error.message);
   }
   throw new Error("No encontré un horario libre para el turno manual");
 }
@@ -75,7 +75,7 @@ async function pastTurn(client, minutesAgo) {
     const { data, error } = await svc.from("appointments").insert({
       tenant_id: FRESAS_ID, code, client_profile_id: client, professional_id: CARO, service_id: SEMI,
       starts_at: start.toISOString(), ends_at: end.toISOString(), occupied_until: end.toISOString(),
-      service_name: "Esmaltado semipermanente", professional_name: "Caro", duration_minutes: 60, buffer_minutes: 0,
+      service_name: "Corte clásico", professional_name: "Lucas", duration_minutes: 60, buffer_minutes: 0,
       price_minor: 1500000, price_is_from: false, currency: "ARS", deposit_percent: 50, deposit_minor: 750000,
       policy_version: pv, cancellation_window_hours: 24, status: "confirmed", deposit_status: "paid_offline", source: "staff",
       client_note: "e2e sprint 6 (pasado)",
@@ -178,7 +178,7 @@ ok(strip(r.html).includes("La barbería canceló tu turno. Motivo: Se enfermó e
 // 5) Agenda y asistencia
 // ---------------------------------------------------------------------
 // Turno que empieza en 10–100 minutos (se puede marcar desde 2 h antes); busca un hueco cada 15 min.
-// Prueba con Sofi y con Caro en cada horario: las corridas anteriores del mismo día dejan turnos cerca
+// Prueba con Mateo y con Lucas en cada horario: las corridas anteriores del mismo día dejan turnos cerca
 // de la hora actual y con una sola barbero a veces no queda hueco dentro de las 2 h.
 const t5 = await (async () => {
   const start = Date.now() + 10 * 60_000 - (Date.now() % 300_000);
@@ -210,7 +210,7 @@ await req(F, `/admin/turnos/${id5}`, { method: "POST", body: fd, cookies: ownerC
 const a5 = (await owner.from("appointments").select("status, deposit_outcome").eq("id", id5).single()).data;
 ok(a5.status === "completed" && a5.deposit_outcome === "applied", "«Terminó»: atendida y la seña cuenta como pago");
 
-// Barbero (Sofi): solo lo suyo, marca su turno, no marca faltas
+// Barbero (Mateo): solo lo suyo, marca su turno, no marca faltas
 const pro = await supabaseAs("barbero@barberialavalle.test");
 const proC = await login(F, "barbero@barberialavalle.test");
 r = await req(F, "/admin/agenda?vista=semana", { cookies: proC });

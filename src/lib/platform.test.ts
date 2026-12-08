@@ -4,7 +4,7 @@ import { billingTone, formatMb, invitationUrl, isValidStudioSlug, suggestSlug, w
 describe("NAVA Admin (Sprint 11)", () => {
   it("sugiere la dirección a partir del nombre", () => {
     expect(suggestSlug("Estética Lú & Co")).toBe("estetica-lu-co");
-    expect(suggestSlug("  Uñas de Ñandú  ")).toBe("unas-de-nandu");
+    expect(suggestSlug("  Barbería Ñandú  ")).toBe("barberia-nandu");
     expect(suggestSlug("Barbería Lavalle")).toBe("barberia-lavalle");
     expect(suggestSlug("x".repeat(80))).toHaveLength(63);
   });

@@ -2,7 +2,7 @@
 -- Tests del saldo a favor (Sprint 6 · migración 2720 · C9, C10, C11)
 -- Libro de solo agregado, por lotes que vencen; se usa solo en la seña de la
 -- próxima reserva y vuelve si esa reserva vence o se libera.
--- Semipermanente con Sofi: $ 15.000, seña 50% = $ 7.500.
+-- Corte clásico con Mateo: $ 15.000, seña 50% = $ 7.500.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql

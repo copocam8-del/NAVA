@@ -5,7 +5,7 @@
 --     reemplazan a las de la barbería). Solo con set_fixed_start_times; RLS como el horario semanal.
 --   * La disponibilidad ofrece SOLO esas horas, sin mirar el horario de atención; siguen valiendo
 --     bloqueos, turnos ocupados y capacidad. El panel, fuera de esas horas, solo con «atender igual».
--- D = un lunes entre 8 y 14 días adelante. Sofi atiende (horario normal) lun–vie de 14 a 19.
+-- D = un lunes entre 8 y 14 días adelante. Mateo atiende (horario normal) lun–vie de 14 a 19.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -17,7 +17,7 @@ select (:'d'::date + 6) as sun \gset
 select policy_version as pv from public.tenant_settings where tenant_id = :A \gset
 create function tests.at(p_day date, p_time time) returns timestamptz
 language sql immutable as $$ select (p_day + p_time) at time zone 'America/Argentina/Buenos_Aires' $$;
--- Horarios libres de Sofi para semipermanente ese día, como texto ('10:00 12:00').
+-- Horarios libres de Mateo para corte clásico ese día, como texto ('10:00 12:00').
 create function tests.slots(p_pro uuid, p_day date) returns text
 language sql stable as $$
   select coalesce(string_agg(to_char(starts_at at time zone 'America/Argentina/Buenos_Aires', 'HH24:MI'), ' ' order by starts_at), '')
@@ -30,7 +30,7 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
 
 :as_anon
 select tests.slots(:SOFI, :'d') as interval_before \gset
-select tests.ok(:'interval_before' like '14:00 14:15%', 'por defecto, cada X minutos dentro del horario (Sofi desde las 14)');
+select tests.ok(:'interval_before' like '14:00 14:15%', 'por defecto, cada X minutos dentro del horario (Mateo desde las 14)');
 :as_super
 select tests.ok((select slot_mode = 'interval' from public.tenant_settings where tenant_id = :A), 'por defecto el modo es «cada X minutos»');
 
@@ -84,7 +84,7 @@ select public.set_slot_mode(:A, 'fixed');
 select tests.ok(exists (select 1 from public.audit_logs where action = 'settings.slot_mode_changed' and tenant_id = :A),
                 'el cambio de modo queda en la auditoría');
 :as_anon
-select tests.ok(tests.slots(:SOFI, :'d') = '10:00 12:00 16:00', 'con horarios fijos, solo esas horas (aunque Sofi atienda de 14 a 19)');
+select tests.ok(tests.slots(:SOFI, :'d') = '10:00 12:00 16:00', 'con horarios fijos, solo esas horas (aunque Mateo atienda de 14 a 19)');
 select tests.ok(tests.slots(:SOFI, (:'d'::date + 1)) = '', 'el martes no tiene horarios fijos: nada');
 select tests.ok(tests.slots(:SOFI, :'sun') = '20:00', 'el domingo a las 20, sin guiarse por el horario de la barbería');
 select tests.ok(exists (select 1 from public.get_available_days('lavalle', :SEMI, :SOFI, :'d', 7) where day = :'d' and slots = 3),
@@ -97,7 +97,7 @@ select tests.throws(format($$select public.set_fixed_start_times(%L, %L, '[{"wee
 :as_owner_a
 select public.set_fixed_start_times(:A, :SOFI, '[{"weekday": 1, "minute": 900}, {"weekday": 2, "minute": 570}]');
 :as_anon
-select tests.ok(tests.slots(:SOFI, :'d') = '15:00', 'Sofi con horarios propios: solo los suyos el lunes');
+select tests.ok(tests.slots(:SOFI, :'d') = '15:00', 'Mateo con horarios propios: solo los suyos el lunes');
 select tests.ok(tests.slots(:SOFI, (:'d'::date + 1)) = '09:30', 'y el martes los suyos');
 select tests.ok(tests.slots(:SOFI, :'sun') = '', 'las de la barbería ya no cuentan para ella');
 :as_owner_a
@@ -141,7 +141,7 @@ select tests.throws(format($$select * from public.create_online_booking('lavalle
 select public.create_schedule_block(:A, null, 'block', :'d'::date + time '11:30', :'d'::date + time '12:30', false, 'Reunión');
 select public.create_schedule_block(:A, :SOFI, 'block', :'d'::date + time '16:30', :'d'::date + time '17:00', false, null);
 :as_anon
-select tests.ok(tests.slots(:SOFI, :'d') = '', 'un bloqueo de la barbería saca las 12 y uno de Sofi saca las 16 (dura hasta las 17)');
+select tests.ok(tests.slots(:SOFI, :'d') = '', 'un bloqueo de la barbería saca las 12 y uno de Mateo saca las 16 (dura hasta las 17)');
 :as_owner_a
 select public.create_schedule_block(:A, null, 'holiday', :'sun'::date + time '00:00', :'sun'::date + time '23:59', true, 'Feriado');
 :as_anon

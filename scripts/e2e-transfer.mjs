@@ -62,7 +62,7 @@ async function cleanup() {
 }
 await cleanup();
 
-/** Reserva online en el primer horario libre de Esmaltado. */
+/** Reserva online en el primer horario libre de Corte clásico. */
 async function book(sb, phone) {
   const { data: studio } = await sb.rpc("get_public_studio", { p_slug: "lavalle" });
   const from = new Date().toISOString().slice(0, 10);

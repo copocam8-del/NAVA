@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Tests de set_working_hours y create_schedule_block (Sprint 3 · 1500)
--- Usa el seed: Lavalle lun-vie 9-13/14-19 y sáb 9-14; Sofi lun-vie 14-19.
+-- Usa el seed: Lavalle lun-vie 9-13/14-19 y sáb 9-14; Mateo lun-vie 14-19.
 -- =====================================================================
 \ir lib/setup.sql
 \set SOFI '''32000000-0000-4000-a000-000000000001'''
@@ -12,10 +12,10 @@
 :as_manager_a
 select public.set_working_hours(:A, :CARO, '[{"weekday": 1, "start": 540, "end": 780}, {"weekday": 3, "start": 840, "end": 1020}]');
 select tests.ok((select count(*) = 2 from public.working_hours where professional_id = :CARO),
-                'horario de Caro: se guardan sus 2 franjas');
+                'horario de Lucas: se guardan sus 2 franjas');
 select public.set_working_hours(:A, :CARO, '[{"weekday": 2, "start": 600, "end": 720}]');
 select tests.ok((select count(*) = 1 and min(weekday) = 2 from public.working_hours where professional_id = :CARO),
-                'horario de Caro: guardar otra vez reemplaza todo (no suma)');
+                'horario de Lucas: guardar otra vez reemplaza todo (no suma)');
 
 -- Si una franja es inválida no queda nada a medias
 select tests.throws(format($$select public.set_working_hours(%L, %L, '[{"weekday": 4, "start": 540, "end": 600}, {"weekday": 4, "start": 480, "end": 560}]')$$, :A, :CARO),
@@ -30,7 +30,7 @@ select tests.ok((select count(*) = 11 from public.working_hours where tenant_id 
 -- Volver a "igual a la de la barbería": lista vacía
 select public.set_working_hours(:A, :CARO, '[]');
 select tests.ok(not exists (select 1 from public.working_hours where professional_id = :CARO),
-                'lista vacía: Caro vuelve a usar el horario de la barbería (N4)');
+                'lista vacía: Lucas vuelve a usar el horario de la barbería (N4)');
 
 -- Barbería: cambiar el sábado
 select public.set_working_hours(:A, null,
@@ -54,7 +54,7 @@ select tests.throws(format($$select public.set_working_hours(%L, %L, '[{"weekday
                     'dueño B: no puede cargar horarios a un barbero de A declarando su barbería', null);
 :as_super
 select tests.ok((select count(*) = 5 from public.working_hours where professional_id = :SOFI),
-                'después de los intentos, el horario de Sofi sigue igual');
+                'después de los intentos, el horario de Mateo sigue igual');
 :as_anon
 select tests.throws(format($$select public.set_working_hours(%L, null, '[]')$$, :A), 'anon: no puede llamar', 'permission denied');
 

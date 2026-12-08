@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Tests de fichas, notas, preferencias, agenda e indicadores
 -- (Sprint 6 · migración 2750 · CRM-01..04, CAL-01..04, ATT-02..05, C16–C21)
--- El barbero del seed es Sofi.
+-- El barbero del seed es Mateo.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -9,11 +9,11 @@
 :as_super
 update public.client_profiles set full_name = 'Lucía Núñez' where id = :'cp1';
 update public.client_profiles set full_name = 'Camila Pérez' where id = :'cp2';
--- cp1: 3 turnos atendidos con Sofi en los últimos 90 días → frecuente
+-- cp1: 3 turnos atendidos con Mateo en los últimos 90 días → frecuente
 select tests.appt6(:'cp1', date_trunc('hour', now()) - interval '10 days', 'confirmed', 24, :SOFI, 30) as h1 \gset
 select tests.appt6(:'cp1', date_trunc('hour', now()) - interval '20 days', 'confirmed', 24, :SOFI, 30) as h2 \gset
 select tests.appt6(:'cp1', date_trunc('hour', now()) - interval '30 days', 'confirmed', 24, :SOFI, 30) as h3 \gset
--- cp2: solo con Caro; 2 faltas y una cancelación tardía
+-- cp2: solo con Lucas; 2 faltas y una cancelación tardía
 select tests.appt6(:'cp2', date_trunc('hour', now()) - interval '5 days', 'confirmed', 24, :CARO, 30) as f1 \gset
 select tests.appt6(:'cp2', date_trunc('hour', now()) - interval '15 days', 'confirmed', 24, :CARO, 30) as f2 \gset
 select tests.appt6(:'cp2', now() + interval '3 hours', 'confirmed', 24, :CARO, 30) as late \gset
@@ -35,7 +35,7 @@ select public.reschedule_booking(:'resch', :CARO, date_trunc('hour', now()) + in
 select tests.ok((select count(*) = 1 from public.client_profiles), 'barbero: ve solo el cliente que atendió');
 select tests.ok(exists (select 1 from public.client_profiles where id = :'cp1')
                 and not exists (select 1 from public.client_profiles where id = :'cp2'),
-  '…Lucía (la atendió), no Camila (solo con Caro)');
+  '…Lucía (la atendió), no Camila (solo con Lucas)');
 select tests.throws(format($$select public.client_file(%L)$$, :'cp2'), 'barbero: no abre la ficha de un cliente ajeno', 'No encontramos');
 select tests.ok((select (public.client_file(:'cp1') ->> 'only_own')::boolean and public.client_file(:'cp1') ->> 'credit_minor' is null),
   'barbero: en la ficha de su cliente no ve el saldo');
@@ -167,7 +167,7 @@ select tests.ok((:'st'::jsonb ->> 'rate')::numeric = 60.0, 'tasa de asistencia: 
 select tests.ok(jsonb_array_length(:'st'::jsonb -> 'frequent') = 1 and jsonb_array_length(:'st'::jsonb -> 'repeat_no_shows') = 1,
   'rankings: una frecuente y una con faltas repetidas');
 select tests.ok((public.attendance_stats(:A, now() - interval '90 days', now(), :SOFI) ->> 'no_shows')::int = 0,
-  'filtro por barbero: Sofi no tiene faltas');
+  'filtro por barbero: Mateo no tiene faltas');
 :as_pro_a
 select tests.throws(format($$select public.attendance_stats(%L, now() - interval '30 days', now())$$, :A),
   'barbero: no ve los indicadores de la barbería', 'permiso');

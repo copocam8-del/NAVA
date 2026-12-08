@@ -6,8 +6,8 @@
 --     Bajarlo con turnos por venir que lo superan no se guarda.
 --   * Asignar: solo libres (lugar, bloqueos); lo acordado solo cambia de «sin» a «con» barbero.
 --   * Marcar asistencia o cerrar como atendido exige barbero. Reprogramar sigue sin barbero.
--- D = un lunes entre 8 y 14 días adelante. Caro usa el horario de la barbería (lun–vie 9–13 y 14–19);
--- Sofi, solo de 14 a 19.
+-- D = un lunes entre 8 y 14 días adelante. Lucas usa el horario de la barbería (lun–vie 9–13 y 14–19);
+-- Mateo, solo de 14 a 19.
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -74,7 +74,7 @@ select tests.ok((select (public.get_booking_context('lavalle') ->> 'unassigned_e
 -- Reservar sin barbero
 -- ---------------------------------------------------------------------
 :as_anon
-select tests.ok(tests.slots(null, :'d') like '09:00%', '«cualquiera»: horarios de la barbería desde las 9 (aunque Sofi atienda desde las 14)');
+select tests.ok(tests.slots(null, :'d') like '09:00%', '«cualquiera»: horarios de la barbería desde las 9 (aunque Mateo atienda desde las 14)');
 select professional_id is null as p_noprof, professional_name as p_professional_name, price_minor as p_price_minor
   from public.preview_booking('lavalle', :SEMI, null, tests.at(:'d', '10:00')) \gset
 select tests.ok(:'p_noprof'::boolean and :'p_professional_name' = 'Cualquier barbero' and :p_price_minor = :semi_price,
@@ -132,13 +132,13 @@ select tests.ok((select array_agg(professional_id) = array[:SOFI]::uuid[] from p
                 'un barbero solo se ve a sí misma');
 select public.assign_appointment(:'u1', :SOFI);
 :as_super
-select tests.ok((select professional_id = :SOFI and professional_name = 'Sofi' and lane = 0 from public.appointments where id = :'u1'),
-                'Sofi se lo toma: queda asignado a ella');
+select tests.ok((select professional_id = :SOFI and professional_name = 'Mateo' and lane = 0 from public.appointments where id = :'u1'),
+                'Mateo se lo toma: queda asignado a él');
 select tests.ok(exists (select 1 from public.appointment_events where appointment_id = :'u1' and event_type = 'assigned'), 'queda en la historia del turno');
 :as_owner_a
 select tests.ok((select array_agg(professional_id) = array[:CARO]::uuid[] from public.assignable_professionals(:'u2')),
-                'para el otro turno de las 10, solo queda Caro libre');
-select tests.throws(format('select public.assign_appointment(%L, %L)', :'u2', :SOFI), 'a Sofi (ocupada) no se le asigna', 'no está libre');
+                'para el otro turno de las 10, solo queda Lucas libre');
+select tests.throws(format('select public.assign_appointment(%L, %L)', :'u2', :SOFI), 'a Mateo (ocupado) no se le asigna', 'no está libre');
 select tests.throws(format('select public.assign_appointment(%L, %L)', :'u1', :CARO), 'un turno ya asignado no se reasigna', 'ya tiene');
 select public.assign_appointment(:'u2', :CARO);
 :as_super

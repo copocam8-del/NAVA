@@ -1,8 +1,8 @@
 -- =====================================================================
 -- Cambiar el servicio de un turno (20261202000300): cancela como barbería (la seña queda como saldo a
 -- favor) y crea el turno nuevo en el mismo horario, usando el saldo para la seña. Todo o nada.
--- D = un lunes entre 8 y 14 días adelante (Sofi atiende de 14 a 19 y hace semipermanente, kapping
--- y perfilado de cejas; no hace lifting).
+-- D = un lunes entre 8 y 14 días adelante (Mateo atiende de 14 a 19 y hace corte clásico, corte + barba
+-- y afeitado clásico; no hace barba).
 -- =====================================================================
 \ir lib/setup.sql
 \ir lib/sprint6.sql
@@ -19,7 +19,7 @@ language sql stable as $$ select coalesce(sum(remaining_minor), 0)::bigint from 
                           where expires_at > now() $$;
 :as_owner_a
 select public.open_cash_session(:A, 0, null);
--- Semipermanente con Sofi a las 14, seña cobrada en la barbería ($ 7.500)
+-- Corte clásico con Mateo a las 14, seña cobrada en la barbería ($ 7.500)
 select * from public.create_manual_booking(:A, :'cp1', null, null, :SEMI, :SOFI, tests.at(:'d', '14:00'), false, 'cash') \gset x_
 :as_super
 select deposit_minor as x_dep from public.appointments where id = :'x_appointment_id' \gset
@@ -59,7 +59,7 @@ select tests.throws(format('select * from public.change_appointment_service(%L, 
 :as_super
 select tests.ok((select status = 'confirmed' from public.appointments where id = :'x_appointment_id'), 'el turno sigue igual');
 
--- A un servicio más caro (kapping $ 22.000, seña $ 11.000): el saldo ($ 7.500) cubre parte; espera el resto
+-- A un servicio más caro (corte + barba $ 22.000, seña $ 11.000): el saldo ($ 7.500) cubre parte; espera el resto
 :as_owner_a
 select * from public.change_appointment_service(:'x_appointment_id', :KAPPING, :kp_price_minor) \gset k_
 :as_super
@@ -122,7 +122,7 @@ select tests.ok((select price_minor = :sp_price_minor and surcharge_minor = 4400
 update public.surcharges set archived_at = now() where tenant_id = :A;
 
 -- Con el premio de la tarjeta: el turno nuevo lo sigue usando (sin seña)
-insert into public.loyalty_programs (tenant_id, enabled, stamps_required, reward_text) values (:A, true, 2, 'Un esmaltado de regalo');
+insert into public.loyalty_programs (tenant_id, enabled, stamps_required, reward_text) values (:A, true, 2, 'Un corte de regalo');
 insert into public.loyalty_stamps (tenant_id, client_profile_id, appointment_id)
 select :A, :'cp2', a.id from public.appointments a where a.id in (:'y_appointment_id', :'n_appointment_id');
 :as_owner_a
@@ -131,7 +131,7 @@ select * from public.create_manual_booking(:A, :'cp2', null, null, :SEMI, :SOFI,
 select tests.ok((select status = 'reserved' from public.loyalty_rewards where appointment_id = :'lr_appointment_id'), 'el turno usa el premio');
 :as_owner_a
 select * from public.preview_change_service(:'lr_appointment_id', :KAPPING) \gset lp_
-select tests.ok(:'lp_loyalty_reward' = 'Un esmaltado de regalo' and :lp_deposit_minor = 0 and :'lp_status' = 'confirmed',
+select tests.ok(:'lp_loyalty_reward' = 'Un corte de regalo' and :lp_deposit_minor = 0 and :'lp_status' = 'confirmed',
                 'la vista previa dice que sigue con el premio y sin seña');
 select * from public.change_appointment_service(:'lr_appointment_id', :KAPPING, :lp_price_minor) \gset lc_
 :as_super

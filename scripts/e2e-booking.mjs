@@ -22,17 +22,17 @@ for (let i = 1; i <= 10; i++) {
 // Flujo del cliente
 // ---------------------------------------------------------------------
 let r = await req(F, "/reservar");
-ok(r.status === 200 && r.html.includes("¿Qué te querés hacer?") && r.html.includes("Esmaltado semipermanente") && r.html.includes('aria-label="NAVA"'),
+ok(r.status === 200 && r.html.includes("¿Qué te querés hacer?") && r.html.includes("Corte clásico") && r.html.includes('aria-label="NAVA"'),
    "paso 1: lista de servicios, con la marca NAVA");
 r = await req(F, `/reservar/${SEMI}`);
-ok(r.status === 200 && r.html.includes("Cualquiera disponible") && r.html.includes("Sofi") && r.html.includes("Caro"),
+ok(r.status === 200 && r.html.includes("Cualquiera disponible") && r.html.includes("Mateo") && r.html.includes("Lucas"),
    "paso 2: «Cualquiera disponible» primero y cada barbero");
 r = await req(F, `/reservar/${SEMI}?p=${SOFI}`);
 const stepPage = r.html;
 const slotLinks = [...r.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-ok(r.status === 200 && slotLinks.length > 0, `paso 3: día y horarios libres de Sofi (${slotLinks.length} horarios)`);
+ok(r.status === 200 && slotLinks.length > 0, `paso 3: día y horarios libres de Mateo (${slotLinks.length} horarios)`);
 ok(/>1[4-8]:[0-5][05]</.test(r.html.replace(/<!-- -->/g, "")) && !/>0[89]:/.test(r.html.replace(/<!-- -->/g, "")),
-   "paso 3: los horarios de Sofi son de tarde, en la hora de la barbería");
+   "paso 3: los horarios de Mateo son de tarde, en la hora de la barbería");
 
 const confirmPath = slotLinks[0];
 r = await req(F, confirmPath);
@@ -41,7 +41,7 @@ ok(r.status === 307 && r.location?.startsWith("/ingresar?next=%2Freservar%2Fconf
 const c1 = await clientSession(1);
 r = await req(F, confirmPath, { cookies: c1 });
 const page = r.html.replace(/<!-- -->/g, "");
-ok(r.status === 200 && page.includes("Revisá y confirmá") && page.includes("con Sofi") && /Seña a pagar ahora/.test(page),
+ok(r.status === 200 && page.includes("Revisá y confirmá") && page.includes("con Mateo") && /Seña a pagar ahora/.test(page),
    "paso 4: resumen con barbero, precio total y seña");
 ok(/\$\s15\.000/.test(page) && /\$\s7\.500/.test(page) && page.includes("24 horas"), "resumen: $ 15.000, seña $ 7.500 y política de 24 h");
 
@@ -112,10 +112,10 @@ const staff = await login(F, "dueno@barberialavalle.test");
 const day = new URL("http://x" + confirmPath).searchParams.get("t");
 const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(day));
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: staff });
-ok(r.status === 200 && r.html.includes("Esmaltado semipermanente") && r.html.includes("Confirmado"), "panel: el dueño ve los turnos del día");
+ok(r.status === 200 && r.html.includes("Corte clásico") && r.html.includes("Confirmado"), "panel: el dueño ve los turnos del día");
 const pro = await login(F, "barbero@barberialavalle.test");
 r = await req(F, `/admin/turnos?dia=${ymd}`, { cookies: pro });
-ok(r.status === 200 && !/Caro ·/.test(r.html), "panel: el barbero (Sofi) ve solo los suyos");
+ok(r.status === 200 && !/Lucas ·/.test(r.html), "panel: el barbero (Mateo) ve solo los suyos");
 
 // Los turnos manuales confirmados no se pueden cancelar (B13): para poder repetir el e2e,
 // cada corrida usa un día distinto y lejano (entre 70 y 370 días adelante).

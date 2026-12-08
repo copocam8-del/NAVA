@@ -23,7 +23,7 @@ SOFI=32000000-0000-4000-a000-000000000001
 SEMI=31000000-0000-4000-a000-000000000001
 OWNER=$(q -c "select id from auth.users where email = 'dueno@barberialavalle.test'")
 
-# Cliente con saldo para UNA seña de semipermanente con Sofi ($ 7.500)
+# Cliente con saldo para UNA seña de corte clásico con Mateo ($ 7.500)
 CP=$(q -c "insert into public.client_profiles (tenant_id, full_name, phone, source)
            values ('$A', 'Cliente Carrera Saldo', '11 5555-0000', 'staff') returning id" | head -1)
 q -c "insert into public.client_credit_entries (tenant_id, client_profile_id, kind, amount_minor, currency, expires_at, reason)
@@ -48,7 +48,7 @@ q -c "select pg_advisory_lock(4343); select pg_sleep(3); select pg_advisory_unlo
 referee=$!
 sleep 0.7
 for i in $(seq 1 $N); do
-  # Siempre Sofi (seña de $ 7.500 = todo el saldo); con Caro la seña es menor y sobraría saldo.
+  # Siempre Mateo (seña de $ 7.500 = todo el saldo); con Lucas la seña es menor y sobraría saldo.
   session "$TMP/b.$i" "select 'TURNO ' || status from public.create_manual_booking('$A', '$CP', null, null, '$SEMI', '$SOFI',
      date_trunc('hour', now()) + interval '20 days' + make_interval(hours => 2 * $i), true, null, null);" &
 done
@@ -98,7 +98,7 @@ APPT=$(q -c "insert into public.appointments (tenant_id, code, client_profile_id
       price_is_from, currency, deposit_percent, deposit_minor, policy_version, cancellation_window_hours, status,
       deposit_status, source)
     values ('$A', app.generate_booking_code(), '$CP', '$SOFI', '$SEMI', now() - interval '15 minutes', now() + interval '45 minutes',
-      now() + interval '45 minutes', 'Esmaltado semipermanente', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
+      now() + interval '45 minutes', 'Corte', 'Mateo', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
       'confirmed', 'paid_offline', 'staff') returning id" | head -1)
 q -c "select pg_advisory_lock(4343); select pg_sleep(3); select pg_advisory_unlock(4343);" >/dev/null &
 referee=$!

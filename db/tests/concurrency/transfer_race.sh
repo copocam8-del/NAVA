@@ -44,7 +44,7 @@ mk() {  # $1 = días adelante
       deposit_status, hold_expires_at, source)
     values ('$A', app.generate_booking_code(), '$CP', '$SOFI', '$SEMI', date_trunc('hour', now()) + make_interval(days => $1),
       date_trunc('hour', now()) + make_interval(days => $1, mins => 60), date_trunc('hour', now()) + make_interval(days => $1, mins => 60),
-      'Esmaltado semipermanente', 'Sofi', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
+      'Corte', 'Mateo', 60, 0, 1500000, false, 'ARS', 50, 750000, $PV, 24,
       'pending_payment', 'pending', date_trunc('hour', now()) + make_interval(days => $1), 'staff') returning id" | head -1)
   tp=$(q -c "insert into public.transfer_payments (tenant_id, appointment_id, client_profile_id, amount_minor, currency,
       account_snapshot, status, submitted_at)
