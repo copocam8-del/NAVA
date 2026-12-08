@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { ImageFileInput } from "@/components/form/image-file-input";
-import { BrandLarge, CleoLogo } from "@/components/cleo/brand";
+import { BrandLarge, CleoLogo, CleoMark } from "@/components/cleo/brand";
 import { FormMessage, SubmitButton } from "@/components/form/form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -232,7 +232,7 @@ function AppIconPreview({ src, background }: { src: string | null; background: s
           className={square ? "size-full object-cover" : "size-[80%] object-contain"}
         />
       ) : (
-        <CleoLogo title="Ícono de NAVA" className="h-auto w-[72%] drop-shadow-none" />
+        <CleoMark className="h-auto w-[62%]" />
       )}
     </div>
   );

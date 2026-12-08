@@ -9,8 +9,10 @@ const A1 = "M 208 2 L 283 94 L 253 94 L 208 37 L 163 94 L 133 94 Z";
 const V = "M 258 5 L 288.5 5 L 332.5 64 L 376.5 5 L 407 5 L 332.5 99 Z";
 const A2 = "M 451.5 2 L 526.5 94 L 496.5 94 L 451.5 37 L 406.5 94 L 376.5 94 Z";
 
-/** Logo completo: «NAVA». */
-export const CLEO_LOGO_D = [N, A1, V, A2].join(" ");
+/** Las cuatro letras por separado: cada una lleva su propio degradé con el reflejo diagonal. */
+export const CLEO_LOGO_LETTERS = [N, A1, V, A2] as const;
+/** Logo completo: «NAVA», en un solo trazo. */
+export const CLEO_LOGO_D = CLEO_LOGO_LETTERS.join(" ");
 export const CLEO_LOGO_VIEWBOX = "0 0 526.5 99";
 
 /** Solo la N, para lugares chicos. */
