@@ -19,7 +19,7 @@ const FEATURES = [
 export default function CleoHome() {
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      <WelcomeSplash><CleoLogo className="h-[9rem]" /></WelcomeSplash>
+      <WelcomeSplash><CleoLogo className="h-auto w-[min(20rem,80vw)]" /></WelcomeSplash>
       {/* Debajo de lg, la seda queda en la franja de arriba (el contenido arranca a 4 rem) */}
       <SilkCorner className="max-lg:h-16" />
       {/* Desde md: más angosto pasaría debajo de los links legales */}
@@ -27,7 +27,7 @@ export default function CleoHome() {
         <SilkSidebar />
       </div>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-10 px-[1.4rem] py-16 text-center">
-        <CleoLogo className="h-[9.5rem] sm:h-[11rem]" />
+        <CleoLogo className="h-auto w-[min(18rem,80vw)] sm:w-[24rem]" />
         <div className="relative flex flex-col items-center gap-3">
           <Sparkle className="absolute -top-10 right-0 size-8" />
           <h1 className="font-sans text-[2.2rem] leading-tight font-light text-[#f6e6dc] sm:text-[2.8rem]">

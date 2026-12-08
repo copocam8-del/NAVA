@@ -28,7 +28,7 @@ export function AuthShell({
         <div className="mx-auto flex w-full max-w-[calc(100vw-13.5rem)] flex-col items-center gap-2">
           {brand === "platform" ? (
             <>
-              <CleoLogo className="h-auto w-[7.95rem] max-w-full" />
+              <CleoLogo className="h-auto w-[12rem] max-w-full" />
               <span className="text-xs tracking-[0.35em] text-[#cdbab0] uppercase">Admin</span>
             </>
           ) : (

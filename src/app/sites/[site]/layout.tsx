@@ -59,7 +59,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
     <div style={style} className="flex flex-1 flex-col bg-background text-foreground">
       {rootCss && <style>{rootCss}</style>}
       <WelcomeSplash>
-        {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className="h-[9rem]" />}
+        {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className="h-auto w-[min(20rem,80vw)]" />}
       </WelcomeSplash>
       <LinkErrorCatcher />
       {children}

@@ -28,11 +28,12 @@ export function CleoSvgDefs() {
           <stop offset="1" stopColor="#f3e0d3" />
         </linearGradient>
         {/* Relleno del logo: relativo a su caja, sirve para el logo completo y para el emblema */}
-        <linearGradient id="cleo-logo-g" x1="0" y1="0" x2="0" y2="1">
-          {/* Medido sobre el original: #FBECDF arriba → #E4CDB8 abajo */}
-          <stop stopColor="#fcefe4" />
-          <stop offset=".5" stopColor="#f1e0d1" />
-          <stop offset="1" stopColor="#e2cab5" />
+        <linearGradient id="cleo-logo-g" x1="0" y1="0" x2=".35" y2="1">
+          {/* Metálico, medido sobre docs/referencias/logo.jpg: #F6F0EB arriba → #AD9C8D abajo a la derecha */}
+          <stop stopColor="#f7f1ec" />
+          <stop offset=".4" stopColor="#e6dbd1" />
+          <stop offset=".75" stopColor="#c7b8ab" />
+          <stop offset="1" stopColor="#ad9c8d" />
         </linearGradient>
       </defs>
     </svg>

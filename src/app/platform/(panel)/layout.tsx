@@ -34,8 +34,8 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     <div className="relative isolate flex flex-1 flex-col lg:flex-row">
       <PanelNav
         items={items}
-        brand={<div className="flex flex-col items-center gap-1"><CleoLogo className="h-[5.6rem]" /><span className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Admin</span></div>}
-        brandCompact={<span className="flex items-center gap-2"><CleoMark className="h-8" /><span className="text-sm text-foreground">Admin</span></span>}
+        brand={<div className="flex flex-col items-center gap-1"><CleoLogo className="h-auto w-[11rem]" /><span className="text-xs tracking-[0.3em] text-muted-foreground uppercase">Admin</span></div>}
+        brandCompact={<span className="flex items-center gap-2"><CleoMark className="h-6" /><span className="text-sm text-foreground">Admin</span></span>}
         footer={footer}
       />
       <div className="relative flex min-w-0 flex-1 flex-col">

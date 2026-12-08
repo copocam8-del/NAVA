@@ -110,7 +110,7 @@ export function BrandForm({
         {enabled ? (
           <BrandLarge brand={{ name: studioName, ownBrand: true, logoSrc: show === "logo" ? logo.src : null }} />
         ) : (
-          <CleoLogo className="h-16 self-start" />
+          <CleoLogo className="h-auto w-[12rem] self-start" />
         )}
         <p className="text-muted-foreground">Así se ven los textos sobre tu fondo.</p>
         <span className="champagne inline-flex h-11 w-fit items-center rounded-full px-5 font-medium">

@@ -14,11 +14,11 @@ export type BrandInfo = { name: string; ownBrand: boolean; logoSrc: string | nul
 function ByCleo({ small = false }: { small?: boolean }) {
   return small ? (
     <span className="flex items-center gap-1 text-[0.6rem] tracking-[0.2em] text-[#cdbab0] uppercase">
-      by <CleoLogo title="NAVA" className="h-[0.95rem] drop-shadow-none" />
+      by <CleoLogo title="NAVA" className="h-[0.62rem] drop-shadow-none" />
     </span>
   ) : (
     <span className="mt-2 flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] text-[#cdbab0] uppercase">
-      by <CleoLogo title="NAVA" className="h-[1.35rem] drop-shadow-none" />
+      by <CleoLogo title="NAVA" className="h-[0.85rem] drop-shadow-none" />
     </span>
   );
 }
@@ -67,9 +67,9 @@ export function BrandLarge({
   logoClass?: string;
 }) {
   if (!brand.ownBrand) {
-    const h = align === "start" ? "h-[6.6rem]" : "h-[5.6rem]";
-    // El logo mide 1383 × 1080: con `fit`, ancho fijo y alto proporcional, sin pasar el contenedor.
-    const fitSize = align === "start" ? "h-auto w-[8.45rem] max-w-full" : "h-auto w-[7.15rem] max-w-full";
+    // El logo es ancho (≈ 5,3 : 1): siempre por ancho, alto proporcional y sin pasar el contenedor.
+    const h = align === "start" ? "h-auto w-[13rem] max-w-full" : "h-auto w-[11rem] max-w-full";
+    const fitSize = align === "start" ? "h-auto w-[12rem] max-w-full" : "h-auto w-[11rem] max-w-full";
     return <CleoLogo className={cn(fit ? fitSize : h, className)} />;
   }
   const size = nameSize(brand.name);
@@ -98,7 +98,7 @@ export function BrandLarge({
 
 /** Marca compacta (barra superior del panel en el celular, cajón del menú). */
 export function BrandCompact({ brand, className }: { brand: BrandInfo; className?: string }) {
-  if (!brand.ownBrand) return <CleoLogo className={cn("h-11", className)} />;
+  if (!brand.ownBrand) return <CleoLogo className={cn("h-auto w-[8.5rem]", className)} />;
   return (
     <div className={cn("flex min-w-0 flex-col", className)}>
       {brand.logoSrc ? (

@@ -70,12 +70,14 @@ export function buildManifest(studio: PublicStudio, which: "site" | "panel") {
 /** El logo de NAVA como SVG (el mismo trazo y degradé del sitio). */
 function cleoSvg(): Uint8Array {
   const [x, y, w, h] = CLEO_LOGO_VIEWBOX.split(" ").map(Number);
-  // Cuadrado con margen (el logo ocupa ~72% del lado): no toca los bordes ni la máscara redonda de Android.
-  const side = Math.max(w, h) * 1.38;
+  // Cuadrado con margen: el logo (ancho, «NAVA») ocupa ~66% del lado, dentro del círculo de la máscara
+  // de Android (el ancho de un texto centrado tiene que entrar en el ~80% del diámetro).
+  const side = Math.max(w, h) * 1.52;
   const vb = `${x - (side - w) / 2} ${y - (side - h) / 2} ${side} ${side}`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="1024" height="1024">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcefe4"/>` +
-    `<stop offset=".5" stop-color="#f1e0d1"/><stop offset="1" stop-color="#e2cab5"/></linearGradient></defs>` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f7f1ec"/>` +
+    `<stop offset=".4" stop-color="#e6dbd1"/><stop offset=".75" stop-color="#c7b8ab"/><stop offset="1" stop-color="#ad9c8d"/>` +
+    `</linearGradient></defs>` +
     `<path d="${CLEO_LOGO_D}" fill="url(#g)" fill-rule="evenodd"/></svg>`;
   return new TextEncoder().encode(svg);
 }

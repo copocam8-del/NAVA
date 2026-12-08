@@ -2,9 +2,9 @@ import { cn } from "cn";
 import { CLEO_LOGO_D, CLEO_LOGO_VIEWBOX, CLEO_MARK_D, CLEO_MARK_VIEWBOX } from "@/components/cleo/cleo-logo-paths";
 
 /*
- * Logo de NAVA: vectorizado del original (docs/diseno/logo.jpeg → docs/diseno/logo-cleo.svg),
- * fondo transparente, relleno con el degradé champagne del tema (definido una sola vez en
- * svg-defs.tsx como "cleo-logo-g").
+ * Logo de NAVA: redibujado de docs/referencias/logo.jpg (trazos en cleo-logo-paths.ts), fondo
+ * transparente, relleno con el degradé metálico del tema (definido una sola vez en svg-defs.tsx
+ * como "cleo-logo-g"). Es ancho (≈ 5,3 : 1): conviene darle tamaño por el ancho.
  */
 
 /** Logo completo de NAVA (marca por defecto de todas las barberías, NAVA Admin y nava.example). */
@@ -17,7 +17,7 @@ export function CleoLogo({ className, title = "NAVA" }: { className?: string; ti
   );
 }
 
-/** Solo el emblema (estrella y hojas), para lugares chicos. */
+/** Solo la N, para lugares chicos. */
 export function CleoMark({ className }: { className?: string }) {
   return (
     <svg viewBox={CLEO_MARK_VIEWBOX} aria-hidden className={cn("h-auto w-auto", className)}>
