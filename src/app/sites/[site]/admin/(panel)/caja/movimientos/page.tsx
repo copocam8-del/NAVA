@@ -57,7 +57,7 @@ export default async function MovementsPage({ params, searchParams }: PageProps<
   const cur = rows[0]?.currency ?? ctx.studio.currency ?? "ARS";
   const chip = "flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm";
   const chipOn = "champagne border-transparent font-semibold text-primary-foreground";
-  const chipOff = "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]";
+  const chipOff = "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]";
   const title = period.isToday ? "hoy" : period.desde === period.hasta ? formatDayShort(period.desde) : `${formatDayShort(period.desde)} al ${formatDayShort(period.hasta)}`;
 
   return (
@@ -79,10 +79,10 @@ export default async function MovementsPage({ params, searchParams }: PageProps<
         <form method="get" action="/admin/caja/movimientos" className="flex flex-1 flex-wrap items-end gap-2">
           {Object.entries({ ...keep, q: null }).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm">Buscar (cliente, código o descripción)
-            <input name="q" defaultValue={search} maxLength={60} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base" />
+            <input name="q" defaultValue={search} maxLength={60} className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base" />
           </label>
           <label className="flex flex-col gap-1 text-sm">Medio
-            <select name="m" defaultValue={method ?? ""} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base">
+            <select name="m" defaultValue={method ?? ""} className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base">
               <option value="">Todos</option>
               {METHODS.map((m) => <option key={m} value={m}>{METHOD_SHORT[m]}</option>)}
             </select>

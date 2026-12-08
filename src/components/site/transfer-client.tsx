@@ -32,7 +32,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      className="inline-flex h-11 min-w-24 shrink-0 items-center justify-center rounded-full border border-border bg-[#1a1516] px-4 text-sm font-medium text-foreground hover:bg-[#241d1c]"
+      className="inline-flex h-11 min-w-24 shrink-0 items-center justify-center rounded-full border border-border bg-[#171615] px-4 text-sm font-medium text-foreground hover:bg-[#201f1d]"
       aria-label={`Copiar ${label}`}
       onClick={async () => {
         try {

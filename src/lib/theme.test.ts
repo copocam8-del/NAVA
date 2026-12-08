@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AA_LARGE_OR_UI, AA_TEXT, contrast, over, parseColor, parseOklch, type Rgb } from "./color";
+import { THEME } from "./brand";
 
 /**
  * Contraste del tema de NAVA (src/app/globals.css: tema único oscuro).
@@ -82,3 +83,26 @@ for (const mode of [":root"]) {
     });
   });
 }
+
+describe("THEME (brand.ts) y app.theme_hex (base) coinciden con globals.css", () => {
+  const root = block(":root");
+  it("THEME sale de globals.css", () => {
+    expect(THEME.background).toBe(root.background);
+    expect(THEME.foreground).toBe(root.foreground);
+    expect(THEME.mutedForeground).toBe(root["muted-foreground"]);
+    expect(THEME.destructive).toBe(root.destructive);
+    expect(THEME.primary).toBe(root.primary);
+    expect(THEME.gold).toBe(root.gold);
+  });
+  it("la última migración que define app.theme_hex usa los mismos colores", () => {
+    const dir = join(__dirname, "../../supabase/migrations");
+    const last = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => readFileSync(join(dir, f), "utf8"))
+      .filter((sql) => sql.includes("function app.theme_hex")).at(-1)!;
+    const hex = (name: string) => new RegExp(`when '${name}'\\s+then '(#[0-9a-f]{6})'`).exec(last)?.[1];
+    expect(hex("background")).toBe(THEME.background);
+    expect(hex("foreground")).toBe(THEME.foreground);
+    expect(hex("muted_foreground")).toBe(THEME.mutedForeground);
+    expect(hex("destructive")).toBe(THEME.destructive);
+  });
+});

@@ -100,7 +100,7 @@ export default async function ChargePage({ params, searchParams }: PageProps<"/s
       )}
 
       {!data.chargeable ? (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Este turno no se puede cobrar (está cancelado, vencido o con falta).</p>
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">Este turno no se puede cobrar (está cancelado, vencido o con falta).</p>
       ) : assign ? (
         <GlassCard title="¿Quién la atendió?">
           <p className="text-sm text-muted-foreground">El turno es «Cualquier barbero»: antes de cobrar, elegí quién la atendió.</p>

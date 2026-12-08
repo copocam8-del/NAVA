@@ -76,8 +76,8 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[5.6rem] overflow-hidden lg:block">
           <SilkPanelTop />
         </div>
-        <header className="hidden h-[5.6rem] items-center justify-end gap-3 border-b border-[#2a2220] px-10 lg:flex">
-          <InitialsAvatar name={personName} className="size-[2.4rem] border-0 bg-[linear-gradient(180deg,#e2c8b8,#b8998a)] text-[#2a1b12]" />
+        <header className="hidden h-[5.6rem] items-center justify-end gap-3 border-b border-[#262422] px-10 lg:flex">
+          <InitialsAvatar name={personName} className="size-[2.4rem] border-0 bg-[linear-gradient(180deg,#dccabc,#b19c8c)] text-[#201e1d]" />
           <span className="flex flex-col leading-tight">
             <span className="text-[0.95rem] text-foreground">{personName}</span>
             <span className="text-xs text-muted-foreground">{ctx.roleName}</span>

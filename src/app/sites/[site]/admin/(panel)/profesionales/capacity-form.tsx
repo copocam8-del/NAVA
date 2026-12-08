@@ -5,7 +5,7 @@ import { FormMessage, SubmitButton } from "@/components/form/form";
 import { Label } from "@/components/ui/label";
 import { setCapacityAction, type ProState } from "./actions";
 
-const select = "h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const select = "h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 /** Cuántos clientes atiende a la vez (la base asigna los lugares y no deja superarlos). */
 export function CapacityForm({ professionalId, capacity }: { professionalId: string; capacity: number }) {

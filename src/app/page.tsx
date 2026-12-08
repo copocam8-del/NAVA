@@ -30,7 +30,7 @@ export default function CleoHome() {
         <CleoLogo className="h-auto w-[min(18rem,80vw)] sm:w-[24rem]" />
         <div className="relative flex flex-col items-center gap-3">
           <Sparkle className="absolute -top-10 right-0 size-8" />
-          <h1 className="font-sans text-[2.2rem] leading-tight font-light text-[#f6e6dc] sm:text-[2.8rem]">
+          <h1 className="font-sans text-[2.2rem] leading-tight font-light text-[#f3e7de] sm:text-[2.8rem]">
             Gestión, reservas y pagos para barberías
           </h1>
           <p className="max-w-xl text-[1.05rem] text-foreground/90">

@@ -26,7 +26,7 @@ export default async function BillingPage() {
             <ul className="flex flex-col gap-2">
               {rows.map((s) => (
                 <li key={s.id}>
-                  <Link href={`/estudios/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1d1716]/85 p-3 hover:bg-white/5">
+                  <Link href={`/estudios/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1a1817]/85 p-3 hover:bg-white/5">
                     <span className="text-foreground">{s.name} <span className="text-sm text-muted-foreground">· {s.plan_name}</span></span>
                     <span className="flex items-center gap-2 text-sm text-muted-foreground">
                       {s.billing.paid_until ? `hasta ${formatDayShort(s.billing.paid_until)}` : s.trial_until ? `prueba hasta ${formatDayShort(s.trial_until)}` : ""}

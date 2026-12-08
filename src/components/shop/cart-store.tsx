@@ -64,7 +64,7 @@ export function CartButton() {
     <Link
       href="/tienda/carrito"
       aria-label={n > 0 ? `Tu carrito: ${n} ${n === 1 ? "producto" : "productos"}` : "Tu carrito"}
-      className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[#4a4040] bg-[#1a1617]/85 backdrop-blur"
+      className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-[#444241] bg-[#181716]/85 backdrop-blur"
     >
       <ShoppingCart aria-hidden strokeWidth={1.5} className="size-5" />
       {n > 0 && (
@@ -90,7 +90,7 @@ export function QuickAdd({ variantId, name }: { variantId: string; name: string 
       type="button"
       onClick={() => { setCart(addToCart(cart, variantId)); setAdded(true); }}
       aria-label={added ? `${name}: agregado al carrito` : `Agregar ${name} al carrito`}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#d4b59d]/60 bg-[#2a2324]/95 text-foreground"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ceb7a4]/60 bg-[#262523]/95 text-foreground"
     >
       {added ? <Check aria-hidden strokeWidth={1.8} className="size-5" /> : <Plus aria-hidden strokeWidth={1.8} className="size-5" />}
     </button>

@@ -35,7 +35,7 @@ export default async function BlocksPage({ params, searchParams }: PageProps<"/s
         <section aria-labelledby="nuevo-bloqueo" className="flex flex-col gap-4 glass rounded-[1.1rem] p-5">
           <h2 id="nuevo-bloqueo" className="text-lg font-semibold">Nuevo bloqueo</h2>
           {busy > 0 && day && (
-            <p role="status" className="rounded-2xl border border-[#d4b59d] bg-status-pending/20 p-3.5 text-sm text-foreground">
+            <p role="status" className="rounded-2xl border border-[#ceb7a4] bg-status-pending/20 p-3.5 text-sm text-foreground">
               Ojo: el {formatDayShort(day)} ya {busy === 1 ? "hay 1 turno" : `hay ${busy} turnos`}
               {pro ? ` con ${active.find((p) => p.id === pro)?.display_name}` : ""}. Bloquear no los cancela: cancelalos o
               reprogramalos desde la agenda (si cancela la barbería, el cliente conserva la seña).

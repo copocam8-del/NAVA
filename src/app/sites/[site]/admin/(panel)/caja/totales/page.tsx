@@ -110,8 +110,8 @@ export default async function CashTotalsPage({ params, searchParams }: PageProps
                   {s.expenses_by_category.map((c) => (
                     <li key={c.name} className="flex flex-col gap-1.5">
                       <span className="flex justify-between gap-3 text-sm"><span>{c.name}</span><span className="tabular-nums">{fmt(c.total_minor)}</span></span>
-                      <span aria-hidden className="h-2 rounded-full bg-[#2a2220]">
-                        <span className="block h-2 rounded-full bg-[#D8B9A4]" style={{ width: `${Math.max(2, (Number(c.total_minor) / catMax) * 100)}%` }} />
+                      <span aria-hidden className="h-2 rounded-full bg-[#262422]">
+                        <span className="block h-2 rounded-full bg-[#D2BBA9]" style={{ width: `${Math.max(2, (Number(c.total_minor) / catMax) * 100)}%` }} />
                       </span>
                     </li>
                   ))}

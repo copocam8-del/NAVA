@@ -7,7 +7,7 @@ import { LEGAL_UPDATED, LEGAL_VERSION } from "@/lib/legal";
 
 function Draft() {
   return (
-    <p role="note" className="rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
+    <p role="note" className="rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-3.5 text-sm text-foreground">
       <strong>Borrador para revisión de un abogado.</strong> Versión {LEGAL_VERSION}, actualizada el {LEGAL_UPDATED}.
     </p>
   );
@@ -16,7 +16,7 @@ function Draft() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-sans text-xl font-normal text-[#f6e6dc]">{title}</h2>
+      <h2 className="font-sans text-xl font-normal text-[#f3e7de]">{title}</h2>
       <div className="flex flex-col gap-2 text-[0.95rem] leading-relaxed text-foreground/90">{children}</div>
     </section>
   );
@@ -25,7 +25,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
-      <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f6e6dc]">{title}</h1>
+      <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f3e7de]">{title}</h1>
       <Draft />
       {children}
     </main>

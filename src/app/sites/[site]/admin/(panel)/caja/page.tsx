@@ -45,7 +45,7 @@ export default async function CashTodayPage({ params, searchParams }: PageProps<
     <>
       <PageHeader title="Caja" description="Lo que entra y sale de la barbería, día por día." />
       <CashTabs ctx={ctx} active="hoy" />
-      {ok && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">{ok}</p>}
+      {ok && <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">{ok}</p>}
 
       {open?.stale && (
         <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-sm text-status-cancel-foreground">

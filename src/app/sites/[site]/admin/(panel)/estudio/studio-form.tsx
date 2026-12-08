@@ -21,7 +21,7 @@ export function StudioDataForm({ d, next }: { d: StudioData; next?: string }) {
         <Label htmlFor="description">Descripción (opcional)</Label>
         <textarea id="description" name="description" maxLength={2000} rows={3} defaultValue={d.description}
           placeholder="Por ejemplo: cortes, barba y afeitado en Palermo."
-          className="w-full rounded-xl border border-input/80 bg-[#141010]/80 p-3 text-base text-foreground" />
+          className="w-full rounded-xl border border-input/80 bg-[#121110]/80 p-3 text-base text-foreground" />
       </div>
       <Field label="WhatsApp" name="whatsapp" type="tel" inputMode="tel" maxLength={30} defaultValue={d.whatsapp}
         hint="Con código de país y área, por ejemplo +54 9 11 5555-0000. Los clientes te escriben acá." />

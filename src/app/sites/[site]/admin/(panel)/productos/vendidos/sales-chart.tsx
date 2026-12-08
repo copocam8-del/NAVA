@@ -34,30 +34,30 @@ export function SalesChart({ days, currency }: { days: { day: string; label: str
         aria-label={`Ventas por día: máximo ${formatMoney(max, currency)}`}>
         <defs>
           <linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#D8B9A4" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#D8B9A4" stopOpacity="0" />
+            <stop offset="0%" stopColor="#D2BBA9" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#D2BBA9" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0.5, 1].map((f) => (
-          <line key={f} x1={pl} x2={w - pr} y1={y(max * f)} y2={y(max * f)} stroke="#3a302e" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line key={f} x1={pl} x2={w - pr} y1={y(max * f)} y2={y(max * f)} stroke="#343231" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         ))}
-        <line x1={pl} x2={w - pr} y1={h - pb} y2={h - pb} stroke="#4a3f3c" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1={pl} x2={w - pr} y1={h - pb} y2={h - pb} stroke="#434140" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <path d={area} fill="url(#sales-fill)" />
-        <path d={line} fill="none" stroke="#D8B9A4" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="#D2BBA9" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {hover !== null && (
-          <line x1={x(hover)} x2={x(hover)} y1={pt} y2={h - pb} stroke="#B3A49B" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          <line x1={x(hover)} x2={x(hover)} y1={pt} y2={h - pb} stroke="#B0A59D" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
         )}
         <rect x={0} y={0} width={w} height={h} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} onPointerDown={onMove} />
       </svg>
       {hover !== null && (
-        <span aria-hidden className="pointer-events-none absolute size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-[#D8B9A4]"
+        <span aria-hidden className="pointer-events-none absolute size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-[#D2BBA9]"
           style={{ left: `${(x(hover) / w) * 100}%`, top: `${(y(days[hover].total) / h) * 13}rem` }} />
       )}
       <div className="flex justify-between text-xs text-muted-foreground">
         {ticks.map((i) => <span key={i}>{days[i].label}</span>)}
       </div>
       {hd && (
-        <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#1d1716]/95 px-3 py-2 text-sm shadow-lg"
+        <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#1a1817]/95 px-3 py-2 text-sm shadow-lg"
           style={{ left: `clamp(0px, calc(${(x(hover!) / w) * 100}% - 4.5rem), calc(100% - 9rem))` }}>
           <span className="block text-muted-foreground">{hd.label}</span>
           <span className="font-semibold text-foreground tabular-nums">{formatMoney(hd.total, currency)}</span>

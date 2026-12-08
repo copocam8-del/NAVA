@@ -84,7 +84,7 @@ export function AcceptLegalCard() {
   const [state, action] = useActionState<FormState, FormData>(acceptLegalAction, undefined);
   if (state?.ok) return <FormMessage state={state} />;
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
+    <form action={action} className="flex flex-col gap-3 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4">
       <p className="text-sm text-foreground">Actualizamos los términos y la política de privacidad. Para seguir, leelos y aceptalos.</p>
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
         <input type="checkbox" name="accept_legal" required className="mt-0.5 size-5" />

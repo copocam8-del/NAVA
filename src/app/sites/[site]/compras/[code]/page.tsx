@@ -137,7 +137,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/si
       )}
 
       {pending && !verifying && !awaitingTransfer && (
-        <section aria-labelledby="pago" className="glass flex flex-col gap-3 rounded-[1.25rem] !border-[#d7baaa]/70 p-5 text-card-foreground">
+        <section aria-labelledby="pago" className="glass flex flex-col gap-3 rounded-[1.25rem] !border-[#d0bdad]/70 p-5 text-card-foreground">
           <h2 id="pago" className="font-semibold">Pagá para confirmar tu pedido</h2>
           <p className="text-sm">
             Te guardamos los productos hasta las {formatTime(o.expires_at, tz)} (quedan <Countdown until={o.expires_at} />). Si no se

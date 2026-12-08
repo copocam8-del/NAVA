@@ -40,12 +40,12 @@ function ClientTags({ a, pickups }: { a: AgendaAppointment; pickups?: { id: stri
   return (
     <span className="flex flex-wrap gap-1">
       {pickups?.map((o) => (
-        <span key={o.id} className="inline-flex items-center gap-1 rounded-full border border-[#d4b59d] bg-status-pending px-2 py-0.5 text-[0.75rem] font-medium text-status-pending-foreground">
+        <span key={o.id} className="inline-flex items-center gap-1 rounded-full border border-[#ceb7a4] bg-status-pending px-2 py-0.5 text-[0.75rem] font-medium text-status-pending-foreground">
           <Package aria-hidden className="size-3" strokeWidth={1.8} /> Retira pedido #{o.code}
         </span>
       ))}
       {a.is_frequent && (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#d4b59d]/60 px-2 py-0.5 text-[0.75rem] text-foreground">
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#ceb7a4]/60 px-2 py-0.5 text-[0.75rem] text-foreground">
           <Star aria-hidden className="size-3 text-gold" strokeWidth={1.6} /> Frecuente
         </span>
       )}
@@ -110,7 +110,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
   const step = week ? 7 : 1;
   const chip = "flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm";
   const chipOn = "champagne border-transparent font-semibold text-primary-foreground";
-  const chipOff = "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]";
+  const chipOff = "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]";
 
   /** Tarjeta de un turno (celular y "para marcar"). */
   const Card = ({ a, showPro }: { a: AgendaAppointment; showPro: boolean }) => {
@@ -118,7 +118,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
     const actions = a.professional_id ? quickActions(a, manage, now) : [];
     const due = dues.get(a.id);
     return (
-      <li className={`glass flex flex-col gap-3 rounded-[1.1rem] p-4 ${a.unclosed ? "!border-[#d4b59d]/70" : ""}`}>
+      <li className={`glass flex flex-col gap-3 rounded-[1.1rem] p-4 ${a.unclosed ? "!border-[#ceb7a4]/70" : ""}`}>
         <Link href={`/admin/turnos/${a.id}`} className="flex items-start gap-3">
           <span className="flex w-14 shrink-0 flex-col text-sm tabular-nums">
             <span className="text-base font-semibold text-foreground">{formatTime(a.starts_at, tz)}</span>
@@ -200,7 +200,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
       />
 
       {alerts.unclosed > 0 && (
-        <Link href="/admin/turnos?estado=sin-cerrar" className="flex min-h-11 items-center gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/20 p-3.5 text-sm text-foreground">
+        <Link href="/admin/turnos?estado=sin-cerrar" className="flex min-h-11 items-center gap-3 rounded-2xl border border-[#ceb7a4] bg-status-pending/20 p-3.5 text-sm text-foreground">
           <AlertTriangle aria-hidden strokeWidth={1.5} className="size-5 shrink-0 text-gold" />
           {alerts.unclosed === 1 ? "Hay 1 turno que ya pasó sin marcar" : `Hay ${alerts.unclosed} turnos que ya pasaron sin marcar`}: marcá si vino o si faltó.
         </Link>
@@ -214,12 +214,12 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
         </nav>
         <nav aria-label="Fechas" className="flex items-center gap-2">
           <Link href={link({ dia: addDays(day, -step) })} aria-label={week ? "Semana anterior" : "Día anterior"}
-            className="flex size-11 items-center justify-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85">
+            className="flex size-11 items-center justify-center rounded-full border border-[#434140] bg-[#171615]/85">
             <ChevronLeft aria-hidden strokeWidth={1.6} className="size-5" />
           </Link>
           <Link href={link({ dia: today })} className={`${chip} ${day === today ? chipOn : chipOff}`}>Hoy</Link>
           <Link href={link({ dia: addDays(day, step) })} aria-label={week ? "Semana siguiente" : "Día siguiente"}
-            className="flex size-11 items-center justify-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85">
+            className="flex size-11 items-center justify-center rounded-full border border-[#434140] bg-[#171615]/85">
             <ChevronRight aria-hidden strokeWidth={1.6} className="size-5" />
           </Link>
           <form action="/admin/agenda" className="ml-auto flex items-center gap-2">
@@ -227,7 +227,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
             {proFilter && <input type="hidden" name="pro" value={proFilter} />}
             <label htmlFor="ir-dia" className="sr-only">Ir a un día</label>
             <input id="ir-dia" type="date" name="dia" defaultValue={day}
-              className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground" />
+              className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground" />
             <button type="submit" className={`${chip} ${chipOff}`}>Ir</button>
           </form>
         </nav>
@@ -250,7 +250,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
           {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
             const items = shown.filter((a) => ymdIn(a.starts_at, tz) === d);
             return (
-              <li key={d} className={`glass flex min-w-0 flex-col gap-2 rounded-[1.1rem] p-3 ${d === today ? "!border-[#d7baaa]/70" : ""}`}>
+              <li key={d} className={`glass flex min-w-0 flex-col gap-2 rounded-[1.1rem] p-3 ${d === today ? "!border-[#d0bdad]/70" : ""}`}>
                 <Link href={link({ vista: null, dia: d })} className="flex min-h-11 items-center justify-between gap-2">
                   <span className="font-medium text-foreground">{formatDayShort(d)}</span>
                   {items.length > 0 && <span className="text-sm text-muted-foreground">{items.length === 1 ? "1 turno" : `${items.length} turnos`}</span>}
@@ -261,7 +261,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
                   <ul className="flex flex-col gap-1.5">
                     {items.map((a) => (
                       <li key={a.id}>
-                        <Link href={`/admin/turnos/${a.id}`} className="flex flex-col gap-0.5 rounded-xl border border-[#3a302d] bg-[#1a1516]/80 p-2 text-sm hover:bg-[#241d1c]">
+                        <Link href={`/admin/turnos/${a.id}`} className="flex flex-col gap-0.5 rounded-xl border border-[#343231] bg-[#171615]/80 p-2 text-sm hover:bg-[#201f1d]">
                           <span className="flex items-center justify-between gap-2">
                             <span className="font-semibold tabular-nums text-foreground">{formatTime(a.starts_at, tz)}</span>
                             <StatusPill status={staffTone(a)} className="text-[0.7rem]">{staffStatus(a)}</StatusPill>
@@ -312,14 +312,14 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
                 ))}
               </div>
               {columns.map((p) => (
-                <div key={p.id} className="relative rounded-xl bg-[#100c0b]" style={{ height: gridHeight }}>
+                <div key={p.id} className="relative rounded-xl bg-[#0e0d0c]" style={{ height: gridHeight }}>
                   {/* Horario en que atiende (fuera de horario queda más oscuro) */}
                   {hours.filter((h) => h.professional_id === p.id).map((h) => {
                     const box = blockBox(minutesOfDay(h.starts_at, tz), ymdIn(h.ends_at, tz) !== day ? 24 * 60 : minutesOfDay(h.ends_at, tz), win);
-                    return <span key={h.starts_at} aria-hidden className="absolute inset-x-0 rounded-lg bg-[#1d1716]" style={{ top: box.top * PX_PER_MIN, height: box.height * PX_PER_MIN }} />;
+                    return <span key={h.starts_at} aria-hidden className="absolute inset-x-0 rounded-lg bg-[#1a1817]" style={{ top: box.top * PX_PER_MIN, height: box.height * PX_PER_MIN }} />;
                   })}
                   {hourMarks.map((m) => (
-                    <span key={m} aria-hidden className="absolute inset-x-0 border-t border-[#2a2220]" style={{ top: (m - win.start) * PX_PER_MIN }} />
+                    <span key={m} aria-hidden className="absolute inset-x-0 border-t border-[#262422]" style={{ top: (m - win.start) * PX_PER_MIN }} />
                   ))}
                   {(() => {
                     const mine = shown.filter((a) => (a.professional_id ?? UNASSIGNED) === p.id);
@@ -333,7 +333,7 @@ export default async function AgendaPage({ params, searchParams }: PageProps<"/s
                         key={a.id}
                         href={`/admin/turnos/${a.id}`}
                         className={`absolute flex flex-col gap-0.5 overflow-hidden rounded-lg border p-2 text-xs hover:brightness-110 ${
-                          a.unclosed ? "border-[#d4b59d] bg-[#2a211d]" : a.status === "pending_payment" ? "border-dashed border-[#b6957a] bg-[#211a17]" : "border-[#4a3f3c] bg-[#2a2220]"}`}
+                          a.unclosed ? "border-[#ceb7a4] bg-[#252321]" : a.status === "pending_payment" ? "border-dashed border-[#b09782] bg-[#1d1b1a]" : "border-[#434140] bg-[#262422]"}`}
                         style={{
                           top: box.top * PX_PER_MIN, height: box.height * PX_PER_MIN,
                           left: `calc(${(c.col / c.cols) * 100}% + 0.25rem)`, width: `calc(${100 / c.cols}% - 0.5rem)`,

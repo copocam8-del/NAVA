@@ -19,7 +19,7 @@ function Usage({ label, used, limit, text }: { label: string; used: number; limi
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-between text-sm"><span className="text-muted-foreground">{label}</span><span className="tabular-nums text-foreground">{text ?? `${used} de ${limit}`}</span></div>
-      <div className="h-2 overflow-hidden rounded-full bg-[#2a2220]"><div className={`h-full rounded-full ${pct >= 80 ? "bg-status-cancel" : "champagne"}`} style={{ width: `${pct}%` }} /></div>
+      <div className="h-2 overflow-hidden rounded-full bg-[#262422]"><div className={`h-full rounded-full ${pct >= 80 ? "bg-status-cancel" : "champagne"}`} style={{ width: `${pct}%` }} /></div>
     </div>
   );
 }
@@ -44,7 +44,7 @@ export default async function StudioDetailPage({ params }: { params: Promise<{ i
       </div>
 
       {s.alerts.length > 0 && (
-        <div role="alert" className="flex flex-col gap-1 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4 text-sm text-foreground">
+        <div role="alert" className="flex flex-col gap-1 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4 text-sm text-foreground">
           {s.alerts.map((a) => <p key={a}>⚠ {a}</p>)}
         </div>
       )}
@@ -91,7 +91,7 @@ export default async function StudioDetailPage({ params }: { params: Promise<{ i
         <GlassCard title={`Equipo (${s.team.length})`}>
           <ul className="flex flex-col gap-3">
             {s.team.map((t) => (
-              <li key={t.user_id} className="flex flex-col gap-1 rounded-2xl border border-border bg-[#1d1716]/85 p-3">
+              <li key={t.user_id} className="flex flex-col gap-1 rounded-2xl border border-border bg-[#1a1817]/85 p-3">
                 <span className="text-foreground">{t.name || t.email} <span className="text-sm text-muted-foreground">· {t.role}{t.status !== "active" ? ` (${t.status})` : ""}</span></span>
                 <span className="text-sm text-muted-foreground break-all">{t.email}</span>
                 <span className="text-sm text-muted-foreground">

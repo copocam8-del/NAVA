@@ -29,7 +29,7 @@ export function AuthShell({
           {brand === "platform" ? (
             <>
               <CleoLogo className="h-auto w-[12rem] max-w-full" />
-              <span className="text-xs tracking-[0.35em] text-[#cdbab0] uppercase">Admin</span>
+              <span className="text-xs tracking-[0.35em] text-[#c9bcb2] uppercase">Admin</span>
             </>
           ) : (
             <BrandLarge brand={brand} align="center" fit />
@@ -37,7 +37,7 @@ export function AuthShell({
         </div>
         <section aria-labelledby="auth-title" className="glass flex flex-col gap-5 rounded-[1.4rem] p-6">
           <div className="flex flex-col gap-1.5">
-            <h1 id="auth-title" className="font-sans text-[1.75rem] leading-tight font-light text-[#f6e6dc]">{title}</h1>
+            <h1 id="auth-title" className="font-sans text-[1.75rem] leading-tight font-light text-[#f3e7de]">{title}</h1>
             {description && <div className="text-[0.95rem] text-foreground/85">{description}</div>}
           </div>
           <div className="flex flex-col gap-4">{children}</div>

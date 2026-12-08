@@ -72,7 +72,7 @@ export function EmailSignUpForm({ next }: { next: string }) {
   if (state?.exists) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
           Ya tenés una cuenta de NAVA con {state.email}. Iniciá sesión con tu contraseña o, si la creaste con Google,
           con «Continuar con Google».
         </p>

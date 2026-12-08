@@ -35,7 +35,7 @@ export default async function SessionsPage({ params, searchParams }: PageProps<"
         <ul className="flex flex-col divide-y divide-border glass rounded-[1.1rem]">
           {rows.map((s) => (
             <li key={s.id}>
-              <Link href={`/admin/caja/cierres/${s.id}`} className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#241d1c]/60">
+              <Link href={`/admin/caja/cierres/${s.id}`} className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#201f1d]/60">
                 <span className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2 font-medium text-foreground">
                     {formatDayShort(s.business_date)}

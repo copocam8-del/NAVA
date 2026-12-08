@@ -60,7 +60,7 @@ export function MfaEnroll({ next, first }: { next: string; first: boolean }) {
       {current.secret && (
         <details className="text-sm text-muted-foreground">
           <summary className="min-h-11 cursor-pointer py-2 text-foreground">¿No podés escanearlo? Escribí esta clave en la app</summary>
-          <code className="block select-all break-all rounded-xl bg-[#141010]/80 p-3 font-mono text-base text-foreground">{groups(current.secret)}</code>
+          <code className="block select-all break-all rounded-xl bg-[#121110]/80 p-3 font-mono text-base text-foreground">{groups(current.secret)}</code>
         </details>
       )}
       <Field label="Código de 6 números" {...codeProps} />

@@ -120,16 +120,16 @@ function renderWaitlist(job: WaitlistEmailJob, rootDomain: string): RenderedEmai
     "Este es un email automático de NAVA, la plataforma de reservas de la barbería.",
   ].join("\n");
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0d0a09;color:#f3e7df;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0d0a09"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1d1716;border:1px solid #3a302d;border-radius:16px">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">
-<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#d4b59d">${esc(studio)}</p>
-<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f6e6dc">Se liberó un horario</h1>
+<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ceb7a4">${esc(studio)}</p>
+<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f3e7de">Se liberó un horario</h1>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(intro)}</p>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(body)}</p>
-<p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar</a></p>
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Te escribimos porque te anotaste en la lista de espera de ${esc(studio)}. <a href="${esc(leave)}" style="color:#9c8b82">Salir de la lista</a> desde «Mis turnos». Email automático de NAVA.</p>
+<p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d3bba6;color:#201e1d;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar</a></p>
+<p style="margin:16px 0 0;font-size:12px;color:#988d84">Te escribimos porque te anotaste en la lista de espera de ${esc(studio)}. <a href="${esc(leave)}" style="color:#988d84">Salir de la lista</a> desde «Mis turnos». Email automático de NAVA.</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { subject, html, text, replyTo: emailContact?.value ?? null };
 }
@@ -156,17 +156,17 @@ function renderWinback(job: WinbackEmailJob, rootDomain: string): RenderedEmail 
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0d0a09;color:#f3e7df;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0d0a09"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1d1716;border:1px solid #3a302d;border-radius:16px">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">
-<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#d4b59d">${esc(studio)}</p>
-<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f6e6dc">Te extrañamos</h1>
+<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ceb7a4">${esc(studio)}</p>
+<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f3e7de">Te extrañamos</h1>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(intro)}</p>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(body)}</p>
-<p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar un turno</a></p>
-${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Email automático de NAVA, la plataforma de reservas de ${esc(studio)}. <a href="${esc(unsubscribe)}" style="color:#9c8b82">No quiero recibir más estos emails</a>.</p>
+<p style="margin:20px 0"><a href="${esc(book)}" style="display:inline-block;background:#d3bba6;color:#201e1d;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Reservar un turno</a></p>
+${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f0e8e1">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
+<p style="margin:16px 0 0;font-size:12px;color:#988d84">Email automático de NAVA, la plataforma de reservas de ${esc(studio)}. <a href="${esc(unsubscribe)}" style="color:#988d84">No quiero recibir más estos emails</a>.</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   return { subject, html, text, replyTo: emailContact?.value ?? null, headers: { "List-Unsubscribe": `<${unsubscribe}>` } };
@@ -228,20 +228,20 @@ function renderBooking(job: BookingEmailJob, rootDomain: string, now: Date): Ren
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0d0a09;color:#f3e7df;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0d0a09"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1d1716;border:1px solid #3a302d;border-radius:16px">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">
-<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#d4b59d">${esc(job.studio.name)}</p>
-<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f6e6dc">${esc(reminder ? "Te esperamos" : "Turno confirmado")}</h1>
+<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ceb7a4">${esc(job.studio.name)}</p>
+<h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#f3e7de">${esc(reminder ? "Te esperamos" : "Turno confirmado")}</h1>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(intro)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:15px;line-height:1.5">
-${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#b9a69c;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join("\n")}
+${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#b5a89e;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join("\n")}
 </table>
-<p style="margin:16px 0;font-size:14px;line-height:1.5;color:#e7d8cf">${esc(policy)}</p>
-<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#d9b99f;color:#2a1b12;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Ver mi turno</a></p>
-${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f3e7df">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
-<p style="margin:16px 0 0;font-size:12px;color:#9c8b82">Código de reserva: ${esc(job.code)}. Email automático de NAVA, la plataforma de reservas de ${esc(job.studio.name)}.</p>
+<p style="margin:16px 0;font-size:14px;line-height:1.5;color:#e4d9d1">${esc(policy)}</p>
+<p style="margin:20px 0"><a href="${esc(link)}" style="display:inline-block;background:#d3bba6;color:#201e1d;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Ver mi turno</a></p>
+${wa?.href ? `<p style="margin:0 0 8px;font-size:14px"><a href="${esc(wa.href)}" style="color:#f0e8e1">WhatsApp de la barbería: ${esc(wa.value)}</a></p>` : ""}
+<p style="margin:16px 0 0;font-size:12px;color:#988d84">Código de reserva: ${esc(job.code)}. Email automático de NAVA, la plataforma de reservas de ${esc(job.studio.name)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   return { subject, html, text, replyTo: emailContact?.value ?? null };

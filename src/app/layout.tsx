@@ -27,7 +27,7 @@ const geistMono = Geist_Mono({
 // (ni nada genérico) en el título del sitio o el panel de una barbería.
 export const metadata: Metadata = {};
 
-export const viewport: Viewport = { themeColor: "#0d0a09", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0b0b0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

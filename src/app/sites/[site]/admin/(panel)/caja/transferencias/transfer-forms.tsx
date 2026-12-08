@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/label";
 import { REJECT_REASONS, type RejectReason } from "@/lib/transfer";
 import { confirmTransferAction, refundDoneAction, rejectTransferAction, requestReceiptAction } from "./actions";
 
-const textarea = "min-h-20 w-full rounded-xl border border-input/80 bg-[#141010]/80 p-3 text-base text-foreground";
+const textarea = "min-h-20 w-full rounded-xl border border-input/80 bg-[#121110]/80 p-3 text-base text-foreground";
 const chipOn = "champagne border-transparent font-semibold text-primary-foreground";
-const chipOff = "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]";
+const chipOff = "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]";
 
 export function ConfirmTransferForm({ id, amountMinor, amountLabel, clientName }: {
   id: string; amountMinor: number; amountLabel: string; clientName: string;
@@ -20,7 +20,7 @@ export function ConfirmTransferForm({ id, amountMinor, amountLabel, clientName }
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="expected_amount" value={amountMinor} />
-      <p className="rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
+      <p className="rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-3.5 text-sm text-foreground">
         Abrí tu banco y buscá <strong>{amountLabel}</strong> de <strong>{clientName}</strong>. El comprobante solo no alcanza.
       </p>
       <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">

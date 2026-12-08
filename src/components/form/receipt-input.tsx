@@ -19,7 +19,7 @@ export function ReceiptInput({
     <div className="flex flex-col gap-2">
       <Label htmlFor={name}>{label}</Label>
       <input id={name} name={name} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required={required}
-        className="text-sm file:mr-3 file:h-11 file:rounded-full file:border file:border-border file:bg-[#1a1516] file:px-4 file:text-foreground"
+        className="text-sm file:mr-3 file:h-11 file:rounded-full file:border file:border-border file:bg-[#171615] file:px-4 file:text-foreground"
         onChange={async (e) => {
           // Fotos: se achican en el navegador si pasan 3 MB y el servidor las comprime (hasta 10 MB).
           // PDF: tal cual, con su tope (`maxBytes`).

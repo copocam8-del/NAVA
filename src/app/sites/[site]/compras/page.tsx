@@ -37,7 +37,7 @@ export default async function MyPurchasesPage({ params }: PageProps<"/sites/[sit
             return (
               <li key={o.code}>
                 <Link href={`/compras/${o.code}`} className="glass flex items-center gap-3 rounded-[1.1rem] p-3 hover:brightness-110">
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="size-full object-cover" />

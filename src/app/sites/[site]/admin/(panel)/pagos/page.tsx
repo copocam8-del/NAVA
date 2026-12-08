@@ -72,7 +72,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
         action={can(ctx, "cash.read") ? { href: "/admin/pagos/movimientos", label: "Ver pagos de Mercado Pago" } : undefined}
       />
       {errorMsg && <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-status-cancel-foreground text-sm text-destructive">{errorMsg}</p>}
-      {okMsg && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">{okMsg}</p>}
+      {okMsg && <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">{okMsg}</p>}
 
       <section aria-labelledby="medios" className="flex flex-col gap-4 glass rounded-[1.1rem] p-5">
         <h2 id="medios" className="font-semibold text-card-foreground">Qué medios ofrecés</h2>
@@ -175,7 +175,7 @@ export default async function PaymentsPage({ params, searchParams }: PageProps<"
         </ul>
       </section>
 
-      <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+      <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
         <strong className="font-semibold">Impuestos:</strong> cómo declarar lo que cobrás (facturación, impuestos, monotributo) depende de tu
         situación. Consultalo con tu contador.
       </p>

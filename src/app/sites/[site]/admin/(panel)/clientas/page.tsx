@@ -48,7 +48,7 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
         <div className="relative flex-1">
           <Search aria-hidden strokeWidth={1.5} className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
           <input id="q" name="q" type="search" defaultValue={search} maxLength={100} placeholder="Buscar por nombre, teléfono o email"
-            className="h-11 w-full rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 pr-4 pl-11 text-base text-foreground placeholder:text-muted-foreground" />
+            className="h-11 w-full rounded-full border border-[#434140] bg-[#171615]/85 pr-4 pl-11 text-base text-foreground placeholder:text-muted-foreground" />
         </div>
         <button type="submit" className={buttonVariants({ variant: "outline", className: "h-11" })}>Buscar</button>
       </form>
@@ -56,7 +56,7 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
       <nav aria-label="Filtrar" className="flex flex-wrap gap-2">
         {CLIENT_FILTERS.filter((f) => all || f.key !== "credit").map((f) => (
           <Link key={f.key} href={url({ filtro: f.key === "all" ? "" : f.key })} aria-current={filter === f.key ? "true" : undefined}
-            className={`${chip} ${filter === f.key ? "champagne border-transparent font-semibold text-primary-foreground" : "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]"}`}>
+            className={`${chip} ${filter === f.key ? "champagne border-transparent font-semibold text-primary-foreground" : "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]"}`}>
             {f.label}
           </Link>
         ))}
@@ -66,7 +66,7 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
         <EmptyState>{search || filter !== "all" ? "No encontramos clientes con esa búsqueda." : "Todavía no hay clientes."}</EmptyState>
       ) : (
         <section aria-label="Clientes" className="glass flex flex-col rounded-[1.1rem] p-2 sm:p-3">
-          <ul className="flex flex-col divide-y divide-[#2a2220]">
+          <ul className="flex flex-col divide-y divide-[#262422]">
             {rows.map((c) => (
               <li key={c.id}>
                 <Link href={`/admin/clientas/${c.id}`} className="flex min-h-16 items-center gap-3 rounded-xl px-2 py-3 hover:bg-white/5">
@@ -75,7 +75,7 @@ export default async function ClientsPage({ params, searchParams }: PageProps<"/
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-medium text-foreground">{c.full_name}</span>
                       {c.is_frequent && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#d4b59d]/60 px-2 py-0.5 text-[0.75rem] text-foreground">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#ceb7a4]/60 px-2 py-0.5 text-[0.75rem] text-foreground">
                           <Star aria-hidden className="size-3 text-gold" strokeWidth={1.6} /> Frecuente
                         </span>
                       )}

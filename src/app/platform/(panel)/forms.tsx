@@ -8,24 +8,24 @@ import {
   createStudioAction, type CreateStudioState, newInvitationAction, recordPaymentAction, resetMfaAction, setPlanAction, suspendAction,
 } from "../admin-actions";
 
-const textarea = "min-h-20 w-full rounded-xl border border-input/80 bg-[#141010]/80 p-3 text-base text-foreground";
-const select = "h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const textarea = "min-h-20 w-full rounded-xl border border-input/80 bg-[#121110]/80 p-3 text-base text-foreground";
+const select = "h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 /** El link de invitación, una sola vez: copiar o mandar por WhatsApp. */
 function InviteLink({ s }: { s: CreateStudioState }) {
   const [copied, setCopied] = useState(false);
   if (!s?.url) return null;
   return (
-    <div role="status" className="flex flex-col gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
+    <div role="status" className="flex flex-col gap-3 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4">
       <p className="text-sm font-semibold text-foreground">Link para el dueño (se muestra una sola vez, vence en 14 días)</p>
-      <code className="block select-all break-all rounded-xl bg-[#141010]/80 p-3 text-sm text-foreground">{s.url}</code>
+      <code className="block select-all break-all rounded-xl bg-[#121110]/80 p-3 text-sm text-foreground">{s.url}</code>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="min-h-11 rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground"
+        <button type="button" className="min-h-11 rounded-full border border-[#434140] px-4 text-sm text-foreground"
           onClick={async () => { await navigator.clipboard.writeText(s.url!); setCopied(true); }}>
           {copied ? "¡Copiado!" : "Copiar link"}
         </button>
         <a href={whatsappInvite(s.url, s.name ?? "tu barbería", s.phone)} target="_blank" rel="noopener noreferrer"
-          className="flex min-h-11 items-center rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground">
+          className="flex min-h-11 items-center rounded-full border border-[#434140] px-4 text-sm text-foreground">
           Mandar por WhatsApp
         </a>
       </div>
@@ -122,7 +122,7 @@ export function PlanForm({ id, plans, current }: {
         {MODULES.map((m) => (
           <div key={m} className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor={`m_${m}`}>{MODULE_LABEL[m]}</Label>
-            <select id={`m_${m}`} name={`m_${m}`} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-sm text-foreground"
+            <select id={`m_${m}`} name={`m_${m}`} className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-sm text-foreground"
               defaultValue={current.modules_on.includes(m) ? "on" : current.modules_off.includes(m) ? "off" : ""}>
               <option value="">Como el plan</option>
               <option value="on">Prendido</option>

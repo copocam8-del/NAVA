@@ -42,7 +42,7 @@ function ValuesInput({ id, label, values, onChange }: { id: string; label: strin
       {values.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {values.map((v) => (
-            <li key={v} className="flex h-10 items-center gap-1 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 pl-4 text-sm text-foreground">
+            <li key={v} className="flex h-10 items-center gap-1 rounded-full border border-[#434140] bg-[#171615]/85 pl-4 text-sm text-foreground">
               {v}
               <button type="button" onClick={() => onChange(values.filter((x) => x !== v))} aria-label={`Quitar ${v}`}
                 className="flex size-10 items-center justify-center rounded-full">
@@ -140,7 +140,7 @@ export function ProductForm({
       <div className="flex flex-col gap-2">
         <Label htmlFor="category_id">Categoría</Label>
         <select id="category_id" name="category_id" defaultValue={initial.category_id ?? ""}
-          className="h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground">
+          className="h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground">
           <option value="">Sin categoría</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -148,7 +148,7 @@ export function ProductForm({
       <div className="flex flex-col gap-2">
         <Label htmlFor="description">Descripción</Label>
         <textarea id="description" name="description" defaultValue={initial.description ?? ""} maxLength={2000} rows={4}
-          className="w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 py-2 text-base text-foreground" />
+          className="w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 py-2 text-base text-foreground" />
       </div>
       <Field label="Precio" name="price" inputMode="decimal" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="24.990"
         hint={parsedPrice?.ok ? `Se muestra: ${formatPrice(parsedPrice.minor, false, currency)}` : parsedPrice ? parsedPrice.error : "Por ejemplo 24.990"} />
@@ -180,7 +180,7 @@ export function ProductForm({
               const p = r.price ? parseMoneyToMinor(r.price) : null;
               const idBase = `v-${key(a, b).replace(/[^a-z0-9]+/gi, "-")}`;
               return (
-                <li key={key(a, b)} className="flex flex-col gap-3 rounded-2xl border border-[#3a302e] bg-[#141010]/60 p-3">
+                <li key={key(a, b)} className="flex flex-col gap-3 rounded-2xl border border-[#343231] bg-[#121110]/60 p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-medium text-foreground">{label}</span>
                     {r.on_hand !== null ? <span className="text-sm text-muted-foreground">Stock: {r.on_hand} (se cambia en «Stock»)</span>
@@ -210,7 +210,7 @@ export function ProductForm({
                       <div className="flex flex-col gap-1">
                         <Label htmlFor={`${idBase}-photo`}>Foto de esta opción</Label>
                         <select id={`${idBase}-photo`} value={r.photo_path} onChange={(e) => setRow(a, b, { photo_path: e.target.value })}
-                          className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground">
+                          className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground">
                           <option value="">La principal</option>
                           {photos.map((ph, i) => <option key={ph.path} value={ph.path}>Foto {i + 1}</option>)}
                         </select>

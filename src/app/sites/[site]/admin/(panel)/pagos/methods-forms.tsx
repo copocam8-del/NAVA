@@ -5,7 +5,7 @@ import { Field, FormMessage, SubmitButton } from "@/components/form/form";
 import { formatCbu, normalizeCbu, validAlias, validCbu, type TransferAccount } from "@/lib/transfer";
 import { saveTransferAccountAction, setPaymentMethodsAction, type PaymentsActionState } from "./actions";
 
-const box = "flex min-h-11 items-start gap-3 rounded-2xl border border-border bg-[#1d1716]/85 p-4 text-sm text-foreground";
+const box = "flex min-h-11 items-start gap-3 rounded-2xl border border-border bg-[#1a1817]/85 p-4 text-sm text-foreground";
 
 /** Qué medios ofrece la barbería (T1, T2). */
 export function PaymentMethodsForm({
@@ -74,7 +74,7 @@ export function TransferAccountForm({ account }: { account: TransferAccount | nu
         hint="Por ejemplo, Banco Galicia, Mercado Pago o Ualá." />
 
       {ready && (
-        <section aria-label="Así lo ve el cliente" className="flex flex-col gap-2 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4 text-sm">
+        <section aria-label="Así lo ve el cliente" className="flex flex-col gap-2 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4 text-sm">
           <p className="font-semibold text-foreground">Así lo va a ver el cliente</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {alias.trim() && (<><dt className="text-muted-foreground">Alias</dt><dd className="break-all font-mono text-foreground">{alias.trim()}</dd></>)}

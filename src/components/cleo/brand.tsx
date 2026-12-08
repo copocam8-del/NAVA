@@ -13,11 +13,11 @@ export type BrandInfo = { name: string; ownBrand: boolean; logoSrc: string | nul
 
 function ByCleo({ small = false }: { small?: boolean }) {
   return small ? (
-    <span className="flex items-center gap-1 text-[0.6rem] tracking-[0.2em] text-[#cdbab0] uppercase">
+    <span className="flex items-center gap-1 text-[0.6rem] tracking-[0.2em] text-[#c9bcb2] uppercase">
       by <CleoLogo title="NAVA" className="h-[0.62rem] drop-shadow-none" />
     </span>
   ) : (
-    <span className="mt-2 flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] text-[#cdbab0] uppercase">
+    <span className="mt-2 flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] text-[#c9bcb2] uppercase">
       by <CleoLogo title="NAVA" className="h-[0.85rem] drop-shadow-none" />
     </span>
   );

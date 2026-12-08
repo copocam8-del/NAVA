@@ -28,7 +28,7 @@ export async function MyWaitlist({ slug }: { slug: string }) {
             </span>
             <form action={leaveWaitlistAction}>
               <input type="hidden" name="id" value={e.id} />
-              <button type="submit" className="min-h-11 rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground hover:bg-[#241d1c]">
+              <button type="submit" className="min-h-11 rounded-full border border-[#434140] px-4 text-sm text-foreground hover:bg-[#201f1d]">
                 Salir de la lista
               </button>
             </form>

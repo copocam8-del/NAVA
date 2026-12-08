@@ -31,7 +31,7 @@ const mf = await json(F, "/app/manifest");
 const me = await json(E, "/app/manifest");
 ok(mf.status === 200 && /application\/manifest\+json/.test(mf.headers["content-type"]), "lavalle: /app/manifest responde con el tipo de manifest");
 ok(mf.data?.name === "Barbería Lavalle" && me.data?.name === "Barbería Prueba", "cada host, el nombre de SU barbería");
-ok(mf.data?.display === "standalone" && mf.data?.start_url === "/" && mf.data?.theme_color === "#0e0b0c", "standalone, abre en / y con el color de NAVA");
+ok(mf.data?.display === "standalone" && mf.data?.start_url === "/" && mf.data?.theme_color === "#0c0c0b", "standalone, abre en / y con el color de NAVA");
 ok(mf.data?.icons?.every((i) => i.src.startsWith("/app/icono/")) && mf.data.icons.map((i) => i.sizes).join() === "192x192,512x512", "íconos 192 y 512 del mismo origen");
 ok(/default-src 'self'/.test(mf.headers["content-security-policy"] ?? "") && /manifest-src 'self'/.test(mf.headers["content-security-policy"]), "el manifest sale con la CSP (manifest-src 'self')");
 const mp = await json(F, "/app/manifest-panel");
@@ -52,7 +52,7 @@ for (const size of [180, 192, 512]) {
 // Las páginas enlazan manifest, íconos y color
 const home = (await req(F, "/")).html;
 ok(home.includes('rel="manifest" href="/app/manifest"') && /rel="apple-touch-icon" href="\/app\/icono\/180\?v=[0-9a-f]{12}"/.test(home), "sitio: enlaza el manifest y el apple-touch-icon");
-ok(/<meta name="theme-color" content="#0e0b0c"/.test(home), "sitio: color del tema");
+ok(/<meta name="theme-color" content="#0c0c0b"/.test(home), "sitio: color del tema");
 const login = (await req(F, "/admin/login")).html;
 ok(login.includes('rel="manifest" href="/app/manifest-panel"'), "panel (login): enlaza el manifest del panel");
 
@@ -83,7 +83,7 @@ try {
   ok(await setBrand(base), "marca propia activada con logo y sin ícono");
   const a = await icon512(E);
   ok(a.m.theme_color === "#1a1014" && a.m.background_color === "#1a1014", "con marca propia: colores de la barbería");
-  ok(a.px(0, 0).join() === "26,16,20" && a.px(256, 256)[1] < 150, "sin ícono cargado: el de NAVA sobre su color (no el logo verde)");
+  ok(a.px(0, 0).join() === "26,16,20" && a.px(256, 256)[1] <= a.px(256, 256)[0], "sin ícono cargado: el de NAVA sobre su color (no el logo verde)");
 
   // Con «Logo» (lo de siempre si hay logo): se ve el logo y NO el nombre
   const homeLogo = (await req(E, "/")).html;

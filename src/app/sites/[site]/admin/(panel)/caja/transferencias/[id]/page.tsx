@@ -115,7 +115,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
             {t.receipts.map((r, i) => {
               const href = `/admin/caja/transferencias/comprobante/${r.id}`;
               return (
-                <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-[#1d1716]/85 p-3">
+                <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-[#1a1817]/85 p-3">
                   {r.mime.startsWith("image/") && (
                     <a href={href} target="_blank" rel="noopener noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -152,7 +152,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
         </GlassCard>
       )}
       {open && !verify && (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Confirmar o rechazar lo hacen el dueño o el encargado.</p>
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">Confirmar o rechazar lo hacen el dueño o el encargado.</p>
       )}
 
       {t.refund_status === "pending" && t.refund_amount_minor && (
@@ -163,7 +163,7 @@ export default async function TransferPage({ params }: PageProps<"/sites/[site]/
         </GlassCard>
       )}
       {t.refund_status === "done" && t.refund_amount_minor && (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">
           Se le devolvieron {money(t.refund_amount_minor)} por transferencia{t.refund_done_at ? ` el ${formatDateTimeLong(t.refund_done_at, tz)}` : ""}.
         </p>
       )}

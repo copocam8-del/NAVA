@@ -202,7 +202,7 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
                   return (
                     <li key={e.id}>
                       <Link href={`/admin/turnos/${e.appointmentId}`} className="flex items-center gap-3 rounded-xl hover:bg-white/5">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#4a3f3c] bg-[#1d1716]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#434140] bg-[#1a1817]">
                           <a.icon aria-hidden strokeWidth={1.4} className="size-5 text-foreground" />
                         </span>
                         <span className="flex min-w-0 flex-col">
@@ -234,7 +234,7 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
           )}
           {dash.payments.length > 0 && (
             <GlassCard title="Pagos recientes" icon={Wallet} more={{ href: "/admin/pagos/movimientos", label: "Ver todos" }}>
-              <ul className="flex flex-col divide-y divide-[#2a2220]">
+              <ul className="flex flex-col divide-y divide-[#262422]">
                 {dash.payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="flex min-w-0 flex-col">
@@ -280,9 +280,9 @@ function AppointmentList({
           <li key={a.id}>
             <Link
               href={`/admin/turnos/${a.id}`}
-              className="flex min-h-[3.6rem] items-center gap-3 rounded-[0.8rem] border border-[#2b2321] bg-[#181413]/85 px-2.5 py-2 transition-colors hover:bg-[#221b1a]"
+              className="flex min-h-[3.6rem] items-center gap-3 rounded-[0.8rem] border border-[#262523] bg-[#161514]/85 px-2.5 py-2 transition-colors hover:bg-[#1e1d1b]"
             >
-              <span className="flex min-w-[4.1rem] shrink-0 flex-col items-center rounded-[0.65rem] border border-[#3a302d] bg-[#120e0e] px-2 py-1.5 text-center leading-tight tabular-nums">
+              <span className="flex min-w-[4.1rem] shrink-0 flex-col items-center rounded-[0.65rem] border border-[#343231] bg-[#100f0e] px-2 py-1.5 text-center leading-tight tabular-nums">
                 {t.day && <span className="text-[0.68rem] whitespace-nowrap text-foreground/80">{t.day}</span>}
                 <span className="text-[0.9rem] text-foreground">{t.time}</span>
               </span>

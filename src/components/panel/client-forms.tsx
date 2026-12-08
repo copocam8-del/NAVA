@@ -11,8 +11,8 @@ import {
 import { Field, FormMessage, SubmitButton } from "@/components/form/form";
 import { Label } from "@/components/ui/label";
 
-const textarea = "w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 py-2 text-base text-foreground";
-const select = "h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const textarea = "w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 py-2 text-base text-foreground";
+const select = "h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 export function ClientContactForm({
   client,
@@ -75,7 +75,7 @@ export function PreferencesForm({
             <p id="allergies-hint" className="text-sm text-muted-foreground">Dato de salud: lo ve solo el equipo y se muestra en cada turno. {consent.label}</p>
           </>
         ) : (
-          <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3 text-sm text-foreground">
+          <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3 text-sm text-foreground">
             El cliente todavía no dio su consentimiento para guardar datos de salud. Puede darlo en «Mis datos» del sitio, o marcá
             abajo que lo firmó en papel.
           </p>

@@ -33,7 +33,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Secciones"
-      className="fixed inset-x-0 bottom-0 z-40 rounded-t-[2.2rem] border-t border-[#2c2526] bg-[linear-gradient(180deg,#171314,#0f0c0d)] pb-[max(env(safe-area-inset-bottom),0.6rem)] shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_240_230/0.05)]"
+      className="fixed inset-x-0 bottom-0 z-40 rounded-t-[2.2rem] border-t border-[#282725] bg-[linear-gradient(180deg,#151413,#0d0d0c)] pb-[max(env(safe-area-inset-bottom),0.6rem)] shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_240_230/0.05)]"
     >
       <ul className="mx-auto grid max-w-md px-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it) => {
@@ -52,12 +52,12 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                 <Icon
                   aria-hidden
                   strokeWidth={active ? 1.6 : 1.4}
-                  className={cn("size-[1.7rem]", active ? "text-[var(--decor-active,#ead6c8)]" : "text-foreground")}
+                  className={cn("size-[1.7rem]", active ? "text-[var(--decor-active,#e6d7cb)]" : "text-foreground")}
                   fill={active ? "currentColor" : "none"}
                   fillOpacity={active ? 0.95 : 0}
                 />
                 {it.label}
-                <span aria-hidden className={cn("absolute bottom-0.5 h-[3px] w-16 rounded-full", active ? "bg-[var(--decor-active,#ead6c8)]" : "bg-transparent")} />
+                <span aria-hidden className={cn("absolute bottom-0.5 h-[3px] w-16 rounded-full", active ? "bg-[var(--decor-active,#e6d7cb)]" : "bg-transparent")} />
               </Link>
             </li>
           );
@@ -108,7 +108,7 @@ export function PanelNav({
               <Icon aria-hidden strokeWidth={1.4} className="size-[1.6rem] shrink-0" />
               {it.label}
               {it.badge ? (
-                <span className="ml-auto rounded-full bg-[#ead6c8] px-2 py-0.5 text-xs font-semibold text-[#2a1b12]" aria-label={it.badgeLabel}>
+                <span className="ml-auto rounded-full bg-[#e6d7cb] px-2 py-0.5 text-xs font-semibold text-[#201e1d]" aria-label={it.badgeLabel}>
                   {it.badge}
                 </span>
               ) : null}
@@ -137,7 +137,7 @@ export function PanelNav({
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
           <button type="button" aria-label="Cerrar el menú" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-[17rem] flex-col gap-6 overflow-y-auto border-r border-sidebar-border bg-[linear-gradient(180deg,#1d1716,#141010)] p-4">
+          <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-[17rem] flex-col gap-6 overflow-y-auto border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#121110)] p-4">
             {/* Sin seda: la marca, los ítems y el pie ocupan todo el cajón (y se desplaza) */}
             <div className="relative flex items-start justify-between gap-2">
               {brandCompact}
@@ -152,7 +152,7 @@ export function PanelNav({
         </div>
       )}
       {/* Escritorio: menú lateral fijo */}
-      <aside className="sticky top-0 hidden h-dvh w-[14.75rem] shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-[linear-gradient(180deg,#1d1716,#151111_45%,#171211)] lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[14.75rem] shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#151111_45%,#141312)] lg:flex">
         {/* Seda solo en las esquinas: en el medio pasaría debajo de los ítems del menú */}
         <SidebarCorner />
         <SidebarMoon />

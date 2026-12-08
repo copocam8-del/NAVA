@@ -20,7 +20,7 @@ export default async function NewMovementPage({ params, searchParams }: PageProp
   const t = MOVEMENT_TYPES[tipo];
   const [status, categories] = await Promise.all([cashStatus(ctx), cashCategories(ctx)]);
   const cats = categories.filter((c) => c.kind === t.kind && !c.system_key);
-  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
 
   return (
     <>
@@ -35,15 +35,15 @@ export default async function NewMovementPage({ params, searchParams }: PageProp
         ))}
       </nav>
       {tipo === "retiro" && (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">Un retiro (del dueño, al banco) no es un gasto: no baja el resultado del período.</p>
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">Un retiro (del dueño, al banco) no es un gasto: no baja el resultado del período.</p>
       )}
       {!status.open || status.open.stale ? (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">
           {status.open?.stale ? "La caja de un día anterior quedó abierta: cerrala primero." : "Abrí la caja para registrar movimientos."}{" "}
           <Link href="/admin/caja" className="underline underline-offset-4">Ir a la caja</Link>
         </p>
       ) : cats.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">
           No hay categorías de este tipo. <Link href="/admin/caja/categorias" className="underline underline-offset-4">Crear una</Link>
         </p>
       ) : (

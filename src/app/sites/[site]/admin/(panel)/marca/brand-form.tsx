@@ -50,7 +50,7 @@ export function BrandForm({
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-2 text-[1.05rem] font-normal text-card-foreground">Marca que se ve</legend>
         <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
-          <input type="checkbox" name="enabled" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="mt-0.5 size-5 accent-[#d7baaa]" />
+          <input type="checkbox" name="enabled" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="mt-0.5 size-5 accent-[#d0bdad]" />
           <span>
             Usar la marca propia de {studioName}
             <span className="block text-foreground/80">
@@ -76,7 +76,7 @@ export function BrandForm({
                   onChange={(e) => setColors((c) => ({ ...c, [f.key]: e.target.value }))}
                   aria-describedby={`${f.key}-hint`}
                   aria-invalid={issue ? true : undefined}
-                  className="h-11 w-16 cursor-pointer rounded-xl border border-input/80 bg-[#141010]/80 p-1"
+                  className="h-11 w-16 cursor-pointer rounded-xl border border-input/80 bg-[#121110]/80 p-1"
                 />
                 <span className="font-mono text-sm text-card-foreground">{value ?? "predeterminado"}</span>
                 {value && (
@@ -134,7 +134,7 @@ export function BrandForm({
         <div className="flex flex-wrap gap-3">
           {(["logo", "name"] as const).map((v) => (
             <label key={v} className="flex min-h-11 items-center gap-2 rounded-xl border border-input/80 px-4 text-sm text-foreground has-[:checked]:border-primary">
-              <input type="radio" name="show" value={v} checked={show === v} onChange={() => setShow(v)} className="size-4 accent-[#d7baaa]" />
+              <input type="radio" name="show" value={v} checked={show === v} onChange={() => setShow(v)} className="size-4 accent-[#d0bdad]" />
               {v === "logo" ? "Logo" : "Nombre"}
             </label>
           ))}

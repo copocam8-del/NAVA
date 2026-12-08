@@ -20,7 +20,7 @@ export default async function BrandPage({ params }: PageProps<"/sites/[site]/adm
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f6e6dc]">Marca</h1>
+        <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f3e7de]">Marca</h1>
         <p className="text-muted-foreground">
           Cómo se ve {ctx.studio.name}: con la marca NAVA o con la marca propia de la barbería.
         </p>

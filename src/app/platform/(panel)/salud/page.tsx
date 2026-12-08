@@ -65,7 +65,7 @@ export default async function HealthPage() {
         {h.errors.length === 0 ? <p className="text-sm text-muted-foreground">Sin errores.</p> : (
           <ul className="flex flex-col gap-2">
             {h.errors.map((e) => (
-              <li key={e.what} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1d1716]/85 p-3 text-sm">
+              <li key={e.what} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1a1817]/85 p-3 text-sm">
                 <span className="text-foreground">{e.what}</span>
                 <span className="tabular-nums text-muted-foreground">{e.count_24h} en 24 h · {e.count_7d} en 7 días · último {timeAgoEs(e.last)}</span>
               </li>

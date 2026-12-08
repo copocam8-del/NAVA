@@ -34,7 +34,7 @@ export async function BookingShell({
   children: React.ReactNode;
 }) {
   const { items, signedIn } = await siteNav(studio.slug);
-  const circle = "flex size-11 shrink-0 items-center justify-center rounded-full border border-[#4a4040] bg-[#1a1617]/85 backdrop-blur";
+  const circle = "flex size-11 shrink-0 items-center justify-center rounded-full border border-[#444241] bg-[#181716]/85 backdrop-blur";
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
       <SilkCorner className="opacity-80" />
@@ -54,15 +54,15 @@ export async function BookingShell({
           )}
         </header>
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-[2.1rem] leading-[1.1] font-semibold tracking-normal text-[#f6e6dc]">{title}</h1>
-          {subtitle && <p className="text-[0.98rem] text-[#e4d8d0]">{subtitle}</p>}
+          <h1 className="font-heading text-[2.1rem] leading-[1.1] font-semibold tracking-normal text-[#f3e7de]">{title}</h1>
+          {subtitle && <p className="text-[0.98rem] text-[#e1d9d2]">{subtitle}</p>}
         </div>
         {step && <ol aria-label="Pasos de la reserva" className="flex gap-1.5">
           {STEPS.map((s, i) => (
             <li
               key={s}
               aria-current={i + 1 === step ? "step" : undefined}
-              className={`h-1 flex-1 rounded-full ${i + 1 <= step ? "bg-[linear-gradient(90deg,#ead3c4,#c9ab98)]" : "bg-[#2e2625]"}`}
+              className={`h-1 flex-1 rounded-full ${i + 1 <= step ? "bg-[linear-gradient(90deg,#e5d5c8,#c3ad9c)]" : "bg-[#2a2826]"}`}
             >
               <span className="sr-only">Paso {i + 1} de {STEPS.length}: {s}</span>
             </li>

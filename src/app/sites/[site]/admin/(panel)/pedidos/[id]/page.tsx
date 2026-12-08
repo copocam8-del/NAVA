@@ -59,7 +59,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/sites/[sit
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
-                    ) : <span aria-hidden className="size-14 shrink-0 rounded-xl bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]" />}
+                    ) : <span aria-hidden className="size-14 shrink-0 rounded-xl bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]" />}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-medium text-foreground">{it.quantity} × {it.product_name}</span>
                       {it.variant_label && <span className="text-sm text-muted-foreground">{it.variant_label}</span>}
@@ -83,7 +83,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/sites/[sit
             </GlassCard>
           )}
           {o.status === "pending_payment" && tr?.status === "verifying" && (
-            <p className="glass flex flex-wrap items-center gap-2 rounded-[1.1rem] !border-[#d4b59d]/70 p-4 text-sm text-foreground">
+            <p className="glass flex flex-wrap items-center gap-2 rounded-[1.1rem] !border-[#ceb7a4]/70 p-4 text-sm text-foreground">
               El cliente pagó por transferencia y mandó el comprobante: las unidades quedan reservadas hasta que se verifique.
               {(can(ctx, "cash.read") || can(ctx, "payments.verify")) && (
                 <Link href={`/admin/caja/transferencias/${tr.transfer_id}`} className="font-medium underline underline-offset-4">Verificar la transferencia</Link>

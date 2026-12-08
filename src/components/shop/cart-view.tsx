@@ -75,7 +75,7 @@ export function CartView({ signedIn, defaultPhone, timezone }: { signedIn: boole
           const max = Math.max(1, Math.min(10, q?.max_quantity ?? 10));
           return (
             <li key={line.variant_id} className="glass relative flex gap-3 rounded-[1.1rem] p-3 pr-12">
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+              <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
                 {q?.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={q.photo_url} alt="" className="size-full object-cover" />
@@ -93,7 +93,7 @@ export function CartView({ signedIn, defaultPhone, timezone }: { signedIn: boole
                   </span>
                 )}
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85">
+                  <div className="flex items-center gap-1 rounded-full border border-[#434140] bg-[#171615]/85">
                     <button type="button" aria-label="Una menos" disabled={line.quantity <= 1}
                       onClick={() => setCart(setQuantity(cart, line.variant_id, line.quantity - 1))}
                       className="flex size-11 items-center justify-center rounded-full disabled:opacity-40">
@@ -127,7 +127,7 @@ export function CartView({ signedIn, defaultPhone, timezone }: { signedIn: boole
             const Icon = ICON[o.method];
             return (
               <label key={o.method} className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border p-3",
-                delivery === o.method ? "border-[#d4b59d] bg-status-pending/10" : "border-[#4a3f3c]")}>
+                delivery === o.method ? "border-[#ceb7a4] bg-status-pending/10" : "border-[#434140]")}>
                 <input type="radio" name="delivery-choice" value={o.method} checked={delivery === o.method}
                   onChange={() => setDelivery(o.method)} className="mt-1 size-5" />
                 <Icon aria-hidden strokeWidth={1.4} className="mt-0.5 size-5 shrink-0 text-gold" />

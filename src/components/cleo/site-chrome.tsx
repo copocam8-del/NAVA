@@ -22,7 +22,7 @@ export function SiteChrome({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-x-clip bg-[radial-gradient(120%_60%_at_50%_0%,#151112,transparent_70%)]">
+    <div className="relative isolate flex flex-1 flex-col overflow-x-clip bg-[radial-gradient(120%_60%_at_50%_0%,#131211,transparent_70%)]">
       <SilkCorner />
       <header className="mx-auto flex w-full max-w-2xl items-start justify-between gap-3 px-[1.4rem] pt-7">
         {/* La marca deja libre la esquina de la seda (SilkCorner): nunca pasa por debajo */}
@@ -32,7 +32,7 @@ export function SiteChrome({
         <Link
           href={signedIn ? "/mi-ficha" : "/ingresar"}
           aria-label={signedIn ? "Mi cuenta" : "Ingresar"}
-          className="mt-9 flex size-[2.9rem] shrink-0 items-center justify-center rounded-full border border-[#4a4040] bg-[#1a1617]/85 shadow-[inset_0_1px_0_rgb(255_240_230/0.08)] backdrop-blur"
+          className="mt-9 flex size-[2.9rem] shrink-0 items-center justify-center rounded-full border border-[#444241] bg-[#181716]/85 shadow-[inset_0_1px_0_rgb(255_240_230/0.08)] backdrop-blur"
         >
           <UserRound aria-hidden strokeWidth={1.5} className="size-6 text-foreground" />
         </Link>

@@ -10,7 +10,7 @@ import { saveClosedDaysAction, type ClosedDaysState } from "./actions";
 
 type Choice = { kind: ClosedKind; note: string };
 const WEEK = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-const select = "h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const select = "h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 /**
  * Calendario del mes: tocar un día lo marca como cerrado o lo vuelve a abrir. Nada se guarda hasta
@@ -113,7 +113,7 @@ export function ClosedDaysCalendar({
       )}
 
       {state?.confirm && (
-        <p role="alert" className="rounded-2xl border border-[#d4b59d] bg-status-pending/20 p-3.5 text-sm text-foreground">
+        <p role="alert" className="rounded-2xl border border-[#ceb7a4] bg-status-pending/20 p-3.5 text-sm text-foreground">
           {state.confirm === 1 ? "Hay 1 turno" : `Hay ${state.confirm} turnos`} en los días que vas a cerrar. Cerrar el día no los
           cancela: quedan como están y tenés que avisarle a cada cliente o cancelarlos desde la agenda. ¿Cerrar igual?
         </p>

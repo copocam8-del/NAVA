@@ -15,9 +15,9 @@ import { compactNumber, linePoints, niceScale } from "@/lib/chart-scale";
 export type Series = { name: string; values: number[] };
 type Kind = "count" | "money";
 
-const SINGLE = "#d9b99f";
+const SINGLE = "#d3bba6";
 const PAIR = ["#c47f4f", "#4d90d0"];
-const GRID = "#3a302d";
+const GRID = "#343231";
 const H = 220;
 
 /**
@@ -141,16 +141,16 @@ export function LineChart({ title, labels, series, kind = "count" }: { title: st
                 {series.length === 1 && <path d={area} fill={colors[si]} opacity={0.1} />}
                 <path d={d} fill="none" stroke={colors[si]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                 {hover !== null && pts[hover] && (
-                  <circle cx={pts[hover][0]} cy={pts[hover][1]} r={4.5} fill={colors[si]} stroke="#1d1716" strokeWidth={2} />
+                  <circle cx={pts[hover][0]} cy={pts[hover][1]} r={4.5} fill={colors[si]} stroke="#1a1817" strokeWidth={2} />
                 )}
               </g>
             );
           })}
-          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={PAD.t + ih} stroke="#6b5d58" strokeWidth={1} />}
+          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={PAD.t + ih} stroke="#685f58" strokeWidth={1} />}
           <XLabels labels={labels} x={x} w={W} />
         </svg>
         {hover !== null && (
-          <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#141010]/95 px-3 py-2 text-sm text-foreground shadow"
+          <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#121110]/95 px-3 py-2 text-sm text-foreground shadow"
             style={{ left: `${Math.min(70, Math.max(0, (x(hover) / W) * 100 - 10))}%` }}>
             <p className="text-muted-foreground">{labels[hover]}</p>
             {series.map((s, si) => (
@@ -204,7 +204,7 @@ export function BarChart({ title, labels, series, kind = "count" }: { title: str
           <XLabels labels={labels} x={cx} w={W} />
         </svg>
         {hover !== null && (
-          <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#141010]/95 px-3 py-2 text-sm text-foreground shadow"
+          <div role="status" className="pointer-events-none absolute top-0 rounded-xl border border-border bg-[#121110]/95 px-3 py-2 text-sm text-foreground shadow"
             style={{ left: `${Math.min(70, Math.max(0, (cx(hover) / W) * 100 - 10))}%` }}>
             <p className="text-muted-foreground">{labels[hover]}</p>
             {series.map((s, si) => (
@@ -231,7 +231,7 @@ export function FunnelBars({ steps, total }: { steps: { label: string; value: nu
           <li key={s.label} className="flex flex-col gap-1">
             <div className="flex justify-between text-sm"><span className="text-foreground">{s.label}</span>
               <span className="tabular-nums text-muted-foreground">{s.value} de {total} · {pct}%</span></div>
-            <div className="h-3 overflow-hidden rounded-full bg-[#2a2220]" aria-hidden>
+            <div className="h-3 overflow-hidden rounded-full bg-[#262422]" aria-hidden>
               <div className="h-full rounded-full" style={{ width: `${pct}%`, background: SINGLE }} />
             </div>
           </li>
@@ -247,7 +247,7 @@ export function SplitBar({ a, b }: { a: { label: string; value: number }; b: { l
   const pa = total > 0 ? Math.round((a.value / total) * 100) : 0;
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-[#2a2220]" aria-hidden>
+      <div className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-[#262422]" aria-hidden>
         {a.value > 0 && <div style={{ width: `${pa}%`, background: PAIR[0] }} />}
         {b.value > 0 && <div style={{ width: `${100 - pa}%`, background: PAIR[1] }} />}
       </div>

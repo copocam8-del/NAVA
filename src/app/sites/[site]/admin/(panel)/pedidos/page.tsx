@@ -36,7 +36,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/s
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const rows = all.filter((o) => filter.match(o) && (!q || o.code.toLowerCase() === q.toLowerCase().replace("#", "") || fold(o.client_name).includes(fold(q))));
   const coordinate = all.filter((o) => o.needs_pickup_coordination);
-  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
   const tz = ctx.studio.timezone;
 
   return (
@@ -53,7 +53,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/s
           <Search aria-hidden strokeWidth={1.5} className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
           <label htmlFor="buscar-pedido" className="sr-only">Buscar por código o cliente</label>
           <input id="buscar-pedido" name="q" type="search" defaultValue={q} placeholder="Código o cliente…" maxLength={60}
-            className="h-11 w-full rounded-full border border-[#4a3f3c] bg-[#141010]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground" />
+            className="h-11 w-full rounded-full border border-[#434140] bg-[#121110]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground" />
         </form>
         <nav aria-label="Filtros" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           {FILTERS.map((f) => {
@@ -78,7 +78,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/s
             return (
               <li key={o.id}>
                 <Link href={`/admin/pedidos/${o.id}`} className="flex items-center gap-3 p-4 hover:bg-white/[0.03]">
-                  <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+                  <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="size-full object-cover" />

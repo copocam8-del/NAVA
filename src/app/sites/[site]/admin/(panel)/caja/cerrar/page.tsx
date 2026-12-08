@@ -28,19 +28,19 @@ export default async function CloseCashPage({ params }: PageProps<"/sites/[site]
             <CloseCashForm expected={status.expected ?? []} currency={status.currency} />
           </GlassCard>
           {Number(status.transfers_today_minor) !== 0 && (
-            <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+            <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
               Señas y ventas por transferencia confirmadas hoy: {formatMoney(Number(status.transfers_today_minor), status.currency)}. No son de la
               caja del día (no se cuentan acá): al comparar la transferencia con tu banco, sumalas.
             </p>
           )}
           {Number(status.online_today_minor) !== 0 && (
-            <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+            <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
               Entró online por Mercado Pago hoy: {formatMoney(Number(status.online_today_minor), status.currency)} (ya verificado, no se cuenta).
             </p>
           )}
         </>
       ) : (
-        <p className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">No hay una caja abierta.</p>
+        <p className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">No hay una caja abierta.</p>
       )}
     </>
   );

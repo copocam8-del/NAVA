@@ -7,7 +7,7 @@ const PERIODS = [
   { key: "mes", label: "Este mes" },
 ] as const;
 
-const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
 const on = "champagne flex h-11 shrink-0 items-center rounded-full px-5 text-sm font-medium";
 
 /** Período (Hoy · 7 · 30 · Este mes · rango). Sin reports.read solo se ve "Hoy". */
@@ -36,10 +36,10 @@ export function PeriodNav({
         <form method="get" action={base} className="flex flex-wrap items-end gap-2 text-sm">
           {Object.entries(keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <label className="flex flex-col gap-1">Desde
-            <input type="date" name="desde" defaultValue={desde} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base" />
+            <input type="date" name="desde" defaultValue={desde} className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base" />
           </label>
           <label className="flex flex-col gap-1">Hasta
-            <input type="date" name="hasta" defaultValue={hasta} className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base" />
+            <input type="date" name="hasta" defaultValue={hasta} className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base" />
           </label>
           <button type="submit" className={active === "rango" ? on : pill}>Ver rango</button>
         </form>

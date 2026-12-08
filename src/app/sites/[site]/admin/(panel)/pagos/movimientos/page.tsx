@@ -15,7 +15,7 @@ import { retryRefundAction } from "../actions";
 
 export const metadata: Metadata = { title: "Pagos recibidos" };
 
-const input = "h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const input = "h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 export default async function PaymentsListPage({ params, searchParams }: PageProps<"/sites/[site]/admin/pagos/movimientos">) {
   const { site } = await params;

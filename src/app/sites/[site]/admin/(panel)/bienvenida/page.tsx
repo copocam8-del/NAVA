@@ -41,7 +41,7 @@ export default async function SetupWizardPage({ params, searchParams }: PageProp
     <>
       <PageTitle title="Primeros pasos" description={`Configurá ${ctx.studio.name} para empezar a recibir reservas.`} />
       <div className="flex flex-col gap-2" aria-label={`${done} de ${total} pasos hechos`}>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#2a2220]">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[#262422]">
           <div className="champagne h-full rounded-full" style={{ width: `${Math.round((done / total) * 100)}%` }} />
         </div>
         <p className="text-sm text-muted-foreground">{done} de {total} pasos hechos</p>
@@ -55,7 +55,7 @@ export default async function SetupWizardPage({ params, searchParams }: PageProp
             <li key={s.key}>
               <GlassCard>
                 <div className="flex items-start gap-3">
-                  <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${ok ? "champagne text-primary-foreground" : "border border-[#4a3f3c] text-foreground"}`}>
+                  <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${ok ? "champagne text-primary-foreground" : "border border-[#434140] text-foreground"}`}>
                     {ok ? <Check className="size-4" /> : i + 1}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-2">

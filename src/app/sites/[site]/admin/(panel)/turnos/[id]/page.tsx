@@ -131,7 +131,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
     <>
       <Link href={`/admin/agenda?dia=${ymdIn(a.starts_at, tz)}`} className="text-sm text-foreground underline underline-offset-4">← Agenda del día</Link>
       <PageHeader title={`${a.service_name} · ${formatTime(a.starts_at, tz)}`} description={`Código ${a.code}`} />
-      {q.cobrado === "1" && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">Listo: el cobro quedó registrado en la caja.</p>}
+      {q.cobrado === "1" && <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">Listo: el cobro quedó registrado en la caja.</p>}
 
       {allergies && (
         <p role="note" className="flex items-start gap-3 rounded-2xl border border-[#8d4d49] bg-status-cancel/50 p-3.5 text-sm text-status-cancel-foreground">
@@ -141,7 +141,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
       )}
 
       {pickups.length > 0 && (
-        <p role="note" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
+        <p role="note" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-3.5 text-sm text-foreground">
           <strong>Retira {pickups.length === 1 ? "un pedido" : "pedidos"} de la tienda:</strong>
           {pickups.map((o) => <Link key={o.id} href={`/admin/pedidos/${o.id}`} className="underline underline-offset-4">#{o.code}</Link>)}
         </p>
@@ -360,7 +360,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
       )}
 
       {tr?.status === "verifying" && (
-        <p role="note" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
+        <p role="note" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-3.5 text-sm text-foreground">
           El cliente mandó el comprobante de la transferencia de la seña{tr.unverified ? " y llegó la hora del turno sin verificar" : ""}.
           {seesTransfers
             ? <Link href={`/admin/caja/transferencias/${tr.transfer_id}`} className="font-medium underline underline-offset-4">Verificar la transferencia</Link>
@@ -384,7 +384,7 @@ export default async function TurnoPage({ params, searchParams }: PageProps<"/si
               <Label htmlFor="reason">Cancelar (sin seña cobrada)</Label>
               {/* En el celular, el botón baja debajo del motivo (no se sale de la tarjeta) */}
               <div className="flex flex-wrap gap-2">
-                <input id="reason" name="reason" maxLength={200} placeholder="Motivo (opcional)" className="h-11 min-w-0 flex-[1_1_12rem] rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base" />
+                <input id="reason" name="reason" maxLength={200} placeholder="Motivo (opcional)" className="h-11 min-w-0 flex-[1_1_12rem] rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base" />
                 <Button type="submit" variant="destructive" className="h-11 flex-[1_0_auto]">Cancelar turno</Button>
               </div>
             </form>

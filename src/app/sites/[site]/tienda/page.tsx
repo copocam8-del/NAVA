@@ -27,7 +27,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sit
   const products = shop.products.filter(
     (p) => (!cat || p.category_id === cat) && (!q || fold(p.name).includes(fold(q))),
   );
-  const chip = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const chip = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
   const chipOn = "champagne flex h-11 shrink-0 items-center rounded-full px-5 text-sm font-medium";
   const qs = (c: string | null) => {
     const u = new URLSearchParams();
@@ -45,7 +45,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sit
         <label htmlFor="buscar" className="sr-only">Buscar productos</label>
         <input
           id="buscar" name="q" type="search" defaultValue={q} placeholder="Buscar productos…" maxLength={60}
-          className="h-12 w-full rounded-full border border-[#4a3f3c] bg-[#141010]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-12 w-full rounded-full border border-[#434140] bg-[#121110]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground"
         />
       </form>
 
@@ -73,7 +73,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sit
             return (
               <li key={p.id} className="glass relative flex flex-col overflow-hidden rounded-[1.25rem]">
                 <Link href={`/tienda/${p.slug}`} className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-ring">
-                  <span className="relative block aspect-square w-full bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+                  <span className="relative block aspect-square w-full bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className={`size-full object-cover ${out ? "opacity-50" : ""}`} />
@@ -83,7 +83,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sit
                     {tag && (
                       <span className={`absolute top-2 left-2 rounded-full border px-2.5 py-[0.2rem] text-[0.75rem] font-medium ${out
                         ? "border-[#8d4d49] bg-status-cancel text-status-cancel-foreground"
-                        : "border-[#d4b59d] bg-status-pending text-status-pending-foreground"}`}>
+                        : "border-[#ceb7a4] bg-status-pending text-status-pending-foreground"}`}>
                         {tag}
                       </span>
                     )}
@@ -102,7 +102,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sit
                       <QuickAdd variantId={p.single_variant_id} name={p.name} />
                     ) : (
                       <Link href={`/tienda/${p.slug}`} aria-label={`Elegir opciones de ${p.name}`}
-                        className="flex size-11 items-center justify-center rounded-full border border-[#d4b59d]/60 bg-[#2a2324]/95 text-lg text-foreground">
+                        className="flex size-11 items-center justify-center rounded-full border border-[#ceb7a4]/60 bg-[#262523]/95 text-lg text-foreground">
                         +
                       </Link>
                     )}

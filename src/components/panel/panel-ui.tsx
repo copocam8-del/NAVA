@@ -16,7 +16,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-col gap-1">
-        <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f6e6dc] sm:text-[2.3rem]">{title}</h1>
+        <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f3e7de] sm:text-[2.3rem]">{title}</h1>
         {description && <p className="text-[1.02rem] text-foreground/90">{description}</p>}
       </div>
       {action && (
@@ -33,8 +33,8 @@ export function Badge({ children, tone = "muted" }: { children: React.ReactNode;
     <span
       className={
         tone === "warn"
-          ? "rounded-full border border-[#d4b59d] bg-status-pending px-2.5 py-0.5 text-xs font-medium text-status-pending-foreground"
-          : "rounded-full border border-[#4a3f3c] bg-status-neutral px-2.5 py-0.5 text-xs font-medium text-status-neutral-foreground"
+          ? "rounded-full border border-[#ceb7a4] bg-status-pending px-2.5 py-0.5 text-xs font-medium text-status-pending-foreground"
+          : "rounded-full border border-[#434140] bg-status-neutral px-2.5 py-0.5 text-xs font-medium text-status-neutral-foreground"
       }
     >
       {children}
@@ -79,5 +79,5 @@ export function MoveButtons({
 }
 
 export function EmptyState({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[1.1rem] border border-dashed border-border bg-[#141010]/70 p-6 text-center text-foreground/80">{children}</p>;
+  return <p className="rounded-[1.1rem] border border-dashed border-border bg-[#121110]/70 p-6 text-center text-foreground/80">{children}</p>;
 }

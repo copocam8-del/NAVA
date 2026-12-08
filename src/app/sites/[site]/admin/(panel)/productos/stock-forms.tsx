@@ -27,7 +27,7 @@ export function StockForm({ variantId, label }: { variantId: string; label: stri
       <div role="group" aria-label={`Movimiento de stock de ${label}`} className="flex flex-wrap gap-2">
         {KINDS.map((x) => (
           <button key={x.key} type="button" aria-pressed={kind === x.key} onClick={() => setKind(x.key)}
-            className={kind === x.key ? "champagne h-10 rounded-full px-4 text-sm font-medium" : "h-10 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground"}>
+            className={kind === x.key ? "champagne h-10 rounded-full px-4 text-sm font-medium" : "h-10 rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground"}>
             {x.label}
           </button>
         ))}

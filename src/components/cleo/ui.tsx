@@ -52,9 +52,9 @@ export type Status = "ok" | "pending" | "cancel" | "neutral";
 export function StatusPill({ status, children, className }: { status: Status; children: React.ReactNode; className?: string }) {
   const tone = {
     ok: "bg-status-ok text-status-ok-foreground border-[#6d7a6b]",
-    pending: "bg-status-pending text-status-pending-foreground border-[#d4b59d]",
+    pending: "bg-status-pending text-status-pending-foreground border-[#ceb7a4]",
     cancel: "bg-status-cancel text-status-cancel-foreground border-[#8d4d49]",
-    neutral: "bg-status-neutral text-status-neutral-foreground border-[#4a3f3c]",
+    neutral: "bg-status-neutral text-status-neutral-foreground border-[#434140]",
   }[status];
   return (
     <span className={cn("inline-flex items-center rounded-full border px-2.5 py-[0.2rem] text-[0.78rem] font-medium whitespace-nowrap", tone, className)}>
@@ -143,14 +143,14 @@ export function ActionTile({
       className="glass group relative flex h-[8.4rem] flex-col justify-between overflow-hidden rounded-[1.4rem] p-4 pl-[1.4rem] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <TileSheen variant={sheen} />
-      <Icon aria-hidden strokeWidth={1.25} className="relative mt-1 size-[2.75rem] text-[var(--decor-icon,#f1e1d6)]" />
+      <Icon aria-hidden strokeWidth={1.25} className="relative mt-1 size-[2.75rem] text-[var(--decor-icon,#eee2d9)]" />
       <span className="relative flex items-end justify-between gap-2">
         {/* El texto nunca pasa por debajo de la flecha ni de los reflejos de la esquina */}
         <span className="flex min-w-0 max-w-[calc(100%-2.75rem)] flex-col">
           <span className="text-[1.02rem] leading-snug font-semibold text-foreground min-[400px]:text-[1.1rem]">{title}</span>
-          <span className="text-[0.88rem] leading-snug text-[#e4d8d0]">{text}</span>
+          <span className="text-[0.88rem] leading-snug text-[#e1d9d2]">{text}</span>
         </span>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#5b4d48] bg-[#2a2324]/90">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#584f48] bg-[#262523]/90">
           <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-foreground" />
         </span>
       </span>
@@ -171,7 +171,7 @@ export function PageTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="font-sans text-[2.1rem] leading-tight font-light tracking-normal text-[#f6e6dc] sm:text-[2.3rem]">{title}</h1>
+        <h1 className="font-sans text-[2.1rem] leading-tight font-light tracking-normal text-[#f3e7de] sm:text-[2.3rem]">{title}</h1>
         {description && <p className="text-[1.05rem] text-foreground/90">{description}</p>}
       </div>
       {action}
@@ -183,7 +183,7 @@ export function PageTitle({
 export function InitialsAvatar({ name, className }: { name: string; className?: string }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "·";
   return (
-    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full border border-[#4a3d39] bg-[radial-gradient(circle_at_30%_25%,#5a4841,#241c1a)] text-sm font-medium text-[#efdcd0]", className)}>
+    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full border border-[#42403e] bg-[radial-gradient(circle_at_30%_25%,#564a41,#201e1c)] text-sm font-medium text-[#ebddd3]", className)}>
       {initials}
     </span>
   );

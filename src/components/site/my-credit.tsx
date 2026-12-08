@@ -28,7 +28,7 @@ export async function MyCredit({ slug }: { slug: string }) {
               return (
                 <li
                   key={`${l.expires_at}-${l.appointment_code ?? l.kind}`}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm ${soon ? "border-[#d4b59d] bg-status-pending/15" : "border-border bg-[#1d1716]/70"}`}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm ${soon ? "border-[#ceb7a4] bg-status-pending/15" : "border-border bg-[#1a1817]/70"}`}
                 >
                   <span className="flex flex-col">
                     <span className="font-medium text-foreground">

@@ -41,7 +41,7 @@ export default async function SoldPage({ params, searchParams }: PageProps<"/sit
   });
   const top = s.ranking[0];
   const catMax = Math.max(...s.by_category.map((c) => Number(c.total_minor)), 1);
-  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
 
   return (
     <>
@@ -88,8 +88,8 @@ export default async function SoldPage({ params, searchParams }: PageProps<"/sit
                           <span>{c.name}</span>
                           <span className="tabular-nums">{pct}% · {formatMoney(Number(c.total_minor), cur)}</span>
                         </span>
-                        <span aria-hidden className="h-2 rounded-full bg-[#2a2220]">
-                          <span className="block h-2 rounded-full bg-[#D8B9A4]" style={{ width: `${Math.max(2, (Number(c.total_minor) / catMax) * 100)}%` }} />
+                        <span aria-hidden className="h-2 rounded-full bg-[#262422]">
+                          <span className="block h-2 rounded-full bg-[#D2BBA9]" style={{ width: `${Math.max(2, (Number(c.total_minor) / catMax) * 100)}%` }} />
                         </span>
                       </li>
                     );
@@ -113,7 +113,7 @@ export default async function SoldPage({ params, searchParams }: PageProps<"/sit
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="size-10 rounded-lg object-cover" />
-                    ) : <span aria-hidden className="size-10 rounded-lg bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]" />}
+                    ) : <span aria-hidden className="size-10 rounded-lg bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]" />}
                     <span className="flex-1 text-foreground">{r.name}</span>
                     <span className="text-sm text-foreground tabular-nums">{r.units} u. · {formatMoney(Number(r.total_minor), cur)}</span>
                   </li>

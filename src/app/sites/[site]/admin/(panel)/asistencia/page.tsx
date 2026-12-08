@@ -52,7 +52,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   };
   const chip = "flex min-h-11 items-center rounded-full border px-4 text-sm";
   const on = "champagne border-transparent font-semibold text-primary-foreground";
-  const off = "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]";
+  const off = "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]";
   // D5: solo números reales y mayores que cero.
   const cards = [
     { icon: Percent, value: s.rate ?? 0, text: `${s.rate}%`, label: "Asistencia", hint: "atendidas / (atendidas + faltas)" },
@@ -106,7 +106,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
               {s.frequent.length === 0 ? (
                 <p className="text-sm text-foreground/80">Nadie llegó a 3 turnos en este período.</p>
               ) : (
-                <ol className="flex flex-col divide-y divide-[#2a2220]">
+                <ol className="flex flex-col divide-y divide-[#262422]">
                   {s.frequent.map((c) => (
                     <li key={c.id}>
                       <Link href={`/admin/clientas/${c.id}`} className="flex min-h-14 items-center gap-3 rounded-xl px-1 py-2 hover:bg-white/5">
@@ -127,7 +127,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
               {s.repeat_no_shows.length === 0 ? (
                 <p className="text-sm text-foreground/80">Nadie faltó dos veces en este período.</p>
               ) : (
-                <ol className="flex flex-col divide-y divide-[#2a2220]">
+                <ol className="flex flex-col divide-y divide-[#262422]">
                   {s.repeat_no_shows.map((c) => (
                     <li key={c.id}>
                       <Link href={`/admin/clientas/${c.id}`} className="flex min-h-14 items-center gap-3 rounded-xl px-1 py-2 hover:bg-white/5">

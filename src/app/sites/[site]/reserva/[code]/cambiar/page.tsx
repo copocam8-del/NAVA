@@ -59,7 +59,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
       <p className="text-muted-foreground">{b.service_name} · {formatDuration(chosen.duration_minutes)}</p>
       <p
         className={`rounded-2xl border p-3.5 text-sm ${terms.keeps_deposit
-          ? "border-border bg-[#1d1716]/85 text-foreground"
+          ? "border-border bg-[#1a1817]/85 text-foreground"
           : "border-[#8d4d49] bg-status-cancel/70 text-status-cancel-foreground"}`}
       >
         {rescheduleConsequence(terms)}
@@ -76,7 +76,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
                 aria-current={active ? "true" : undefined}
                 className={`flex min-h-11 items-center rounded-full border px-4 text-sm ${active
                   ? "champagne border-transparent font-semibold"
-                  : "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]"}`}
+                  : "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]"}`}
               >
                 {o.display_name}
               </Link>
@@ -98,7 +98,7 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
               aria-disabled={empty || undefined}
               tabIndex={empty ? -1 : undefined}
               className={`flex min-h-16 min-w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border px-2 text-sm ${
-                isSel ? "champagne border-transparent font-semibold" : empty ? "pointer-events-none border-[#2b2321] bg-[#141010] text-foreground/40" : "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]"
+                isSel ? "champagne border-transparent font-semibold" : empty ? "pointer-events-none border-[#262523] bg-[#121110] text-foreground/40" : "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]"
               }`}
             >
               {formatDayShort(d.day)}
@@ -119,13 +119,13 @@ export default async function ChangeBooking({ params, searchParams }: PageProps<
         <p className="text-foreground">Ese día no quedan horarios libres.</p>
       ) : (
         <section aria-labelledby="horarios" className="flex flex-col gap-2">
-          <h2 id="horarios" className="text-sm font-medium tracking-[0.14em] text-[#e4d3c8] uppercase">{formatDayShort(selected)}</h2>
+          <h2 id="horarios" className="text-sm font-medium tracking-[0.14em] text-[#e0d4cb] uppercase">{formatDayShort(selected)}</h2>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {slots.map((s) => (
               <li key={s}>
                 <Link
                   href={`${base}/confirmar?${new URLSearchParams({ p: chosen.professional_id, t: s }).toString()}`}
-                  className="flex h-12 items-center justify-center rounded-2xl border border-[#4a3f3c] bg-[#1a1516]/85 font-medium text-foreground tabular-nums hover:border-transparent hover:bg-[linear-gradient(180deg,#ead3c4,#c9ab98)] hover:text-[#1f140e]"
+                  className="flex h-12 items-center justify-center rounded-2xl border border-[#434140] bg-[#171615]/85 font-medium text-foreground tabular-nums hover:border-transparent hover:bg-[linear-gradient(180deg,#e5d5c8,#c3ad9c)] hover:text-[#181615]"
                 >
                   {formatTime(s, tz)}
                 </Link>

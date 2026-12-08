@@ -60,7 +60,7 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
   ].filter((s) => s.value > 0);
 
   const q = (extra: Record<string, string>) => `/admin/turnos?${new URLSearchParams({ dia: day, estado: filter, ...extra })}`;
-  const pill = "flex h-11 items-center gap-1.5 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 items-center gap-1.5 rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
 
   return (
     <>
@@ -102,7 +102,7 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
             <label>
               <span className="sr-only">Ir a una fecha</span>
               <input type="date" name="dia" defaultValue={day}
-                className="h-11 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground [color-scheme:dark]" />
+                className="h-11 rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground [color-scheme:dark]" />
             </label>
             <Button type="submit" variant="outline">Ir</Button>
           </form>
@@ -119,15 +119,15 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
             <table className="hidden w-full text-left text-[0.92rem] lg:table">
               <thead>
                 <tr className="text-foreground/85">
-                  <th scope="col" className="rounded-l-xl bg-[#1d1716] px-4 py-3 font-normal">Cliente</th>
-                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Servicio</th>
-                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Barbero</th>
-                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Horario</th>
-                  <th scope="col" className="bg-[#1d1716] px-4 py-3 font-normal">Estado</th>
-                  <th scope="col" className="rounded-r-xl bg-[#1d1716] px-4 py-3 font-normal"><span className="sr-only">Ver</span></th>
+                  <th scope="col" className="rounded-l-xl bg-[#1a1817] px-4 py-3 font-normal">Cliente</th>
+                  <th scope="col" className="bg-[#1a1817] px-4 py-3 font-normal">Servicio</th>
+                  <th scope="col" className="bg-[#1a1817] px-4 py-3 font-normal">Barbero</th>
+                  <th scope="col" className="bg-[#1a1817] px-4 py-3 font-normal">Horario</th>
+                  <th scope="col" className="bg-[#1a1817] px-4 py-3 font-normal">Estado</th>
+                  <th scope="col" className="rounded-r-xl bg-[#1a1817] px-4 py-3 font-normal"><span className="sr-only">Ver</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2a2220]">
+              <tbody className="divide-y divide-[#262422]">
                 {visible.map(({ a, st }) => {
                   const name = clients.get(a.client_profile_id)?.full_name ?? "Cliente";
                   return (
@@ -161,8 +161,8 @@ export default async function TurnosPage({ params, searchParams }: PageProps<"/s
                 return (
                   <li key={a.id}>
                     <Link href={`/admin/turnos/${a.id}`}
-                      className={`flex min-h-[3.6rem] items-center gap-3 rounded-[0.8rem] border border-[#2b2321] bg-[#181413]/85 px-2.5 py-2 hover:bg-[#221b1a] ${st === "cancelled" || st === "expired" || st === "rescheduled" ? "opacity-70" : ""}`}>
-                      <span className="flex min-w-[4.1rem] shrink-0 items-center justify-center rounded-[0.65rem] border border-[#3a302d] bg-[#120e0e] px-2 py-2 text-[0.9rem] tabular-nums">
+                      className={`flex min-h-[3.6rem] items-center gap-3 rounded-[0.8rem] border border-[#262523] bg-[#161514]/85 px-2.5 py-2 hover:bg-[#1e1d1b] ${st === "cancelled" || st === "expired" || st === "rescheduled" ? "opacity-70" : ""}`}>
+                      <span className="flex min-w-[4.1rem] shrink-0 items-center justify-center rounded-[0.65rem] border border-[#343231] bg-[#100f0e] px-2 py-2 text-[0.9rem] tabular-nums">
                         {filter === "sin-cerrar" ? `${formatDayShort(ymdIn(a.starts_at, tz))} ` : ""}{formatTime(a.starts_at, tz)}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

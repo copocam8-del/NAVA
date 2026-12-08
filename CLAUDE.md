@@ -100,7 +100,7 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 
 ## Diseño (tema de NAVA)
 
-- Tema único **oscuro** heredado de Cleo: negro cálido, champagne / rosado dorado, seda y vidrio (referencias
+- Tema único **oscuro**: negro neutro, champagne metálico, seda y vidrio (referencias
   de NAVA en `docs/referencias/`). El rediseño de NAVA está en curso. Tokens en
   `src/app/globals.css`; los colores propios de una barbería se validan para fondo oscuro.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,

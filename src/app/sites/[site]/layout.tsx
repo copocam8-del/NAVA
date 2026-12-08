@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: LayoutProps<"/sites/[site]">)
 export async function generateViewport({ params }: LayoutProps<"/sites/[site]">): Promise<Viewport> {
   const { site } = await params;
   const studio = (await getStudio(site)) ?? (await getStudioShell(site));
-  return { themeColor: studio ? themeColor(studio) : "#0d0a09", colorScheme: "dark" };
+  return { themeColor: studio ? themeColor(studio) : "#0b0b0a", colorScheme: "dark" };
 }
 
 /**

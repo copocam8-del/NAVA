@@ -89,7 +89,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
           <PageTitle title={f.full_name} />
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {f.is_frequent && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#d4b59d]/60 px-2.5 py-0.5 text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#ceb7a4]/60 px-2.5 py-0.5 text-foreground">
                 <Star aria-hidden className="size-3.5 text-gold" strokeWidth={1.6} /> Frecuente
               </span>
             )}
@@ -136,7 +136,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
             {appointments.length === 0 ? (
               <p className="text-sm text-muted-foreground">Todavía no tiene turnos.</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-[#2a2220]">
+              <ul className="flex flex-col divide-y divide-[#262422]">
                 {appointments.map((a) => (
                   <li key={a.id}>
                     <Link href={`/admin/turnos/${a.id}`} className="flex flex-col gap-1 rounded-xl px-1 py-3 hover:bg-white/5">
@@ -169,7 +169,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
               ) : (
                 <ul className="flex flex-col gap-2 text-sm">
                   {liveLots.map((l) => (
-                    <li key={l.lot_id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-[#1d1716]/70 p-3">
+                    <li key={l.lot_id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-[#1a1817]/70 p-3">
                       <span className="flex flex-col">
                         <span className="text-foreground">{formatMoney(l.remaining_minor, l.currency)} hasta el {creditUsableUntil(l.expires_at, tz)}</span>
                         <span className="text-muted-foreground">{CREDIT_KIND[l.kind] ?? l.kind}{l.appointment_code ? ` · turno ${l.appointment_code}` : ""}</span>
@@ -189,7 +189,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
 
           {owed.length > 0 && (
             <GlassCard title={`Debe ${formatMoney(owedTotal)}`}>
-              <ul className="flex flex-col divide-y divide-[#2a2220] text-sm">
+              <ul className="flex flex-col divide-y divide-[#262422] text-sm">
                 {owed.map((x) => (
                   <li key={x.appointment_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <Link href={`/admin/turnos/${x.appointment_id}`} className="text-foreground underline underline-offset-4">
@@ -204,7 +204,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
 
           {studioPays.length > 0 && (
             <GlassCard title="Pagos en la barbería">
-              <ul className="flex flex-col divide-y divide-[#2a2220] text-sm">
+              <ul className="flex flex-col divide-y divide-[#262422] text-sm">
                 {studioPays.map((m) => (
                   <li key={m.id}>
                     <Link href={`/admin/caja/movimientos/${m.id}`} className="flex justify-between gap-3 py-2 hover:underline">
@@ -222,7 +222,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
 
           {orders.length > 0 && (
             <GlassCard title="Compras">
-              <ul className="flex flex-col divide-y divide-[#2a2220] text-sm">
+              <ul className="flex flex-col divide-y divide-[#262422] text-sm">
                 {orders.map((o) => (
                   <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <Link href={`/admin/pedidos/${o.id}`} className="text-foreground underline underline-offset-4">
@@ -240,7 +240,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
 
           {payments.length > 0 && (
             <GlassCard title="Pagos con Mercado Pago">
-              <ul className="flex flex-col divide-y divide-[#2a2220] text-sm">
+              <ul className="flex flex-col divide-y divide-[#262422] text-sm">
                 {payments.map((p, i) => (
                   <li key={`${p.created_at}-${i}`} className="flex flex-col py-2">
                     <span className="text-foreground">
@@ -265,7 +265,7 @@ export default async function ClientFilePage({ params }: PageProps<"/sites/[site
             {notes.length > 0 && (
               <ul className="flex flex-col gap-2">
                 {notes.map((n) => (
-                  <li key={n.id} className="flex flex-col gap-1 rounded-2xl border border-border bg-[#1d1716]/70 p-3 text-sm">
+                  <li key={n.id} className="flex flex-col gap-1 rounded-2xl border border-border bg-[#1a1817]/70 p-3 text-sm">
                     <p className="whitespace-pre-line text-foreground">{n.body}</p>
                     <span className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
                       {n.author_name} · {formatDateTimeLong(n.created_at, tz)}

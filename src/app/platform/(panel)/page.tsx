@@ -61,7 +61,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
 
       {/* Filtros (B2): período y barbería, en la dirección */}
       <div className="flex flex-wrap items-center gap-3">
-        <nav aria-label="Período" className="flex gap-1 rounded-full border border-[#4a3f3c] p-1">
+        <nav aria-label="Período" className="flex gap-1 rounded-full border border-[#434140] p-1">
           {[7, 30, 90].map((d) => (
             <Link key={d} href={qs({ dias: String(d) })} aria-current={d === days ? "page" : undefined}
               className={`min-h-9 rounded-full px-4 py-1.5 text-sm ${d === days ? "champagne font-semibold text-primary-foreground" : "text-foreground hover:bg-white/5"}`}>
@@ -72,11 +72,11 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
         <form method="get" action="/" className="flex items-center gap-2">
           <input type="hidden" name="dias" value={days} />
           <label htmlFor="barbería" className="sr-only">Barbería</label>
-          <select id="barbería" name="barbería" defaultValue={selected?.slug ?? ""} className="h-11 rounded-full border border-[#4a3f3c] bg-[#141010]/80 px-4 text-sm text-foreground">
+          <select id="barbería" name="barbería" defaultValue={selected?.slug ?? ""} className="h-11 rounded-full border border-[#434140] bg-[#121110]/80 px-4 text-sm text-foreground">
             <option value="">Todas las barberías</option>
             {studios.filter((s) => !s.slug.startsWith("e2e-")).map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
           </select>
-          <button type="submit" className="h-11 rounded-full border border-[#4a3f3c] px-4 text-sm text-foreground hover:bg-white/5">Ver</button>
+          <button type="submit" className="h-11 rounded-full border border-[#434140] px-4 text-sm text-foreground hover:bg-white/5">Ver</button>
         </form>
       </div>
 
@@ -152,7 +152,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
                 const Icon = ACT_ICON[a.kind.split(/[_.]/)[0]] ?? Activity;
                 return (
                   <li key={i} className="flex items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#4a3f3c]"><Icon aria-hidden className="size-4 text-foreground" /></span>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#434140]"><Icon aria-hidden className="size-4 text-foreground" /></span>
                     <span className="flex min-w-0 flex-col">
                       <span className="text-sm text-foreground">{a.studio}: {ACTIVITY_LABEL[a.kind] ?? a.kind}</span>
                       <span className="text-xs text-muted-foreground">{timeAgoEs(a.at)}</span>
@@ -168,7 +168,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
           <ol className="flex flex-col gap-2">
             {rank.filter((r) => r.status !== "suspended").slice(0, 8).map((r, i) => (
               <li key={r.id}>
-                <Link href={`/estudios/${r.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-[#1d1716]/85 p-3 hover:bg-white/5">
+                <Link href={`/estudios/${r.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-[#1a1817]/85 p-3 hover:bg-white/5">
                   <span className="text-sm text-foreground">{i + 1}. {r.name}{r.risk.length > 0 && <span className="ml-2 text-status-cancel-foreground">⚠ poco uso</span>}</span>
                   <span className="text-sm tabular-nums text-muted-foreground">{r.appointments} turnos · {r.orders} pedidos</span>
                 </Link>

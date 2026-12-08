@@ -15,7 +15,7 @@ export function CashTabs({ ctx, active }: { ctx: StaffContext; active: CashTab }
     { key: "mercadopago", href: "/admin/pagos/movimientos", label: "Mercado Pago", show: can(ctx, "cash.read") },
     { key: "categorias", href: "/admin/caja/categorias", label: "Categorías", show: can(ctx, "cash.expenses") },
   ].filter((t) => t.show);
-  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
   return (
     <nav aria-label="Secciones de la caja" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
       {tabs.map((t) => (

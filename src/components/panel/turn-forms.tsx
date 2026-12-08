@@ -16,7 +16,7 @@ import { Field, FormMessage, SubmitButton } from "@/components/form/form";
 import { Label } from "@/components/ui/label";
 import { formatMoney } from "@/lib/money";
 
-const select = "h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const select = "h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 const box = "flex flex-col gap-3 rounded-2xl border p-3.5 text-sm";
 
 /** Si la base dice que cambió la consecuencia, se vuelve a pedir la página (muestra la nueva). */
@@ -72,12 +72,12 @@ export function CancelTurnForm({
       </fieldset>
 
       {by === "client" && (
-        <p className={`${box} ${keepsDeposit ? "border-border bg-[#1d1716]/85" : "border-[#8d4d49] bg-status-cancel/50"}`}>{clientConsequence}</p>
+        <p className={`${box} ${keepsDeposit ? "border-border bg-[#1a1817]/85" : "border-[#8d4d49] bg-status-cancel/50"}`}>{clientConsequence}</p>
       )}
 
       {by === "studio" && (
         <div className="flex flex-col gap-3">
-          <p className={`${box} border-border bg-[#1d1716]/85`}>
+          <p className={`${box} border-border bg-[#1a1817]/85`}>
             {noDeposit ? "Este turno no pide seña: no hay nada que devolver." : `Si cancela la barbería, el cliente nunca pierde la seña (${amountLabel}).`}
           </p>
           <Field label="Motivo (el cliente lo va a ver)" name="reason" required minLength={3} maxLength={200} />
@@ -171,10 +171,10 @@ export function RescheduleTurnForm({
         </label>
       </fieldset>
       {by === "client" && (
-        <p className={`${box} ${expected !== "forfeited" ? "border-border bg-[#1d1716]/85" : "border-[#8d4d49] bg-status-cancel/50"}`}>{consequence}</p>
+        <p className={`${box} ${expected !== "forfeited" ? "border-border bg-[#1a1817]/85" : "border-[#8d4d49] bg-status-cancel/50"}`}>{consequence}</p>
       )}
       {by === "studio" && (
-        <p className={`${box} border-border bg-[#1d1716]/85`}>
+        <p className={`${box} border-border bg-[#1a1817]/85`}>
           {expected === "none"
             ? "Este turno no pide seña: el cambio no tiene consecuencias."
             : "Lo pide la barbería: el cliente conserva la seña entera, que pasa al turno nuevo. No paga nada de nuevo."}
@@ -205,7 +205,7 @@ export function RescheduleTurnForm({
         </div>
       )}
       {state?.surcharge && (
-        <p role="status" className={`${box} border-[#d4b59d] bg-status-pending/15`}>
+        <p role="status" className={`${box} border-[#ceb7a4] bg-status-pending/15`}>
           {state.surcharge.text} Si cambiás el día o la hora, se vuelve a calcular.
         </p>
       )}
@@ -275,7 +275,7 @@ export function ChangeServiceForm({ id, services, depositLabel }: {
   const [preview, setPreview] = useState<{ service: string; data?: ChangePreview; error?: string } | null>(null);
   const [loading, startLoading] = useTransition();
   if (services.length === 0) {
-    return <p className={`${box} border-border bg-[#1d1716]/85`}>No hay otros servicios que se puedan cargar con este barbero.</p>;
+    return <p className={`${box} border-border bg-[#1a1817]/85`}>No hay otros servicios que se puedan cargar con este barbero.</p>;
   }
   const choose = (value: string) => {
     setService(value);
@@ -293,7 +293,7 @@ export function ChangeServiceForm({ id, services, depositLabel }: {
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="expected_total" value={p ? String(p.price_minor) : ""} />
-      <p className={`${box} border-border bg-[#1d1716]/85`}>
+      <p className={`${box} border-border bg-[#1a1817]/85`}>
         Se cancela este turno como barbería y se carga el servicio nuevo a la misma hora, con el mismo barbero.
         {depositLabel
           ? ` La seña pagada (${depositLabel}) no se pierde: queda como saldo a favor y se usa para la seña del turno nuevo.`
@@ -309,10 +309,10 @@ export function ChangeServiceForm({ id, services, depositLabel }: {
       </div>
       {loading && <p className="text-sm text-muted-foreground" role="status">Calculando el total…</p>}
       {!loading && preview?.service === service && preview.error && (
-        <p className={`${box} border-[#7a3b36] bg-[#2a1715]/85`} role="alert">{preview.error}</p>
+        <p className={`${box} border-[#7a3b36] bg-[#1e1c1b]/85`} role="alert">{preview.error}</p>
       )}
       {!loading && p && (
-        <dl aria-label="El turno nuevo" className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm">
+        <dl aria-label="El turno nuevo" className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm">
           {Number(p.surcharge_minor) > 0 && (
             <>
               <dt>Precio del servicio{p.price_is_from ? " (desde)" : ""}</dt>

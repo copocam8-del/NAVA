@@ -28,12 +28,12 @@ export type BrandShow = "logo" | "name";
 
 /** Colores del tema por defecto en hex (de globals.css; ver theme.test.ts). */
 export const THEME = {
-  background: "#0e0b0c",
-  foreground: "#f7efe8",
-  mutedForeground: "#cfc2b9",
+  background: "#0c0c0b",
+  foreground: "#f6efea",
+  mutedForeground: "#ccc3bb",
   destructive: "#f2948c",
-  primary: "#d7baaa",
-  gold: "#d9c0b1",
+  primary: "#d0bdad",
+  gold: "#d4c2b4",
 } as const;
 
 /** Texto sobre el color principal: blanco o negro, el que contraste más. */
@@ -169,8 +169,8 @@ function decorVars(brand: Brand): Record<string, string> {
   const vars: Record<string, string> = {
     "--decor-edge": `color-mix(in oklab, ${base} 45%, #ffffff)`,
     "--decor-light": base,
-    "--decor-mid": `color-mix(in oklab, ${base} 62%, #1a1414)`,
-    "--decor-shade": `color-mix(in oklab, ${base} 28%, #141010)`,
+    "--decor-mid": `color-mix(in oklab, ${base} 62%, #171514)`,
+    "--decor-shade": `color-mix(in oklab, ${base} 28%, #121110)`,
     "--decor-icon": base,
     "--decor-active": brand.primary ?? base,
   };

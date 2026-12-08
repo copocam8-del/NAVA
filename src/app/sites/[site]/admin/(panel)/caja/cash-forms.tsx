@@ -14,8 +14,8 @@ import {
 } from "./actions";
 
 const chipOn = "champagne border-transparent font-semibold text-primary-foreground";
-const chipOff = "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]";
-const box = "rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm";
+const chipOff = "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]";
+const box = "rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm";
 
 /** Monto escrito → centavos (o null si todavía no es un número válido). */
 function toMinor(raw: string): number | null {
@@ -134,7 +134,7 @@ export function ChargeForm({
         </div>
       )}
 
-      <p className="flex items-baseline justify-between gap-3 rounded-2xl border border-[#d4b59d]/60 bg-[#1d1716]/85 p-4">
+      <p className="flex items-baseline justify-between gap-3 rounded-2xl border border-[#ceb7a4]/60 bg-[#1a1817]/85 p-4">
         <span className="text-foreground">Saldo a cobrar</span>
         <span className="text-[1.6rem] font-semibold text-foreground tabular-nums">{fmt(Math.max(newDue, 0))}</span>
       </p>

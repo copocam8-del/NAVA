@@ -104,7 +104,7 @@ export function TransferPanel({
 
   if (t.status === "verifying") {
     return (
-      <section aria-labelledby="transfer" className={`${card} !border-[#d7baaa]/70`}>
+      <section aria-labelledby="transfer" className={`${card} !border-[#d0bdad]/70`}>
         <h2 id="transfer" className="font-semibold">Verificando tu transferencia</h2>
         <p>
           Recibimos tu comprobante de {money(t.amount_minor)}. La barbería va a revisar que la plata haya entrado en su cuenta y te confirma
@@ -114,7 +114,7 @@ export function TransferPanel({
         </p>
         <Receipts t={t} kind={kind} code={code} />
         {t.can_upload && (
-          <details className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5">
+          <details className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-4">¿Te equivocaste de archivo? Agregá otro comprobante</summary>
             <div className="mt-3">
               <ReceiptForm kind={kind} code={code} transferId={t.id} label="Otro comprobante: foto, captura o PDF (el PDF hasta 3 MB)" buttonLabel="Agregar comprobante" />
@@ -129,7 +129,7 @@ export function TransferPanel({
   if (t.status === "awaiting_receipt" && active) {
     const concept = kind === "booking" ? `Reserva ${code}` : `Pedido ${code}`;
     return (
-      <section aria-labelledby="transfer" className={`${card} !border-[#d7baaa]/70`}>
+      <section aria-labelledby="transfer" className={`${card} !border-[#d0bdad]/70`}>
         <h2 id="transfer" className="font-semibold">Pagá por transferencia</h2>
         <p className="text-sm text-muted-foreground">Podés transferir desde cualquier banco o billetera (Mercado Pago, Naranja X, Ualá…).</p>
         {t.resubmit_reason && (
@@ -137,7 +137,7 @@ export function TransferPanel({
             La barbería te pide otro comprobante: «{t.resubmit_reason}». Subí uno nuevo antes de que venza el plazo.
           </p>
         )}
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4">
           <div className="flex flex-col">
             <span className="text-sm text-muted-foreground">Monto exacto a transferir</span>
             <span className="text-2xl font-semibold tabular-nums text-foreground">{money(t.amount_minor)}</span>

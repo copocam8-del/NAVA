@@ -21,13 +21,13 @@ export function LoyaltyCardView({ c, timezone, who = "client", headingId = "fide
     <section aria-labelledby={headingId} className="glass flex flex-col gap-3 rounded-[1.1rem] p-5 text-card-foreground">
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="text-lg font-semibold">Tarjeta de fidelidad</h2>
-        <Gift aria-hidden strokeWidth={1.4} className="size-6 shrink-0 text-[var(--decor-icon,#f1e1d6)]" />
+        <Gift aria-hidden strokeWidth={1.4} className="size-6 shrink-0 text-[var(--decor-icon,#eee2d9)]" />
       </div>
       <ol aria-label={`${filled} de ${n} sellos`} className="flex flex-wrap gap-2">
         {Array.from({ length: n }, (_, i) => (
           <li key={i} aria-hidden
             className={`flex size-9 items-center justify-center rounded-full border text-sm ${
-              i < filled ? "border-transparent bg-[var(--decor-light,#d9bfae)] text-[#1a1414]" : "border-border/80 text-muted-foreground"}`}>
+              i < filled ? "border-transparent bg-[var(--decor-light,#d4c1b2)] text-[#171514]" : "border-border/80 text-muted-foreground"}`}>
             {i < filled ? "✓" : i + 1}
           </li>
         ))}

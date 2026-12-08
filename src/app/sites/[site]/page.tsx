@@ -69,7 +69,7 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
           </h1>
           <Sparkle className="pointer-events-none -mt-4 size-[2.9rem] shrink-0 drop-shadow-[0_0_12px_rgb(240_215_200/0.4)]" />
         </div>
-        <p className="flex items-center gap-2.5 text-[1.07rem] text-[#ece2db]">
+        <p className="flex items-center gap-2.5 text-[1.07rem] text-[#eae3dd]">
           ¿Qué querés hacer hoy? <Sparkle className="size-[1.6rem]" />
         </p>
       </section>
@@ -90,14 +90,14 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
           <BannerSilk />
           {/* El texto no pasa a la seda de la derecha: una palabra larga se corta dentro de su columna */}
           <span className="relative flex max-w-[56%] min-w-0 flex-col gap-1.5 hyphens-auto [overflow-wrap:anywhere]">
-            <span className="text-sm tracking-[0.14em] text-[#e4d3c8] uppercase">Tu próximo turno</span>
+            <span className="text-sm tracking-[0.14em] text-[#e0d4cb] uppercase">Tu próximo turno</span>
             <span className="text-[1.3rem] leading-tight font-normal text-foreground">{next.service_name}</span>
-            <span className="text-[0.92rem] text-[#e4d8d0]">
+            <span className="text-[0.92rem] text-[#e1d9d2]">
               {formatDateTimeLong(next.starts_at, studio.timezone)} · con {next.professional_name}
             </span>
             <StatusPill status={appointmentTone(next.status)} className="self-start">{STATUS[next.status]}</StatusPill>
           </span>
-          <span className="absolute right-4 bottom-4 flex size-8 items-center justify-center rounded-full border border-[#5b4d48] bg-[#2a2324]/90">
+          <span className="absolute right-4 bottom-4 flex size-8 items-center justify-center rounded-full border border-[#584f48] bg-[#262523]/90">
             <ChevronRight aria-hidden strokeWidth={1.8} className="size-4" />
           </span>
         </Link>

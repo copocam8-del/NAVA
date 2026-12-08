@@ -43,7 +43,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[5.6rem] overflow-hidden lg:block">
           <SilkPanelTop />
         </div>
-        <header className="hidden h-[5.6rem] items-center justify-end gap-3 border-b border-[#2a2220] px-10 lg:flex">
+        <header className="hidden h-[5.6rem] items-center justify-end gap-3 border-b border-[#262422] px-10 lg:flex">
           <span className="text-[0.95rem] text-foreground">{user.email}</span>
         </header>
         <main className="mx-auto flex w-full max-w-[82rem] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-10 lg:pt-8">{children}</main>

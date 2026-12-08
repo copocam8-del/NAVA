@@ -59,7 +59,7 @@ export function FormMessage({ state }: { state: FormState }) {
   }
   if (state.ok) {
     return (
-      <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+      <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
         {state.ok}
       </p>
     );

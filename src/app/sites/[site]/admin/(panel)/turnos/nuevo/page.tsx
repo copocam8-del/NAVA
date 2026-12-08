@@ -51,7 +51,7 @@ export default async function NewTurnoPage({ params, searchParams }: PageProps<"
           <label className="flex flex-1 flex-col gap-2 text-sm font-medium">
             Buscar cliente
             <input name="q" defaultValue={q} placeholder="Nombre, teléfono o email" minLength={2}
-              className="h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base font-normal" />
+              className="h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base font-normal" />
           </label>
           <Button type="submit" variant="outline" className="h-11">Buscar</Button>
         </form>

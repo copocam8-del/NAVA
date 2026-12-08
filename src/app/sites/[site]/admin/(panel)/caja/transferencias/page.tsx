@@ -37,9 +37,9 @@ export default async function TransfersPage({ params, searchParams }: PageProps<
     <>
       <PageHeader title="Caja" description="Lo que entra y sale de la barbería, día por día." />
       <CashTabs ctx={ctx} active="transferencias" />
-      {ok && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">{ok}</p>}
+      {ok && <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">{ok}</p>}
 
-      <p className="rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-3.5 text-sm text-foreground">
+      <p className="rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-3.5 text-sm text-foreground">
         Antes de confirmar, entrá a tu banco y fijate que la plata esté acreditada. El comprobante solo no alcanza: hay comprobantes falsos
         que se ven iguales a los reales.
         {!can(ctx, "payments.verify") && " Confirmar o rechazar lo hacen el dueño o el encargado."}

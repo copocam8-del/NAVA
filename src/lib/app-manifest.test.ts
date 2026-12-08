@@ -38,13 +38,13 @@ describe("manifest de la barbería", () => {
 
   it("sin marca propia (o con el ícono pero apagada): colores e ícono de NAVA", () => {
     for (const b of [{}, { ...own, enabled: false }]) {
-      expect(mod.appIconSource(studio(b))).toEqual({ iconPath: null, background: "#0e0b0c" });
-      expect(mod.buildManifest(studio(b), "site").theme_color).toBe("#0e0b0c");
+      expect(mod.appIconSource(studio(b))).toEqual({ iconPath: null, background: "#0c0c0b" });
+      expect(mod.buildManifest(studio(b), "site").theme_color).toBe("#0c0c0b");
     }
   });
 
   it("una marca que no pasa los controles de contraste se ve como NAVA", () => {
-    expect(mod.appIconSource(studio({ enabled: true, background: "#ffffff", icon_path: ICON }))).toEqual({ iconPath: null, background: "#0e0b0c" });
+    expect(mod.appIconSource(studio({ enabled: true, background: "#ffffff", icon_path: ICON }))).toEqual({ iconPath: null, background: "#0c0c0b" });
   });
 
   it("el logo NO es el ícono: con logo y sin ícono cargado, va el de NAVA sobre el color de la barbería", () => {
@@ -75,7 +75,7 @@ describe("íconos", () => {
       expect(png).not.toBeNull();
       const { info, tl } = await corners(png!);
       expect([info.width, info.height, info.channels, (await sharp(Buffer.from(png!)).metadata()).format]).toEqual([size, size, 3, "png"]);
-      expect(tl).toEqual([0x0e, 0x0b, 0x0c]);
+      expect(tl).toEqual([0x0c, 0x0c, 0x0b]);
     }
   });
 

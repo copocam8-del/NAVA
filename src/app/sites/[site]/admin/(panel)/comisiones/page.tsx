@@ -15,7 +15,7 @@ import { PeriodNav } from "../caja/period-nav";
 
 export const metadata: Metadata = { title: "Comisiones" };
 
-const select = "h-11 rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground";
+const select = "h-11 rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground";
 
 /**
  * Comisiones por barbero: solo un reporte (no mueve plata ni toca la caja). La base decide qué

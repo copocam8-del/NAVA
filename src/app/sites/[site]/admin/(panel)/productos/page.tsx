@@ -49,7 +49,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
     ? [...new Map(shown.map((p) => [p.category_id ?? "none", p.category_name ?? "Sin categoría"])).entries()]
         .map(([id, name]) => ({ id, name, items: shown.filter((p) => (p.category_id ?? "none") === id) }))
     : [{ id: "all", name: "", items: shown }];
-  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#4a3f3c] bg-[#1a1516]/85 px-4 text-sm text-foreground hover:bg-[#241d1c]";
+  const pill = "flex h-11 shrink-0 items-center rounded-full border border-[#434140] bg-[#171615]/85 px-4 text-sm text-foreground hover:bg-[#201f1d]";
   const live = rows.filter((p) => !p.archived_at);
 
   return (
@@ -74,7 +74,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
           <Search aria-hidden strokeWidth={1.5} className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
           <label htmlFor="buscar-producto" className="sr-only">Buscar productos</label>
           <input id="buscar-producto" name="q" type="search" defaultValue={q} placeholder="Buscar productos…" maxLength={60}
-            className="h-11 w-full rounded-full border border-[#4a3f3c] bg-[#141010]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground" />
+            className="h-11 w-full rounded-full border border-[#434140] bg-[#121110]/85 pr-4 pl-12 text-base text-foreground placeholder:text-muted-foreground" />
         </form>
         <nav aria-label="Filtros" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           {FILTERS.map((f) => {
@@ -106,7 +106,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
               return (
                 <li key={p.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
                       {photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="size-full object-cover" />

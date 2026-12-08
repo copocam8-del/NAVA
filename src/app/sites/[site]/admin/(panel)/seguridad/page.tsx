@@ -34,7 +34,7 @@ export default async function SecurityPage({ params, searchParams }: PageProps<"
         {factors.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {factors.map((f) => (
-              <li key={f.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-[#1d1716]/85 p-3.5">
+              <li key={f.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-[#1a1817]/85 p-3.5">
                 <span className="text-foreground">{f.name}</span>
                 <span className="text-sm text-muted-foreground">Registrado el {formatDateTimeLong(f.createdAt, ctx.studio.timezone)}</span>
                 <RemoveFactorForm id={f.id} required={ctx.mfaRequired} />

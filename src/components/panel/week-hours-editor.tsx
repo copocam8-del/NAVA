@@ -95,7 +95,7 @@ export function WeekHoursEditor({
                     step={300}
                     value={r.start}
                     onChange={(e) => update(d.iso, rows.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))}
-                    className="h-11 flex-1 rounded-xl border border-input/80 bg-[#141010]/80 px-2 text-base"
+                    className="h-11 flex-1 rounded-xl border border-input/80 bg-[#121110]/80 px-2 text-base"
                   />
                   <span aria-hidden>a</span>
                   <label className="sr-only" htmlFor={`d${d.iso}-${i}-e`}>{`${d.name}, franja ${i + 1}, hasta`}</label>
@@ -105,7 +105,7 @@ export function WeekHoursEditor({
                     step={300}
                     value={r.end === "24:00" ? "23:59" : r.end}
                     onChange={(e) => update(d.iso, rows.map((x, j) => (j === i ? { ...x, end: e.target.value === "23:59" ? "24:00" : e.target.value } : x)))}
-                    className="h-11 flex-1 rounded-xl border border-input/80 bg-[#141010]/80 px-2 text-base"
+                    className="h-11 flex-1 rounded-xl border border-input/80 bg-[#121110]/80 px-2 text-base"
                   />
                   <Button
                     type="button"

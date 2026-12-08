@@ -57,7 +57,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
           <ul className="flex flex-col gap-2">
             {(options.length > 1 || ctx.unassigned_enabled) && (
               <li>
-                <Link href={stepUrl(service.id, { pro: "any" })} className="glass flex min-h-16 items-center justify-between gap-3 rounded-[1.1rem] !border-[#d7baaa]/70 p-4 hover:brightness-110">
+                <Link href={stepUrl(service.id, { pro: "any" })} className="glass flex min-h-16 items-center justify-between gap-3 rounded-[1.1rem] !border-[#d0bdad]/70 p-4 hover:brightness-110">
                   <span className="flex flex-col">
                     {/* Con turnos sin barbero, el turno queda sin asignar: lo atiende la que esté libre */}
                     <span className="font-medium text-card-foreground">{ctx.unassigned_enabled ? "Cualquier barbero" : "Cualquiera disponible"}</span>
@@ -136,7 +136,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
               href={withFrom({ dia: d.day })}
               aria-current={isSel ? "date" : undefined}
               className={`flex min-h-16 min-w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border px-2 text-sm ${
-                isSel ? "champagne border-transparent font-semibold" : empty ? "border-[#2b2321] bg-[#141010] text-foreground/45 hover:bg-[#1a1516]" : "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]"
+                isSel ? "champagne border-transparent font-semibold" : empty ? "border-[#262523] bg-[#121110] text-foreground/45 hover:bg-[#171615]" : "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]"
               }`}
             >
               {formatDayShort(d.day)}
@@ -168,14 +168,14 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
         </div>
       ) : (
         <section aria-labelledby="horarios" className="flex flex-col gap-2">
-          <h2 id="horarios" className="text-sm font-medium tracking-[0.14em] text-[#e4d3c8] uppercase">
+          <h2 id="horarios" className="text-sm font-medium tracking-[0.14em] text-[#e0d4cb] uppercase">
             {formatDayShort(selected)}
           </h2>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {slots.map((s) => (
               <li key={s}>
                 <Link href={confirmUrl(service.id, pro, s)}
-                  className="flex h-12 items-center justify-center rounded-2xl border border-[#4a3f3c] bg-[#1a1516]/85 font-medium text-foreground tabular-nums hover:border-transparent hover:bg-[linear-gradient(180deg,#ead3c4,#c9ab98)] hover:text-[#1f140e]">
+                  className="flex h-12 items-center justify-center rounded-2xl border border-[#434140] bg-[#171615]/85 font-medium text-foreground tabular-nums hover:border-transparent hover:bg-[linear-gradient(180deg,#e5d5c8,#c3ad9c)] hover:text-[#181615]">
                   {formatTime(s, ctx.timezone)}
                 </Link>
               </li>

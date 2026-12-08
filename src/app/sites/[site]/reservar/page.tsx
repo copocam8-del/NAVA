@@ -40,7 +40,7 @@ export default async function BookStep1({ params }: PageProps<"/sites/[site]/res
     <BookingShell studio={studio} step={1} title="¿Qué te querés hacer?">
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`g-${g.key}`} className="flex flex-col gap-2">
-          <h2 id={`g-${g.key}`} className="text-sm font-medium tracking-[0.14em] text-[#e4d3c8] uppercase">
+          <h2 id={`g-${g.key}`} className="text-sm font-medium tracking-[0.14em] text-[#e0d4cb] uppercase">
             {g.title}
           </h2>
           <ul className="flex flex-col gap-2">

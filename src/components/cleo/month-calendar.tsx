@@ -63,19 +63,19 @@ export function MonthCalendar({
             >
               <span className={cn(
                 "flex size-9 items-center justify-center rounded-full text-[0.95rem] tabular-nums",
-                isToday ? "bg-[linear-gradient(180deg,#ead3c4,#c9ab98)] font-semibold text-[#1f140e]" : "text-foreground hover:bg-white/5",
+                isToday ? "bg-[linear-gradient(180deg,#e5d5c8,#c3ad9c)] font-semibold text-[#181615]" : "text-foreground hover:bg-white/5",
               )}>
                 {c.label}
               </span>
-              <span aria-hidden className={cn("mt-0.5 size-[5px] rounded-full", n >= 3 ? "bg-[#d9bba7]" : n > 0 ? "bg-[#7d675c]" : "bg-transparent")} />
+              <span aria-hidden className={cn("mt-0.5 size-[5px] rounded-full", n >= 3 ? "bg-[#d3bdac]" : n > 0 ? "bg-[#78695e]" : "bg-transparent")} />
             </Link>
           );
         })}
       </div>
       <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.75rem] text-foreground/85">
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-[#d9bba7]" /> Con turnos</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-[#7d675c]" /> Pocos turnos</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-[#4a3f3c] bg-[#2a2221]" /> Sin turnos</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-[#d3bdac]" /> Con turnos</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-[#78695e]" /> Pocos turnos</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-[#434140] bg-[#262422]" /> Sin turnos</span>
       </div>
     </div>
   );

@@ -37,7 +37,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
         : <Link href="/admin/caja" className="text-sm text-foreground underline underline-offset-4">← Caja</Link>}
       <PageHeader title={`Caja del ${formatDayShort(s.business_date)}`}
         description={s.status === "closed" ? `Cerró ${s.closed_by_name} el ${formatDateTimeLong(s.closed_at!, tz)}` : "Abierta"} />
-      {q.ok === "1" && <p role="status" className="rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">Caja cerrada. Este cierre ya no se puede editar.</p>}
+      {q.ok === "1" && <p role="status" className="rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">Caja cerrada. Este cierre ya no se puede editar.</p>}
 
       <GlassCard title="Apertura">
         <p className="text-sm">
@@ -86,7 +86,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
           <ul className="flex flex-col divide-y divide-border glass rounded-[1.1rem]">
             {s.later.map((l) => (
               <li key={l.id}>
-                <Link href={`/admin/caja/movimientos/${l.id}`} className="flex justify-between gap-3 p-3.5 text-sm hover:bg-[#241d1c]/60">
+                <Link href={`/admin/caja/movimientos/${l.id}`} className="flex justify-between gap-3 p-3.5 text-sm hover:bg-[#201f1d]/60">
                   <span className="flex flex-col">
                     <span className="font-medium">{movementTitle(l)} · {METHOD_LABEL[l.method]}</span>
                     <span className="text-muted-foreground">En la caja del {formatDayShort(l.session_date)} · {l.by}{l.reason ? ` · «${l.reason}»` : ""}</span>

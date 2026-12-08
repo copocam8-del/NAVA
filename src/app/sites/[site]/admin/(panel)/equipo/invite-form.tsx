@@ -26,7 +26,7 @@ export function InviteForm({ roles, studioName }: { roles: Role[]; studioName: s
           readOnly
           value={state.link}
           onFocus={(e) => e.currentTarget.select()}
-          className="h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 font-mono text-sm text-foreground"
+          className="h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 font-mono text-sm text-foreground"
         />
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
@@ -65,7 +65,7 @@ export function InviteForm({ roles, studioName }: { roles: Role[]; studioName: s
           name="role_id"
           required
           defaultValue=""
-          className="h-11 w-full rounded-xl border border-input/80 bg-[#141010]/80 px-3 text-base text-foreground"
+          className="h-11 w-full rounded-xl border border-input/80 bg-[#121110]/80 px-3 text-base text-foreground"
         >
           <option value="" disabled>
             Elegí un rol

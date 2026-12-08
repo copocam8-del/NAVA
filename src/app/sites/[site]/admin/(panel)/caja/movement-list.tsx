@@ -30,7 +30,7 @@ export function MovementList({ rows, timezone, showDate }: { rows: MovementRow[]
         ].filter(Boolean).join(" · ");
         return (
           <li key={m.id}>
-            <Link href={`/admin/caja/movimientos/${m.id}`} className="flex items-start justify-between gap-3 p-3.5 hover:bg-[#241d1c]/60">
+            <Link href={`/admin/caja/movimientos/${m.id}`} className="flex items-start justify-between gap-3 p-3.5 hover:bg-[#201f1d]/60">
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2 font-medium text-foreground">
                   {movementTitle(m)}

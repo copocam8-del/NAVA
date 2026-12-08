@@ -141,10 +141,10 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       )}
 
       {pending && b.hold_expires_at && !verifying && !awaitingTransfer && (
-        <section aria-labelledby="pago" className="glass flex flex-col gap-3 rounded-[1.25rem] !border-[#d7baaa]/70 p-5 text-card-foreground">
+        <section aria-labelledby="pago" className="glass flex flex-col gap-3 rounded-[1.25rem] !border-[#d0bdad]/70 p-5 text-card-foreground">
           <h2 id="pago" className="font-semibold">Pagá la seña para confirmar</h2>
           {b.credit_applied_minor > 0 && (
-            <div className="flex flex-col gap-1 rounded-2xl border border-[#d4b59d] bg-status-pending/15 p-4">
+            <div className="flex flex-col gap-1 rounded-2xl border border-[#ceb7a4] bg-status-pending/15 p-4">
               <p className="flex items-baseline justify-between gap-3">
                 <span className="text-lg font-semibold text-foreground">Te falta pagar</span>
                 <span className="text-2xl font-semibold text-foreground tabular-nums">{formatMoney(due, b.currency)}</span>

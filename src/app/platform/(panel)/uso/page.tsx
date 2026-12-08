@@ -24,7 +24,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageTitle title="Uso de las barberías" description="Qué tan bien arrancan las barberías nuevas y cuáles se están usando poco." />
-      <nav aria-label="Período" className="flex w-fit gap-1 rounded-full border border-[#4a3f3c] p-1">
+      <nav aria-label="Período" className="flex w-fit gap-1 rounded-full border border-[#434140] p-1">
         {[7, 30, 90].map((d) => (
           <Link key={d} href={`/uso?dias=${d}`} aria-current={d === days ? "page" : undefined}
             className={`min-h-9 rounded-full px-4 py-1.5 text-sm ${d === days ? "champagne font-semibold text-primary-foreground" : "text-foreground hover:bg-white/5"}`}>

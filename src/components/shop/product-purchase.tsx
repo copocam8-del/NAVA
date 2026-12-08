@@ -69,13 +69,13 @@ export function ProductPurchase({
 
   const chip = (on: boolean, disabled: boolean) =>
     cn("flex min-h-11 min-w-11 items-center justify-center rounded-full border px-4 text-sm",
-      on ? "champagne border-transparent font-medium" : "border-[#4a3f3c] bg-[#1a1516]/85 text-foreground hover:bg-[#241d1c]",
+      on ? "champagne border-transparent font-medium" : "border-[#434140] bg-[#171615]/85 text-foreground hover:bg-[#201f1d]",
       disabled && !on && "text-muted-foreground line-through decoration-1");
 
   return (
     <div className="flex flex-col gap-5">
       <div className="glass overflow-hidden rounded-[1.25rem]">
-        <div className="relative aspect-square w-full bg-[radial-gradient(circle_at_30%_25%,#3a2e2a,#171213)]">
+        <div className="relative aspect-square w-full bg-[radial-gradient(circle_at_30%_25%,#33312f,#141312)]">
           {mainPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mainPhoto} alt={name} className="size-full object-cover" />
@@ -88,7 +88,7 @@ export function ProductPurchase({
             {photos.map((src, i) => (
               <button key={src} type="button" onClick={() => setPhotoIdx(i)} aria-label={`Ver foto ${i + 1}`}
                 aria-pressed={!selected?.photo_url && i === photoIdx}
-                className={cn("size-16 shrink-0 overflow-hidden rounded-xl border", i === photoIdx && !selected?.photo_url ? "border-[#d4b59d]" : "border-transparent")}>
+                className={cn("size-16 shrink-0 overflow-hidden rounded-xl border", i === photoIdx && !selected?.photo_url ? "border-[#ceb7a4]" : "border-transparent")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" className="size-full object-cover" />
               </button>
@@ -143,7 +143,7 @@ export function ProductPurchase({
       {canAdd && (
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">Cantidad</span>
-          <div className="flex items-center gap-1 rounded-full border border-[#4a3f3c] bg-[#1a1516]/85">
+          <div className="flex items-center gap-1 rounded-full border border-[#434140] bg-[#171615]/85">
             <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Una menos"
               className="flex size-11 items-center justify-center rounded-full disabled:opacity-40">
               <Minus aria-hidden className="size-4" />
@@ -162,7 +162,7 @@ export function ProductPurchase({
         {!selected && option1Name ? "Elegí una opción" : canAdd ? "Agregar al carrito" : "Sin stock"}
       </Button>
       {added && (
-        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1d1716]/85 p-3.5 text-sm text-foreground">
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-[#1a1817]/85 p-3.5 text-sm text-foreground">
           Agregamos {qty} al carrito.
           <Link href="/tienda/carrito" className={buttonVariants({ variant: "outline", size: "sm", className: "h-10" })}>Ver carrito</Link>
         </p>
