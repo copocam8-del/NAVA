@@ -6,12 +6,12 @@
 :as_anon
 select public.get_public_catalog('lavalle') as cat \gset
 
-select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'categories') = 3),
-                'catálogo: muestra las 3 categorías de Lavalle');
-select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'services') = 6),
-                'catálogo: 6 servicios visibles (el que no se ofrece online no aparece)');
+select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'categories') = 4),
+                'catálogo: muestra las 4 categorías de Lavalle');
+select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'services') = 7),
+                'catálogo: 7 servicios visibles (el que no se ofrece online no aparece)');
 select tests.ok(not exists (select 1 from jsonb_array_elements(:'cat'::jsonb -> 'services') s
-                            where s ->> 'name' = 'Perfilado de cejas'),
+                            where s ->> 'name' = 'Diseño freestyle'),
                 'catálogo: un servicio "no visible en el sitio" no aparece');
 select tests.ok((select jsonb_array_length(:'cat'::jsonb -> 'professionals') = 2),
                 'catálogo: muestra a Mateo y a Lucas');
@@ -42,7 +42,7 @@ select tests.ok(not (:'cat' ~ '(membership|user_id|tenant_id|buffer|deposit|arch
 update public.services set archived_at = now() where id = '31000000-0000-4000-a000-000000000006';
 update public.professionals set show_online = false where id = '32000000-0000-4000-a000-000000000002';
 :as_anon
-select tests.ok((select jsonb_array_length(public.get_public_catalog('lavalle') -> 'services') = 5),
+select tests.ok((select jsonb_array_length(public.get_public_catalog('lavalle') -> 'services') = 6),
                 'archivar un servicio lo saca del sitio');
 select tests.ok((select jsonb_array_length(public.get_public_catalog('lavalle') -> 'professionals') = 1),
                 'ocultar a un barbero la saca del sitio');

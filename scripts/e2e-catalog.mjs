@@ -185,7 +185,7 @@ ok(/desde \$\s13\.000/.test(site) && /\$\s9\.000/.test(site) && site.includes("1
    "sitio: precios en formato argentino («desde» cuando corresponde) y duraciones legibles");
 ok(site.includes("Con Mateo o Lucas") && site.includes(">Barberos<") && site.includes("Cortes clásicos y degradés."),
    "sitio: muestra los barberos y quién hace cada servicio");
-ok(!site.includes("Perfilado de cejas"), "sitio: el servicio «no visible en el sitio» no aparece");
+ok(!site.includes("Diseño freestyle"), "sitio: el servicio «no visible en el sitio» no aparece");
 ok(site.includes('aria-label="NAVA"'), "sitio: con la marca NAVA por defecto");
 ok(site.includes('href="/reservar"') && site.includes("Reservar turno"),
    "sitio: con las reservas online prendidas (seed de desarrollo) ofrece «Reservar turno»");
