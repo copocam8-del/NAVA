@@ -2,11 +2,10 @@ import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { BrandLarge, type BrandInfo } from "@/components/cleo/brand";
 import { BottomNav, type NavItem } from "@/components/cleo/nav";
-import { SilkCorner } from "@/components/cleo/silk";
 
 /**
  * Marco del sitio de una barbería para el cliente (celular primero), como la referencia:
- * seda brillante arriba a la derecha, marca (NAVA o la propia de la barbería), botón de cuenta y barra
+ * marca (NAVA o la propia de la barbería), botón de cuenta y barra
  * de navegación abajo. Solo secciones que existen (D6).
  */
 export function SiteChrome({
@@ -23,10 +22,8 @@ export function SiteChrome({
 }) {
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip bg-[radial-gradient(120%_60%_at_50%_0%,#131211,transparent_70%)]">
-      <SilkCorner />
       <header className="mx-auto flex w-full max-w-2xl items-start justify-between gap-3 px-[1.4rem] pt-7">
-        {/* La marca deja libre la esquina de la seda (SilkCorner): nunca pasa por debajo */}
-        <Link href="/" className="max-w-[calc(100%-5.6rem)] min-w-0 flex-1 rounded-xl focus-visible:outline-2 focus-visible:outline-ring">
+        <Link href="/" className="min-w-0 flex-1 rounded-xl focus-visible:outline-2 focus-visible:outline-ring">
           <BrandLarge brand={brand} fit />
         </Link>
         <Link

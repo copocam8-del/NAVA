@@ -2,7 +2,6 @@ import { ChevronLeft, UserRound } from "lucide-react";
 import Link from "next/link";
 import { BrandCompact } from "@/components/cleo/brand";
 import { BottomNav } from "@/components/cleo/nav";
-import { SilkCorner } from "@/components/cleo/silk";
 import { siteNav } from "@/lib/site-nav";
 import type { PublicStudio } from "@/lib/studio";
 import { studioBrand } from "@/lib/studio-brand";
@@ -37,7 +36,6 @@ export async function BookingShell({
   const circle = "flex size-11 shrink-0 items-center justify-center rounded-full border border-[#444241] bg-[#181716]/85 backdrop-blur";
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      <SilkCorner className="opacity-80" />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-[1.4rem] pt-7 pb-[var(--bottom-nav-space)]">
         <header className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">
           {back ? (
@@ -45,8 +43,7 @@ export async function BookingShell({
               <ChevronLeft aria-hidden strokeWidth={1.6} className="size-5" />
             </Link>
           ) : <span />}
-          {/* Centrada y sin llegar a la esquina de la seda (SilkCorner) */}
-          <Link href="/" className="flex max-w-[calc(100vw-13.5rem)] min-w-0 justify-center justify-self-center"><BrandCompact brand={studioBrand(studio)} /></Link>
+          <Link href="/" className="flex min-w-0 justify-center justify-self-center"><BrandCompact brand={studioBrand(studio)} /></Link>
           {right ?? (
             <Link href={signedIn ? "/mi-ficha" : "/ingresar"} aria-label={signedIn ? "Mi cuenta" : "Ingresar"} className={circle}>
               <UserRound aria-hidden strokeWidth={1.5} className="size-5" />

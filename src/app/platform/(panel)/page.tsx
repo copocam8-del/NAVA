@@ -55,7 +55,7 @@ export default async function PlatformHome({ searchParams }: { searchParams: Pro
     <>
       <AutoRefresh seconds={60} />
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title="Panel de NAVA" description="Tu negocio y el movimiento de todas las barberías ✨" />
+        <PageTitle title="Panel de NAVA" description="Tu negocio y el movimiento de todas las barberías" />
         <Link href="/estudios/nuevo" className={buttonVariants({ className: "h-11" })}>Nueva barbería</Link>
       </div>
 

@@ -59,7 +59,7 @@
 }
 
 /*
- * Tema de NAVA (único, oscuro): negro neutro, champagne metálico, seda y vidrio (docs/referencias/).
+ * Tema de NAVA (único, oscuro): negro liso, champagne metálico y tarjetas grafito con borde fino (docs/referencias/).
  * Colores medidos sobre docs/diseno/ref-*.png (ver docs/diseno-plan.md §1).
  *
  * Cada barbería puede reemplazar --primary, --accent y --background con su marca
@@ -77,7 +77,8 @@
   --bottom-nav-space: calc(4.6rem + max(env(safe-area-inset-bottom), 0.6rem) + 3rem);
   --background: #0c0c0b;                       /* negro neutro (ref de NAVA #060606–#080808) */
   --foreground: #f6efea;                       /* marfil casi blanco, como en las refs */
-  --card: #141312;
+  --card: #131211;                             /* grafito de las tarjetas (ref) */
+  --card-line: #292725;                        /* su borde fino */
   --card-foreground: #f6efea;
   --popover: #191716;
   --popover-foreground: #f6efea;
@@ -139,24 +140,18 @@
 }
 
 @layer components {
-  /* Vidrio de las referencias: fondo gris oscuro translúcido más claro arriba a la izquierda y
-     borde fino que brilla en las esquinas (degradé en el borde). */
+  /* Tarjetas de las referencias (docs/referencias/pantallas-2.jpg): grafito liso, opaco, con borde fino.
+     El nombre .glass es el heredado. */
   .glass {
-    background:
-      linear-gradient(150deg, rgb(57 55 53 / 0.42), rgb(23 22 21 / 0.78) 42%, rgb(15 14 13 / 0.9)) padding-box,
-      linear-gradient(150deg, rgb(201 184 171 / 0.5), rgb(81 71 65 / 0.28) 30%, rgb(47 45 43 / 0.25) 72%, rgb(155 140 128 / 0.42)) border-box;
-    border: 1px solid transparent;
-    box-shadow: inset 0 1px 0 rgb(252 241 232 / 0.06), 0 20px 40px -26px rgb(0 0 0 / 0.9);
-    backdrop-filter: blur(16px);
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    box-shadow: 0 18px 36px -28px rgb(0 0 0 / 0.9);
   }
-  /* Variante más clara (tarjetas de números del panel). */
+  /* Variante un poco más clara (tarjetas de números del panel). */
   .glass-strong {
-    background:
-      radial-gradient(120% 90% at 0% 0%, rgb(82 72 65 / 0.55), transparent 60%) padding-box,
-      linear-gradient(150deg, rgb(50 48 47 / 0.95), rgb(34 32 30 / 0.95) 55%, rgb(27 25 24 / 0.95)) padding-box,
-      linear-gradient(150deg, rgb(205 188 175 / 0.55), rgb(63 61 59 / 0.4) 35%, rgb(47 45 43 / 0.4) 70%, rgb(165 148 135 / 0.5)) border-box;
-    border: 1px solid transparent;
-    box-shadow: inset 0 1px 0 rgb(252 241 232 / 0.08), 0 20px 40px -24px rgb(0 0 0 / 0.9);
+    background: color-mix(in oklab, var(--card), white 4%);
+    border: 1px solid var(--card-line);
+    box-shadow: 0 18px 36px -26px rgb(0 0 0 / 0.9);
   }
   /* Botón con el degradé champagne de las referencias. Sale de --primary, así respeta
      el color principal de cada barbería (el texto encima sigue siendo legible: ±10%). */

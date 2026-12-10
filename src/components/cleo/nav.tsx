@@ -2,19 +2,18 @@
 
 import {
   Ban, BarChart3, Building2, CalendarDays, Contact, CalendarPlus, Clock, CreditCard, House, LogOut, Menu, Package, Palette,
-  ReceiptText, Scissors, Settings2, ShoppingBag, Sparkles, Tag, UserRound, Users, Wallet, X, type LucideIcon,
+  ReceiptText, Scissors, Settings2, ShoppingBag, Activity, ListChecks, Store, Tag, UserRound, Users, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "cn";
-import { SidebarCorner, SidebarMoon } from "@/components/cleo/silk";
 
 /** Íconos por nombre (los componentes no se pueden pasar del servidor al cliente). */
 const ICONS: Record<string, LucideIcon> = {
   home: House, calendar: CalendarDays, book: CalendarPlus, user: UserRound, scissors: Scissors, users: Users,
   clock: Clock, ban: Ban, team: Building2, settings: Settings2, card: CreditCard, wallet: Wallet, palette: Palette,
-  sparkles: Sparkles, contact: Contact, chart: BarChart3, bag: ShoppingBag, package: Package, tag: Tag, receipt: ReceiptText,
+  health: Activity, steps: ListChecks, store: Store, contact: Contact, chart: BarChart3, bag: ShoppingBag, package: Package, tag: Tag, receipt: ReceiptText,
 };
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeLabel?: string };
 
@@ -68,7 +67,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
 }
 
 /**
- * Menú del panel como el de la referencia: lateral de 236 px, marrón con seda brillante,
+ * Menú del panel como el de la referencia: lateral de 236 px, grafito,
  * marca grande arriba, ítem activo en champagne. En el celular, un cajón.
  */
 export function PanelNav({
@@ -138,7 +137,7 @@ export function PanelNav({
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
           <button type="button" aria-label="Cerrar el menú" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-[17rem] flex-col gap-6 overflow-y-auto border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#121110)] p-4">
-            {/* Sin seda: la marca, los ítems y el pie ocupan todo el cajón (y se desplaza) */}
+            {/* La marca, los ítems y el pie ocupan todo el cajón (y se desplaza) */}
             <div className="relative flex items-start justify-between gap-2">
               {brandCompact}
               <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar el menú"
@@ -153,9 +152,6 @@ export function PanelNav({
       )}
       {/* Escritorio: menú lateral fijo */}
       <aside className="sticky top-0 hidden h-dvh w-[14.75rem] shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#151111_45%,#141312)] lg:flex">
-        {/* Seda solo en las esquinas: en el medio pasaría debajo de los ítems del menú */}
-        <SidebarCorner />
-        <SidebarMoon />
         <div className="relative flex shrink-0 justify-center px-4 pt-10 pb-7">{brand}</div>
         <nav aria-label="Secciones del panel" className="relative min-h-0 flex-1 overflow-y-auto px-[1.2rem]">{list}</nav>
         <div className="relative shrink-0 px-[1.2rem] pt-3 pb-8">{footer}</div>

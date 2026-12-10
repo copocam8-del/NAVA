@@ -153,13 +153,11 @@ export function brandCssVars(raw: unknown): Record<string, string> {
 }
 
 /**
- * Colores de la decoración (seda, reflejos, estrellas, íconos de las tiles e ítem activo de la
- * barra inferior) con marca propia: salen del acento (o del principal si no hay acento). Sin marca
+ * Colores de la decoración (franjas de poste y reflejo diagonal, íconos de las tiles, sellos de fidelidad e
+ * ítem activo de la barra inferior) con marca propia: salen del acento (o del principal si no hay acento). Sin marca
  * propia no se definen y cada decoración usa su color de NAVA (`var(--decor-x, <color de NAVA>)`).
- *   edge   brillo del borde de la seda (acento aclarado)
- *   light  cara clara de la seda, estrellas
- *   mid    tonos medios de la seda y los reflejos
- *   shade  tonos oscuros con un poco de color (la cara satinada)
+ *   light  parte clara de las franjas de poste, reflejo diagonal y sellos de fidelidad
+ *   shade  parte oscura de las franjas: el color oscurecido (en NAVA, cobre oscuro)
  *   icon   íconos de las tiles (el acento tal cual: ya pasa el contraste con el fondo)
  *   active ítem activo de la barra inferior (el principal, o el acento)
  */
@@ -167,9 +165,7 @@ function decorVars(brand: Brand): Record<string, string> {
   const base = brand.accent ?? brand.primary;
   if (!base) return {};
   const vars: Record<string, string> = {
-    "--decor-edge": `color-mix(in oklab, ${base} 45%, #ffffff)`,
     "--decor-light": base,
-    "--decor-mid": `color-mix(in oklab, ${base} 62%, #171514)`,
     "--decor-shade": `color-mix(in oklab, ${base} 28%, #121110)`,
     "--decor-icon": base,
     "--decor-active": brand.primary ?? base,

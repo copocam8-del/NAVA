@@ -51,12 +51,12 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
 
   // Colores de la barbería sobre el tema de NAVA (solo hex validados; nada si no pasan contraste).
   const style = brandCssVars(studio.brand) as React.CSSProperties;
-  // Las mismas variables en :root, para los degradados compartidos del layout raíz (estrellas).
+  // Las mismas variables en :root (por si algo fuera de este contenedor las usa).
   // Solo hex validados y mezclas armadas por nosotros (brandRootCss); vacío sin marca propia.
   const rootCss = brandRootCss(studio.brand);
   const brand = studioBrand(studio);
   return (
-    <div style={style} className="flex flex-1 flex-col bg-background text-foreground">
+    <div style={style} className="relative isolate flex flex-1 flex-col bg-background text-foreground">
       {rootCss && <style>{rootCss}</style>}
       <WelcomeSplash>
         {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className="h-auto w-[min(20rem,80vw)]" />}

@@ -1,7 +1,10 @@
-// Control de «la decoración nunca pasa por debajo de un texto» (CLAUDE.md, Diseño).
-// Saca cada pantalla dos veces, con y sin la decoración (todo lo marcado con data-decor: seda,
-// reflejos, estrellas), y compara los píxeles debajo de cada texto. Si cambian, hay decoración
-// debajo de ese texto. Prueba varios anchos (celular chico a escritorio), con y sin marca propia.
+// Control de la decoración debajo de los textos (CLAUDE.md, Diseño). Toda decoración lleva data-decor.
+//   - Decoración estricta (data-decor, p. ej. las franjas de poste): nunca debajo de un texto. Saca la
+//     pantalla con y sin ella y compara los píxeles debajo de cada texto: si cambian, falla.
+//   - Fotos de fondo y reflejo tenue (data-decor="foto" / "reflejo"): pueden ir debajo de un texto si el
+//     contraste es de 4,5:1 o más contra el píxel más claro Y el más oscuro que tiene debajo. Para medirlo,
+//     saca la pantalla sin textos (con y sin esa decoración, para saber qué textos la tienen debajo).
+// Prueba varios anchos (celular chico a escritorio), con y sin marca propia.
 //
 // Requiere la app en localhost:3000 y las cuentas del seed (como scripts/screenshots.mjs).
 // Uso: node scripts/decor-check.mjs              → todas las pantallas
@@ -54,6 +57,7 @@ const TEXT_RECTS = `(() => {
     const el = n.parentElement;
     if (!el || el.closest("[data-decor],[aria-hidden=true],script,style,noscript,[hidden],.sr-only")) continue;
     const cs = getComputedStyle(el);
+    const color = cs.color;
     if (cs.visibility !== "visible" || Number(cs.opacity) === 0) continue;
     // Recorte de los contenedores con overflow oculto (un nombre truncado con «…» no ocupa su texto entero).
     let clip = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
@@ -69,13 +73,15 @@ const TEXT_RECTS = `(() => {
     for (const r0 of range.getClientRects()) {
       const l = Math.max(r0.left, clip.l), tp = Math.max(r0.top, clip.t), rt = Math.min(r0.right, clip.r), bt = Math.min(r0.bottom, clip.b);
       if (rt - l < 2 || bt - tp < 2) continue;
-      out.push({ text: t.slice(0, 40), x: l + scrollX, y: tp + scrollY, w: rt - l, h: bt - tp });
+      out.push({ text: t.slice(0, 40), color, x: l + scrollX, y: tp + scrollY, w: rt - l, h: bt - tp });
     }
   }
   // También los logos con texto (el logo de NAVA y la de la barbería): no son decoración.
   for (const el of document.querySelectorAll("[data-brand-text]")) {
     const r = el.getBoundingClientRect();
-    if (r.width > 2 && r.height > 2) out.push({ text: "(logo) " + (el.getAttribute("data-brand-text") || ""), x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
+    // El logo de NAVA (SVG) se mide con el color más oscuro de su degradé; un logo subido (imagen), sin contraste.
+    const color = el.tagName.toLowerCase() === "svg" ? "rgb(173, 156, 141)" : null;
+    if (r.width > 2 && r.height > 2) out.push({ text: "(logo) " + (el.getAttribute("data-brand-text") || ""), color, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
   }
   return out;
 })()`;
@@ -99,7 +105,8 @@ try {
 } finally {
   close();
 }
-console.log(problems ? `\n${problems} textos con decoración debajo` : "\nNinguna decoración debajo de un texto");
+console.log(problems ? `\n${problems} textos con decoración debajo o sin contraste sobre una foto`
+  : "\nNinguna decoración debajo de un texto (y contraste de 4,5:1 sobre fotos y reflejos)");
 process.exit(problems ? 1 : 0);
 
 async function checkPage(p, marca) {
@@ -109,23 +116,50 @@ async function checkPage(p, marca) {
     await open(p.url, width);
     const rects = await evaluate(TEXT_RECTS);
     const a = await shot();
-    await evaluate(`(() => { const s = document.createElement("style"); s.id = "__nodecor"; s.textContent = "[data-decor]{visibility:hidden!important}"; document.head.append(s); })()`);
-    await new Promise((r) => setTimeout(r, 300));
+    const style = (id, css) => evaluate(`(() => { const s = document.createElement("style"); s.id = ${JSON.stringify(id)}; s.textContent = ${JSON.stringify(css)}; document.head.append(s); })()`);
+    const settle = () => new Promise((r) => setTimeout(r, 300));
+    // 1) Sin la decoración estricta (las fotos y el reflejo quedan)
+    await style("__nodecor", '[data-decor]:not([data-decor="foto"]):not([data-decor="reflejo"]){visibility:hidden!important}');
+    await settle();
     const b = await shot();
+    // 2) Sin textos (queda lo que hay debajo de cada uno), con y sin las fotos y el reflejo
+    await style("__notext", "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}[data-brand-text]{visibility:hidden!important}");
+    await settle();
+    const c = await shot();
+    await style("__nophoto", "[data-decor]{visibility:hidden!important}");
+    await settle();
+    const d = await shot();
     const W = a.info.width;
     const found = [];
-    for (const r of rects) {
+    const box = (r) => [Math.max(0, Math.floor(r.x)), Math.min(W, Math.ceil(r.x + r.w)), Math.max(0, Math.floor(r.y)), Math.min(a.info.height, Math.ceil(r.y + r.h))];
+    const changed = (p1, p2, r) => {
+      const [x0, x1, y0, y1] = box(r);
       let diff = 0;
-      const x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(W, Math.ceil(r.x + r.w));
-      const y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(a.info.height, Math.ceil(r.y + r.h));
-      for (let y = y0; y < y1; y++) {
-        for (let x = x0; x < x1; x++) {
-          const i = (y * W + x) * 4;
-          const d = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
-          if (d > 24) diff++;
-        }
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const i = (y * W + x) * 4;
+        if (Math.abs(p1.data[i] - p2.data[i]) + Math.abs(p1.data[i + 1] - p2.data[i + 1]) + Math.abs(p1.data[i + 2] - p2.data[i + 2]) > 24) diff++;
       }
-      if (diff >= 6) found.push(`«${r.text}» (${diff} px)`);
+      return diff;
+    };
+    for (const r of rects) {
+      const diff = changed(a, b, r);
+      if (diff >= 6) {
+        found.push(`«${r.text}» (${diff} px)`);
+        continue;
+      }
+      // ¿Tiene una foto o el reflejo debajo? Contraste contra lo más claro y lo más oscuro de debajo.
+      const fg = r.color && rgb(r.color);
+      if (!fg || changed(c, d, r) < 6) continue;
+      const [x0, x1, y0, y1] = box(r);
+      let lo = Infinity, hi = -Infinity;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const i = (y * W + x) * 4;
+        const L = lum([c.data[i], c.data[i + 1], c.data[i + 2]]);
+        lo = Math.min(lo, L);
+        hi = Math.max(hi, L);
+      }
+      const worst = Math.min(ratio(lum(fg), lo), ratio(lum(fg), hi));
+      if (worst < 4.5) found.push(`«${r.text}» sobre foto/reflejo: contraste ${worst.toFixed(2)}:1`);
     }
     const name = `${marca}-${p.name}-${width}.png`;
     if (found.length) {
@@ -138,4 +172,17 @@ async function checkPage(p, marca) {
     }
   }
   return count;
+}
+
+function rgb(css) {
+  const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+/** Luminancia relativa (WCAG). */
+function lum([r, g, b]) {
+  const f = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function ratio(a, b) {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }

@@ -109,7 +109,7 @@ export default async function PanelHome({ params, searchParams }: PageProps<"/si
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title={name ? `Hola, ${name}` : "Panel de la barbería"} description="Gestioná tu barbería en un solo lugar ✨" />
+        <PageTitle title={name ? `Hola, ${name}` : "Panel de la barbería"} description="Gestioná tu barbería en un solo lugar" />
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-[0.95rem] text-foreground/85">{todayLabel(tz)}</span>
           {canCreate && (

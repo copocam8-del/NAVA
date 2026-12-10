@@ -29,7 +29,7 @@ export async function siteNav(slug: string, opts: { hasServices?: boolean } = {}
     : [
         { href: "/", label: "Inicio", icon: "home" },
         ...(booking ? [{ href: "/reservar", label: "Reservar", icon: "book" } as NavItem] : []),
-        ...(opts.hasServices !== false ? [{ href: "/#servicios", label: "Servicios", icon: "sparkles" } as NavItem] : []),
+        ...(opts.hasServices !== false ? [{ href: "/#servicios", label: "Servicios", icon: "scissors" } as NavItem] : []),
         { href: turnos, label: hasOrders ? "Turnos" : "Mis turnos", icon: "calendar" },
         ...(hasOrders ? [{ href: compras, label: "Compras", icon: "package" } as NavItem] : []),
       ];

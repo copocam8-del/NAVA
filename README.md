@@ -93,7 +93,7 @@ src/
                                caja (hoy, cobrar, gastos, cerrar, movimientos, totales, cierres, categorías)
     api/pagos/                 Mercado Pago, en cualquier host: vuelta de OAuth, webhook, tareas internas
   lib/                         host, auth (DAL), validación, color/contraste, marca, Supabase
-  components/cleo/             tema de NAVA: logo, seda, vidrio, tarjetas, pastillas, menú, barra inferior
+  components/cleo/             tema de NAVA: logo, fondo, vidrio, tarjetas, pastillas, menú, barra inferior
   components/shop/             carrito (localStorage), ficha de producto, vista del carrito, seguimiento
   lib/payments/                cifrado, firma de webhooks, cliente de Mercado Pago, cuentas y flujos (server-only)
 supabase/

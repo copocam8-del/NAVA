@@ -54,6 +54,8 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   las cuentas de prueba y arma el `.env.local` de desarrollo apuntando a `127.0.0.1` (si había otro, lo
   guarda como `.env.local.anterior`). Se niega a correr si algo apunta a `supabase.co` o al pooler.
 - `node scripts/dev-local.mjs --stop` apaga el Supabase local y Docker (la compu tiene poca memoria).
+- El seed de desarrollo trae fotos de prueba de servicios y barberos (`supabase/seed-fotos/`, recortes de las
+  referencias de NAVA): `seed-dev.mjs` las sube al Storage local con las rutas que les pone `seed.sql`. Solo desarrollo.
 - e2e: `npm run build`, `npx next start -p 3000` en otra terminal, `node scripts/e2e-mfa-setup.mjs` (una vez
   por base nueva) y `npm run e2e`.
 
@@ -100,26 +102,38 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 
 ## Diseño (tema de NAVA)
 
-- Tema único **oscuro**: negro neutro, champagne metálico, seda y vidrio (referencias
-  de NAVA en `docs/referencias/`). El rediseño de NAVA está en curso. Tokens en
-  `src/app/globals.css`; los colores propios de una barbería se validan para fondo oscuro.
+- Tema único **oscuro**: negro/grafito liso, champagne metálico y tarjetas grafito con borde fino (`.glass`,
+  nombre heredado). La referencia que manda es `docs/referencias/pantallas-2.jpg` (las otras de esa carpeta,
+  como apoyo). El rediseño de NAVA está en curso. Tokens en `src/app/globals.css`; los colores propios de una
+  barbería se validan para fondo oscuro. Sin aureolas ni brillos difuminados.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,
-  `ActionTile`, `PageTitle`, `InitialsAvatar`, seda (`silk.tsx`), logo (`cleo-logo.tsx`: el de NAVA,
-  redibujado de `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`;
-  trazos en `cleo-logo-paths.ts`; el ícono de la app es solo la N), menú y barra
+  `ActionTile`, `PageTitle`, `InitialsAvatar`, logo (`cleo-logo.tsx`: el de NAVA, redibujado de
+  `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`; trazos en
+  `cleo-logo-paths.ts`. En todos lados va el trazo **fino** de la bienvenida de `pantallas-2`; el grueso
+  (`bold`) solo en el «by NAVA» chiquito (`h-[0.62rem]`), donde el fino no se lee. El ícono de la app es solo la
+  N, gruesa), menú y barra
   inferior (`nav.tsx`), calendario del mes y bienvenida (`welcome.tsx`, ≤ 2 s, una vez por sesión).
 - Los degradados SVG compartidos se definen UNA vez (`svg-defs.tsx`): un id repetido dentro de un
   elemento oculto hace que no se pinte en ningún lado.
 - Nada de números ni gráficos inventados: tarjetas, curvas, calendario y actividad salen de la base
   y no se muestran si no hay datos. Menús solo con secciones que existen.
-- La decoración (seda, reflejos) nunca pasa por debajo de un texto. Toda decoración lleva `data-decor`;
-  `node scripts/decor-check.mjs` saca cada pantalla con y sin ella (320 a 1440 px) y falla si cambia un
-  píxel debajo de un texto. En el sitio y los login, la seda va con `SilkCorner` (debajo de lg queda en la
-  esquina de arriba y la marca le reserva el lugar); en el menú del panel, solo en las esquinas.
-- Con marca propia, la decoración (seda, reflejos, estrellas, íconos de `ActionTile`, ítem activo de la
-  barra inferior) toma los colores de la barbería: `brandCssVars` define `--decor-*` desde `--gold`/`--primary`
-  y el layout del sitio las repite en `:root` (`brandRootCss`, para `svg-defs.tsx`). Cada color de
-  decoración se escribe `var(--decor-x, <color de NAVA>)` (en SVG, en `style`): sin marca, igual que NAVA.
+- **Nada de la decoración de Cleo** (cintas de seda, medias lunas, estrellas, emblema) ni de los reflejos
+  difuminados. La decoración de NAVA sale de `pantallas-2`: fotos oscuras en sepia que se funden en negro con un
+  degradé (bienvenida: poste de barbería; inicio: cliente abajo; turnos: sillón a la derecha; están en
+  `public/fondos/`), franjas diagonales metálicas cobre/champagne como el poste (esquina del inicio) y un reflejo
+  diagonal tenue (perfil y menú). Va con `position: absolute` en un contenedor `relative isolate` (el body y el
+  layout del sitio): con `fixed`, Chrome cambia el suavizado de todos los textos.
+- Toda decoración lleva `data-decor`. Regla: **la decoración nunca pasa por debajo de un texto**, con una
+  excepción aprobada: las fotos de fondo (`data-decor="foto"`) y el reflejo tenue (`data-decor="reflejo"`)
+  pueden ir debajo de un texto si el contraste del texto es de **4,5:1 o más** contra el píxel más claro y el
+  más oscuro que tiene debajo (se oscurece la foto con el degradé lo necesario). Las franjas y todo lo demás,
+  nunca. `node scripts/decor-check.mjs` saca cada pantalla (320 a 1440 px) con y sin la decoración estricta
+  (falla si cambia un píxel debajo de un texto) y sin textos, para medir ese contraste (falla por debajo de 4,5:1).
+  Si se agranda una foto o un reflejo, correrlo con las tres marcas.
+- Con marca propia, la decoración (franjas y reflejo, íconos de `ActionTile`, sellos de fidelidad, ítem activo
+  de la barra inferior) toma los colores de la barbería: `brandCssVars` define `--decor-*` desde
+  `--gold`/`--primary` y el layout del sitio las repite en `:root` (`brandRootCss`). Cada color de decoración
+  se escribe `var(--decor-x, <color de NAVA>)`: sin marca, igual que NAVA.
 - Capturas para comparar con las referencias: `node scripts/screenshots.mjs p-` (y `cmp-`).
 - Sitio de clientes en el celular: `node scripts/mobile-check.mjs` (375 px; `MOBILE_WIDTHS="320 375"`) falla si
   un texto se corta, se sale de su botón o tarjeta, queda tapado o encimado, o hay desplazamiento lateral.

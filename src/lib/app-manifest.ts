@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { CLEO_MARK_D, CLEO_MARK_VIEWBOX } from "@/components/cleo/cleo-logo-paths";
+import { CLEO_ICON_D, CLEO_MARK_VIEWBOX } from "@/components/cleo/cleo-logo-paths";
 import { brandCssVars, iconUrl, parseBrand, THEME } from "@/lib/brand";
 import { publicEnv } from "@/lib/env";
 import { processImage, squareAppIcon, type AppIconSize } from "@/lib/image";
@@ -78,7 +78,7 @@ function cleoSvg(): Uint8Array {
     `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f1ec"/>` +
     `<stop offset=".36" stop-color="#e7ddd3"/><stop offset=".52" stop-color="#bcab9c"/>` +
     `<stop offset=".66" stop-color="#e2d7cc"/><stop offset="1" stop-color="#ad9c8d"/></linearGradient></defs>` +
-    `<path d="${CLEO_MARK_D}" fill="url(#g)"/></svg>`;
+    `<path d="${CLEO_ICON_D}" fill="url(#g)"/></svg>`;
   return new TextEncoder().encode(svg);
 }
 

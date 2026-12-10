@@ -232,7 +232,7 @@ function AppIconPreview({ src, background }: { src: string | null; background: s
           className={square ? "size-full object-cover" : "size-[80%] object-contain"}
         />
       ) : (
-        <CleoMark className="h-auto w-[62%]" />
+        <CleoMark icon className="h-auto w-[62%]" />
       )}
     </div>
   );

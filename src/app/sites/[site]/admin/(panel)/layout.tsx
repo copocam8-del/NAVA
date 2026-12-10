@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { BrandCompact, BrandLarge } from "@/components/cleo/brand";
 import { PanelNav, SignOutIcon, type NavItem } from "@/components/cleo/nav";
-import { SilkPanelTop } from "@/components/cleo/silk";
 import { InitialsAvatar } from "@/components/cleo/ui";
 import { can, requireStaff } from "@/lib/auth";
 import { studioBrand } from "@/lib/studio-brand";
@@ -30,7 +29,7 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
 
   const links: (NavItem & { show: boolean })[] = [
     { href: "/admin", label: "Inicio", icon: "home", show: true },
-    { href: "/admin/bienvenida", label: "Primeros pasos", icon: "sparkles", show: can(ctx, "settings.manage") && !!plan && !plan.setup_done },
+    { href: "/admin/bienvenida", label: "Primeros pasos", icon: "steps", show: can(ctx, "settings.manage") && !!plan && !plan.setup_done },
     { href: "/admin/agenda", label: "Agenda", icon: "calendar", show: can(ctx, "agenda.read_all") || can(ctx, "agenda.read_own") },
     { href: "/admin/clientas", label: "Clientes", icon: "contact", show: can(ctx, "clients.read") || can(ctx, "clients.read_own") },
     { href: "/admin/asistencia", label: "Asistencia", icon: "chart", show: can(ctx, "reports.read") },
@@ -49,7 +48,7 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
     { href: "/admin/reservas", label: "Reservas", icon: "settings", show: can(ctx, "settings.manage") },
     { href: "/admin/pagos", label: "Medios de pago", icon: "card", show: can(ctx, "payments.manage") || can(ctx, "settings.manage") },
     { href: "/admin/marca", label: "Marca", icon: "palette", show: can(ctx, "settings.manage") },
-    { href: "/admin/estudio", label: "Datos de la barbería", icon: "sparkles", show: can(ctx, "settings.manage") },
+    { href: "/admin/estudio", label: "Datos de la barbería", icon: "store", show: can(ctx, "settings.manage") },
     { href: "/admin/seguridad", label: "Seguridad", icon: "user", show: true },
   ];
   const items: NavItem[] = links.filter((l) => l.show).map((l) => ({ href: l.href, label: l.label, icon: l.icon, badge: l.badge, badgeLabel: l.badgeLabel }));
@@ -72,10 +71,6 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
         footer={footer}
       />
       <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* La cinta queda en la barra de arriba (5,6 rem): no baja al título ni al contenido */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[5.6rem] overflow-hidden lg:block">
-          <SilkPanelTop />
-        </div>
         <header className="hidden h-[5.6rem] items-center justify-end gap-3 border-b border-[#262422] px-10 lg:flex">
           <InitialsAvatar name={personName} className="size-[2.4rem] border-0 bg-[linear-gradient(180deg,#dccabc,#b19c8c)] text-[#201e1d]" />
           <span className="flex flex-col leading-tight">

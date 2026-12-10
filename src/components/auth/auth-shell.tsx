@@ -1,5 +1,4 @@
 import { BrandLarge, CleoLogo, type BrandInfo } from "@/components/cleo/brand";
-import { SilkCorner, SilkSidebar } from "@/components/cleo/silk";
 
 /**
  * Marco de las pantallas de acceso (ingresar, panel, recuperar, invitación, mis datos y
@@ -19,13 +18,8 @@ export function AuthShell({
 }) {
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      <SilkCorner />
-      <div aria-hidden className="pointer-events-none absolute bottom-0 left-0 -z-10 h-[420px] w-[236px] overflow-hidden opacity-70 [mask-image:linear-gradient(to_top,black_30%,transparent),linear-gradient(to_left,transparent,black_35%)] [mask-composite:intersect]">
-        <SilkSidebar />
-      </div>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-7 px-[1.4rem] py-10">
-        {/* Centrada y sin llegar a la esquina de la seda (SilkCorner) */}
-        <div className="mx-auto flex w-full max-w-[calc(100vw-13.5rem)] flex-col items-center gap-2">
+        <div className="mx-auto flex w-full flex-col items-center gap-2">
           {brand === "platform" ? (
             <>
               <CleoLogo className="h-auto w-[12rem] max-w-full" />

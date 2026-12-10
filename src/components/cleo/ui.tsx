@@ -1,7 +1,6 @@
 import { ArrowRight, ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
-import { TileSheen } from "@/components/cleo/silk";
 
 /** Tarjeta de vidrio con título, ícono y enlace opcionales (como "Turnos de hoy"). */
 export function GlassCard({
@@ -129,23 +128,20 @@ export function ActionTile({
   icon: Icon,
   title,
   text,
-  sheen = 0,
 }: {
   href: string;
   icon: LucideIcon;
   title: string;
   text: string;
-  sheen?: 0 | 1 | 2 | 3;
 }) {
   return (
     <Link
       href={href}
       className="glass group relative flex h-[8.4rem] flex-col justify-between overflow-hidden rounded-[1.4rem] p-4 pl-[1.4rem] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <TileSheen variant={sheen} />
       <Icon aria-hidden strokeWidth={1.25} className="relative mt-1 size-[2.75rem] text-[var(--decor-icon,#eee2d9)]" />
       <span className="relative flex items-end justify-between gap-2">
-        {/* El texto nunca pasa por debajo de la flecha ni de los reflejos de la esquina */}
+        {/* El texto nunca pasa por debajo de la flecha */}
         <span className="flex min-w-0 max-w-[calc(100%-2.75rem)] flex-col">
           <span className="text-[1.02rem] leading-snug font-semibold text-foreground min-[400px]:text-[1.1rem]">{title}</span>
           <span className="text-[0.88rem] leading-snug text-[#e1d9d2]">{text}</span>

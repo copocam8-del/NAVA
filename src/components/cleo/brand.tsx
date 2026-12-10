@@ -14,7 +14,7 @@ export type BrandInfo = { name: string; ownBrand: boolean; logoSrc: string | nul
 function ByCleo({ small = false }: { small?: boolean }) {
   return small ? (
     <span className="flex items-center gap-1 text-[0.6rem] tracking-[0.2em] text-[#c9bcb2] uppercase">
-      by <CleoLogo title="NAVA" className="h-[0.62rem] drop-shadow-none" />
+      by <CleoLogo bold title="NAVA" className="h-[0.62rem] drop-shadow-none" />
     </span>
   ) : (
     <span className="mt-2 flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] text-[#c9bcb2] uppercase">
@@ -37,7 +37,7 @@ function nameSize(name: string) {
 /**
  * Con `fit`, la marca entra en el ancho que tiene (la caja es un contenedor de tamaño): el nombre
  * achica la letra para que su palabra más larga quepa (cqi) y el logo de NAVA se achica.
- * Así un encabezado puede reservarle lugar a la seda sin que el nombre pase por debajo.
+ * Así un encabezado puede reservarle lugar a otro elemento sin que el nombre pase por debajo.
  */
 function fitFontSize(name: string, max: string): string {
   const longest = Math.max(4, ...name.split(/\s+/).map((w) => w.length));

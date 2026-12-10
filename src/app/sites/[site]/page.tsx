@@ -1,7 +1,6 @@
-import { CalendarDays, CalendarPlus, ChevronRight, MessageCircle, Package, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronRight, MessageCircle, Package, Scissors, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BannerSilk, Sparkle } from "@/components/cleo/silk";
 import { SiteChrome } from "@/components/cleo/site-chrome";
 import { ActionTile, appointmentTone, GlassCard, StatusPill } from "@/components/cleo/ui";
 import type { LucideIcon } from "lucide-react";
@@ -48,13 +47,13 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
         { href: "/tienda", icon: ShoppingBag, title: "Tienda", text: "Comprá nuestros productos" },
         { href: misTurnos, icon: CalendarDays, title: "Mis turnos", text: user ? "Consultá o reprogramá" : "Ingresá para verlos" },
         { href: misCompras, icon: Package, title: "Mis compras", text: "Seguimiento de pedidos" },
-        ...(hasServices ? [{ href: "#servicios", icon: Sparkles, title: "Servicios", text: "Precios y duración" }] : []),
+        ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios", text: "Precios y duración" }] : []),
       ]
     : [
         ...(bookingEnabled ? [{ href: "/reservar", icon: CalendarPlus, title: "Turnos", text: "Reservá tu turno" }] : []),
         { href: misTurnos, icon: CalendarDays, title: "Mis turnos", text: user ? "Tus reservas" : "Ingresá para verlos" },
         ...(nav.hasOrders ? [{ href: misCompras, icon: Package, title: "Mis compras", text: "Seguimiento de pedidos" }] : []),
-        ...(hasServices ? [{ href: "#servicios", icon: Sparkles, title: "Servicios", text: "Precios y duración" }] : []),
+        ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios", text: "Precios y duración" }] : []),
         { href: misDatos, icon: UserRound, title: "Mis datos", text: user ? "Tu ficha" : "Ingresá con Google" },
         ...(contact.length > 0 ? [{ href: "#contacto", icon: MessageCircle, title: "Contacto", text: "Escribinos" }] : []),
       ]).slice(0, 4);
@@ -62,21 +61,15 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
   return (
     <SiteChrome brand={studioBrand(studio)} signedIn={Boolean(user)} items={nav.items}>
       <section aria-labelledby="hola" className="relative -mt-1 flex flex-col gap-2">
-        {/* La estrella va al lado del saludo (en su fila), nunca encima del texto */}
-        <div className="flex items-start gap-3">
-          <h1 id="hola" className="min-w-0 font-sans text-[2.15rem] leading-tight font-semibold tracking-normal text-foreground">
-            ¡Hola{firstName ? `, ${firstName}` : ""}!
-          </h1>
-          <Sparkle className="pointer-events-none -mt-4 size-[2.9rem] shrink-0 drop-shadow-[0_0_12px_rgb(240_215_200/0.4)]" />
-        </div>
-        <p className="flex items-center gap-2.5 text-[1.07rem] text-[#eae3dd]">
-          ¿Qué querés hacer hoy? <Sparkle className="size-[1.6rem]" />
-        </p>
+        <h1 id="hola" className="min-w-0 font-sans text-[2.15rem] leading-tight font-semibold tracking-normal text-foreground">
+          ¡Hola{firstName ? `, ${firstName}` : ""}!
+        </h1>
+        <p className="text-[1.07rem] text-[#eae3dd]">¿Qué querés hacer hoy?</p>
       </section>
 
       <nav aria-label="Accesos" className="grid grid-cols-2 gap-[0.85rem]">
-        {tiles.map((t, i) => (
-          <ActionTile key={t.title} href={t.href} icon={t.icon} title={t.title} text={t.text} sheen={(i % 4) as 0 | 1 | 2 | 3} />
+        {tiles.map((t) => (
+          <ActionTile key={t.title} href={t.href} icon={t.icon} title={t.title} text={t.text} />
         ))}
       </nav>
 
@@ -87,9 +80,8 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
           href={`/reserva/${next.code}`}
           className="glass relative flex min-h-[8.4rem] items-center overflow-hidden rounded-[1.4rem] p-5 pl-6 hover:brightness-110"
         >
-          <BannerSilk />
-          {/* El texto no pasa a la seda de la derecha: una palabra larga se corta dentro de su columna */}
-          <span className="relative flex max-w-[56%] min-w-0 flex-col gap-1.5 hyphens-auto [overflow-wrap:anywhere]">
+          {/* Una palabra larga se corta dentro de su columna (a la derecha va la flecha) */}
+          <span className="relative flex max-w-[calc(100%-3rem)] min-w-0 flex-col gap-1.5 hyphens-auto [overflow-wrap:anywhere]">
             <span className="text-sm tracking-[0.14em] text-[#e0d4cb] uppercase">Tu próximo turno</span>
             <span className="text-[1.3rem] leading-tight font-normal text-foreground">{next.service_name}</span>
             <span className="text-[0.92rem] text-[#e1d9d2]">

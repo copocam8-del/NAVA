@@ -74,7 +74,8 @@ describe("parseBrand / brandCssVars", () => {
     const v = brandCssVars({ enabled: true, primary: "#e91e63", accent: "#b28324" });
     expect(v["--decor-light"]).toBe("#b28324");
     expect(v["--decor-icon"]).toBe("#b28324");
-    expect(v["--decor-edge"]).toBe("color-mix(in oklab, #b28324 45%, #ffffff)");
+    expect(v["--decor-shade"]).toBe("color-mix(in oklab, #b28324 28%, #121110)");
+    expect(v["--decor-edge"]).toBeUndefined();
     expect(v["--decor-active"]).toBe("#e91e63");
     // Sin acento, la decoración sale del principal.
     expect(brandCssVars({ enabled: true, primary: "#e91e63" })["--decor-light"]).toBe("#e91e63");
@@ -88,7 +89,7 @@ describe("parseBrand / brandCssVars", () => {
     const css = brandRootCss({ enabled: true, primary: "#e91e63", accent: "#b28324" });
     expect(css.startsWith(":root{") && css.endsWith("}")).toBe(true);
     expect(css).toContain("--gold:#b28324");
-    expect(css).toContain("--decor-mid:color-mix(in oklab, #b28324 62%, #171514)");
+    expect(css).toContain("--decor-shade:color-mix(in oklab, #b28324 28%, #121110)");
     for (const decl of css.slice(6, -1).split(";")) expect(decl).toMatch(/^--[a-z0-9-]+:(#[0-9a-f]{6}|color-mix\(in oklab, #[0-9a-f]{6} \d+%, #[0-9a-f]{6}\))$/);
     expect(brandRootCss({ enabled: true, primary: "#000;}body{display:none" })).toBe("");
   });
