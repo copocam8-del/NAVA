@@ -157,7 +157,14 @@ on conflict do nothing;
 -- Feriado del 8 de diciembre (toda la barbería) y vacaciones de Lucas
 insert into public.schedule_blocks (id, tenant_id, professional_id, kind, period, all_day, note) values
   ('34000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', null, 'holiday',
-   '[2026-12-08 03:00Z, 2026-12-09 03:00Z)', true, 'Inmaculada Concepción'),
+   -- El PRÓXIMO 8 de diciembre (este año o el que viene): con una fecha fija, el feriado quedaba en
+   -- el pasado y las listas de bloqueos (que muestran solo lo que viene) dejaban de mostrarlo.
+   (select tstzrange((d + time '00:00') at time zone 'America/Argentina/Buenos_Aires',
+                     ((d + 1) + time '00:00') at time zone 'America/Argentina/Buenos_Aires')
+    from (select make_date(extract(year from current_date)::int
+                           + case when current_date > make_date(extract(year from current_date)::int, 12, 8) then 1 else 0 end,
+                           12, 8) as d) x),
+   true, 'Inmaculada Concepción'),
   ('34000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-000000000002', 'vacation',
    -- Relativas a hoy (dentro de 70 días, 4 días): con fechas fijas, los tests que eligen un día
    -- cercano caían en estas vacaciones según la fecha en que se corrían.

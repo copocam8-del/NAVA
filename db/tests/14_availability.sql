@@ -132,7 +132,11 @@ update public.tenant_settings set booking_min_notice_minutes = 720 where tenant_
 
 -- Feriado y vacaciones (seed: 8/12 feriado; Lucas de vacaciones dentro de 70 días)
 :as_anon
-select tests.ok(tests.nslots(null, '2026-12-08') = 0 or current_date > '2026-12-08', 'feriado del 8/12: no se ofrece nada');
+-- el próximo 8 de diciembre, como en el seed
+select tests.ok(tests.nslots(null, make_date(extract(year from current_date)::int
+                                   + case when current_date > make_date(extract(year from current_date)::int, 12, 8) then 1 else 0 end,
+                                   12, 8)) = 0,
+                'feriado del 8/12 (el próximo): no se ofrece nada');
 
 -- Servicio o barbero no reservables
 select tests.ok(tests.slots(null, :'d', :HENNA) = '(nada)', 'un servicio "no visible en el sitio" no se puede reservar online');
