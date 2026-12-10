@@ -7,6 +7,7 @@
 // además se niega a correr si la base está marcada como producción.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
 import { envLocal } from "./e2e-lib.mjs";
 
 const DB_CONTAINER = "supabase_db_nava-local";
@@ -28,4 +29,23 @@ if (r.status !== 0) {
   console.error("No se pudo aplicar el seed (¿está levantado el Supabase local? node scripts/dev-local.mjs)");
   process.exit(1);
 }
-console.log("Seed aplicado en el Supabase local.");
+// Fotos de prueba de servicios y barberos (supabase/seed-fotos/, recortes de las referencias de NAVA):
+// al bucket "catalog" del Storage LOCAL, en las rutas que les puso el seed.
+const FOTOS = {
+  "servicio-corte-clasico": "services/3f000000-0000-4000-a000-000000000001",
+  "servicio-degradado": "services/3f000000-0000-4000-a000-000000000002",
+  "servicio-barba": "services/3f000000-0000-4000-a000-000000000003",
+  "servicio-combo": "services/3f000000-0000-4000-a000-000000000004",
+  "barbero-mateo": "professionals/3f000000-0000-4000-a000-000000000011",
+  "barbero-lucas": "professionals/3f000000-0000-4000-a000-000000000012",
+};
+const storage = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } }).storage.from("catalog");
+for (const [file, path] of Object.entries(FOTOS)) {
+  const { error } = await storage.upload(`10000000-0000-4000-a000-000000000001/${path}.webp`,
+    readFileSync(`supabase/seed-fotos/${file}.webp`), { contentType: "image/webp", upsert: true });
+  if (error) {
+    console.error(`No se pudo subir la foto de prueba ${file}: ${error.message}`);
+    process.exit(1);
+  }
+}
+console.log("Seed aplicado en el Supabase local (con las fotos de prueba).");

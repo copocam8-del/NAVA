@@ -141,6 +141,20 @@ values
   ('10000000-0000-4000-a000-000000000001', '32000000-0000-4000-a000-000000000002', '31000000-0000-4000-a000-000000000008', null, null)
 on conflict (professional_id, service_id) do nothing;
 
+-- Fotos de prueba (SOLO desarrollo): recortes de docs/referencias/pantallas-2.jpg que están en
+-- supabase/seed-fotos/. Los sube al Storage local scripts/seed-dev.mjs con estas mismas rutas.
+-- Solo si la foto está vacía (no pisa una que se haya cambiado desde el panel).
+update public.services s set photo_path = '10000000-0000-4000-a000-000000000001/services/' || v.f || '.webp'
+from (values ('31000000-0000-4000-a000-000000000001'::uuid, '3f000000-0000-4000-a000-000000000001'),
+             ('31000000-0000-4000-a000-000000000003'::uuid, '3f000000-0000-4000-a000-000000000002'),
+             ('31000000-0000-4000-a000-000000000004'::uuid, '3f000000-0000-4000-a000-000000000003'),
+             ('31000000-0000-4000-a000-000000000002'::uuid, '3f000000-0000-4000-a000-000000000004')) v(id, f)
+where s.id = v.id and s.photo_path is null;
+update public.professionals p set photo_path = '10000000-0000-4000-a000-000000000001/professionals/' || v.f || '.webp'
+from (values ('32000000-0000-4000-a000-000000000001'::uuid, '3f000000-0000-4000-a000-000000000011'),
+             ('32000000-0000-4000-a000-000000000002'::uuid, '3f000000-0000-4000-a000-000000000012')) v(id, f)
+where p.id = v.id and p.photo_path is null;
+
 -- Barbería: lunes a viernes 9–13 y 14–19; sábados 9–14. (Las superpuestas se ignoran.)
 insert into public.working_hours (tenant_id, weekday, start_minute, end_minute)
 select '10000000-0000-4000-a000-000000000001'::uuid, d, s, e
