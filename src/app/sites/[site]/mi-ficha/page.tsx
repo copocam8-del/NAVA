@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronRight, Package } from "lucide-react";
 import Link from "next/link";
 import { FormMessage } from "@/components/form/form";
 import { LegalLinks } from "@/components/legal/legal-links";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { healthConsentText, LEGAL_VERSION } from "@/lib/legal";
 import { getStudio } from "@/lib/studio";
+import { siteNav } from "@/lib/site-nav";
 import { serverSupabase } from "@/lib/supabase/server";
 import { clientSignOutAction, createMyProfileAction } from "../client-actions";
 import { ProfileForm } from "./profile-form";
@@ -60,9 +61,10 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
   }
 
   // Sprint 10 · §9: consentimiento para datos de salud y términos aceptados.
-  const [{ data: consentRaw }, { data: accepted }] = await Promise.all([
+  const [{ data: consentRaw }, { data: accepted }, nav] = await Promise.all([
     supabase.rpc("my_health_consent", { p_slug: studio.slug }),
     supabase.from("legal_acceptances").select("document").eq("version", LEGAL_VERSION),
+    siteNav(studio.slug),
   ]);
   const c = (consentRaw ?? {}) as { active?: boolean; via?: "client_online" | "staff_paper" | null; granted_at?: string | null; allergies?: string | null };
   const needsLegal = !((accepted as { document: string }[] | null) ?? []).some((a) => a.document === "terms");
@@ -83,6 +85,14 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
         <span className="flex-1">Ver mis turnos</span>
         <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 shrink-0" />
       </Link>
+      {/* Con la tienda prendida o si ya compró: sus pedidos (la barra de abajo no los tiene, como la referencia). */}
+      {(nav.shop || nav.hasOrders) && (
+        <Link href="/compras" className="glass flex min-h-14 items-center gap-3 rounded-[1.1rem] px-5 py-3 text-foreground hover:brightness-110">
+          <Package aria-hidden strokeWidth={1.5} className="size-5 shrink-0" />
+          <span className="flex-1">Mis compras</span>
+          <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 shrink-0" />
+        </Link>
+      )}
       <PrivacySection consentActive={!!c.active} />
       {signOut}
       <LegalLinks />

@@ -74,7 +74,7 @@
 :root {
   /* Lo que ocupa la barra inferior del sitio (4.6rem + borde + área segura del celular) más
      aire, para que nunca tape contenido. Se usa como padding-bottom de las pantallas. */
-  --bottom-nav-space: calc(4.6rem + max(env(safe-area-inset-bottom), 0.6rem) + 3rem);
+  --bottom-nav-space: calc(4.2rem + max(env(safe-area-inset-bottom), 0.75rem) + 3rem);
   --background: #0c0c0b;                       /* negro neutro (ref de NAVA #060606–#080808) */
   --foreground: #f6efea;                       /* marfil casi blanco, como en las refs */
   --card: #131211;                             /* grafito de las tarjetas (ref) */

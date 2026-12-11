@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Ban, BarChart3, Building2, CalendarDays, Contact, CalendarPlus, Clock, CreditCard, House, LogOut, Menu, Package, Palette,
+  Ban, BarChart3, Building2, CalendarDays, Contact, CalendarPlus, Clock, CreditCard, Crown, House, LogOut, Menu, Package, Palette,
   ReceiptText, Scissors, Settings2, ShoppingBag, Activity, ListChecks, Store, Tag, UserRound, Users, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,9 +13,15 @@ import { cn } from "cn";
 const ICONS: Record<string, LucideIcon> = {
   home: House, calendar: CalendarDays, book: CalendarPlus, user: UserRound, scissors: Scissors, users: Users,
   clock: Clock, ban: Ban, team: Building2, settings: Settings2, card: CreditCard, wallet: Wallet, palette: Palette,
-  health: Activity, steps: ListChecks, store: Store, contact: Contact, chart: BarChart3, bag: ShoppingBag, package: Package, tag: Tag, receipt: ReceiptText,
+  health: Activity, steps: ListChecks, store: Store, contact: Contact, chart: BarChart3, bag: ShoppingBag, package: Package, tag: Tag, receipt: ReceiptText, crown: Crown,
 };
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeLabel?: string };
+export type NavItem = {
+  href: string; label: string; icon: keyof typeof ICONS; badge?: number; badgeLabel?: string;
+  /** Otras rutas en las que este ítem se marca como activo (si ningún ítem coincide por su propia dirección). */
+  also?: string[];
+};
+/** Íconos que se rellenan cuando están activos (como la casa de la referencia); en el resto se perdería el dibujo. */
+const FILL_ACTIVE = new Set(["crown", "user"]);
 
 function isActive(pathname: string, href: string, exact: boolean) {
   if (href.includes("#")) return false; // los anclas no son "la página actual"
@@ -24,39 +30,47 @@ function isActive(pathname: string, href: string, exact: boolean) {
 }
 
 /**
- * Barra inferior del cliente (celular), como la de la referencia: panel con esquinas
- * superiores redondeadas, ícono activo relleno en champagne y raya debajo del texto.
+ * Barra inferior del cliente, como `pantallas-2`: plana y casi negra, con un filete arriba; íconos de 1,5 px y
+ * texto chico en gris, y el activo en champagne (relleno, si el ícono lo permite). Sin rayas ni resplandores.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  let active = items.findIndex((it) => isActive(pathname, it.href, it.href === "/"));
+  if (active < 0) active = items.findIndex((it) => (it.also ?? []).some((p) => isActive(pathname, p, false)));
   return (
     <nav
       aria-label="Secciones"
-      className="fixed inset-x-0 bottom-0 z-40 rounded-t-[2.2rem] border-t border-[#282725] bg-[linear-gradient(180deg,#151413,#0d0d0c)] pb-[max(env(safe-area-inset-bottom),0.6rem)] shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_240_230/0.05)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1c1a19] bg-[#0c0c0b] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
     >
       <ul className="mx-auto grid max-w-md px-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        {items.map((it) => {
+        {items.map((it, i) => {
           const Icon = ICONS[it.icon];
-          const active = isActive(pathname, it.href, it.href === "/");
+          const on = i === active;
           return (
             <li key={it.href}>
               <Link
                 href={it.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={on ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-[4.6rem] flex-col items-center justify-center gap-1.5 pt-1 text-[0.84rem]",
-                  active ? "font-semibold text-foreground" : "text-foreground/85 hover:text-foreground",
+                  "flex min-h-[3.6rem] flex-col items-center justify-center gap-[0.2rem] pt-[0.55rem] text-[0.72rem] focus-visible:outline-2 focus-visible:outline-ring",
+                  on ? "font-semibold text-[var(--decor-active,#d6c2b0)]" : "text-[#8f8780] hover:text-foreground",
                 )}
               >
-                <Icon
-                  aria-hidden
-                  strokeWidth={active ? 1.6 : 1.4}
-                  className={cn("size-[1.7rem]", active ? "text-[var(--decor-active,#e6d7cb)]" : "text-foreground")}
-                  fill={active ? "currentColor" : "none"}
-                  fillOpacity={active ? 0.95 : 0}
-                />
+                {on && it.icon === "home" ? (
+                  // Casa rellena con la puerta recortada (color de la barra), como la de la referencia.
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+                    <path d="M3.5 10.2 12 3l8.5 7.2V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" fill="currentColor" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
+                    <path d="M9.5 21v-6.2a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V21z" fill="#0c0c0b" />
+                  </svg>
+                ) : (
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.5}
+                    className="size-6"
+                    fill={on && FILL_ACTIVE.has(it.icon) ? "currentColor" : "none"}
+                  />
+                )}
                 {it.label}
-                <span aria-hidden className={cn("absolute bottom-0.5 h-[3px] w-16 rounded-full", active ? "bg-[var(--decor-active,#e6d7cb)]" : "bg-transparent")} />
               </Link>
             </li>
           );

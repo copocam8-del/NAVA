@@ -151,6 +151,10 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   accesos Servicios · Mi perfil · Historial (más Tienda si está visible) y `HomeBand` (foto del cliente y franjas,
   sin texto encima). Debajo sigue el resto (fidelidad, descripción, servicios, contacto, seña). Las capturas con
   sesión usan `cliente02@e2e.test` (seed).
+- **Barra de abajo del cliente** (`BottomNav` + `siteNav`, como `pantallas-2`): Inicio · Turnos (reservar; sin reservas
+  online, mis turnos) · Servicios (corona) · Perfil (`/mi-ficha`), más Tienda antes de Perfil solo si la tienda tiene
+  productos visibles. Plana y casi negra, activo en champagne (`--decor-active`). Perfil también se marca en
+  «Mis turnos» y «Mis compras» (`also`); «Mis compras» se ofrece en «Mis datos».
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva
 

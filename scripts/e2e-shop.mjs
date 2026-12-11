@@ -68,7 +68,9 @@ ok(r.status === 200 && strip(r.html).includes(name), "tienda: muestra el product
 r = await req(F, `/tienda/${prod.slug}`);
 ok(r.status === 200 && strip(r.html).includes("Talle") && !strip(r.html).includes("stock_on_hand"), "ficha: talles, sin stock exacto");
 r = await req(F, "/", { cookies: cliC });
-ok(r.html.includes('href="/tienda"') && strip(r.html).includes("Tienda") && r.html.includes('href="/compras"'), "inicio y barra: acceso a la Tienda y Compras en la barra");
+ok(r.html.includes('href="/tienda"') && strip(r.html).includes("Tienda"), "inicio y barra: Tienda (acceso y barra de abajo)");
+r = await req(F, "/mi-ficha", { cookies: cliC });
+ok(r.html.includes('href="/compras"') && strip(r.html).includes("Mis compras"), "perfil: «Mis compras» con la tienda prendida");
 
 // ---------------------------------------------------------------------
 // 3) Comprar y pagar (simulado: solo desarrollo, mismo camino real en la base)
