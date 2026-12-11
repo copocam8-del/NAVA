@@ -277,13 +277,14 @@ ok(r.status === 404, `marca: un barbero (sin settings.manage) → 404 (HTTP ${r.
 r = await req(F, "/admin/marca", { cookies: owner });
 ok(r.status === 200 && r.html.includes("Guardar marca"), "marca: el dueño ve el formulario");
 
-async function saveBrand(fields, logo, icon) {
+async function saveBrand(fields, logo, icon, cover) {
   const page = await req(F, "/admin/marca", { cookies: owner });
   const fd = formFields(page.html, "Guardar marca");
   fd.set("show", "name");
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
   if (logo) fd.set("logo", new Blob([logo.bytes], { type: logo.type }), logo.name);
   if (icon) fd.set("icon", new Blob([icon.bytes], { type: icon.type }), icon.name);
+  if (cover) fd.set("cover", new Blob([cover.bytes], { type: cover.type }), cover.name);
   return req(F, "/admin/marca", { method: "POST", body: fd, cookies: owner });
 }
 const FRESAS_FOLDER = "10000000-0000-4000-a000-000000000001";
@@ -337,13 +338,33 @@ ok(Boolean(iconV0 && iconV1) && iconV0 !== iconV1, "con ícono cargado, el ícon
 r = await req(F, "/admin/marca", { cookies: owner });
 ok(r.html.includes("Quitar el ícono") && r.html.includes("data-app-icon-preview") && r.html.includes(`/public/brand/${FRESAS_FOLDER}/icon-`), "Marca: vista previa del ícono y «Quitar el ícono»");
 
-r = await saveBrand({ primary: "", accent: "", background: "", remove_logo: "on", remove_icon: "on" });
-ok(r.html.includes("guardamos la marca"), "limpieza: apaga la marca propia, vuelve a los colores de NAVA y quita logo e ícono");
+// Foto de portada (bienvenida): por defecto el poste de NAVA; con la marca propia y una foto, la de la barbería
+r = await req(F, "/");
+ok(r.html.includes('src="/fondos/bienvenida.webp"') && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
+   "bienvenida: sin foto de portada, el poste de NAVA");
+r = await saveBrand({ enabled: "on", show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" }, null, null, { bytes: svg, type: "image/png", name: "portada.png" });
+ok(r.html.includes("JPG, PNG o WebP"), "marca: un SVG disfrazado de .png tampoco sirve como foto de portada");
+r = await saveBrand({ enabled: "on", show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" }, null, null, { bytes: png, type: "image/png", name: "portada.png" });
+ok(r.html.includes("guardamos la marca"), "marca: sube la foto de portada");
+ok((await brandFiles()).some((n) => /^cover-[0-9a-f-]{36}\.webp$/.test(n)), "la portada queda en la carpeta de la barbería, en WebP");
+r = await req(F, "/");
+ok(r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`) && !r.html.includes('src="/fondos/bienvenida.webp"'),
+   "bienvenida con la marca propia: la foto de portada de la barbería");
+r = await req(F, "/admin/marca", { cookies: owner });
+ok(r.html.includes("Quitar la foto de portada"), "Marca: «Quitar la foto de portada»");
+r = await saveBrand({ show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" });
+r = await req(F, "/");
+ok(r.html.includes('src="/fondos/bienvenida.webp"') && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
+   "marca propia apagada: la bienvenida vuelve al poste de NAVA (la portada queda guardada)");
+ok((await brandFiles()).some((n) => n.startsWith("cover-")), "con la marca apagada, la portada no se borra");
+
+r = await saveBrand({ primary: "", accent: "", background: "", remove_logo: "on", remove_icon: "on", remove_cover: "on" });
+ok(r.html.includes("guardamos la marca"), "limpieza: apaga la marca propia, vuelve a los colores de NAVA y quita logo, ícono y portada");
 // La URL pública puede seguir respondiendo un rato por la caché del CDN de Supabase;
 // lo que importa es que el archivo ya no esté en Storage.
 const left = await brandFiles();
-ok(left.filter((n) => n.startsWith("logo-") || n.startsWith("icon-")).length === 0,
-   "limpieza: los archivos del logo y el ícono anteriores se borraron de Storage");
+ok(left.filter((n) => n.startsWith("logo-") || n.startsWith("icon-") || n.startsWith("cover-")).length === 0,
+   "limpieza: los archivos del logo, el ícono y la portada anteriores se borraron de Storage");
 r = await req(F, "/");
 ok(!r.html.includes("--primary:") && !r.html.includes("/public/brand/") && r.html.includes('aria-label="NAVA"'), "sitio de Lavalle: con la marca NAVA otra vez");
 

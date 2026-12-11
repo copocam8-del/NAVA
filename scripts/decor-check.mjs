@@ -29,6 +29,9 @@ const PHONES = [320, 360, 375, 390, 430];
 const WIDE = [768, 1024, 1440];
 const page = (name, url, as, widths, extra = {}) => ({ name, url, as, widths, ...extra });
 const PAGES = [
+  // Bienvenida (foto + logo): se deja quieta en pantalla y se miden solo sus textos.
+  page("bienvenida", `http://${HOST}/`, null, [...PHONES, ...WIDE], { welcome: true }),
+  page("cleo-bienvenida", `http://localhost:${PORT}/`, null, [320, 375, 430, 768, 1440], { noBrand: true, welcome: true }),
   page("inicio-clienta", `http://${HOST}/`, C, [...PHONES, ...WIDE], { clientLogin: true }),
   page("inicio-sin-sesion", `http://${HOST}/`, null, [...PHONES, ...WIDE]),
   page("reservar", `http://${HOST}/reservar`, C, [...PHONES, 768], { clientLogin: true }),
@@ -47,17 +50,19 @@ const SELECTED = PAGES.filter((p) => !only || p.name.includes(only));
 
 const { send, evaluate, signIn, open, close } = await openBrowser(9334);
 
-// Rectángulos de cada texto visible (en px CSS, relativos a la página).
-const TEXT_RECTS = `(() => {
+// Rectángulos de cada texto visible (en px CSS, relativos a la página), dentro de `scope` (por defecto, todo).
+// El color con el que se mide el contraste es el del texto, o el de data-contrast-color (texto con degradé).
+const textRects = (scope = "body") => `(() => {
   const out = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const root = document.querySelector(${JSON.stringify(scope)}) ?? document.body;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n.textContent.trim();
     if (!t) continue;
     const el = n.parentElement;
     if (!el || el.closest("[data-decor],[aria-hidden=true],script,style,noscript,[hidden],.sr-only")) continue;
     const cs = getComputedStyle(el);
-    const color = cs.color;
+    const color = el.closest("[data-contrast-color]")?.getAttribute("data-contrast-color") ?? cs.color;
     if (cs.visibility !== "visible" || Number(cs.opacity) === 0) continue;
     // Recorte de los contenedores con overflow oculto (un nombre truncado con «…» no ocupa su texto entero).
     let clip = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
@@ -77,7 +82,7 @@ const TEXT_RECTS = `(() => {
     }
   }
   // También los logos con texto (el logo de NAVA y la de la barbería): no son decoración.
-  for (const el of document.querySelectorAll("[data-brand-text]")) {
+  for (const el of root.querySelectorAll("[data-brand-text]")) {
     const r = el.getBoundingClientRect();
     // El logo de NAVA (SVG) se mide con el color más oscuro de su degradé; un logo subido (imagen), sin contraste.
     const color = el.tagName.toLowerCase() === "svg" ? "rgb(173, 156, 141)" : null;
@@ -114,7 +119,14 @@ async function checkPage(p, marca) {
   await signIn(p.as, p.clientLogin);
   for (const width of p.widths) {
     await open(p.url, width);
-    const rects = await evaluate(TEXT_RECTS);
+    // La bienvenida ya se dio por vista en esta sesión (cdp-lib): se vuelve a mostrar, quieta (sin animaciones).
+    if (p.welcome) {
+      // Es fija y ocupa la pantalla: con el alto de un celular o de una ventana, no el de toda la página.
+      await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 900, deviceScaleFactor: 1, mobile: width < 600 });
+      await evaluate(`document.documentElement.removeAttribute("data-welcome-seen")`);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    const rects = await evaluate(textRects(p.welcome ? ".cleo-welcome" : "body"));
     const a = await shot();
     const style = (id, css) => evaluate(`(() => { const s = document.createElement("style"); s.id = ${JSON.stringify(id)}; s.textContent = ${JSON.stringify(css)}; document.head.append(s); })()`);
     const settle = () => new Promise((r) => setTimeout(r, 300));
@@ -122,8 +134,9 @@ async function checkPage(p, marca) {
     await style("__nodecor", '[data-decor]:not([data-decor="foto"]):not([data-decor="reflejo"]){visibility:hidden!important}');
     await settle();
     const b = await shot();
-    // 2) Sin textos (queda lo que hay debajo de cada uno), con y sin las fotos y el reflejo
-    await style("__notext", "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}[data-brand-text]{visibility:hidden!important}");
+    // 2) Sin textos (queda lo que hay debajo de cada uno), con y sin las fotos y el reflejo. El texto con degradé
+    //    (data-contrast-color) se pinta con un fondo recortado a las letras: ese fondo también se saca.
+    await style("__notext", "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}[data-brand-text]{visibility:hidden!important}[data-contrast-color]{background:none!important}");
     await settle();
     const c = await shot();
     await style("__nophoto", "[data-decor]{visibility:hidden!important}");

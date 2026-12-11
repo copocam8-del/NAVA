@@ -11,6 +11,7 @@ import { AA_LARGE_OR_UI, AA_TEXT, contrast, isHexColor, parseHex } from "@/lib/c
  *   logo_path   archivo en Storage (bucket "brand"), dentro de la carpeta de la barbería
  *   show        "logo" | "name": con marca propia se ve SOLO el logo o SOLO el nombre (ver brandShows)
  *   icon_path   ícono de la app instalada (bucket "brand", carpeta de la barbería); no es el logo
+ *   cover_path  foto de portada de la bienvenida (bucket "brand"); sin ella, el poste de NAVA
  *   enabled     marca propia activada. Sin esto, la barbería se ve con la marca NAVA
  *               (logo y colores de NAVA); con esto, su nombre, logo y colores.
  */
@@ -22,6 +23,7 @@ export type Brand = {
   logo_path?: string;
   show?: BrandShow;
   icon_path?: string;
+  cover_path?: string;
 };
 
 export type BrandShow = "logo" | "name";
@@ -44,6 +46,8 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 export const LOGO_PATH_RE = new RegExp(`^(${UUID})/logo-${UUID}\\.(png|jpg|webp)$`);
 /** "<tenant_id>/icon-<uuid>.<ext>": el ícono de la app instalada (migración 20261202000400). */
 export const ICON_PATH_RE = new RegExp(`^(${UUID})/icon-${UUID}\\.(png|jpg|webp)$`);
+/** "<tenant_id>/cover-<uuid>.<ext>": la foto de portada de la bienvenida (migración 20261210000100). */
+export const COVER_PATH_RE = new RegExp(`^(${UUID})/cover-${UUID}\\.(png|jpg|webp)$`);
 
 /** Lee la marca guardada quedándose solo con valores bien formados. */
 export function parseBrand(raw: unknown): Brand {
@@ -56,6 +60,7 @@ export function parseBrand(raw: unknown): Brand {
   }
   if (typeof r.logo_path === "string" && LOGO_PATH_RE.test(r.logo_path)) out.logo_path = r.logo_path;
   if (typeof r.icon_path === "string" && ICON_PATH_RE.test(r.icon_path)) out.icon_path = r.icon_path;
+  if (typeof r.cover_path === "string" && COVER_PATH_RE.test(r.cover_path)) out.cover_path = r.cover_path;
   if (r.show === "logo" || r.show === "name") out.show = r.show;
   if (typeof r.enabled === "boolean") out.enabled = r.enabled;
   return out;
@@ -219,6 +224,22 @@ export function logoUrl(supabaseUrl: string, raw: unknown): string | null {
 /** URL pública del ícono de la app (bucket público "brand"). */
 export function iconUrl(supabaseUrl: string, raw: unknown): string | null {
   return brandFileUrl(supabaseUrl, parseBrand(raw).icon_path);
+}
+
+/** URL pública de la foto de portada cargada (bucket público "brand"). */
+export function coverUrl(supabaseUrl: string, raw: unknown): string | null {
+  return brandFileUrl(supabaseUrl, parseBrand(raw).cover_path);
+}
+
+/** Foto de la bienvenida de NAVA (poste de barbería de docs/referencias/pantallas-2.jpg). */
+export const NAVA_COVER = "/fondos/bienvenida.webp";
+
+/**
+ * Foto de fondo de la bienvenida: la de la barbería si activó su marca propia y cargó una; si no, el
+ * poste de NAVA.
+ */
+export function welcomeCover(supabaseUrl: string, raw: unknown): string {
+  return (usesOwnBrand(raw) && coverUrl(supabaseUrl, raw)) || NAVA_COVER;
 }
 
 /** ¿La barbería activó su marca propia? (si no, se ve "NAVA"). */

@@ -126,6 +126,30 @@ describe("LOGO_PATH_RE", () => {
   });
 });
 
+describe("foto de portada de la bienvenida", () => {
+  const t = "10000000-0000-4000-a000-000000000001";
+  const f = "a1b2c3d4-0000-4000-8000-000000000000";
+  const cover = `${t}/cover-${f}.webp`;
+
+  it("parseBrand lee cover_path solo bien formado", async () => {
+    const { COVER_PATH_RE } = await import("./brand");
+    expect(parseBrand({ cover_path: cover })).toEqual({ cover_path: cover });
+    for (const bad of [`${t}/icon-${f}.webp`, `${t}/cover-${f}.gif`, `${t}/../cover-${f}.png`, `x/${t}/cover-${f}.png`]) {
+      expect(COVER_PATH_RE.test(bad)).toBe(false);
+      expect(parseBrand({ cover_path: bad })).toEqual({});
+    }
+  });
+
+  it("welcomeCover: la de la barbería solo con la marca propia activada; si no, el poste de NAVA", async () => {
+    const { welcomeCover, NAVA_COVER } = await import("./brand");
+    const url = "http://127.0.0.1:54321";
+    expect(welcomeCover(url, { enabled: true, cover_path: cover })).toBe(`${url}/storage/v1/object/public/brand/${cover}`);
+    expect(welcomeCover(url, { enabled: false, cover_path: cover })).toBe(NAVA_COVER);
+    expect(welcomeCover(url, { enabled: true })).toBe(NAVA_COVER);
+    expect(welcomeCover(url, {})).toBe("/fondos/bienvenida.webp");
+  });
+});
+
 describe("qué se muestra (logo o nombre) e ícono de la app", () => {
   const t = "10000000-0000-4000-a000-000000000001";
   const f = "a1b2c3d4-0000-4000-8000-000000000000";

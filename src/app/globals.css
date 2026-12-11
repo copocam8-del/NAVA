@@ -172,7 +172,8 @@
   }
 }
 
-/* Bienvenida (src/components/cleo/welcome.tsx): logo 0–0,9 s, se va a 1,5 s, termina a 1,95 s. */
+/* Bienvenida (src/components/cleo/welcome.tsx, docs/referencias/pantallas-2.jpg): el logo sobre la foto
+   (poste de NAVA o la portada de la barbería). Logo 0–0,9 s, se va a 1,5 s, termina a 1,95 s. */
 .cleo-welcome {
   position: fixed;
   inset: 0;
@@ -181,18 +182,46 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(80% 60% at 50% 40%, #1a1817, #0b0909 70%);
+  /* El logo, apenas arriba del medio (como en la referencia: centro al 48 % del alto). */
+  padding-bottom: 4dvh;
+  overflow: hidden;
+  background: var(--background);
   cursor: pointer;
   animation: cleo-welcome-out 0.45s ease-in 1.5s forwards;
 }
+/* La foto va pegada a la derecha y, como en la referencia, del 5 % al 93 % del alto (en el celular, el poste
+   queda en el borde derecho); se funde en negro arriba, abajo y hacia la izquierda. */
+.cleo-welcome-photo {
+  position: absolute;
+  top: 5.2%;
+  right: 0;
+  height: 88.4%;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
+  mask-composite: intersect;
+}
 .cleo-welcome-logo {
   /* Ancho para que el nombre propio se ajuste a la pantalla (BrandLarge con `fit`). */
+  position: relative;
+  isolation: isolate;
   width: min(100%, 44rem);
   padding-inline: 1.25rem;
   display: flex;
   justify-content: center;
   animation: cleo-welcome-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  filter: drop-shadow(0 0 24px rgb(228 212 200 / 0.25));
+}
+/* Degradé que oscurece la foto detrás del logo o el nombre (contraste de 4,5:1 aunque pase sobre el poste).
+   Es del color del fondo: sobre el negro liso no se nota, solo apaga la foto. */
+.cleo-welcome-scrim {
+  position: absolute;
+  inset: -4rem -15%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--background) 92%, transparent) 80%, transparent);
 }
 @keyframes cleo-welcome-in {
   from { opacity: 0; transform: scale(0.92) translateY(8px); filter: blur(6px); }

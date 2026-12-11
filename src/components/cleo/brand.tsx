@@ -26,6 +26,8 @@ function ByCleo({ small = false }: { small?: boolean }) {
 export { CleoLogo, CleoMark };
 
 const champagneText = "bg-[linear-gradient(180deg,#fbf0e8_0%,#e8d2c3_45%,#b99c8b_100%)] bg-clip-text text-transparent";
+/** El color más oscuro de ese degradé: con él mide el contraste scripts/decor-check.mjs (el texto es transparente). */
+const CHAMPAGNE_DARKEST = "rgb(185, 156, 139)";
 
 // Clases literales (Tailwind solo genera las que encuentra escritas) y su tamaño en rem.
 const NAME_SIZES = [[6, "text-[4.1rem]", 4.1], [10, "text-[3.1rem]", 3.1], [14, "text-[2.55rem]", 2.55], [Infinity, "text-[2.1rem]", 2.1]] as const;
@@ -87,6 +89,7 @@ export function BrandLarge({
         <span
           className={cn(!fit && (sizeClass ?? size.cls), champagneText, "max-w-full font-serif leading-[0.95] font-semibold tracking-[-0.01em] text-balance [overflow-wrap:anywhere]")}
           style={fit ? { fontSize: fitFontSize(brand.name, fitMax ?? `${size.rem}rem`) } : undefined}
+          data-contrast-color={CHAMPAGNE_DARKEST}
         >
           {brand.name}
         </span>
@@ -105,7 +108,7 @@ export function BrandCompact({ brand, className }: { brand: BrandInfo; className
         // eslint-disable-next-line @next/next/no-img-element
         <img src={brand.logoSrc} alt={brand.name} className="h-9 w-auto max-w-[150px] object-contain object-left" data-brand-text={brand.name} />
       ) : (
-        <span className={cn("truncate font-serif text-[1.45rem] leading-tight font-semibold", champagneText)}>{brand.name}</span>
+        <span className={cn("truncate font-serif text-[1.45rem] leading-tight font-semibold", champagneText)} data-contrast-color={CHAMPAGNE_DARKEST}>{brand.name}</span>
       )}
       <ByCleo small />
     </div>

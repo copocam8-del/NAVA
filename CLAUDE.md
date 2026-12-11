@@ -95,6 +95,11 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   propio en Marca, separado del logo; con la marca propia activada, pasa por `processImage` y `squareAppIcon`,
   PNG opaco sobre su color) o el de NAVA. El logo NO se usa para el ícono. Cambios acá: `npm test`,
   `node scripts/e2e-app-install.mjs` y `./scripts/test-db.sh` (`07`, `61`).
+- **Foto de portada** (`brand.cover_path` = `<tenant>/cover-<uuid>`, campo propio en Marca, `processImage` como foto): es
+  el fondo de la bienvenida con la marca propia activada; si no, el poste de NAVA (`public/fondos/bienvenida.webp`).
+  Lo decide `welcomeCover` (`src/lib/brand.ts`). La foto y el degradé que la oscurece detrás del logo o el nombre
+  llevan `data-decor="foto"`. Cambios acá: `./scripts/test-db.sh` (`62`), `node scripts/e2e-auth.mjs` y
+  `node scripts/decor-check.mjs bienvenida`.
 - Contenido cargado por una barbería se renderiza escapado (sin `dangerouslySetInnerHTML`): el
   sitio público y el panel comparten origen y cookies.
 - Colores: solo hex validados (`src/lib/brand.ts`, y `app.validate_brand` en la base). El

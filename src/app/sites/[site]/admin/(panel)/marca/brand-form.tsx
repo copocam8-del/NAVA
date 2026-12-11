@@ -6,7 +6,7 @@ import { BrandLarge, CleoLogo, CleoMark } from "@/components/cleo/brand";
 import { FormMessage, SubmitButton } from "@/components/form/form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { type Brand, type BrandShow, brandCssVars, brandShows, checkBrand, THEME } from "@/lib/brand";
+import { type Brand, type BrandShow, brandCssVars, brandShows, checkBrand, NAVA_COVER, THEME } from "@/lib/brand";
 import { saveBrandAction, type BrandState } from "./actions";
 
 type ColorKey = "primary" | "accent" | "background";
@@ -21,11 +21,13 @@ export function BrandForm({
   initial,
   logoUrl,
   iconUrl,
+  coverUrl,
   studioName,
 }: {
   initial: Brand;
   logoUrl: string | null;
   iconUrl: string | null;
+  coverUrl: string | null;
   studioName: string;
 }) {
   const [state, action] = useActionState<BrandState, FormData>(saveBrandAction, undefined);
@@ -39,6 +41,7 @@ export function BrandForm({
   const [show, setShow] = useState<BrandShow>(brandShows(initial));
   const logo = usePicked(logoUrl);
   const icon = usePicked(iconUrl);
+  const cover = usePicked(coverUrl);
   // «Logo» necesita un logo: el que está (si no lo quitan) o el que eligieron recién.
   const missingLogo = show === "logo" && !logo.src;
   const draft: Brand = { ...(Object.fromEntries(Object.entries(colors).filter(([, v]) => v)) as Brand), enabled: true };
@@ -191,6 +194,46 @@ export function BrandForm({
           <label className="flex items-center gap-2 text-sm text-card-foreground">
             <input type="checkbox" name="remove_icon" checked={icon.removed} onChange={(e) => icon.setRemoved(e.target.checked)} className="size-4" />
             Quitar el ícono
+          </label>
+        )}
+      </fieldset>
+
+      <fieldset className="flex min-w-0 flex-col gap-3">
+        <legend className="mb-2 text-[1.05rem] font-normal text-card-foreground">Foto de portada (bienvenida)</legend>
+        <div className="flex items-start gap-4">
+          {/* Miniatura con la misma forma que la pantalla del celular */}
+          <div className="relative aspect-[9/19.5] w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-[#0b0b0a]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={(enabled && cover.src) || NAVA_COVER}
+              alt={enabled && cover.src ? "Vista previa de tu foto de portada" : "Foto de portada de NAVA: un poste de barbería"}
+              className="absolute inset-0 size-full object-cover object-right"
+            />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {!enabled
+              ? "Es la foto de fondo de la bienvenida del sitio. Ahora va la de NAVA (la marca propia está apagada)."
+              : cover.src
+                ? "Es la foto de fondo de la bienvenida del sitio, detrás de tu logo o tu nombre."
+                : "Es la foto de fondo de la bienvenida del sitio. Sin foto propia, va la de NAVA (un poste de barbería)."}
+          </p>
+        </div>
+        <Label htmlFor="cover">{coverUrl ? "Reemplazar foto de portada" : "Subir foto de portada"}</Label>
+        <ImageFileInput
+          id="cover"
+          name="cover"
+          onPicked={cover.pick}
+          aria-describedby="cover-hint"
+          className="w-full min-w-0 text-sm text-card-foreground file:mr-3 file:h-11 file:rounded-lg file:border file:border-input file:bg-secondary file:px-4 file:text-secondary-foreground"
+        />
+        <p id="cover-hint" className="text-sm text-muted-foreground">
+          Foto vertical y oscura, mejor con lo importante a la derecha (PNG, JPG o WebP de hasta 10 MB; la achicamos sola). La
+          oscurecemos en el medio para que el logo o el nombre se lean bien.
+        </p>
+        {coverUrl && (
+          <label className="flex items-center gap-2 text-sm text-card-foreground">
+            <input type="checkbox" name="remove_cover" checked={cover.removed} onChange={(e) => cover.setRemoved(e.target.checked)} className="size-4" />
+            Quitar la foto de portada (vuelve la de NAVA)
           </label>
         )}
       </fieldset>

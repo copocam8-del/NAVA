@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requirePermission } from "@/lib/auth";
-import { iconUrl, logoUrl, parseBrand } from "@/lib/brand";
+import { coverUrl, iconUrl, logoUrl, parseBrand } from "@/lib/brand";
 import { publicEnv } from "@/lib/env";
 import { serverSupabase } from "@/lib/supabase/server";
 import { BrandForm } from "./brand-form";
@@ -30,6 +30,7 @@ export default async function BrandPage({ params }: PageProps<"/sites/[site]/adm
           initial={brand}
           logoUrl={logoUrl(publicEnv().NEXT_PUBLIC_SUPABASE_URL, data.brand)}
           iconUrl={iconUrl(publicEnv().NEXT_PUBLIC_SUPABASE_URL, data.brand)}
+          coverUrl={coverUrl(publicEnv().NEXT_PUBLIC_SUPABASE_URL, data.brand)}
           studioName={ctx.studio.name}
         />
       </div>

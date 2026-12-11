@@ -11,7 +11,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 export type BrandState = { error?: string; ok?: string } | undefined;
 
 /**
- * Guarda colores, qué se muestra (logo o nombre), logo e ícono de la app de la barbería del HOST actual. Valida acá para dar mensajes
+ * Guarda colores, qué se muestra (logo o nombre), logo, ícono de la app y foto de portada de la barbería del HOST actual. Valida acá para dar mensajes
  * claros; la base vuelve a validar todo (app.validate_brand) y Storage solo deja
  * escribir en la carpeta de la barbería con settings.manage.
  */
@@ -45,14 +45,16 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
 
   const logoFile = pickedFile(formData.get("logo"));
   const iconFile = pickedFile(formData.get("icon"));
+  const coverFile = pickedFile(formData.get("cover"));
   const removeLogo = formData.get("remove_logo") === "on";
   const removeIcon = formData.get("remove_icon") === "on";
+  const removeCover = formData.get("remove_cover") === "on";
   // Antes de subir nada: «Logo» necesita un logo (la base también lo exige).
   if (show === "logo" && !logoFile && (!previous.logo_path || removeLogo)) {
     return { error: "Elegiste mostrar el logo, pero no hay ningún logo cargado. Subí uno o elegí «Nombre»." };
   }
-  for (const f of [logoFile, iconFile]) if (f && f.size > IMAGE_INPUT_MAX_BYTES) return { error: IMAGE_ERRORS.tooBig };
-  if (logoFile || iconFile) {
+  for (const f of [logoFile, iconFile, coverFile]) if (f && f.size > IMAGE_INPUT_MAX_BYTES) return { error: IMAGE_ERRORS.tooBig };
+  if (logoFile || iconFile || coverFile) {
     const blocked = await uploadBlocked(ctx.user.id);
     if (blocked) return { error: blocked };
   }
@@ -61,11 +63,12 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
   const discard = async () => {
     if (uploaded.length) await supabase.storage.from("brand").remove(uploaded);
   };
-  for (const [kind, file] of [["logo", logoFile], ["icon", iconFile]] as const) {
+  for (const [kind, file] of [["logo", logoFile], ["icon", iconFile], ["cover", coverFile]] as const) {
     if (!file) continue;
-    const label = kind === "logo" ? "El logo" : "El ícono";
-    // Sprint 10 · §12: hasta 10 MB de entrada; se guarda en WebP de 1024 px, con transparencia.
-    const out = await processImage(new Uint8Array(await file.arrayBuffer()), "logo");
+    const label = UPLOAD_LABEL[kind];
+    // Sprint 10 · §12: hasta 10 MB de entrada. Logo e ícono: WebP de 1024 px, con transparencia;
+    // la portada es una foto: WebP de 1600 px.
+    const out = await processImage(new Uint8Array(await file.arrayBuffer()), kind === "cover" ? "photo" : "logo");
     if ("error" in out) {
       await discard();
       return { error: out.error.replace("La foto", label) };
@@ -81,14 +84,14 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
     if (error) {
       console.error(`upload ${kind}`, error.message);
       await discard();
-      return { error: kind === "logo" ? "No pudimos subir el logo. Probá de nuevo." : "No pudimos subir el ícono. Probá de nuevo." };
+      return { error: `No pudimos subir ${UPLOAD_LABEL[kind].replace(/^E/, "e").replace(/^La/, "la")}. Probá de nuevo.` };
     }
     uploaded.push(path);
-    if (kind === "logo") brand.logo_path = path;
-    else brand.icon_path = path;
+    brand[`${kind}_path`] = path;
   }
   if (!logoFile && previous.logo_path && !removeLogo) brand.logo_path = previous.logo_path;
   if (!iconFile && previous.icon_path && !removeIcon) brand.icon_path = previous.icon_path;
+  if (!coverFile && previous.cover_path && !removeCover) brand.cover_path = previous.cover_path;
   // Se guarda solo si no es lo de siempre (logo si hay, si no nombre; ver brandShows): así una marca
   // sin cambios se sigue pudiendo guardar en una base todavía sin la migración 20261202000400.
   if (show !== (brand.logo_path ? "logo" : "name")) brand.show = show;
@@ -96,7 +99,7 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
   const { error } = await supabase.from("tenant_settings").update({ brand }).eq("tenant_id", ctx.tenantId);
   if (error) {
     await discard();
-    // Base sin la migración 20261202000400 (Render publica el código antes del db push).
+    // Base sin la migración 20261202000400 o 20261210000100 (el código se publica antes del db push).
     if (error.code === "22023" && /desconocido/.test(error.message)) {
       return { error: "Todavía no se puede guardar esta opción: falta una actualización de NAVA. Probá de nuevo en un rato." };
     }
@@ -105,8 +108,9 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
     return { error: "No pudimos guardar la marca. Probá de nuevo." };
   }
 
-  // El logo o ícono anterior ya no se usa: se borra (si falla, solo queda un archivo huérfano).
-  const unused = [previous.logo_path, previous.icon_path].filter((p) => p && p !== brand.logo_path && p !== brand.icon_path) as string[];
+  // El logo, ícono o portada anterior ya no se usa: se borra (si falla, solo queda un archivo huérfano).
+  const kept = [brand.logo_path, brand.icon_path, brand.cover_path];
+  const unused = [previous.logo_path, previous.icon_path, previous.cover_path].filter((p) => p && !kept.includes(p)) as string[];
   if (unused.length) {
     const { error: removeError } = await supabase.storage.from("brand").remove(unused);
     if (removeError) console.error("remove old brand files", removeError.message);
@@ -115,6 +119,8 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
   revalidatePath("/", "layout");
   return { ok: "Listo, guardamos la marca. Ya se ve en el sitio y en el panel." };
 }
+
+const UPLOAD_LABEL = { logo: "El logo", icon: "El ícono", cover: "La foto de portada" } as const;
 
 /** El archivo elegido en un campo (o null si no eligieron ninguno). */
 function pickedFile(v: FormDataEntryValue | null): File | null {

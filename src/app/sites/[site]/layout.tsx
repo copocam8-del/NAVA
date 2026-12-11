@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { brandCssVars, brandRootCss } from "@/lib/brand";
+import { brandCssVars, brandRootCss, welcomeCover } from "@/lib/brand";
+import { publicEnv } from "@/lib/env";
 import { getStudio, getStudioShell } from "@/lib/studio";
 import { BrandLarge, CleoLogo } from "@/components/cleo/brand";
 import { WelcomeSplash } from "@/components/cleo/welcome";
@@ -39,6 +40,8 @@ export async function generateViewport({ params }: LayoutProps<"/sites/[site]">)
  * ancho que la pantalla (con `fit`, la palabra más larga entra en el ancho de la caja).
  */
 const WELCOME_NAME_MAX = "clamp(4.5rem, 21vw, 9rem)";
+/** El logo de NAVA del tamaño de la referencia (264 px en un celular de 375). */
+const WELCOME_NAVA = "h-auto w-[min(70.4vw,20rem)]";
 /** Con «Logo»: el logo de la barbería grande, sin salirse de la pantalla. */
 const WELCOME_LOGO = "h-[clamp(7rem,34vw,12rem)] max-w-full";
 
@@ -58,8 +61,9 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
   return (
     <div style={style} className="relative isolate flex flex-1 flex-col bg-background text-foreground">
       {rootCss && <style>{rootCss}</style>}
-      <WelcomeSplash>
-        {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className="h-auto w-[min(20rem,80vw)]" />}
+      {/* Foto: la portada de la barbería (con su marca propia) o el poste de NAVA */}
+      <WelcomeSplash photo={welcomeCover(publicEnv().NEXT_PUBLIC_SUPABASE_URL, studio.brand)}>
+        {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className={WELCOME_NAVA} />}
       </WelcomeSplash>
       <LinkErrorCatcher />
       {children}
