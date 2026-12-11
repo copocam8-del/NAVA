@@ -9,7 +9,7 @@ import { done, ensureCashOpen, F, FRESAS_ID, login, ok, req, submit, supabaseAs 
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const SOFI = "32000000-0000-4000-a000-000000000001";
 const strip = (html) => html.replace(/<!-- -->/g, "").replace(/ /g, " ").replace(/&amp;/g, "&");
-const CLI = "clienta09@e2e.test";
+const CLI = "cliente09@e2e.test";
 const tag = Math.random().toString(36).slice(2, 7);
 
 const owner = await supabaseAs("dueno@barberialavalle.test");
@@ -68,7 +68,7 @@ ok(r.status === 200 && strip(r.html).includes(name), "tienda: muestra el product
 r = await req(F, `/tienda/${prod.slug}`);
 ok(r.status === 200 && strip(r.html).includes("Talle") && !strip(r.html).includes("stock_on_hand"), "ficha: talles, sin stock exacto");
 r = await req(F, "/", { cookies: cliC });
-ok(strip(r.html).includes("Tienda") && strip(r.html).includes("Mis compras"), "inicio y barra: Tienda y Mis compras");
+ok(r.html.includes('href="/tienda"') && strip(r.html).includes("Tienda") && r.html.includes('href="/compras"'), "inicio y barra: acceso a la Tienda y Compras en la barra");
 
 // ---------------------------------------------------------------------
 // 3) Comprar y pagar (simulado: solo desarrollo, mismo camino real en la base)

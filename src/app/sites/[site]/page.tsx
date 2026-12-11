@@ -1,25 +1,27 @@
-import { CalendarDays, CalendarPlus, ChevronRight, MessageCircle, Package, Scissors, ShoppingBag, UserRound } from "lucide-react";
+import { CalendarDays, ChevronRight, History, MessageCircle, Scissors, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteChrome } from "@/components/cleo/site-chrome";
-import { ActionTile, appointmentTone, GlassCard, StatusPill } from "@/components/cleo/ui";
 import type { LucideIcon } from "lucide-react";
+import { SiteChrome } from "@/components/cleo/site-chrome";
+import { appointmentTone, GlassCard, InitialsAvatar, StatusPill } from "@/components/cleo/ui";
 import { CatalogSections } from "@/components/site/catalog-sections";
+import { HomeBand } from "@/components/site/home-band";
 import { buttonVariants } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getBookingContext, myNextBooking } from "@/lib/booking-data";
-import { formatDateTimeLong } from "@/lib/booking-format";
+import { formatDayTimeShort } from "@/lib/booking-format";
+import { catalogPhotoUrl } from "@/lib/catalog-photo";
 import { contactItems } from "@/lib/contact";
 import { siteNav } from "@/lib/site-nav";
 import { getPublicCatalog, getStudio } from "@/lib/studio";
-import { studioBrand } from "@/lib/studio-brand";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { LoyaltyCard } from "@/components/site/loyalty-card";
 
-const STATUS: Record<string, string> = { confirmed: "Confirmado", pending_payment: "Pendiente de pago" };
+const PENDING = "Pendiente de pago";
 
-// Página pública de una barbería. Todos los datos son reales (get_public_studio,
-// get_public_catalog y, con sesión, las reservas del propio cliente).
+// Inicio del sitio de una barbería, como `pantallas-2`: saludo, «Reservar turno», próximo turno, accesos y la
+// foto con las franjas. Todos los datos son reales (get_public_studio, get_public_catalog y, con sesión, las
+// reservas del propio cliente). Debajo sigue lo demás (fidelidad, servicios, contacto y seña).
 export default async function StudioHome({ params }: PageProps<"/sites/[site]">) {
   const { site } = await params;
   const studio = await getStudio(site);
@@ -32,117 +34,141 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
 
   // Próximo turno del cliente (solo si tiene sesión y uno activo).
   const next = user ? await myNextBooking(studio.slug) : null;
+  const nextPro = next ? catalog?.professionals.find((p) => p.display_name === next.professional_name) : undefined;
+  const nextPhoto = catalogPhotoUrl(nextPro?.photo_path);
 
   const hasServices = Boolean(catalog && catalog.services.length > 0);
   const nav = await siteNav(studio.slug, { hasServices });
   const misTurnos = user ? "/mis-turnos" : "/ingresar?next=%2Fmis-turnos";
-  const misDatos = user ? "/mi-ficha" : "/ingresar";
-  const misCompras = user ? "/compras" : "/ingresar?next=%2Fcompras";
 
-  // Accesos (2×2 como en la referencia), solo a secciones que existen. Con la tienda
-  // visible: Turnos · Tienda · Mis turnos · Mis compras (T21).
-  const tiles: { href: string; icon: LucideIcon; title: string; text: string }[] = (nav.shop
-    ? [
-        ...(bookingEnabled ? [{ href: "/reservar", icon: CalendarPlus, title: "Turnos", text: "Reservá tu turno" }] : []),
-        { href: "/tienda", icon: ShoppingBag, title: "Tienda", text: "Comprá nuestros productos" },
-        { href: misTurnos, icon: CalendarDays, title: "Mis turnos", text: user ? "Consultá o reprogramá" : "Ingresá para verlos" },
-        { href: misCompras, icon: Package, title: "Mis compras", text: "Seguimiento de pedidos" },
-        ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios", text: "Precios y duración" }] : []),
-      ]
-    : [
-        ...(bookingEnabled ? [{ href: "/reservar", icon: CalendarPlus, title: "Turnos", text: "Reservá tu turno" }] : []),
-        { href: misTurnos, icon: CalendarDays, title: "Mis turnos", text: user ? "Tus reservas" : "Ingresá para verlos" },
-        ...(nav.hasOrders ? [{ href: misCompras, icon: Package, title: "Mis compras", text: "Seguimiento de pedidos" }] : []),
-        ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios", text: "Precios y duración" }] : []),
-        { href: misDatos, icon: UserRound, title: "Mis datos", text: user ? "Tu ficha" : "Ingresá con Google" },
-        ...(contact.length > 0 ? [{ href: "#contacto", icon: MessageCircle, title: "Contacto", text: "Escribinos" }] : []),
-      ]).slice(0, 4);
+  // Accesos de la referencia (Servicios · Mi perfil · Historial), solo a secciones que existen; con la tienda
+  // visible, también Tienda.
+  const tiles: { href: string; icon: LucideIcon; title: string }[] = [
+    ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios" }] : []),
+    ...(nav.shop ? [{ href: "/tienda", icon: ShoppingBag, title: "Tienda" }] : []),
+    { href: user ? "/mi-ficha" : "/ingresar", icon: UserRound, title: "Mi perfil" },
+    { href: misTurnos, icon: History, title: "Historial" },
+  ];
 
   return (
-    <SiteChrome brand={studioBrand(studio)} signedIn={Boolean(user)} items={nav.items}>
-      <section aria-labelledby="hola" className="relative -mt-1 flex flex-col gap-2">
-        <h1 id="hola" className="min-w-0 font-sans text-[2.15rem] leading-tight font-semibold tracking-normal text-foreground">
-          ¡Hola{firstName ? `, ${firstName}` : ""}!
+    <SiteChrome items={nav.items}>
+      <section aria-labelledby="hola" className="flex flex-col gap-[0.2rem]">
+        <h1 id="hola" className="font-sans text-[1.7rem] leading-tight font-semibold tracking-normal text-foreground">
+          Hola{firstName ? `, ${firstName}` : ""} <span aria-hidden>👋</span>
         </h1>
-        <p className="text-[1.07rem] text-[#eae3dd]">¿Qué querés hacer hoy?</p>
+        <p className="text-[0.97rem] text-[#aaa29b]">¿Listo para tu próximo corte?</p>
       </section>
 
-      <nav aria-label="Accesos" className="grid grid-cols-2 gap-[0.85rem]">
-        {tiles.map((t) => (
-          <ActionTile key={t.title} href={t.href} icon={t.icon} title={t.title} text={t.text} />
-        ))}
-      </nav>
-
-      {user && <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />}
-
-      {next && (
+      {bookingEnabled && (
         <Link
-          href={`/reserva/${next.code}`}
-          className="glass relative flex min-h-[8.4rem] items-center overflow-hidden rounded-[1.4rem] p-5 pl-6 hover:brightness-110"
+          href="/reservar"
+          className="champagne relative mt-[1.6rem] flex h-[4.375rem] items-center justify-center rounded-[0.8rem] px-14 text-[clamp(1.1rem,5.6vw,1.3rem)] font-medium whitespace-nowrap shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {/* Una palabra larga se corta dentro de su columna (a la derecha va la flecha) */}
-          <span className="relative flex max-w-[calc(100%-3rem)] min-w-0 flex-col gap-1.5 hyphens-auto [overflow-wrap:anywhere]">
-            <span className="text-sm tracking-[0.14em] text-[#e0d4cb] uppercase">Tu próximo turno</span>
-            <span className="text-[1.3rem] leading-tight font-normal text-foreground">{next.service_name}</span>
-            <span className="text-[0.92rem] text-[#e1d9d2]">
-              {formatDateTimeLong(next.starts_at, studio.timezone)} · con {next.professional_name}
-            </span>
-            <StatusPill status={appointmentTone(next.status)} className="self-start">{STATUS[next.status]}</StatusPill>
-          </span>
-          <span className="absolute right-4 bottom-4 flex size-8 items-center justify-center rounded-full border border-[#584f48] bg-[#262523]/90">
-            <ChevronRight aria-hidden strokeWidth={1.8} className="size-4" />
-          </span>
+          <CalendarDays aria-hidden strokeWidth={1.4} className="absolute left-6 size-8" />
+          Reservar turno
+          <ChevronRight aria-hidden strokeWidth={2} className="absolute right-[1.1rem] size-[1.4rem]" />
         </Link>
       )}
 
-      {studio.description && (
-        <GlassCard>
-          <p className="whitespace-pre-line text-foreground">{studio.description}</p>
-          {bookingEnabled && (
-            <Link href="/reservar" className={buttonVariants({ size: "lg", className: "self-start" })}>
-              Reservar turno
+      {next && (
+        <section aria-labelledby="proximo" className="mt-[1.9rem] flex flex-col gap-[0.85rem]">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="proximo" className="font-sans text-[1.06rem] font-semibold tracking-normal text-foreground">Próximo turno</h2>
+            <Link href="/mis-turnos" className="flex items-center text-[0.8rem] text-[#aaa29b] hover:text-foreground">
+              Ver todos <ChevronRight aria-hidden strokeWidth={1.6} className="size-3.5" />
             </Link>
-          )}
-        </GlassCard>
+          </div>
+          <div className="glass flex gap-[1.1rem] rounded-[0.8rem] p-[0.6rem] pr-4">
+            {nextPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element -- foto del Storage público, ya comprimida
+              <img src={nextPhoto} alt="" className="h-[6.6rem] w-[5.4rem] shrink-0 rounded-[0.55rem] object-cover" />
+            ) : (
+              <InitialsAvatar name={next.professional_name} className="h-[6.6rem] w-[5.4rem] rounded-[0.55rem] text-xl" />
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-1 py-1.5 [overflow-wrap:anywhere]">
+              <p className="text-[clamp(1rem,5vw,1.15rem)] leading-tight font-medium text-foreground">{formatDayTimeShort(next.starts_at, studio.timezone)}</p>
+              <p className="text-[0.97rem] leading-snug text-[#aaa29b]">{next.service_name} · con {next.professional_name}</p>
+              {next.status === "pending_payment" && (
+                <StatusPill status={appointmentTone(next.status)} className="self-start">{PENDING}</StatusPill>
+              )}
+              <Link
+                href={`/reserva/${next.code}`}
+                className="mt-auto flex h-7 w-full max-w-[14rem] items-center justify-center rounded-[0.5rem] border border-[#3a3633] text-[0.8rem] text-foreground hover:bg-white/5"
+              >
+                Ver detalle
+              </Link>
+            </div>
+          </div>
+        </section>
       )}
 
-      {catalog && <CatalogSections catalog={catalog} bookingEnabled={bookingEnabled} />}
+      <nav aria-label="Accesos" className={`mt-5 grid gap-[1.2rem] ${tiles.length === 4 ? "grid-cols-2 min-[400px]:grid-cols-4" : "grid-cols-3"}`}>
+        {tiles.map((t) => (
+          <Link
+            key={t.title}
+            href={t.href}
+            className="glass flex h-[4.375rem] flex-col items-center justify-center gap-1.5 rounded-[0.8rem] text-[0.8rem] font-semibold text-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <t.icon aria-hidden strokeWidth={1.4} className="size-[1.6rem] text-[var(--decor-icon,#eee2d9)]" />
+            {t.title}
+          </Link>
+        ))}
+      </nav>
 
-      {contact.length > 0 && (
-        <GlassCard title="Contacto" icon={MessageCircle} anchor="contacto">
-          <ul className="flex flex-col gap-3">
-            {contact.map((item) => (
-              <li key={item.key} className="flex flex-col">
-                <span className="text-sm text-muted-foreground">{item.label}</span>
-                {item.href ? (
-                  <a
-                    href={item.href}
-                    className="text-foreground underline decoration-gold/60 underline-offset-4"
-                    rel="noopener noreferrer"
-                    target={item.href.startsWith("https://") ? "_blank" : undefined}
-                  >
-                    {item.value}
-                  </a>
-                ) : (
-                  <span className="text-foreground">{item.value}</span>
-                )}
-              </li>
-            ))}
+      <HomeBand />
+
+      <div className="flex flex-col gap-7">
+        {user && <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />}
+
+        {studio.description && (
+          <GlassCard>
+            <p className="whitespace-pre-line text-foreground">{studio.description}</p>
+            {bookingEnabled && (
+              <Link href="/reservar" className={buttonVariants({ size: "lg", className: "self-start" })}>
+                Reservar turno
+              </Link>
+            )}
+          </GlassCard>
+        )}
+
+        {catalog && <CatalogSections catalog={catalog} bookingEnabled={bookingEnabled} />}
+
+        {contact.length > 0 && (
+          <GlassCard title="Contacto" icon={MessageCircle} anchor="contacto">
+            <ul className="flex flex-col gap-3">
+              {contact.map((item) => (
+                <li key={item.key} className="flex flex-col">
+                  <span className="text-sm text-muted-foreground">{item.label}</span>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      className="text-foreground underline decoration-gold/60 underline-offset-4"
+                      rel="noopener noreferrer"
+                      target={item.href.startsWith("https://") ? "_blank" : undefined}
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    <span className="text-foreground">{item.value}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
+        )}
+
+        <GlassCard title="Seña y cancelaciones">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-card-foreground marker:text-gold">
+            <li>Para reservar se abona una seña del {studio.deposit_percent}% del total (salvo en los servicios que no piden seña).</li>
+            <li>
+              Si cancelás o reprogramás con {studio.cancellation_window_hours} horas o más de anticipación, conservás la seña.
+            </li>
+            <li>Con menos anticipación, la seña se pierde.</li>
           </ul>
+          {studio.policy_text && <p className="whitespace-pre-line text-sm text-muted-foreground">{studio.policy_text}</p>}
         </GlassCard>
-      )}
-
-      <GlassCard title="Seña y cancelaciones">
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-card-foreground marker:text-gold">
-          <li>Para reservar se abona una seña del {studio.deposit_percent}% del total (salvo en los servicios que no piden seña).</li>
-          <li>
-            Si cancelás o reprogramás con {studio.cancellation_window_hours} horas o más de anticipación, conservás la seña.
-          </li>
-          <li>Con menos anticipación, la seña se pierde.</li>
-        </ul>
-        {studio.policy_text && <p className="whitespace-pre-line text-sm text-muted-foreground">{studio.policy_text}</p>}
-      </GlassCard>
-      <LegalLinks className="pb-4" />
+        <LegalLinks className="pb-4" />
+      </div>
     </SiteChrome>
   );
 }

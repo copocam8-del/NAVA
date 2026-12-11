@@ -23,7 +23,7 @@ const HOST = `lavalle.localhost:${PORT}`;
 const OUT = process.env.DECOR_OUT;
 if (OUT) mkdirSync(OUT, { recursive: true });
 
-const C = "clienta02@e2e.test";
+const C = "cliente02@e2e.test";
 const OWNER = "dueno@barberialavalle.test";
 const PHONES = [320, 360, 375, 390, 430];
 const WIDE = [768, 1024, 1440];

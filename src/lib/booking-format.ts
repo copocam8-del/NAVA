@@ -46,6 +46,15 @@ export function formatDateTimeLong(instant: Date | string, timezone: string): st
   return `${day.replace(",", "")}, ${formatTime(instant, timezone)}`;
 }
 
+/** "Lun. 14 Dic · 16:30 hs" en la hora de la barbería (tarjeta del próximo turno, como la referencia). */
+export function formatDayTimeShort(instant: Date | string, timezone: string): string {
+  const parts = new Intl.DateTimeFormat("es-AR", { timeZone: timezone, weekday: "short", day: "numeric", month: "short" })
+    .formatToParts(new Date(instant));
+  const get = (t: string) => (parts.find((p) => p.type === t)?.value ?? "").replace(/\./g, "");
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  return `${cap(get("weekday"))}. ${get("day")} ${cap(get("month"))} · ${formatTime(instant, timezone)} hs`;
+}
+
 /** Nombre corto de la zona para aclararla ("hora de Buenos Aires"). */
 export function timezoneLabel(timezone: string): string {
   const city = timezone.split("/").pop() ?? timezone;

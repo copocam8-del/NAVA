@@ -26,6 +26,13 @@ export function CleoSvgDefs() {
           <stop offset=".66" stopColor="#e2d7cc" />
           <stop offset="1" stopColor="#ad9c8d" />
         </linearGradient>
+        {/* Franjas del poste (esquina del inicio, pantallas-2): cobre oscuro abajo a la izquierda, champagne arriba
+            a la derecha. Con marca propia, de sus colores (--decor-*). */}
+        <linearGradient id="nava-stripe-g" x1="0" y1="1" x2="1" y2="0">
+          <stop style={{ stopColor: "var(--decor-shade, #5e4433)", stopOpacity: 0.2 }} />
+          <stop offset=".55" style={{ stopColor: "color-mix(in oklab, var(--decor-light, #e2c9b1) 62%, #3a2a20)", stopOpacity: 0.75 }} />
+          <stop offset="1" style={{ stopColor: "var(--decor-light, #e2c9b1)", stopOpacity: 0.9 }} />
+        </linearGradient>
       </defs>
     </svg>
   );

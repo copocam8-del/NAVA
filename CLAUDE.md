@@ -146,6 +146,11 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   sin ícono, `logo` con ícono; `MARCAS="logo"` para elegir) y al final la dejan como estaba. Solo en el Supabase
   local. decor-check completo tarda más de 10 minutos: correrlo por marca (`MARCAS=…`).
   «Mis turnos» (`/mis-turnos`) y «Mis datos» (`/mi-ficha`) son pantallas separadas.
+- **Inicio del sitio** (`sites/[site]/page.tsx`, como `pantallas-2`): sin encabezado (la marca va en la bienvenida);
+  saludo «Hola, {nombre} 👋», «Reservar turno», «Próximo turno» (foto del barbero del catálogo o sus iniciales),
+  accesos Servicios · Mi perfil · Historial (más Tienda si está visible) y `HomeBand` (foto del cliente y franjas,
+  sin texto encima). Debajo sigue el resto (fidelidad, descripción, servicios, contacto, seña). Las capturas con
+  sesión usan `cliente02@e2e.test` (seed).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva
 

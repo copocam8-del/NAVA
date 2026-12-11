@@ -204,6 +204,21 @@
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
   mask-composite: intersect;
 }
+/* Foto del cliente del inicio (pantallas-2): 282 × 194 px, fundida en negro a los
+   costados, arriba y abajo (debajo sigue la página). */
+.nava-home-photo {
+  position: absolute;
+  top: 1.25rem;
+  left: max(1.875rem, calc(50% - 9.85rem)); /* en el celular, a 1,875rem; en pantallas anchas, centrada */
+  width: 17.625rem;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 94%, transparent);
+  mask-composite: intersect;
+}
 .cleo-welcome-logo {
   /* Ancho para que el nombre propio se ajuste a la pantalla (BrandLarge con `fit`). */
   position: relative;

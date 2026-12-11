@@ -3,6 +3,7 @@ import {
   addDays,
   confirmUrl,
   formatDateTimeLong,
+  formatDayTimeShort,
   formatDayShort,
   formatTime,
   isYmd,
@@ -25,6 +26,8 @@ describe("fechas en la hora de la barbería (B14)", () => {
     expect(formatDayShort("2026-11-16")).toMatch(/^lun 16 nov$/);
     expect(formatDateTimeLong("2026-11-16T17:00:00Z", BA)).toBe("lunes 16 de noviembre, 14:00");
     expect(timezoneLabel(BA)).toBe("hora de Buenos Aires");
+    expect(formatDayTimeShort("2026-12-14T19:30:00Z", BA)).toBe("Lun. 14 Dic · 16:30 hs");
+    expect(formatDayTimeShort("2026-12-15T02:30:00Z", BA)).toBe("Lun. 14 Dic · 23:30 hs"); // el día en la barbería
   });
   it("aritmética de días sin saltos por husos", () => {
     expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
