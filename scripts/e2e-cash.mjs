@@ -10,7 +10,7 @@ const SEMI = "31000000-0000-4000-a000-000000000001";
 const SOFI = "32000000-0000-4000-a000-000000000001";
 const CARO = "32000000-0000-4000-a000-000000000002";
 const NOTE = "e2e sprint 8";
-const CLI = "clienta09@e2e.test";
+const CLI = "cliente09@e2e.test";
 const strip = (html) => html.replace(/<!-- -->/g, "").replace(/ /g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 /** Centavos → como lo escribe una persona: 1250000 → "12.500", 1250050 → "12.500,50". */
 const toInput = (minor) => {

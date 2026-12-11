@@ -13,7 +13,7 @@ if (!env.RESEND_API_KEY || !env.CRON_SECRET || !/localhost:4020/.test(env.RESEND
 const fake = await startFakeResend();
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const CARO = "32000000-0000-4000-a000-000000000002";
-const CLIENT = "clienta07@e2e.test";
+const CLIENT = "cliente07@e2e.test";
 const ROOT = `localhost:${process.env.E2E_ROOT_PORT ?? "3000"}`;
 const runTask = () => fetch(`http://localhost:${process.env.E2E_PORT ?? 3000}/api/interno/emails`, {
   method: "POST", headers: { host: ROOT, authorization: `Bearer ${env.CRON_SECRET}` },

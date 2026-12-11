@@ -95,7 +95,7 @@ ok(r.status === 200, "reactivado: el sitio vuelve");
 // Actividad en vivo: un turno nuevo aparece con la barbería y el tipo, sin datos del cliente
 {
   const sbOwnerA = await supabaseAs("dueno@barberialavalle.test");
-  const cp = (await sbOwnerA.from("client_profiles").select("id, full_name").eq("email", "clienta07@e2e.test").maybeSingle()).data;
+  const cp = (await sbOwnerA.from("client_profiles").select("id, full_name").eq("email", "cliente07@e2e.test").maybeSingle()).data;
   let created = null;
   for (let i = 0; i < 30 && !created; i++) {
     const at = new Date(Date.now() + (24 * 50 + i * 7 + Math.floor(Math.random() * 100)) * 3_600_000); at.setUTCMinutes(0, 0, 0);

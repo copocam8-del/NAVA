@@ -4,7 +4,7 @@
 import { done, F, formFields, login, ok, req, submit, supabaseAs } from "./e2e-lib.mjs";
 
 const strip = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-const CLIENT = "clienta03@e2e.test";
+const CLIENT = "cliente03@e2e.test";
 const ROOT = `localhost:${process.env.E2E_ROOT_PORT ?? "3000"}`;
 
 // Páginas legales: en el sitio de NAVA y en el de cada barbería (con la barbería como responsable)

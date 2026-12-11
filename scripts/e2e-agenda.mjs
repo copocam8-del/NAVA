@@ -11,8 +11,8 @@ const SOFI = "32000000-0000-4000-a000-000000000001";
 const CARO = "32000000-0000-4000-a000-000000000002";
 const strip = (html) => html.replace(/<!-- -->/g, "").replace(/ /g, " ");
 const clientSession = (email) => login(F, email, "/admin/invitacion?token=x");
-const CLI = "clienta07@e2e.test";
-const CLI2 = "clienta08@e2e.test";
+const CLI = "cliente07@e2e.test";
+const CLI2 = "cliente08@e2e.test";
 
 const owner = await supabaseAs("dueno@barberialavalle.test");
 await ensureCashOpen(owner); // las señas cobradas en la barbería entran en la caja (Sprint 8)

@@ -9,8 +9,8 @@ import { done, F, FRESAS_ID, login, ok, req, submit, supabaseAs } from "./e2e-li
 
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const NOTE = "e2e sprint 9";
-const CLI1 = "clienta04@e2e.test";
-const CLI2 = "clienta05@e2e.test";
+const CLI1 = "cliente04@e2e.test";
+const CLI2 = "cliente05@e2e.test";
 const CBU = "2850590940090418135201";
 const strip = (html) => html.replace(/<!-- -->/g, "").replace(/ /g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 // 1x1 PNG y un "comprobante" que no es imagen

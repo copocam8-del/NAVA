@@ -87,8 +87,8 @@ r = await reg({ full_name: "Prueba Mail", email: EMAIL, phone: "11 5000-1234", p
 ok(strip(r.html).includes("tenés que aceptar los términos y la política de privacidad"), "registro: sin aceptar los términos no se crea la cuenta");
 r = await req(F, "/ingresar/registro");
 ok(r.html.includes('href="/terminos"') && r.html.includes('href="/privacidad"'), "registro: links a los términos y la privacidad");
-r = await reg({ full_name: "Otra Persona", email: "clienta01@e2e.test", phone: "11 5000-1234", password: PASS1 });
-ok(strip(r.html).includes("Ya tenés una cuenta de NAVA con clienta01@e2e.test") && strip(r.html).includes("Iniciar sesión")
+r = await reg({ full_name: "Otra Persona", email: "cliente01@e2e.test", phone: "11 5000-1234", password: PASS1 });
+ok(strip(r.html).includes("Ya tenés una cuenta de NAVA con cliente01@e2e.test") && strip(r.html).includes("Iniciar sesión")
    && !strip(r.html).includes("Barbería Lavalle ·"), "registro con un email que ya tiene cuenta: lo dice y guía a iniciar sesión, sin datos de la cuenta");
 r = await reg({ full_name: "Prueba Mail", email: EMAIL, phone: "11 5000-1234", password: PASS1 });
 // En desarrollo el SMTP de Supabase no envía a direcciones de prueba y tiene un tope de pocos

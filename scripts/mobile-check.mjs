@@ -20,7 +20,7 @@ const WIDTHS = (process.env.MOBILE_WIDTHS ?? "375").split(/\s+/).filter(Boolean)
 const OUT = process.env.MOBILE_OUT;
 if (OUT) mkdirSync(OUT, { recursive: true });
 
-const C = "clienta02@e2e.test";
+const C = "cliente02@e2e.test";
 const OWNER = "dueno@barberialavalle.test";
 const SEMI = "31000000-0000-4000-a000-000000000001";
 const sb = await supabaseAs(C);

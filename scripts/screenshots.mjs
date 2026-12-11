@@ -25,19 +25,19 @@ const HOST = `lavalle.localhost:${PORT}`;
 mkdirSync(OUT, { recursive: true });
 
 const ALL_SHOTS = [
-  { name: "01-inicio-estudio-celular", url: `http://${F}/`, width: 390, height: 844, full: true, as: "clienta02@e2e.test", clientLogin: true },
+  { name: "01-inicio-estudio-celular", url: `http://${F}/`, width: 390, height: 844, full: true, as: "cliente02@e2e.test", clientLogin: true },
   { name: "02-inicio-panel-celular", url: `http://${F}/admin`, width: 390, height: 844, full: true, as: "dueno@barberialavalle.test" },
   { name: "03-inicio-panel-escritorio", url: `http://${F}/admin`, width: 1440, height: 900, full: false, as: "dueno@barberialavalle.test" },
   // Mismo tamaño que las referencias de docs/diseno (para compararlas lado a lado)
-  { name: "cmp-inicio-clienta", url: `http://${F}/`, width: 426, height: 923, full: false, scale: 2, as: "clienta02@e2e.test", clientLogin: true },
+  { name: "cmp-inicio-clienta", url: `http://${F}/`, width: 426, height: 923, full: false, scale: 2, as: "cliente02@e2e.test", clientLogin: true },
   { name: "cmp-inicio-panel", url: `http://${F}/admin`, width: 1536, height: 1024, full: false, scale: 1, as: "dueno@barberialavalle.test" },
 ];
 // Pantallas principales (sprint de diseño): node scripts/screenshots.mjs p-
 const SEMI = "31000000-0000-4000-a000-000000000001";
-const sbClient = await supabaseAs("clienta02@e2e.test");
+const sbClient = await supabaseAs("cliente02@e2e.test");
 const myCode = ((await sbClient.rpc("my_bookings", { p_slug: "lavalle" })).data ?? []).find((b) => b.status === "confirmed")?.code;
 const OWNER = "dueno@barberialavalle.test";
-const C6 = "clienta06@e2e.test";
+const C6 = "cliente06@e2e.test";
 const SOFI = "32000000-0000-4000-a000-000000000001";
 const sb6 = await supabaseAs(C6);
 const mine6 = (await sb6.rpc("my_bookings", { p_slug: "lavalle" })).data ?? [];
@@ -50,10 +50,10 @@ const firstDay = (days ?? []).find((x) => x.slots > 0)?.day;
 const slots = firstDay ? (await sb6.rpc("get_available_slots", { p_slug: "lavalle", p_service: SEMI, p_professional: SOFI, p_day: firstDay })).data : [];
 const confirmPath = slots?.[0] ? `/reservar/confirmar?${new URLSearchParams({ s: SEMI, p: SOFI, t: slots[0].starts_at })}` : null;
 const sbOwner = await supabaseAs(OWNER);
-const fichaId = (await sbOwner.from("client_profiles").select("id").eq("email", "clienta08@e2e.test").maybeSingle()).data?.id;
+const fichaId = (await sbOwner.from("client_profiles").select("id").eq("email", "cliente08@e2e.test").maybeSingle()).data?.id;
 const turnoId = (await sbOwner.from("appointments").select("id").eq("status", "confirmed")
   .gt("starts_at", new Date().toISOString()).order("starts_at").limit(1).maybeSingle()).data?.id;
-const C = "clienta02@e2e.test";
+const C = "cliente02@e2e.test";
 const m = (name, path, as, extra = {}) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 390, height: 844, full: true, scale: 2, as, ...extra });
 const n = (name, path, as) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 375, height: 667, full: true, scale: 2, as, clientLogin: true });
 const d = (name, path, as, extra = {}) => ({ name: `p-${name}`, url: `http://${HOST}${path}`, width: 1440, height: 900, full: true, scale: 1, as, ...extra });
@@ -100,9 +100,9 @@ if (methodsBefore?.account) {
     }
     return { sb, code: null };
   };
-  const a = await bookFor("clienta05@e2e.test");
+  const a = await bookFor("cliente05@e2e.test");
   if (a.code) { await a.sb.rpc("start_transfer_payment", { p_slug: "lavalle", p_kind: "booking", p_code: a.code }); trAwaiting = a.code; }
-  const v = await bookFor("clienta04@e2e.test");
+  const v = await bookFor("cliente04@e2e.test");
   if (v.code) {
     const t = (await v.sb.rpc("start_transfer_payment", { p_slug: "lavalle", p_kind: "booking", p_code: v.code })).data;
     if (t?.status === "awaiting_receipt") {
@@ -124,8 +124,8 @@ if (methodsBefore?.account) {
 ALL_SHOTS.push(
   d("90-esc-medios-de-pago", "/admin/pagos", OWNER),
   m("91-cel-medios-de-pago", "/admin/pagos", OWNER),
-  ...(trAwaiting ? [n("92-375-pagar-por-transferencia", `/reserva/${trAwaiting}`, "clienta05@e2e.test")] : []),
-  ...(trVerifying ? [n("93-375-verificando-transferencia", `/reserva/${trVerifying}`, "clienta04@e2e.test")] : []),
+  ...(trAwaiting ? [n("92-375-pagar-por-transferencia", `/reserva/${trAwaiting}`, "cliente05@e2e.test")] : []),
+  ...(trVerifying ? [n("93-375-verificando-transferencia", `/reserva/${trVerifying}`, "cliente04@e2e.test")] : []),
   d("94-esc-caja-transferencias", "/admin/caja/transferencias", OWNER),
   ...(trVerifyingId ? [m("95-cel-verificar-transferencia", `/admin/caja/transferencias/${trVerifyingId}`, OWNER)] : []),
 );
