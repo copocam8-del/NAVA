@@ -180,6 +180,9 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   iniciales, nombre y email; tarjeta con Mis turnos («N próximos»), Mi historial, Mis compras (si hay tienda o
   pedidos) y Mis datos; «Cerrar sesión» champagne. Debajo, en la misma página, «Mis datos» (`#datos`, al que lleva el
   engranaje): formulario, salud, fidelidad y privacidad. Sin «Notificaciones» (no existe esa opción).
+- **Menú del panel y de NAVA Admin** (`PanelNav`, como `pantallas-2`): fondo casi negro con reflejo tenue
+  (`.nava-menu-sheen`, `data-decor="reflejo"`), activo en una franja grafito con ícono y texto champagne
+  (`--decor-active`), X sin círculo y «Cerrar sesión» en cápsula con borde champagne bajo un filete.
 - `TimezoneNote` compara la hora de las zonas (`sameClock`), no el nombre (Chrome dice `America/Buenos_Aires`).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BrandCompact, BrandLarge } from "@/components/cleo/brand";
-import { PanelNav, SignOutIcon, type NavItem } from "@/components/cleo/nav";
+import { PanelNav, type NavItem } from "@/components/cleo/nav";
 import { InitialsAvatar } from "@/components/cleo/ui";
 import { can, requireStaff } from "@/lib/auth";
 import { studioBrand } from "@/lib/studio-brand";
@@ -56,8 +56,8 @@ export default async function PanelLayout({ children, params }: LayoutProps<"/si
 
   const footer = (
     <form action={signOutAction}>
-      <button type="submit" className="flex min-h-11 w-full items-center gap-4 rounded-[0.9rem] px-[1.4rem] text-[0.9rem] text-sidebar-foreground hover:bg-white/5">
-        <SignOutIcon /> Cerrar sesión
+      <button type="submit" className="flex h-11 w-full items-center justify-center rounded-full border border-[var(--decor-active,#d6c2b0)] text-[0.95rem] text-foreground hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring">
+        Cerrar sesión
       </button>
     </form>
   );

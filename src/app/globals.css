@@ -215,6 +215,16 @@
   -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
   mask-image: linear-gradient(180deg, #000 60%, transparent);
 }
+/* Reflejo diagonal tenue del menú del panel (pantallas-2), como el del Perfil. `data-decor="reflejo"`. */
+.nava-menu-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(122deg, transparent 18%, color-mix(in srgb, var(--decor-light, #e2c9b1) 7%, transparent) 27%, transparent 37%),
+    linear-gradient(122deg, transparent 48%, color-mix(in srgb, var(--decor-light, #e2c9b1) 9%, transparent) 57%, transparent 68%);
+}
 /* Sillón de «Turnos» (pantallas-2): a la derecha de la columna de horarios hasta el borde de la pantalla, fundido
    en negro hacia la izquierda, arriba y abajo. Nunca debajo de un horario (la columna ocupa el 50 %). */
 .nava-turnos-photo {

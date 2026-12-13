@@ -103,7 +103,7 @@ export function PanelNav({
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   const list = (
-    <ul className="flex flex-col gap-[0.3rem]">
+    <ul className="flex flex-col gap-[0.15rem]">
       {items.map((it) => {
         const Icon = ICONS[it.icon];
         const active = it.href === activeHref;
@@ -114,11 +114,12 @@ export function PanelNav({
               aria-current={active ? "page" : undefined}
               onClick={() => setOpen(false)}
               className={cn(
-                "flex min-h-[3.15rem] items-center gap-4 rounded-[0.9rem] px-[1.4rem] text-[0.95rem] transition-colors",
-                active ? "champagne-x font-medium" : "text-sidebar-foreground hover:bg-white/5",
+                "flex min-h-[2.85rem] items-center gap-4 rounded-[0.8rem] px-[1.1rem] text-[0.95rem] transition-colors",
+                // Como `pantallas-2`: el activo en una franja grafito apenas más clara, con ícono y texto champagne.
+                active ? "bg-[#1d1b1a] font-medium text-[var(--decor-active,#d6c2b0)]" : "text-[#d9d1ca] hover:bg-white/5",
               )}
             >
-              <Icon aria-hidden strokeWidth={1.4} className="size-[1.6rem] shrink-0" />
+              <Icon aria-hidden strokeWidth={1.4} className="size-[1.5rem] shrink-0" />
               {it.label}
               {it.badge ? (
                 <span className="ml-auto rounded-full bg-[#e6d7cb] px-2 py-0.5 text-xs font-semibold text-[#201e1d]" aria-label={it.badgeLabel}>
@@ -150,25 +151,27 @@ export function PanelNav({
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
           <button type="button" aria-label="Cerrar el menú" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-[17rem] flex-col gap-6 overflow-y-auto border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#121110)] p-4">
+          <div className="absolute inset-y-0 left-0 isolate flex w-[82%] max-w-[17rem] flex-col gap-6 overflow-y-auto border-r border-[#1c1a19] bg-[#0c0c0b] p-4">
+            <span aria-hidden data-decor="reflejo" className="nava-menu-sheen" />
             {/* La marca, los ítems y el pie ocupan todo el cajón (y se desplaza) */}
             <div className="relative flex items-start justify-between gap-2">
               {brandCompact}
               <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar el menú"
-                className="glass flex size-11 shrink-0 items-center justify-center rounded-full">
-                <X aria-hidden strokeWidth={1.5} className="size-5" />
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-white/5">
+                <X aria-hidden strokeWidth={1.5} className="size-6" />
               </button>
             </div>
             <nav aria-label="Secciones del panel" className="relative">{list}</nav>
-            <div className="relative mt-auto">{footer}</div>
+            <div className="relative mt-auto border-t border-[#262422] pt-5">{footer}</div>
           </div>
         </div>
       )}
       {/* Escritorio: menú lateral fijo */}
-      <aside className="sticky top-0 hidden h-dvh w-[14.75rem] shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-[linear-gradient(180deg,#1a1817,#151111_45%,#141312)] lg:flex">
+      <aside className="sticky top-0 isolate hidden h-dvh w-[14.75rem] shrink-0 flex-col overflow-hidden border-r border-[#1c1a19] bg-[#0c0c0b] lg:flex">
+        <span aria-hidden data-decor="reflejo" className="nava-menu-sheen" />
         <div className="relative flex shrink-0 justify-center px-4 pt-10 pb-7">{brand}</div>
         <nav aria-label="Secciones del panel" className="relative min-h-0 flex-1 overflow-y-auto px-[1.2rem]">{list}</nav>
-        <div className="relative shrink-0 px-[1.2rem] pt-3 pb-8">{footer}</div>
+        <div className="relative mx-[1.2rem] shrink-0 border-t border-[#262422] pt-5 pb-8">{footer}</div>
       </aside>
     </>
   );
