@@ -167,6 +167,12 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   (`.nava-service-photo`; sin foto, tijera), nombre, precio y flecha; agrupadas por categoría (título del grupo solo si
   hay más de una). Tocar uno arranca la reserva con ese servicio (con reservas online y algún barbero que lo haga).
   El inicio ya no lista servicios: muestra los barberos (`BarbersSection`).
+- **Reserva, pasos 2 y 3** (`reservar/[service]/page.tsx`, solo diseño; disponibilidad, precio y seña como siempre):
+  «Elegí tu barbero» con fotos redondas o iniciales (primera referencia, `pantallas.jpg`) y «Turnos» como
+  `pantallas-2`: días en chips, horarios en columna a la izquierda (50 %), el sillón a la derecha
+  (`.nava-turnos-photo`), sin barra de abajo. El horario elegido va en la URL (`?hora=`, solo si está entre los
+  libres) y «Confirmar turno» lleva a `/reservar/confirmar` de siempre. El calendario de arriba abre «Más días».
+- `TimezoneNote` compara la hora de las zonas (`sameClock`), no el nombre (Chrome dice `America/Buenos_Aires`).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva
 

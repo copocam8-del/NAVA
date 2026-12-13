@@ -4,6 +4,7 @@ import {
   confirmUrl,
   formatDateTimeLong,
   formatDayTimeShort,
+  formatDayChip,
   formatDayShort,
   formatTime,
   isYmd,
@@ -24,6 +25,8 @@ describe("fechas en la hora de la barbería (B14)", () => {
   });
   it("etiquetas legibles", () => {
     expect(formatDayShort("2026-11-16")).toMatch(/^lun 16 nov$/);
+    expect(formatDayChip("2026-12-08")).toEqual({ weekday: "Mar", day: "08" });
+    expect(formatDayChip("2026-12-12")).toEqual({ weekday: "Sáb", day: "12" });
     expect(formatDateTimeLong("2026-11-16T17:00:00Z", BA)).toBe("lunes 16 de noviembre, 14:00");
     expect(timezoneLabel(BA)).toBe("hora de Buenos Aires");
     expect(formatDayTimeShort("2026-12-14T19:30:00Z", BA)).toBe("Lun. 14 Dic · 16:30 hs");

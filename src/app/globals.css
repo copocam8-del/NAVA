@@ -201,6 +201,24 @@
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
   mask-composite: intersect;
 }
+/* Sillón de «Turnos» (pantallas-2): a la derecha de la columna de horarios hasta el borde de la pantalla, fundido
+   en negro hacia la izquierda, arriba y abajo. Nunca debajo de un horario (la columna ocupa el 50 %). */
+.nava-turnos-photo {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 0.4rem);
+  right: -1.7rem;
+  height: 29.9rem;
+  width: auto;
+  max-width: none;
+  object-fit: cover;
+  object-position: 30% center;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%), linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 25%), linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
+  mask-composite: intersect;
+}
 /* Foto de un servicio (pantallas-2): a la izquierda de la tarjeta, a todo el alto, fundida hacia la tarjeta. */
 .nava-service-photo {
   width: clamp(6.25rem, 38%, 8.6rem); /* 137 px a 375; más angosta en pantallas chicas */

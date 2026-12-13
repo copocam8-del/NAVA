@@ -123,8 +123,11 @@ const dayLinks = [...r.html.matchAll(/href="(\/reservar\/[^"?]+\?p=[^&"]+&amp;di
 let slot;
 for (const link of dayLinks) {
   const page = await req(F, link);
-  slot = [...page.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))
-    .find((p) => new Date(new URL("http://x" + p).searchParams.get("t")).getTime() > Date.now() + 40 * 3600_000);
+  // Turnos (pantallas-2): se elige el horario (?hora=) y «Confirmar turno» lleva al paso 4.
+  const pick = [...page.html.matchAll(/href="(\/reservar\/[^"?]+\?[^"]*hora=[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))
+    .find((p) => new Date(new URL("http://x" + p).searchParams.get("hora")).getTime() > Date.now() + 40 * 3600_000);
+  if (!pick) continue;
+  slot = [...(await req(F, pick)).html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))[0];
   if (slot) break;
 }
 ok(Boolean(slot), "hay un horario libre a más de 40 h");

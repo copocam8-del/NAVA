@@ -29,12 +29,20 @@ ok(r.status === 200 && r.html.includes("Cualquiera disponible") && r.html.includ
    "paso 2: «Cualquiera disponible» primero y cada barbero");
 r = await req(F, `/reservar/${SEMI}?p=${SOFI}`);
 const stepPage = r.html;
-const slotLinks = [...r.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-ok(r.status === 200 && slotLinks.length > 0, `paso 3: día y horarios libres de Mateo (${slotLinks.length} horarios)`);
+// Turnos (pantallas-2): se elige un horario (queda en la URL, ?hora=) y «Confirmar turno» lleva al paso 4.
+const slotLinks = [...r.html.matchAll(/href="(\/reservar\/[^"?]+\?[^"]*hora=[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+ok(r.status === 200 && slotLinks.length > 0 && !r.html.includes('href="/reservar/confirmar'),
+   `paso 3: día y horarios libres de Mateo (${slotLinks.length} horarios), sin confirmar hasta elegir uno`);
+r = await req(F, slotLinks[0]);
+const confirmLinks = [...r.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+ok(r.status === 200 && confirmLinks.length === 1 && r.html.includes("Confirmar turno") && /aria-current="true"/.test(r.html),
+   "paso 3: el horario elegido queda marcado y «Confirmar turno» lleva al paso 4");
+r = await req(F, slotLinks[0].replace(/hora=[^&]+/, "hora=2020-01-01T00%3A00%3A00Z"));
+ok(!r.html.includes('href="/reservar/confirmar'), "paso 3: un horario que no está libre no se puede confirmar");
 ok(/>1[4-8]:[0-5][05]</.test(r.html.replace(/<!-- -->/g, "")) && !/>0[89]:/.test(r.html.replace(/<!-- -->/g, "")),
    "paso 3: los horarios de Mateo son de tarde, en la hora de la barbería");
 
-const confirmPath = slotLinks[0];
+const confirmPath = confirmLinks[0];
 r = await req(F, confirmPath);
 ok(r.status === 307 && r.location?.startsWith("/ingresar?next=%2Freservar%2Fconfirmar"), "paso 4 sin sesión: pide ingresar y vuelve al mismo lugar (B1)");
 
@@ -67,7 +75,10 @@ const firstYmd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina
 let otherSlot;
 for (const link of dayLinks.filter((l) => !l.endsWith(firstYmd))) {
   const page = await req(F, link);
-  otherSlot = [...page.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))[0];
+  const pick = [...page.html.matchAll(/href="(\/reservar\/[^"?]+\?[^"]*hora=[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))[0];
+  if (!pick) continue;
+  const picked = await req(F, pick);
+  otherSlot = [...picked.html.matchAll(/href="(\/reservar\/confirmar\?[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"))[0];
   if (otherSlot) break;
 }
 r = await submit(F, otherSlot, 'name="policy_version"', { phone: "11 5000-0001", accept_policy: "on" }, c1);

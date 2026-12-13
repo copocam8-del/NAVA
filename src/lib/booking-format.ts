@@ -39,6 +39,13 @@ export function formatDayShort(ymd: string): string {
     .replace(",", "");
 }
 
+/** Chip de un día (YYYY-MM-DD), como `pantallas-2`: { weekday: "Lun", day: "08" }. */
+export function formatDayChip(ymd: string): { weekday: string; day: string } {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  const wd = new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "short" }).format(d).replace(/\./g, "");
+  return { weekday: wd.charAt(0).toUpperCase() + wd.slice(1), day: ymd.slice(8, 10) };
+}
+
 /** "lunes 16 de noviembre, 14:00" en la hora de la barbería. */
 export function formatDateTimeLong(instant: Date | string, timezone: string): string {
   const day = new Intl.DateTimeFormat("es-AR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" })

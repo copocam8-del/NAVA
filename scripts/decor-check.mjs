@@ -35,6 +35,8 @@ const PAGES = [
   page("inicio-clienta", `http://${HOST}/`, C, [...PHONES, ...WIDE], { clientLogin: true }),
   page("inicio-sin-sesion", `http://${HOST}/`, null, [...PHONES, ...WIDE]),
   page("servicios", `http://${HOST}/servicios`, C, [...PHONES, 768, 1440], { clientLogin: true }),
+  page("reservar-barbero", `http://${HOST}/reservar/31000000-0000-4000-a000-000000000001`, C, [...PHONES, 768], { clientLogin: true }),
+  page("turnos", `http://${HOST}/reservar/31000000-0000-4000-a000-000000000001?p=any`, C, [...PHONES, 768, 1440], { clientLogin: true }),
   page("reservar", `http://${HOST}/reservar`, C, [...PHONES, 768], { clientLogin: true }),
   page("mi-ficha", `http://${HOST}/mi-ficha`, C, [...PHONES, 768], { clientLogin: true }),
   page("mis-turnos", `http://${HOST}/mis-turnos`, C, [...PHONES, 768], { clientLogin: true }),
