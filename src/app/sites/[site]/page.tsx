@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { SiteChrome } from "@/components/cleo/site-chrome";
 import { appointmentTone, GlassCard, InitialsAvatar, StatusPill } from "@/components/cleo/ui";
-import { CatalogSections } from "@/components/site/catalog-sections";
+import { BarbersSection } from "@/components/site/barbers-section";
 import { HomeBand } from "@/components/site/home-band";
 import { buttonVariants } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
@@ -21,7 +21,8 @@ const PENDING = "Pendiente de pago";
 
 // Inicio del sitio de una barbería, como `pantallas-2`: saludo, «Reservar turno», próximo turno, accesos y la
 // foto con las franjas. Todos los datos son reales (get_public_studio, get_public_catalog y, con sesión, las
-// reservas del propio cliente). Debajo sigue lo demás (fidelidad, servicios, contacto y seña).
+// reservas del propio cliente). Debajo sigue lo demás (fidelidad, barberos, contacto y seña); los servicios
+// están en /servicios.
 export default async function StudioHome({ params }: PageProps<"/sites/[site]">) {
   const { site } = await params;
   const studio = await getStudio(site);
@@ -44,7 +45,7 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
   // Accesos de la referencia (Servicios · Mi perfil · Historial), solo a secciones que existen; con la tienda
   // visible, también Tienda.
   const tiles: { href: string; icon: LucideIcon; title: string }[] = [
-    ...(hasServices ? [{ href: "#servicios", icon: Scissors, title: "Servicios" }] : []),
+    ...(hasServices ? [{ href: "/servicios", icon: Scissors, title: "Servicios" }] : []),
     ...(nav.shop ? [{ href: "/tienda", icon: ShoppingBag, title: "Tienda" }] : []),
     { href: user ? "/mi-ficha" : "/ingresar", icon: UserRound, title: "Mi perfil" },
     { href: misTurnos, icon: History, title: "Historial" },
@@ -131,7 +132,7 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
           </GlassCard>
         )}
 
-        {catalog && <CatalogSections catalog={catalog} bookingEnabled={bookingEnabled} />}
+        {catalog && <BarbersSection catalog={catalog} />}
 
         {contact.length > 0 && (
           <GlassCard title="Contacto" icon={MessageCircle} anchor="contacto">

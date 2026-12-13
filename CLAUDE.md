@@ -116,7 +116,7 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   `font-serif` no existe (`--font-serif: initial`); `src/lib/no-serif.test.ts` falla si vuelve una fuente,
   utilidad o pila con serifa. Escala de `pantallas-2`: título de pantalla (`h1`) `text-[1.7rem] leading-tight
   font-semibold` (el saludo del inicio); título de sección (`h2`) `text-[1.06rem] font-semibold` («Próximo
-  turno»); grupos («CORTES») en mayúsculas chicas con `tracking-[0.14em]`; el nombre de la barbería, semibold.
+  turno»); título de barra (pantallas con flecha atrás) 1,25rem semibold centrado; grupos («CORTES») en mayúsculas chicas con `tracking-[0.14em]`; el nombre de la barbería, semibold.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,
   `ActionTile`, `PageTitle`, `InitialsAvatar`, logo (`cleo-logo.tsx`: el de NAVA, redibujado de
   `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`; trazos en
@@ -161,6 +161,12 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   online, mis turnos) · Servicios (corona) · Perfil (`/mi-ficha`), más Tienda antes de Perfil solo si la tienda tiene
   productos visibles. Plana y casi negra, activo en champagne (`--decor-active`). Perfil también se marca en
   «Mis turnos» y «Mis compras» (`also`); «Mis compras» se ofrece en «Mis datos».
+- **Pantallas con flecha atrás** (Servicios y las que siguen): `ScreenShell` (`src/components/site/screen-shell.tsx`),
+  flecha a la izquierda, título de barra centrado (1,25rem semibold), sin marca arriba, y la barra de abajo.
+- **Servicios** (`/servicios`, como `pantallas-2`): tarjetas con la foto a la izquierda fundida en la tarjeta
+  (`.nava-service-photo`; sin foto, tijera), nombre, precio y flecha; agrupadas por categoría (título del grupo solo si
+  hay más de una). Tocar uno arranca la reserva con ese servicio (con reservas online y algún barbero que lo haga).
+  El inicio ya no lista servicios: muestra los barberos (`BarbersSection`).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva
 

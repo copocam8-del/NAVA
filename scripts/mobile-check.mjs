@@ -37,6 +37,7 @@ const P = (name, path, as = C) => ({ name, path, as });
 const PAGES = [
   P("inicio", "/"),
   P("inicio-sin-sesion", "/", null),
+  P("servicios", "/servicios"),
   P("reservar", "/reservar"),
   P("reservar-dia-hora", `/reservar/${SEMI}?p=any`),
   ...(confirm ? [P("reservar-confirmar", confirm)] : []),

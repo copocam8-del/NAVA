@@ -177,20 +177,26 @@ ok(r.status === 200 && !r.html.includes("Nuevo bloqueo"), "bloqueos: el barbero 
 // ---------------------------------------------------------------------
 // Sitio público: catálogo y barberos
 // ---------------------------------------------------------------------
+r = await req(F, "/servicios");
+const svcPage = r.html.replace(/<!-- -->/g, "");
+ok(r.status === 200 && svcPage.includes(">Servicios<") && svcPage.includes(">Cortes<") && svcPage.includes(">Barba<"),
+   "servicios: la pantalla agrupa los servicios por categoría");
+ok(/desde \$\s13\.000/.test(svcPage) && /\$\s9\.000/.test(svcPage),
+   "servicios: precios en formato argentino («desde» cuando corresponde)");
+ok(svcPage.includes('href="/reservar/31000000-0000-4000-a000-000000000001"'),
+   "servicios: tocar un servicio arranca la reserva con ese servicio");
+ok(!svcPage.includes("Diseño freestyle"), "servicios: el servicio «no visible en el sitio» no aparece");
 r = await req(F, "/");
 const site = r.html.replace(/<!-- -->/g, "");
-ok(r.status === 200 && site.includes(">Servicios<") && site.includes(">Cortes<") && site.includes(">Barba<"),
-   "sitio: muestra los servicios agrupados por categoría");
-ok(/desde \$\s13\.000/.test(site) && /\$\s9\.000/.test(site) && site.includes("1 h 30 min"),
-   "sitio: precios en formato argentino («desde» cuando corresponde) y duraciones legibles");
-ok(site.includes("Con Mateo o Lucas") && site.includes(">Barberos<") && site.includes("Cortes clásicos y degradés."),
-   "sitio: muestra los barberos y quién hace cada servicio");
-ok(!site.includes("Diseño freestyle"), "sitio: el servicio «no visible en el sitio» no aparece");
+ok(site.includes(">Barberos<") && site.includes("Cortes clásicos y degradés.") && site.includes('href="/servicios"'),
+   "inicio: muestra los barberos y lleva a Servicios");
 ok(site.includes('aria-label="NAVA"'), "sitio: con la marca NAVA por defecto");
 ok(site.includes('href="/reservar"') && site.includes("Reservar turno"),
    "sitio: con las reservas online prendidas (seed de desarrollo) ofrece «Reservar turno»");
 r = await req("estudio-prueba.localhost:3000", "/");
-ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">Servicios<") && !r.html.includes("Corte clásico"), "Barbería Prueba: no muestra nada del catálogo de Lavalle (ni la sección Servicios)");
+ok(r.status === 200 && !r.html.includes('href="/servicios"') && !r.html.includes("Corte clásico"), "Barbería Prueba: sin servicios, ni el acceso ni la barra llevan a Servicios");
+r = await req("estudio-prueba.localhost:3000", "/servicios");
+ok(r.status === 200 && !r.html.includes("Corte clásico") && r.html.includes("Todavía no hay servicios"), "Barbería Prueba: /servicios no muestra el catálogo de Lavalle");
 
 // ---------------------------------------------------------------------
 // Fotos (bucket "catalog", Storage real)
@@ -208,7 +214,7 @@ ok(r.status === 200 && !r.html.includes('id="servicios"') && !r.html.includes(">
   const svc = (await sb.from("services").select("id, photo_path").eq("name", photoName).single()).data;
   ok(new RegExp(`^${FRESAS_ID}/services/[0-9a-f-]{36}\.webp$`).test(svc?.photo_path ?? ""), "foto: guardada en la carpeta de la barbería");
 
-  r = await req(F, "/");
+  r = await req(F, "/servicios");
   const src = new RegExp(`<img src="([^"]+/storage/v1/object/public/catalog/${svc.photo_path})"`).exec(r.html)?.[1];
   ok(Boolean(src), "sitio: el servicio muestra su foto");
   const img = src ? await fetch(src) : null;

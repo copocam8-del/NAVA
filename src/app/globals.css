@@ -201,6 +201,15 @@
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
   mask-composite: intersect;
 }
+/* Foto de un servicio (pantallas-2): a la izquierda de la tarjeta, a todo el alto, fundida hacia la tarjeta. */
+.nava-service-photo {
+  width: clamp(6.25rem, 38%, 8.6rem); /* 137 px a 375; más angosta en pantallas chicas */
+  flex-shrink: 0;
+  align-self: stretch;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent);
+  mask-image: linear-gradient(90deg, #000 72%, transparent);
+}
 /* Foto del cliente del inicio (pantallas-2): 282 × 194 px, fundida en negro a los
    costados, arriba y abajo (debajo sigue la página). */
 .nava-home-photo {

@@ -8,7 +8,7 @@ import { myOrders, shopVisible } from "@/lib/shop-data";
  * Barra inferior del cliente, como `pantallas-2`: Inicio · Turnos · Servicios (corona) · Perfil, y Tienda (entre
  * Servicios y Perfil) solo si la tienda está prendida y visible. Solo secciones que existen:
  *   Turnos   → reservar (con las reservas online prendidas); si no, mis turnos.
- *   Servicios → la lista de servicios (si hay alguno visible).
+ *   Servicios → /servicios (si hay alguno visible).
  *   Perfil   → «Mis datos» (sin sesión, ingresar); también se marca en «Mis turnos» y «Mis compras».
  * `hasOrders`: el cliente ya compró (para ofrecer «Mis compras» en su perfil con la tienda apagada, T17).
  */
@@ -23,7 +23,7 @@ export async function siteNav(slug: string, opts: { hasServices?: boolean } = {}
     booking
       ? { href: "/reservar", label: "Turnos", icon: "calendar", also: ["/reserva"] }
       : { href: signedIn ? "/mis-turnos" : "/ingresar?next=%2Fmis-turnos", label: "Turnos", icon: "calendar" },
-    ...(opts.hasServices !== false ? [{ href: "/#servicios", label: "Servicios", icon: "crown" } as NavItem] : []),
+    ...(opts.hasServices !== false ? [{ href: "/servicios", label: "Servicios", icon: "crown" } as NavItem] : []),
     ...(shop ? [{ href: "/tienda", label: "Tienda", icon: "bag" } as NavItem] : []),
     { href: signedIn ? "/mi-ficha" : "/ingresar", label: "Perfil", icon: "user", also: ["/mis-turnos", "/compras", "/ingresar"] },
   ];

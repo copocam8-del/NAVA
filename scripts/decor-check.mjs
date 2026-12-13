@@ -34,6 +34,7 @@ const PAGES = [
   page("cleo-bienvenida", `http://localhost:${PORT}/`, null, [320, 375, 430, 768, 1440], { noBrand: true, welcome: true }),
   page("inicio-clienta", `http://${HOST}/`, C, [...PHONES, ...WIDE], { clientLogin: true }),
   page("inicio-sin-sesion", `http://${HOST}/`, null, [...PHONES, ...WIDE]),
+  page("servicios", `http://${HOST}/servicios`, C, [...PHONES, 768, 1440], { clientLogin: true }),
   page("reservar", `http://${HOST}/reservar`, C, [...PHONES, 768], { clientLogin: true }),
   page("mi-ficha", `http://${HOST}/mi-ficha`, C, [...PHONES, 768], { clientLogin: true }),
   page("mis-turnos", `http://${HOST}/mis-turnos`, C, [...PHONES, 768], { clientLogin: true }),
