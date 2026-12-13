@@ -1,27 +1,28 @@
-import { CalendarDays, ChevronRight, History, MessageCircle, Scissors, ShoppingBag, UserRound } from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
+import { BrandCompact } from "@/components/cleo/brand";
 import { SiteChrome } from "@/components/cleo/site-chrome";
 import { appointmentTone, GlassCard, InitialsAvatar, StatusPill } from "@/components/cleo/ui";
 import { BarbersSection } from "@/components/site/barbers-section";
 import { buttonVariants } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getBookingContext, myNextBooking } from "@/lib/booking-data";
-import { formatDayTimeShort } from "@/lib/booking-format";
+import { formatDateTimeLong } from "@/lib/booking-format";
 import { catalogPhotoUrl } from "@/lib/catalog-photo";
 import { contactItems } from "@/lib/contact";
 import { siteNav } from "@/lib/site-nav";
 import { getPublicCatalog, getStudio } from "@/lib/studio";
+import { studioBrand } from "@/lib/studio-brand";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { LoyaltyCard } from "@/components/site/loyalty-card";
 
 const PENDING = "Pendiente de pago";
 
-// Inicio del sitio de una barbería, como `pantallas-2`: saludo, «Reservar turno», próximo turno, accesos y la
-// foto con las franjas. Todos los datos son reales (get_public_studio, get_public_catalog y, con sesión, las
-// reservas del propio cliente). Debajo sigue lo demás (fidelidad, barberos, contacto y seña); los servicios
-// están en /servicios.
+// Inicio del sitio de una barbería (diseño A: minimalista negro y champagne, líneas finas): marca arriba, saludo
+// grande en letra fina, próximo turno, «Reservar turno» y accesos en lista con filetes. Sin fotos de relleno. Todos
+// los datos son reales (get_public_studio, get_public_catalog y, con sesión, las reservas del propio cliente).
+// Debajo sigue lo demás (fidelidad, barberos, descripción, contacto y seña); los servicios están en /servicios.
 export default async function StudioHome({ params }: PageProps<"/sites/[site]">) {
   const { site } = await params;
   const studio = await getStudio(site);
@@ -40,82 +41,79 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
   const hasServices = Boolean(catalog && catalog.services.length > 0);
   const nav = await siteNav(studio.slug, { hasServices });
 
-  // Accesos de la referencia (Servicios · Mi perfil · Historial), solo a secciones que existen; con la tienda
-  // visible, también Tienda.
-  const tiles: { href: string; icon: LucideIcon; title: string }[] = [
-    ...(hasServices ? [{ href: "/servicios", icon: Scissors, title: "Servicios" }] : []),
-    ...(nav.shop ? [{ href: "/tienda", icon: ShoppingBag, title: "Tienda" }] : []),
-    { href: user ? "/mi-ficha" : "/ingresar", icon: UserRound, title: "Mi perfil" },
-    { href: user ? "/mis-turnos?tab=historial" : "/ingresar?next=%2Fmis-turnos%3Ftab%3Dhistorial", icon: History, title: "Historial" },
+  // Accesos, solo a secciones que existen; con la tienda visible, también Tienda.
+  const links: { href: string; title: string }[] = [
+    ...(hasServices ? [{ href: "/servicios", title: "Servicios" }] : []),
+    { href: user ? "/mis-turnos" : "/ingresar?next=%2Fmis-turnos", title: "Mis turnos" },
+    ...(nav.shop ? [{ href: "/tienda", title: "Tienda" }] : []),
+    { href: user ? "/mi-ficha" : "/ingresar", title: "Perfil" },
   ];
+  const brand = studioBrand(studio);
 
   return (
     <SiteChrome items={nav.items}>
-      <section aria-labelledby="hola" className="flex flex-col gap-[0.2rem]">
-        <h1 id="hola" className="font-sans text-[1.7rem] leading-tight font-semibold tracking-normal text-foreground">
-          Hola{firstName ? `, ${firstName}` : ""} <span aria-hidden>👋</span>
+      <header className="flex items-center justify-between gap-4">
+        <BrandCompact brand={brand} />
+        {!brand.ownBrand && (
+          <span className="min-w-0 truncate text-[0.68rem] tracking-[0.22em] text-[var(--site-muted)] uppercase">{studio.name}</span>
+        )}
+      </header>
+
+      <section aria-labelledby="hola" className="mt-14 flex flex-col gap-2.5">
+        <h1 id="hola" className="text-[clamp(2.1rem,10vw,2.45rem)] leading-[1.08] text-foreground [overflow-wrap:anywhere]">
+          Hola{firstName ? `, ${firstName}` : ""}.
         </h1>
-        <p className="text-[0.97rem] text-[#aaa29b]">¿Listo para tu próximo corte?</p>
+        <p className="text-[0.95rem] text-[var(--site-muted)]">¿Listo para tu próximo corte?</p>
       </section>
 
-      {bookingEnabled && (
-        <Link
-          href="/reservar"
-          className="champagne relative mt-[1.6rem] flex h-[4.375rem] items-center justify-center rounded-[0.8rem] px-14 text-[clamp(1.1rem,5.6vw,1.3rem)] font-medium whitespace-nowrap shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <CalendarDays aria-hidden strokeWidth={1.4} className="absolute left-6 size-8" />
-          Reservar turno
-          <ChevronRight aria-hidden strokeWidth={2} className="absolute right-[1.1rem] size-[1.4rem]" />
-        </Link>
-      )}
+      <div className="mt-10 h-px bg-[var(--site-line)]" />
 
       {next && (
-        <section aria-labelledby="proximo" className="mt-[1.9rem] flex flex-col gap-[0.85rem]">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="proximo" className="font-sans text-[1.06rem] font-semibold tracking-normal text-foreground">Próximo turno</h2>
-            <Link href="/mis-turnos" className="flex items-center text-[0.8rem] text-[#aaa29b] hover:text-foreground">
-              Ver todos <ChevronRight aria-hidden strokeWidth={1.6} className="size-3.5" />
-            </Link>
-          </div>
-          <div className="glass flex gap-[1.1rem] rounded-[0.8rem] p-[0.6rem] pr-4">
+        <section aria-labelledby="proximo" className="flex flex-col gap-2 py-6">
+          <h2 id="proximo" className="site-label">Próximo turno</h2>
+          <p className="text-[1.25rem] leading-snug font-light text-foreground [overflow-wrap:anywhere] first-letter:uppercase">{formatDateTimeLong(next.starts_at, studio.timezone)}</p>
+          <div className="flex items-center gap-3">
             {nextPhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element -- foto del Storage público, ya comprimida
-              <img src={nextPhoto} alt="" className="h-[6.6rem] w-[5.4rem] shrink-0 rounded-[0.55rem] object-cover" />
+              // eslint-disable-next-line @next/next/no-img-element -- foto que subió la barbería (Storage público)
+              <img src={nextPhoto} alt="" className="size-9 shrink-0 rounded-full object-cover" />
             ) : (
-              <InitialsAvatar name={next.professional_name} className="h-[6.6rem] w-[5.4rem] rounded-[0.55rem] text-xl" />
+              <InitialsAvatar name={next.professional_name} className="size-9 text-xs" />
             )}
-            <div className="flex min-w-0 flex-1 flex-col gap-1 py-1.5 [overflow-wrap:anywhere]">
-              <p className="text-[clamp(1rem,5vw,1.15rem)] leading-tight font-medium text-foreground">{formatDayTimeShort(next.starts_at, studio.timezone)}</p>
-              <p className="text-[0.97rem] leading-snug text-[#aaa29b]">{next.service_name} · con {next.professional_name}</p>
-              {next.status === "pending_payment" && (
-                <StatusPill status={appointmentTone(next.status)} className="self-start">{PENDING}</StatusPill>
-              )}
-              <Link
-                href={`/reserva/${next.code}`}
-                className="mt-auto flex h-7 w-full max-w-[14rem] items-center justify-center rounded-[0.5rem] border border-[#3a3633] text-[0.8rem] text-foreground hover:bg-white/5"
-              >
-                Ver detalle
-              </Link>
-            </div>
+            <p className="text-[0.92rem] text-[var(--site-muted)] [overflow-wrap:anywhere]">{next.service_name} · con {next.professional_name}</p>
+          </div>
+          {next.status === "pending_payment" && (
+            <StatusPill status={appointmentTone(next.status)} className="self-start">{PENDING}</StatusPill>
+          )}
+          <div className="mt-1 flex gap-6 text-[0.85rem]">
+            <Link href={`/reserva/${next.code}`} className="text-primary underline-offset-4 hover:underline">Ver detalle</Link>
+            <Link href="/mis-turnos" className="text-[var(--site-muted)] underline-offset-4 hover:text-foreground hover:underline">Ver todos</Link>
           </div>
         </section>
       )}
 
-      <nav aria-label="Accesos" className={`mt-5 grid gap-[1.2rem] ${tiles.length === 4 ? "grid-cols-2 min-[400px]:grid-cols-4" : "grid-cols-3"}`}>
-        {tiles.map((t) => (
-          <Link
-            key={t.title}
-            href={t.href}
-            className="glass flex h-[4.375rem] flex-col items-center justify-center gap-1.5 rounded-[0.8rem] text-[0.8rem] font-semibold text-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <t.icon aria-hidden strokeWidth={1.4} className="size-[1.6rem] text-[var(--decor-icon,#eee2d9)]" />
-            {t.title}
-          </Link>
-        ))}
+      {bookingEnabled && (
+        <Link
+          href="/reservar"
+          className={`champagne flex h-[3.4rem] items-center justify-center text-[0.92rem] font-medium tracking-[0.1em] uppercase hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${next ? "" : "mt-8"}`}
+        >
+          Reservar turno
+        </Link>
+      )}
+
+      <nav aria-label="Accesos" className="mt-7">
+        <ul>
+          {links.map((l) => (
+            <li key={l.title}>
+              <Link href={l.href} className="flex min-h-[3.6rem] items-center justify-between border-b border-[#1f1d1b] text-[1rem] text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring">
+                {l.title}
+                <ChevronRight aria-hidden strokeWidth={1.3} className="size-[1.1rem] text-[#7d7771]" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-
-      <div className="flex flex-col gap-7">
+      <div className="mt-10 flex flex-col gap-7">
         {user && <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />}
 
         {studio.description && (

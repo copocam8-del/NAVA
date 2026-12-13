@@ -22,7 +22,7 @@ export default async function ClientSignInPage({ params, searchParams }: PagePro
   if (await getUser()) redirect(next);
 
   return (
-    <AuthShell brand={studioBrand(studio)} title="Ingresar" description="Para reservar turnos, comprar y ver tus datos.">
+    <AuthShell site brand={studioBrand(studio)} title="Ingresar" description="Para reservar turnos, comprar y ver tus datos.">
       {sp.error === "google" && (
         <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-status-cancel-foreground text-sm text-destructive">
           No pudimos completar el ingreso con Google. Probá de nuevo.

@@ -179,7 +179,7 @@ export function PageTitle({
 export function InitialsAvatar({ name, className }: { name: string; className?: string }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "·";
   return (
-    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-full border border-[#42403e] bg-[radial-gradient(circle_at_30%_25%,#564a41,#201e1c)] text-sm font-medium text-[#ebddd3]", className)}>
+    <span aria-hidden data-initials className={cn("flex size-10 shrink-0 items-center justify-center rounded-full border border-[#42403e] bg-[radial-gradient(circle_at_30%_25%,#564a41,#201e1c)] text-sm font-medium text-[#ebddd3]", className)}>
       {initials}
     </span>
   );

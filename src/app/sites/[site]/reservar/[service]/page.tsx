@@ -51,25 +51,25 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
   if (!pro) {
     const minPrice = Math.min(...options.map((o) => o.price_minor));
     const varies = new Set(options.map((o) => o.price_minor)).size > 1;
-    const circle = "flex size-[4.6rem] items-center justify-center overflow-hidden rounded-full border border-[#3a3633] bg-[#151413]";
-    const item = "flex flex-col items-center gap-2 rounded-[0.8rem] p-2 text-center hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring";
+    const circle = "flex size-[4.6rem] items-center justify-center overflow-hidden rounded-full border border-[#3a3633]";
+    const item = "flex flex-col items-center gap-2 rounded-[3px] p-2 text-center hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-ring";
     return (
       <ScreenShell slug={studio.slug} title="Elegí tu barbero" subtitle={service.name} back="/reservar">
         {options.length === 0 ? (
-          <p className="glass rounded-[0.8rem] p-5 text-foreground">Por ahora nadie atiende este servicio online.</p>
+          <p className="text-[var(--site-muted)]">Por ahora nadie atiende este servicio online.</p>
         ) : (
           <ul className="grid grid-cols-3 gap-x-2 gap-y-4">
             {(options.length > 1 || ctx.unassigned_enabled) && (
               <li>
                 <Link href={stepUrl(service.id, { pro: "any" })} className={item}>
                   <span aria-hidden className={circle}>
-                    <Users strokeWidth={1.3} className="size-8 text-[var(--decor-icon,#eee2d9)]" />
+                    <Users strokeWidth={1.2} className="size-7 text-primary" />
                   </span>
                   {/* Con turnos sin barbero, el turno queda sin asignar: lo atiende el que esté libre */}
-                  <span className="text-[0.9rem] leading-tight font-semibold text-foreground">
+                  <span className="text-[0.9rem] leading-tight text-foreground">
                     {ctx.unassigned_enabled ? "Cualquier barbero" : "Cualquiera disponible"}
                   </span>
-                  <span className="text-[0.78rem] leading-tight text-[#aaa29b]">
+                  <span className="text-[0.78rem] leading-tight text-[var(--site-muted)]">
                     {ctx.unassigned_enabled
                       ? formatPrice(service.price_minor, service.price_is_from, ctx.currency)
                       : formatPrice(minPrice, varies || service.price_is_from, ctx.currency)}
@@ -88,8 +88,8 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
                     ) : (
                       <InitialsAvatar name={o.display_name} className="size-[4.6rem] text-xl" />
                     )}
-                    <span className="text-[0.9rem] leading-tight font-semibold [overflow-wrap:anywhere] text-foreground">{o.display_name}</span>
-                    <span className="text-[0.78rem] leading-tight text-[#aaa29b]">
+                    <span className="text-[0.9rem] leading-tight [overflow-wrap:anywhere] text-foreground">{o.display_name}</span>
+                    <span className="text-[0.78rem] leading-tight text-[var(--site-muted)]">
                       {formatPrice(o.price_minor, service.price_is_from, ctx.currency)} · {formatDuration(o.duration_minutes)}
                     </span>
                   </Link>
@@ -102,7 +102,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
     );
   }
 
-  // ---- Paso 3: día y horario (como «Turnos» de pantallas-2) -------------------------------------------
+  // ---- Paso 3: día y horario (diseño A: días en texto con filete, horarios en grilla de casillas finas) -----
   const proId = pro === "any" ? null : pro;
   const chosen = options.find((o) => o.professional_id === proId);
   if (proId && !chosen) notFound();
@@ -131,7 +131,7 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
   return (
     <ScreenShell
       slug={studio.slug}
-      title="Turnos"
+      title="Elegí tu horario"
       subtitle={`${service.name} · ${who}`}
       back={stepUrl(service.id)}
       nav={false}
@@ -141,11 +141,11 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
         </Link>
       ) : undefined}
     >
-      <nav aria-label="Días" className="-mx-[1.7rem] flex gap-[0.45rem] overflow-x-auto px-[1.7rem] pb-1 [scrollbar-width:none]">
+      <nav aria-label="Días" className="-mx-8 flex items-end gap-1 overflow-x-auto border-b border-[var(--site-line)] px-8 [scrollbar-width:none]">
         {prevFrom && (
           <Link href={`/reservar/${service.id}?${new URLSearchParams({ p: pro, ...(prevFrom !== today ? { desde: prevFrom } : {}) }).toString()}`}
-            aria-label="Días anteriores" className="flex h-[3.9rem] w-9 shrink-0 items-center justify-center rounded-[0.55rem] bg-[#141312] text-foreground hover:bg-[#1c1b19]">
-            <ChevronLeft aria-hidden strokeWidth={1.8} className="size-5" />
+            aria-label="Días anteriores" className="flex h-[3.9rem] w-8 shrink-0 items-center justify-center text-[var(--site-muted)] hover:text-foreground">
+            <ChevronLeft aria-hidden strokeWidth={1.3} className="size-5" />
           </Link>
         )}
         {days.map((d) => {
@@ -158,17 +158,17 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
               href={withFrom({ dia: d.day })}
               aria-current={isSel ? "date" : undefined}
               aria-label={`${formatDayShort(d.day)}${empty ? " (sin lugar)" : ` (${d.slots} horarios)`}`}
-              className={`flex h-[3.9rem] w-[2.6rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[0.55rem] tabular-nums ${
-                isSel ? "champagne font-semibold" : empty ? "bg-[#100f0e] text-foreground/40" : "bg-[#141312] text-foreground hover:bg-[#1c1b19]"
+              className={`-mb-px flex h-[3.9rem] w-[2.85rem] shrink-0 flex-col items-center justify-center gap-1.5 border-b tabular-nums ${
+                isSel ? "border-primary text-primary" : empty ? "border-transparent text-foreground/35" : "border-transparent text-foreground hover:text-primary"
               }`}
             >
-              <span className={`text-[0.72rem] leading-none ${isSel ? "" : empty ? "" : "text-[#aaa29b]"}`}>{chip.weekday}</span>
-              <span className="text-[1rem] leading-none font-semibold">{chip.day}</span>
+              <span className={`text-[0.7rem] leading-none tracking-[0.06em] ${isSel || empty ? "" : "text-[var(--site-muted)]"}`}>{chip.weekday}</span>
+              <span className="text-[1.3rem] leading-none font-light">{chip.day}</span>
             </Link>
           );
         })}
         {moreDays && (
-          <Link href={moreDays} className="flex h-[3.9rem] shrink-0 items-center rounded-[0.55rem] bg-[#141312] px-3 text-[0.8rem] text-foreground hover:bg-[#1c1b19]">
+          <Link href={moreDays} className="flex h-[3.9rem] shrink-0 items-center px-2 text-[0.8rem] whitespace-nowrap text-[var(--site-muted)] hover:text-foreground">
             Más días
           </Link>
         )}
@@ -192,14 +192,13 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
       ) : (
         <>
           {chosen && (
-            <p className="text-[0.8rem] text-[#aaa29b]">
+            <p className="text-[0.8rem] text-[var(--site-muted)]">
               {formatDuration(chosen.duration_minutes)} · {formatPrice(chosen.price_minor, service.price_is_from, ctx.currency)} · {chosen.requires_deposit !== false ? `seña ${formatMoney(chosen.deposit_minor, ctx.currency)}` : "sin seña"}
             </p>
           )}
-          {/* Horarios en columna a la izquierda y el sillón a la derecha (sin texto encima) */}
-          <section aria-labelledby="horarios" className="relative mt-1 min-h-[29.9rem]">
-            <h2 id="horarios" className="sr-only">Horarios del {formatDayShort(selected)}</h2>
-            <ul className="relative flex w-[50%] flex-col gap-[0.45rem]">
+          <section aria-labelledby="horarios" className="mt-2 flex flex-col gap-4">
+            <h2 id="horarios" className="site-label">{formatDayShort(selected)}</h2>
+            <ul className="grid grid-cols-3 gap-2.5">
               {slots.map((s) => {
                 const on = s === hora;
                 return (
@@ -208,8 +207,8 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
                       href={withFrom({ dia: selected, hora: s })}
                       aria-current={on ? "true" : undefined}
                       scroll={false}
-                      className={`flex h-[2.8rem] items-center justify-center rounded-[0.6rem] text-[0.97rem] font-medium tabular-nums ${
-                        on ? "champagne" : "bg-[#141312] text-foreground hover:bg-[#1c1b19]"
+                      className={`flex h-[2.9rem] items-center justify-center rounded-[3px] border text-[0.97rem] tabular-nums ${
+                        on ? "champagne border-transparent font-medium" : "border-[#2a2725] text-foreground hover:border-primary"
                       }`}
                     >
                       {formatTime(s, ctx.timezone)}
@@ -219,13 +218,13 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
               })}
             </ul>
           </section>
-          <div className="sticky bottom-0 -mx-[1.7rem] mt-2 bg-background px-[1.7rem] pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+          <div className="sticky bottom-0 -mx-8 mt-auto bg-[#0b0b0a] px-8 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
             {hora ? (
-              <Link href={confirmUrl(service.id, pro, hora)} className="champagne flex h-[3.3rem] items-center justify-center rounded-full text-[1.06rem] font-medium hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring">
-                Confirmar turno
+              <Link href={confirmUrl(service.id, pro, hora)} className="champagne flex h-[3.4rem] items-center justify-center text-[0.92rem] font-medium tracking-[0.1em] uppercase hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                Confirmar turno · {formatTime(hora, ctx.timezone)}
               </Link>
             ) : (
-              <span aria-disabled="true" className="champagne flex h-[3.3rem] items-center justify-center rounded-full text-[1.06rem] font-medium opacity-45">
+              <span aria-disabled="true" className="flex h-[3.4rem] items-center justify-center rounded-[3px] border border-[#2a2725] text-[0.92rem] tracking-[0.1em] text-[var(--site-muted)] uppercase">
                 Elegí un horario
               </span>
             )}

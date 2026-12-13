@@ -26,7 +26,7 @@ export default async function LinkErrorPage({ params, searchParams }: PageProps<
   // Link por defecto de Supabase abierto en otro navegador: la cuenta ya quedó confirmada.
   const confirmedElsewhere = motivo === "otro_navegador" && !recovery;
   return (
-    <AuthShell brand={studioBrand(studio)} title={recovery ? "El link para cambiar la contraseña no sirve" : "El link de confirmación no sirve"}>
+    <AuthShell site brand={studioBrand(studio)} title={recovery ? "El link para cambiar la contraseña no sirve" : "El link de confirmación no sirve"}>
       <p role="alert" className="rounded-2xl border border-[#8d4d49] bg-status-cancel/70 p-3.5 text-sm text-status-cancel-foreground">
         {linkErrorMessage(motivo, recovery ? "recovery" : "signup")}
         {!confirmedElsewhere && " Pedí uno nuevo: te lo mandamos a tu email."}

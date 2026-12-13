@@ -20,7 +20,7 @@ export default async function ClientSignUpPage({ params, searchParams }: PagePro
   if (await getUser()) redirect(next);
 
   return (
-    <AuthShell brand={studioBrand(studio)} title="Crear cuenta" description={`Tu cuenta sirve para reservar y comprar en ${studio.name}.`}>
+    <AuthShell site brand={studioBrand(studio)} title="Crear cuenta" description={`Tu cuenta sirve para reservar y comprar en ${studio.name}.`}>
       <form action={googleSignInAction}>
         <input type="hidden" name="next" value={next} />
         <Button type="submit" size="lg" variant="outline" className="h-11 w-full">Continuar con Google</Button>

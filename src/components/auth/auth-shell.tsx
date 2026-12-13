@@ -7,17 +7,20 @@ import { BrandLarge, CleoLogo, type BrandInfo } from "@/components/cleo/brand";
  */
 export function AuthShell({
   brand,
+  site = false,
   title,
   description,
   children,
 }: {
   brand: BrandInfo | "platform";
+  /** Pantallas de acceso del sitio del cliente: con el diseño A (`.nava-site`); el panel y NAVA Admin, sin. */
+  site?: boolean;
   title: string;
   description?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
+    <div className={`${site ? "nava-site " : ""}relative isolate flex flex-1 flex-col overflow-x-clip`}>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-7 px-[1.4rem] py-10">
         <div className="mx-auto flex w-full flex-col items-center gap-2">
           {brand === "platform" ? (

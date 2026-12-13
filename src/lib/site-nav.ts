@@ -23,7 +23,7 @@ export async function siteNav(slug: string, opts: { hasServices?: boolean } = {}
     booking
       ? { href: "/reservar", label: "Turnos", icon: "calendar", also: ["/reserva"] }
       : { href: signedIn ? "/mis-turnos" : "/ingresar?next=%2Fmis-turnos", label: "Turnos", icon: "calendar" },
-    ...(opts.hasServices !== false ? [{ href: "/servicios", label: "Servicios", icon: "crown" } as NavItem] : []),
+    ...(opts.hasServices !== false ? [{ href: "/servicios", label: "Servicios", icon: "scissors" } as NavItem] : []),
     ...(shop ? [{ href: "/tienda", label: "Tienda", icon: "bag" } as NavItem] : []),
     { href: signedIn ? "/mi-ficha" : "/ingresar", label: "Perfil", icon: "user", also: ["/mis-turnos", "/compras", "/ingresar"] },
   ];

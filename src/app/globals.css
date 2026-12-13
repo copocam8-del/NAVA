@@ -211,15 +211,6 @@
     linear-gradient(122deg, transparent 18%, color-mix(in srgb, var(--decor-light, #e2c9b1) 7%, transparent) 27%, transparent 37%),
     linear-gradient(122deg, transparent 48%, color-mix(in srgb, var(--decor-light, #e2c9b1) 9%, transparent) 57%, transparent 68%);
 }
-/* Foto de un servicio (pantallas-2): a la izquierda de la tarjeta, a todo el alto, fundida hacia la tarjeta. */
-.nava-service-photo {
-  width: clamp(6.25rem, 38%, 8.6rem); /* 137 px a 375; más angosta en pantallas chicas */
-  flex-shrink: 0;
-  align-self: stretch;
-  object-fit: cover;
-  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent);
-  mask-image: linear-gradient(90deg, #000 72%, transparent);
-}
 .cleo-welcome-logo {
   /* Ancho para que el nombre propio se ajuste a la pantalla (BrandLarge con `fit`). */
   position: relative;
@@ -254,4 +245,46 @@ html[data-welcome-seen] .cleo-welcome { display: none; }
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Sitio del cliente — diseño A (propuesta elegida el 13/12/2026): minimalista negro y champagne, mucho espacio,
+   líneas finas y nada más. Solo dentro de `.nava-site` (los marcos del sitio: SiteChrome, ScreenShell,
+   BookingShell y AuthShell con `site`); el panel y NAVA Admin no cambian. Sin fotos de relleno, sin sombras,
+   sin degradés ni brillos: tarjetas = un filete, botones = champagne plano (--primary, el color de la barbería). */
+.nava-site {
+  --site-line: #262422;
+  --site-muted: #a39c95;
+  background: #0b0b0a;
+}
+.nava-site h1 { font-weight: 300; letter-spacing: -0.01em; }
+.nava-site .glass,
+.nava-site .glass-strong {
+  background: transparent;
+  border: 1px solid var(--site-line);
+  box-shadow: none;
+  border-radius: 4px;
+}
+.nava-site .champagne {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+  border-radius: 3px;
+}
+.nava-site [data-slot="button"] { border-radius: 3px; box-shadow: none; }
+.nava-site input:not([type="checkbox"]):not([type="radio"]),
+.nava-site select,
+.nava-site textarea { border-radius: 3px; }
+.nava-site [data-initials] {
+  background: transparent;
+  border-color: #3a3632;
+  color: var(--primary);
+  font-weight: 400;
+}
+/* Rótulos chicos de sección («PRÓXIMO TURNO», «CORTES»): mayúsculas espaciadas en champagne. */
+.nava-site .site-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--primary);
 }

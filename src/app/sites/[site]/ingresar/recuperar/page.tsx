@@ -12,7 +12,7 @@ export default async function ClientRecoverPage({ params }: PageProps<"/sites/[s
   const studio = await getStudio(site);
   if (!studio) notFound();
   return (
-    <AuthShell brand={studioBrand(studio)} title="Olvidé mi contraseña"
+    <AuthShell site brand={studioBrand(studio)} title="Olvidé mi contraseña"
       description="Te mandamos un link para crear una contraseña nueva. Si entrás con Google, no hace falta.">
       <RecoverForm />
     </AuthShell>

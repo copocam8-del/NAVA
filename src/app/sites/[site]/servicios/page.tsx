@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronRight, Scissors } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScreenShell } from "@/components/site/screen-shell";
@@ -8,11 +8,12 @@ import { stepUrl } from "@/lib/booking-format";
 import { catalogPhotoUrl } from "@/lib/catalog-photo";
 import { formatPrice } from "@/lib/money";
 import { getPublicCatalog, getStudio } from "@/lib/studio";
+import { formatDuration } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Servicios" };
 
-// Servicios de la barbería, como `pantallas-2`: tarjetas con la foto a la izquierda (fundida en la tarjeta),
-// nombre, precio y flecha, agrupadas por categoría. Tocar un servicio arranca la reserva con ese servicio
+// Servicios de la barbería (diseño A): lista con filetes finos, nombre y duración a la izquierda, precio en
+// champagne a la derecha, agrupada por categoría. La foto, solo si la barbería subió una (miniatura chica). Tocar un servicio arranca la reserva con ese servicio
 // (solo con las reservas online prendidas y si algún barbero lo hace). Datos reales (get_public_catalog).
 export default async function ServicesPage({ params }: PageProps<"/sites/[site]/servicios">) {
   const { site } = await params;
@@ -31,41 +32,36 @@ export default async function ServicesPage({ params }: PageProps<"/sites/[site]/
   return (
     <ScreenShell slug={studio.slug} title="Servicios" hasServices={services.length > 0}>
       {groups.length === 0 && (
-        <p className="glass rounded-[0.8rem] p-5 text-foreground">Todavía no hay servicios para mostrar.</p>
+        <p className="text-[var(--site-muted)]">Todavía no hay servicios para mostrar.</p>
       )}
       {groups.map((g) => (
-        <section key={g.key} aria-labelledby={showGroupTitles ? `grupo-${g.key}` : undefined} className="flex flex-col gap-3 not-first:mt-3">
-          {showGroupTitles && (
-            <h2 id={`grupo-${g.key}`} className="text-[0.75rem] font-semibold tracking-[0.14em] text-[#c2b2a4] uppercase">{g.title}</h2>
-          )}
-          <ul className="flex flex-col gap-3">
+        <section key={g.key} aria-labelledby={showGroupTitles ? `grupo-${g.key}` : undefined} className="flex flex-col not-first:mt-6">
+          {showGroupTitles && <h2 id={`grupo-${g.key}`} className="site-label mb-1">{g.title}</h2>}
+          <ul className="flex flex-col">
             {g.items.map((s) => {
               const photo = catalogPhotoUrl(s.photo_path);
               const bookable = bookingEnabled && s.professional_ids.length > 0;
               const body = (
                 <>
-                  {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- foto del Storage público, ya comprimida
-                    <img src={photo} alt="" className="nava-service-photo" />
-                  ) : (
-                    <span aria-hidden className="flex w-[clamp(6.25rem,38%,8.6rem)] shrink-0 items-center justify-center bg-[#1b1a18]">
-                      <Scissors strokeWidth={1.2} className="size-9 text-[var(--decor-icon,#eee2d9)]" />
-                    </span>
+                  {photo && (
+                    // eslint-disable-next-line @next/next/no-img-element -- foto que subió la barbería (Storage público)
+                    <img src={photo} alt="" className="size-12 shrink-0 rounded-[3px] object-cover" />
                   )}
-                  <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-3 pl-3.5 [overflow-wrap:anywhere]">
-                    <span className="text-[clamp(0.97rem,4.5vw,1.06rem)] leading-snug font-semibold text-foreground">{s.name}</span>
-                    <span className="text-[clamp(0.97rem,4.5vw,1.06rem)] leading-snug font-semibold whitespace-nowrap text-foreground">
-                      {formatPrice(s.price_minor, s.price_is_from, catalog!.currency)}
-                    </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]">
+                    <span className="text-[1.03rem] leading-snug text-foreground">{s.name}</span>
+                    <span className="text-[0.8rem] text-[var(--site-muted)]">{formatDuration(s.duration_minutes)}</span>
                   </span>
-                  {bookable && <ChevronRight aria-hidden strokeWidth={1.8} className="mr-3 size-5 shrink-0 self-center text-foreground" />}
+                  <span className="shrink-0 text-[0.95rem] whitespace-nowrap text-primary">
+                    {formatPrice(s.price_minor, s.price_is_from, catalog!.currency)}
+                  </span>
+                  {bookable && <ChevronRight aria-hidden strokeWidth={1.3} className="-mr-1 size-4 shrink-0 text-[#7d7771]" />}
                 </>
               );
-              const cls = "glass flex min-h-[7.3rem] overflow-hidden rounded-[0.8rem]";
+              const cls = "flex min-h-[4.4rem] items-center gap-3.5 border-b border-[#1f1d1b] py-3";
               return (
                 <li key={s.id}>
                   {bookable ? (
-                    <Link href={stepUrl(s.id)} className={`${cls} hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring`}>{body}</Link>
+                    <Link href={stepUrl(s.id)} className={`${cls} hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-ring`}>{body}</Link>
                   ) : (
                     <div className={cls}>{body}</div>
                   )}
@@ -76,7 +72,7 @@ export default async function ServicesPage({ params }: PageProps<"/sites/[site]/
         </section>
       ))}
       {services.some((s) => s.price_is_from) && (
-        <p className="mt-2 text-sm text-[#aaa29b]">«Desde»: el precio final depende del barbero o del trabajo, y se confirma al reservar.</p>
+        <p className="mt-4 text-[0.8rem] text-[var(--site-muted)]">«Desde»: el precio final depende del barbero o del trabajo, y se confirma al reservar.</p>
       )}
     </ScreenShell>
   );

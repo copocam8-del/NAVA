@@ -110,15 +110,20 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 ## Diseño (tema de NAVA)
 
 - Tema único **oscuro**: negro/grafito liso, champagne metálico y tarjetas grafito con borde fino (`.glass`,
-  nombre heredado). La referencia que manda es `docs/referencias/pantallas-2.jpg` (las otras de esa carpeta,
-  como apoyo). El rediseño de NAVA está en curso. Tokens en `src/app/globals.css`; los colores propios de una
+  nombre heredado). **Panel y NAVA Admin:** la referencia es `docs/referencias/pantallas-2.jpg` y están aprobados
+  (no se tocan sin pedido). **Sitio del cliente: diseño A** (elegido el 13/12/2026; prototipo fuera del repo):
+  minimalista negro y champagne, mucho espacio, títulos grandes en letra fina, filetes de 1 px, botones champagne
+  planos y rectos (3 px), rótulos chicos en mayúsculas espaciadas (`.site-label`). Vive en `.nava-site` (al final de
+  `globals.css`), la clase de los marcos del sitio (`SiteChrome`, `ScreenShell`, `BookingShell`, `AuthShell site`):
+  ahí `.glass` es solo un filete, `.champagne` es plano y `h1` va en letra fina. **Sin fotos de fondo ni de
+  relleno:** solo las que sube la barbería (portada, servicios, barberos, productos); sin foto, iniciales. Tokens en `src/app/globals.css`; los colores propios de una
   barbería se validan para fondo oscuro. Sin aureolas ni brillos difuminados.
 - **Tipografía: una sola letra, Outfit (sin serifa)**, en el sitio, los login, el panel, NAVA Admin y los emails
   (`Outfit, Arial, Helvetica, sans-serif`, también en `supabase/templates/`). La serif heredada se borró y
   `font-serif` no existe (`--font-serif: initial`); `src/lib/no-serif.test.ts` falla si vuelve una fuente,
-  utilidad o pila con serifa. Escala de `pantallas-2`: título de pantalla (`h1`) `text-[1.7rem] leading-tight
-  font-semibold` (el saludo del inicio); título de sección (`h2`) `text-[1.06rem] font-semibold` («Próximo
-  turno»); título de barra (pantallas con flecha atrás) 1,25rem semibold centrado; grupos («CORTES») en mayúsculas chicas con `tracking-[0.14em]`; el nombre de la barbería, semibold.
+  utilidad o pila con serifa. Panel (`pantallas-2`): título de pantalla (`h1`) `text-[1.7rem] leading-tight
+  font-semibold`; título de sección (`h2`) `text-[1.06rem] font-semibold`. Sitio del cliente (diseño A): título de
+  pantalla 2rem en letra fina (300) alineado a la izquierda; saludo del inicio más grande; rótulos `.site-label`.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,
   `ActionTile`, `PageTitle`, `InitialsAvatar`, logo (`cleo-logo.tsx`: el de NAVA, redibujado de
   `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`; trazos en
@@ -131,11 +136,9 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 - Nada de números ni gráficos inventados: tarjetas, curvas, calendario y actividad salen de la base
   y no se muestran si no hay datos. Menús solo con secciones que existen.
 - **Nada de la decoración de Cleo** (cintas de seda, medias lunas, estrellas, emblema) ni de los reflejos
-  difuminados. La decoración de NAVA sale de `pantallas-2`: fotos oscuras en sepia que se funden en negro con un
-  degradé (bienvenida: poste de barbería; inicio: cliente abajo; turnos: sillón a la derecha; están en
-  `public/fondos/`), franjas diagonales metálicas cobre/champagne como el poste (esquina del inicio) y un reflejo
-  diagonal tenue (perfil y menú). Va con `position: absolute` en un contenedor `relative isolate` (el body y el
-  layout del sitio): con `fixed`, Chrome cambia el suavizado de todos los textos.
+  difuminados. El sitio del cliente no lleva decoración (diseño A: solo filetes). En el panel queda el reflejo
+  diagonal tenue del menú (`.nava-menu-sheen`). Toda decoración va con `position: absolute` en un contenedor
+  `relative isolate`: con `fixed`, Chrome cambia el suavizado de todos los textos.
 - Toda decoración lleva `data-decor`. Regla: **la decoración nunca pasa por debajo de un texto**, con una
   excepción aprobada: las fotos de fondo (`data-decor="foto"`) y el reflejo tenue (`data-decor="reflejo"`)
   pueden ir debajo de un texto si el contraste del texto es de **4,5:1 o más** contra el píxel más claro y el
@@ -154,34 +157,31 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   sin ícono, `logo` con ícono; `MARCAS="logo"` para elegir) y al final la dejan como estaba. Solo en el Supabase
   local. decor-check completo tarda más de 10 minutos: correrlo por marca (`MARCAS=…`).
   «Mis turnos» (`/mis-turnos`) y «Mis datos» (`/mi-ficha`) son pantallas separadas.
-- **Inicio del sitio** (`sites/[site]/page.tsx`, como `pantallas-2`): sin encabezado (la marca va en la bienvenida);
-  saludo «Hola, {nombre} 👋», «Reservar turno», «Próximo turno» (foto del barbero del catálogo o sus iniciales),
-  accesos Servicios · Mi perfil · Historial (más Tienda si está visible) y `HomeBand` (foto del cliente y franjas,
-  sin texto encima). Debajo sigue el resto (fidelidad, descripción, servicios, contacto, seña). Las capturas con
-  sesión usan `cliente02@e2e.test` (seed).
-- **Barra de abajo del cliente** (`BottomNav` + `siteNav`, como `pantallas-2`): Inicio · Turnos (reservar; sin reservas
-  online, mis turnos) · Servicios (corona) · Perfil (`/mi-ficha`), más Tienda antes de Perfil solo si la tienda tiene
-  productos visibles. Plana y casi negra, activo en champagne (`--decor-active`). Perfil también se marca en
-  «Mis turnos» y «Mis compras» (`also`); «Mis compras» se ofrece en «Mis datos».
-- **Pantallas con flecha atrás** (Servicios y las que siguen): `ScreenShell` (`src/components/site/screen-shell.tsx`),
-  flecha a la izquierda, título de barra centrado (1,25rem semibold), sin marca arriba, y la barra de abajo.
-- **Servicios** (`/servicios`, como `pantallas-2`): tarjetas con la foto a la izquierda fundida en la tarjeta
-  (`.nava-service-photo`; sin foto, tijera), nombre, precio y flecha; agrupadas por categoría (título del grupo solo si
-  hay más de una). Tocar uno arranca la reserva con ese servicio (con reservas online y algún barbero que lo haga).
-  El inicio ya no lista servicios: muestra los barberos (`BarbersSection`).
+- **Inicio del sitio** (`sites/[site]/page.tsx`, diseño A): marca arriba (logo de NAVA o el de la barbería) con el
+  nombre de la barbería, «Hola, {nombre}.» grande en letra fina, filete, «Próximo turno» (fecha, iniciales o foto
+  subida del barbero, Ver detalle / Ver todos), «Reservar turno» y accesos en lista con filetes (Servicios, Mis turnos,
+  Tienda si está visible, Perfil). Debajo, fidelidad, barberos, descripción, contacto y seña. Las capturas con sesión
+  usan `cliente02@e2e.test` (seed).
+- **Barra de abajo del cliente** (`BottomNav` + `siteNav`, diseño A): Inicio · Turnos (reservar; sin reservas
+  online, mis turnos) · Servicios (tijera) · Perfil (`/mi-ficha`), más Tienda antes de Perfil solo si la tienda tiene
+  productos visibles. Negra con filete arriba, íconos de línea fina, activo en champagne. Perfil también se marca en
+  «Mis turnos» y «Mis compras» (`also`); «Mis compras» se ofrece en el Perfil.
+- **Pantallas con flecha atrás** (`ScreenShell`, `src/components/site/screen-shell.tsx`) y `BookingShell`: flecha
+  arriba sin círculo, título grande en letra fina a la izquierda con bajada, sin marca arriba, y la barra de abajo.
+- **Servicios** (`/servicios`): lista con filetes, nombre y duración a la izquierda, precio en champagne a la derecha,
+  agrupada por categoría (rótulo solo si hay más de una); miniatura solo si la barbería subió foto. Tocar uno arranca
+  la reserva con ese servicio (con reservas online y algún barbero que lo haga).
 - **Reserva, pasos 2 y 3** (`reservar/[service]/page.tsx`, solo diseño; disponibilidad, precio y seña como siempre):
-  «Elegí tu barbero» con fotos redondas o iniciales (primera referencia, `pantallas.jpg`) y «Turnos» como
-  `pantallas-2`: días en chips, horarios en columna a la izquierda (50 %), el sillón a la derecha
-  (`.nava-turnos-photo`), sin barra de abajo. El horario elegido va en la URL (`?hora=`, solo si está entre los
-  libres) y «Confirmar turno» lleva a `/reservar/confirmar` de siempre. El calendario de arriba abre «Más días».
-- **Mis turnos** (`/mis-turnos`, `MyBookings`; pantallas-2 no la tiene, sigue la primera referencia): pestañas
-  Próximos / Historial (`?tab=historial`), tarjeta por turno (fecha, foto o iniciales del barbero, servicio, estado,
-  flecha a su reserva y «Cancelar turno» → la pantalla de cancelar de siempre, solo en turnos activos) y «Reservar
-  uno nuevo». Lista de espera y saldo a favor siguen debajo. El acceso «Historial» del inicio abre esa pestaña.
-- **Perfil** (`/mi-ficha`, como `pantallas-2`): reflejo diagonal tenue (`.nava-profile-sheen`, `data-decor="reflejo"`),
-  iniciales, nombre y email; tarjeta con Mis turnos («N próximos»), Mi historial, Mis compras (si hay tienda o
-  pedidos) y Mis datos; «Cerrar sesión» champagne. Debajo, en la misma página, «Mis datos» (`#datos`, al que lleva el
-  engranaje): formulario, salud, fidelidad y privacidad. Sin «Notificaciones» (no existe esa opción).
+  «Elegí tu barbero» con círculos finos (foto subida o iniciales) y «Elegí tu horario»: días en texto con el elegido
+  subrayado en champagne, horarios en grilla de 3 casillas finas, sin barra de abajo. El horario elegido va en la URL
+  (`?hora=`, solo si está entre los libres) y «Confirmar turno · hh:mm» lleva a `/reservar/confirmar` de siempre. El
+  calendario de arriba abre «Más días».
+- **Mis turnos** (`/mis-turnos`, `MyBookings`): pestañas Próximos / Historial (`?tab=historial`), tarjeta con filete por
+  turno (fecha, foto o iniciales del barbero, servicio, estado, flecha a su reserva y «Cancelar turno» → la pantalla de
+  cancelar de siempre, solo en turnos activos) y «Reservar uno nuevo». Lista de espera y saldo a favor siguen debajo.
+- **Perfil** (`/mi-ficha`): iniciales en un círculo fino, nombre y email; lista con Mis turnos («N próximos»), Mi
+  historial, Mis compras (si hay tienda o pedidos) y Mis datos; «Cerrar sesión» con borde champagne. Debajo, en la
+  misma página, «Mis datos» (`#datos`, al que lleva el engranaje): formulario, salud, fidelidad y privacidad.
 - **Menú del panel y de NAVA Admin** (`PanelNav`, como `pantallas-2`): fondo casi negro con reflejo tenue
   (`.nava-menu-sheen`, `data-decor="reflejo"`), activo en una franja grafito con ícono y texto champagne
   (`--decor-active`), X sin círculo y «Cerrar sesión» en cápsula con borde champagne bajo un filete.

@@ -26,7 +26,7 @@ export default async function ConfirmLinkPage({ params, searchParams }: PageProp
   const kind = linkKind(type, next);
 
   return (
-    <AuthShell brand={studioBrand(studio)} title={kind === "recovery" ? "Contraseña nueva" : "Confirmá tu cuenta"}>
+    <AuthShell site brand={studioBrand(studio)} title={kind === "recovery" ? "Contraseña nueva" : "Confirmá tu cuenta"}>
       {tokenHash && type ? (
         <ConfirmLinkForm action={confirmClientEmailLinkAction} tokenHash={tokenHash} type={type} next={next} kind={kind} />
       ) : (

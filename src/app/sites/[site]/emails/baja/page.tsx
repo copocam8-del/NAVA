@@ -21,7 +21,7 @@ export default async function UnsubscribePage({ params, searchParams }: PageProp
   const estado = typeof sp.estado === "string" ? sp.estado : null;
 
   return (
-    <AuthShell brand={studioBrand(studio)} title="Emails de «Te extrañamos»">
+    <AuthShell site brand={studioBrand(studio)} title="Emails de «Te extrañamos»">
       {estado === "listo" ? (
         <p className="text-sm text-foreground">
           Listo: no te vamos a mandar más emails de «Te extrañamos» de {studio.name}. Los avisos de tus turnos te siguen llegando.

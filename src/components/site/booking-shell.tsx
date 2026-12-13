@@ -1,18 +1,15 @@
 import { ChevronLeft, UserRound } from "lucide-react";
 import Link from "next/link";
-import { BrandCompact } from "@/components/cleo/brand";
 import { BottomNav } from "@/components/cleo/nav";
 import { siteNav } from "@/lib/site-nav";
 import type { PublicStudio } from "@/lib/studio";
-import { studioBrand } from "@/lib/studio-brand";
 
 const STEPS = ["Servicio", "Barbero", "Día y hora", "Confirmar"];
 
 /**
- * Marco del flujo de reserva y del estado de la reserva, como la referencia
- * ("Reservá tu turno"): atrás, marca centrada, cuenta, título y barra inferior. La barra
- * de pasos se muestra solo mientras el cliente elige (pasos 1 a 4 de /reservar); en el
- * estado de la reserva, cancelar o cambiar el día no se pasa `step`.
+ * Marco del flujo de reserva, del estado de la reserva, la tienda y las compras (diseño A): flecha atrás y la cuenta
+ * arriba (sin círculos), título grande en letra fina, bajada y, mientras el cliente elige (pasos 1 a 4 de
+ * /reservar), los pasos como filetes; en el estado de la reserva, cancelar o cambiar el día no se pasa `step`.
  */
 export async function BookingShell({
   studio,
@@ -33,33 +30,32 @@ export async function BookingShell({
   children: React.ReactNode;
 }) {
   const { items, signedIn } = await siteNav(studio.slug);
-  const circle = "flex size-11 shrink-0 items-center justify-center rounded-full border border-[#444241] bg-[#181716]/85 backdrop-blur";
+  const icon = "flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring";
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-[1.4rem] pt-7 pb-[var(--bottom-nav-space)]">
-        <header className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">
-          {back ? (
-            <Link href={back} aria-label="Atrás" className={circle}>
-              <ChevronLeft aria-hidden strokeWidth={1.6} className="size-5" />
-            </Link>
-          ) : <span />}
-          <Link href="/" className="flex min-w-0 justify-center justify-self-center"><BrandCompact brand={studioBrand(studio)} /></Link>
-          {right ?? (
-            <Link href={signedIn ? "/mi-ficha" : "/ingresar"} aria-label={signedIn ? "Mi cuenta" : "Ingresar"} className={circle}>
-              <UserRound aria-hidden strokeWidth={1.5} className="size-5" />
-            </Link>
-          )}
-        </header>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[1.7rem] leading-tight font-semibold text-foreground">{title}</h1>
-          {subtitle && <p className="text-[0.98rem] text-[#e1d9d2]">{subtitle}</p>}
+    <div className="nava-site relative isolate flex flex-1 flex-col overflow-x-clip">
+      <header className="mx-auto flex min-h-[3.85rem] w-full max-w-xl items-end justify-between px-4 pt-[1.1rem]">
+        {back ? (
+          <Link href={back} aria-label="Atrás" className={icon}>
+            <ChevronLeft aria-hidden strokeWidth={1.3} className="size-6" />
+          </Link>
+        ) : <span />}
+        {right ?? (
+          <Link href={signedIn ? "/mi-ficha" : "/ingresar"} aria-label={signedIn ? "Mi cuenta" : "Ingresar"} className={icon}>
+            <UserRound aria-hidden strokeWidth={1.3} className="size-[1.35rem]" />
+          </Link>
+        )}
+      </header>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-8 pt-3 pb-[var(--bottom-nav-space)]">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[2rem] leading-tight text-foreground [overflow-wrap:anywhere]">{title}</h1>
+          {subtitle && <p className="text-[0.92rem] text-[var(--site-muted)]">{subtitle}</p>}
         </div>
         {step && <ol aria-label="Pasos de la reserva" className="flex gap-1.5">
           {STEPS.map((s, i) => (
             <li
               key={s}
               aria-current={i + 1 === step ? "step" : undefined}
-              className={`h-1 flex-1 rounded-full ${i + 1 <= step ? "bg-[linear-gradient(90deg,#e5d5c8,#c3ad9c)]" : "bg-[#2a2826]"}`}
+              className={`h-px flex-1 ${i + 1 <= step ? "bg-primary" : "bg-[#2a2725]"}`}
             >
               <span className="sr-only">Paso {i + 1} de {STEPS.length}: {s}</span>
             </li>

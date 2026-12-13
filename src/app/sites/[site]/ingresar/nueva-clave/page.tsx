@@ -16,7 +16,7 @@ export default async function ClientNewPasswordPage({ params }: PageProps<"/site
   if (!studio) notFound();
   const user = await getUser();
   return (
-    <AuthShell brand={studioBrand(studio)} title="Contraseña nueva">
+    <AuthShell site brand={studioBrand(studio)} title="Contraseña nueva">
       {user ? (
         <NewPasswordForm />
       ) : (

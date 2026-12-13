@@ -38,7 +38,7 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
 
   const signOut = (
     <form action={clientSignOutAction}>
-      <button type="submit" className="champagne flex h-[3.1rem] w-full items-center justify-center rounded-full text-[1rem] font-medium hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring">
+      <button type="submit" className="flex h-[3.1rem] w-full items-center justify-center rounded-[3px] border border-primary text-[0.85rem] tracking-[0.1em] text-foreground uppercase hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-ring">
         Cerrar sesión
       </button>
     </form>
@@ -73,10 +73,10 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
   const c = (consentRaw ?? {}) as { active?: boolean; via?: "client_online" | "staff_paper" | null; granted_at?: string | null; allergies?: string | null };
   const needsLegal = !((accepted as { document: string }[] | null) ?? []).some((a) => a.document === "terms");
 
-  // Perfil como `pantallas-2`: reflejo diagonal tenue arriba, iniciales, nombre y email, accesos y «Cerrar sesión».
+  // Perfil (diseño A): iniciales en un círculo fino, nombre y email, accesos en lista con filetes y «Cerrar sesión».
   // Debajo, «Mis datos» (formulario, salud, fidelidad y privacidad), al que lleva el engranaje.
   // Sin «Notificaciones»: NAVA no tiene esa opción y no se muestran botones que no hacen nada.
-  const row = "flex min-h-[3.4rem] items-center gap-4 px-4 py-2.5 text-foreground hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring";
+  const row = "flex min-h-[3.6rem] items-center gap-4 border-b border-[#1f1d1b] py-2.5 text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring";
   return (
     <ScreenShell
       slug={studio.slug}
@@ -92,40 +92,40 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
     >
       {sp.clave === "1" && <FormMessage state={{ ok: "Guardamos tu contraseña nueva." }} />}
       <section aria-label="Tu cuenta" className="relative flex flex-col items-center gap-1 text-center">
-        <InitialsAvatar name={profile.full_name} className="mb-2 size-[6.4rem] border-[var(--decor-light,#e2c9b1)]/60 text-[2rem]" />
-        <p className="max-w-full text-[1.45rem] leading-tight font-semibold text-foreground [overflow-wrap:anywhere]">{profile.full_name}</p>
-        {profile.email && <p className="max-w-full text-[0.95rem] text-[#c9bfb7] [overflow-wrap:anywhere]">{profile.email}</p>}
+        <InitialsAvatar name={profile.full_name} className="mb-3 size-[5.6rem] text-[1.6rem]" />
+        <p className="max-w-full text-[1.6rem] leading-tight font-light text-foreground [overflow-wrap:anywhere]">{profile.full_name}</p>
+        {profile.email && <p className="max-w-full text-[0.92rem] text-[var(--site-muted)] [overflow-wrap:anywhere]">{profile.email}</p>}
       </section>
-      <nav aria-label="Tu perfil" className="glass-strong relative flex flex-col divide-y divide-[#2a2725] overflow-hidden rounded-[1rem]">
+      <nav aria-label="Tu perfil" className="relative flex flex-col border-t border-[#1f1d1b]">
         <Link href="/mis-turnos" className={row}>
-          <CalendarDays aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <CalendarDays aria-hidden strokeWidth={1.2} className="size-[1.35rem] shrink-0 text-primary" />
           <span className="flex-1">Mis turnos</span>
-          <span className="text-[0.85rem] text-[#aaa29b]">{next === 0 ? "Sin próximos" : next === 1 ? "1 próximo" : `${next} próximos`}</span>
+          <span className="text-[0.85rem] text-[var(--site-muted)]">{next === 0 ? "Sin próximos" : next === 1 ? "1 próximo" : `${next} próximos`}</span>
         </Link>
         <Link href="/mis-turnos?tab=historial" className={row}>
-          <History aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <History aria-hidden strokeWidth={1.2} className="size-[1.35rem] shrink-0 text-primary" />
           <span className="flex-1">Mi historial</span>
-          <span className="flex items-center gap-1 text-[0.85rem] text-[#aaa29b]">Ver todos<ChevronRight aria-hidden strokeWidth={1.8} className="size-4" /></span>
+          <span className="flex items-center gap-1 text-[0.85rem] text-[var(--site-muted)]">Ver todos<ChevronRight aria-hidden strokeWidth={1.8} className="size-4" /></span>
         </Link>
         {/* Con la tienda prendida o si ya compró: sus pedidos (la barra de abajo no los tiene). */}
         {(nav.shop || nav.hasOrders) && (
           <Link href="/compras" className={row}>
-            <Package aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+            <Package aria-hidden strokeWidth={1.2} className="size-[1.35rem] shrink-0 text-primary" />
             <span className="flex-1">Mis compras</span>
-            <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[#aaa29b]" />
+            <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[var(--site-muted)]" />
           </Link>
         )}
         <Link href="#datos" className={row}>
-          <UserRound aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <UserRound aria-hidden strokeWidth={1.2} className="size-[1.35rem] shrink-0 text-primary" />
           <span className="flex-1">Mis datos</span>
-          <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[#aaa29b]" />
+          <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[var(--site-muted)]" />
         </Link>
       </nav>
       {signOut}
 
       <section id="datos" aria-labelledby="datos-titulo" className="relative mt-4 flex scroll-mt-4 flex-col gap-3">
-        <h2 id="datos-titulo" className="text-[1.06rem] font-semibold text-foreground">Mis datos</h2>
-        {profile.email && <p className="text-[0.85rem] text-[#aaa29b]">Ingresaste con {profile.email}.</p>}
+        <h2 id="datos-titulo" className="site-label">Mis datos</h2>
+        {profile.email && <p className="text-[0.85rem] text-[var(--site-muted)]">Ingresaste con {profile.email}.</p>}
         {needsLegal && <AcceptLegalCard />}
         <div className="glass flex flex-col gap-4 rounded-[1.1rem] p-5">
           <ProfileForm fullName={profile.full_name} phone={profile.phone ?? ""} />

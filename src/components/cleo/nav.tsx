@@ -20,8 +20,6 @@ export type NavItem = {
   /** Otras rutas en las que este ítem se marca como activo (si ningún ítem coincide por su propia dirección). */
   also?: string[];
 };
-/** Íconos que se rellenan cuando están activos (como la casa de la referencia); en el resto se perdería el dibujo. */
-const FILL_ACTIVE = new Set(["crown", "user"]);
 
 function isActive(pathname: string, href: string, exact: boolean) {
   if (href.includes("#")) return false; // los anclas no son "la página actual"
@@ -30,8 +28,8 @@ function isActive(pathname: string, href: string, exact: boolean) {
 }
 
 /**
- * Barra inferior del cliente, como `pantallas-2`: plana y casi negra, con un filete arriba; íconos de 1,5 px y
- * texto chico en gris, y el activo en champagne (relleno, si el ícono lo permite). Sin rayas ni resplandores.
+ * Barra inferior del cliente (diseño A): negra, con un filete fino arriba; íconos de línea fina y texto chico
+ * espaciado en gris, y el activo en champagne. Sin rellenos, rayas ni resplandores.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -40,7 +38,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Secciones"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1c1a19] bg-[#0c0c0b] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1f1d1b] bg-[#0b0b0a] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
     >
       <ul className="mx-auto grid max-w-md px-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it, i) => {
@@ -52,24 +50,11 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                 href={it.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[3.6rem] flex-col items-center justify-center gap-[0.2rem] pt-[0.55rem] text-[0.72rem] focus-visible:outline-2 focus-visible:outline-ring",
-                  on ? "font-semibold text-[var(--decor-active,#d6c2b0)]" : "text-[#8f8780] hover:text-foreground",
+                  "flex min-h-[3.6rem] flex-col items-center justify-center gap-[0.3rem] pt-[0.55rem] text-[0.68rem] tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-ring",
+                  on ? "text-primary" : "text-[#8f8780] hover:text-foreground",
                 )}
               >
-                {on && it.icon === "home" ? (
-                  // Casa rellena con la puerta recortada (color de la barra), como la de la referencia.
-                  <svg aria-hidden viewBox="0 0 24 24" className="size-6">
-                    <path d="M3.5 10.2 12 3l8.5 7.2V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" fill="currentColor" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
-                    <path d="M9.5 21v-6.2a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V21z" fill="#0c0c0b" />
-                  </svg>
-                ) : (
-                  <Icon
-                    aria-hidden
-                    strokeWidth={1.5}
-                    className="size-6"
-                    fill={on && FILL_ACTIVE.has(it.icon) ? "currentColor" : "none"}
-                  />
-                )}
+                <Icon aria-hidden strokeWidth={1.3} className="size-[1.4rem]" />
                 {it.label}
               </Link>
             </li>
