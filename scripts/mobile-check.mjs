@@ -46,6 +46,7 @@ const PAGES = [
   ...(code ? [P("reserva", `/reserva/${code}`), P("reserva-cancelar", `/reserva/${code}/cancelar`), P("reserva-cambiar", `/reserva/${code}/cambiar`)] : []),
   P("mi-ficha", "/mi-ficha"),
   P("mis-turnos", "/mis-turnos"),
+  P("mis-turnos-historial", "/mis-turnos?tab=historial"),
   P("ingresar", "/ingresar", null),
   P("registro", "/ingresar/registro", null),
   P("recuperar", "/ingresar/recuperar", null),

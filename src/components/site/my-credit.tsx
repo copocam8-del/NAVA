@@ -16,7 +16,7 @@ export async function MyCredit({ slug }: { slug: string }) {
   return (
     <section aria-labelledby="saldo" className="glass flex flex-col gap-3 rounded-[1.1rem] p-5 text-card-foreground">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="saldo" className="text-lg font-semibold">Saldo a favor</h2>
+        <h2 id="saldo" className="text-[1.06rem] font-semibold">Saldo a favor</h2>
         <span className="text-xl font-semibold tabular-nums">{formatMoney(total, currency)}</span>
       </div>
       {lots.length > 0 ? (

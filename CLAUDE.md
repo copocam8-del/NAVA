@@ -172,6 +172,10 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   `pantallas-2`: días en chips, horarios en columna a la izquierda (50 %), el sillón a la derecha
   (`.nava-turnos-photo`), sin barra de abajo. El horario elegido va en la URL (`?hora=`, solo si está entre los
   libres) y «Confirmar turno» lleva a `/reservar/confirmar` de siempre. El calendario de arriba abre «Más días».
+- **Mis turnos** (`/mis-turnos`, `MyBookings`; pantallas-2 no la tiene, sigue la primera referencia): pestañas
+  Próximos / Historial (`?tab=historial`), tarjeta por turno (fecha, foto o iniciales del barbero, servicio, estado,
+  flecha a su reserva y «Cancelar turno» → la pantalla de cancelar de siempre, solo en turnos activos) y «Reservar
+  uno nuevo». Lista de espera y saldo a favor siguen debajo. El acceso «Historial» del inicio abre esa pestaña.
 - `TimezoneNote` compara la hora de las zonas (`sameClock`), no el nombre (Chrome dice `America/Buenos_Aires`).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva

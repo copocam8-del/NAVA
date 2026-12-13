@@ -40,7 +40,6 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
 
   const hasServices = Boolean(catalog && catalog.services.length > 0);
   const nav = await siteNav(studio.slug, { hasServices });
-  const misTurnos = user ? "/mis-turnos" : "/ingresar?next=%2Fmis-turnos";
 
   // Accesos de la referencia (Servicios · Mi perfil · Historial), solo a secciones que existen; con la tienda
   // visible, también Tienda.
@@ -48,7 +47,7 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
     ...(hasServices ? [{ href: "/servicios", icon: Scissors, title: "Servicios" }] : []),
     ...(nav.shop ? [{ href: "/tienda", icon: ShoppingBag, title: "Tienda" }] : []),
     { href: user ? "/mi-ficha" : "/ingresar", icon: UserRound, title: "Mi perfil" },
-    { href: misTurnos, icon: History, title: "Historial" },
+    { href: user ? "/mis-turnos?tab=historial" : "/ingresar?next=%2Fmis-turnos%3Ftab%3Dhistorial", icon: History, title: "Historial" },
   ];
 
   return (

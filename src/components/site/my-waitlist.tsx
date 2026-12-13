@@ -15,7 +15,7 @@ export async function MyWaitlist({ slug }: { slug: string }) {
   const entries = data as Entry[];
   return (
     <section aria-labelledby="lista-espera" className="flex flex-col gap-3">
-      <h2 id="lista-espera" className="text-lg font-semibold text-foreground">Lista de espera</h2>
+      <h2 id="lista-espera" className="text-[1.06rem] font-semibold text-foreground">Lista de espera</h2>
       <p className="text-sm text-muted-foreground">Si se libera un horario, te avisamos por email. Lo reserva la primera que llega.</p>
       <ul className="flex flex-col divide-y rounded-xl border">
         {entries.map((e) => (
