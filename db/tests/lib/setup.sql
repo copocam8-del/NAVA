@@ -122,7 +122,7 @@ grant execute on function tests.attach_receipt(uuid, uuid, text, text, integer) 
 -- Atajos de sesión
 \set as_super     'reset role;'
 \set as_anon      'reset role; do $x$ begin perform tests.login(null); end $x$; set local role anon;'
-\set as_admin     'reset role; do $x$ begin perform tests.login(''admin@cleo.test''); end $x$; set local role authenticated;'
+\set as_admin     'reset role; do $x$ begin perform tests.login(''admin@nava.test''); end $x$; set local role authenticated;'
 \set as_owner_a   'reset role; do $x$ begin perform tests.login(''dueno@barberialavalle.test''); end $x$; set local role authenticated;'
 \set as_manager_a 'reset role; do $x$ begin perform tests.login(''encargado@barberialavalle.test''); end $x$; set local role authenticated;'
 \set as_pro_a     'reset role; do $x$ begin perform tests.login(''barbero@barberialavalle.test''); end $x$; set local role authenticated;'

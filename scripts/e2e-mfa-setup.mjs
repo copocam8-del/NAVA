@@ -16,7 +16,7 @@ import { totp } from "./totp.mjs";
 
 export const MFA_FILE = ".e2e-totp.json";
 export const MFA_ACCOUNTS = [
-  "admin@cleo.test", "dueno@barberialavalle.test", "encargado@barberialavalle.test", "duena@estudioprueba.test",
+  "admin@nava.test", "dueno@barberialavalle.test", "encargado@barberialavalle.test", "duena@estudioprueba.test",
 ];
 
 const env = envLocal();
@@ -47,6 +47,6 @@ for (const email of MFA_ACCOUNTS) {
 writeFileSync(MFA_FILE, JSON.stringify(saved, null, 2));
 if (process.argv.includes("--uri")) {
   for (const [email, { secret }] of Object.entries(saved)) {
-    console.log(`${email}: otpauth://totp/Cleo%20dev:${encodeURIComponent(email)}?secret=${secret}&issuer=NAVA%20dev`);
+    console.log(`${email}: otpauth://totp/NAVA%20dev:${encodeURIComponent(email)}?secret=${secret}&issuer=NAVA%20dev`);
   }
 }

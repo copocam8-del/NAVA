@@ -14,7 +14,7 @@
 \set as_manager_a_aal1 'reset role; do $x$ begin perform tests.login_mfa(''encargado@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
 \set as_recep_a_aal1   'reset role; do $x$ begin perform tests.login_mfa(''recepcionista@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
 \set as_pro_a_aal1     'reset role; do $x$ begin perform tests.login_mfa(''barbero@barberialavalle.test'', ''aal1''); end $x$; set local role authenticated;'
-\set as_admin_aal1     'reset role; do $x$ begin perform tests.login_mfa(''admin@cleo.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_admin_aal1     'reset role; do $x$ begin perform tests.login_mfa(''admin@nava.test'', ''aal1''); end $x$; set local role authenticated;'
 
 -- Con el código: todo normal
 :as_owner_a

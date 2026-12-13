@@ -154,7 +154,7 @@ const env = {
   RECEIPT_SIGNING_KEY: keep("RECEIPT_SIGNING_KEY", () => randomBytes(32).toString("base64url")),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
   RESEND_API_KEY: "re_local_prueba",
-  EMAIL_FROM: "NAVA <turnos@cleo.test>",
+  EMAIL_FROM: "NAVA <turnos@nava.test>",
   RESEND_API_BASE_URL: "http://localhost:4020",
 };
 for (const [k, v] of Object.entries(env)) if (/URL$/.test(k)) assertLocal(k, v);

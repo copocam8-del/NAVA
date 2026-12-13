@@ -11,10 +11,10 @@ const tag = Date.now().toString(36);
 
 // NAVA Admin con el código de dos pasos
 const lp = await req(A, "/login");
-const lf = formFields(lp.html, 'name="email"'); lf.append("email", "admin@cleo.test"); lf.append("password", PASS);
+const lf = formFields(lp.html, 'name="email"'); lf.append("email", "admin@nava.test"); lf.append("password", PASS);
 const lr = await req(A, "/login", { method: "POST", body: lf });
-const admin = await completeMfa(A, Object.fromEntries(Object.entries(lr.set).filter(([k, v]) => k.startsWith("sb-") && v)), "admin@cleo.test", "/dos-pasos");
-const sbAdmin = await supabaseAs("admin@cleo.test");
+const admin = await completeMfa(A, Object.fromEntries(Object.entries(lr.set).filter(([k, v]) => k.startsWith("sb-") && v)), "admin@nava.test", "/dos-pasos");
+const sbAdmin = await supabaseAs("admin@nava.test");
 
 let r = await req(A, "/", { cookies: admin });
 ok(r.status === 200 && strip(r.html).includes("Barberías operando") && strip(r.html).includes("Abonos cobrados este mes")

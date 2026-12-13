@@ -56,6 +56,8 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
 - `node scripts/dev-local.mjs --stop` apaga el Supabase local y Docker (la compu tiene poca memoria).
 - El seed de desarrollo trae fotos de prueba de servicios y barberos (`supabase/seed-fotos/`, recortes de las
   referencias de NAVA): `seed-dev.mjs` las sube al Storage local con las rutas que les pone `seed.sql`. Solo desarrollo.
+- Entrar a mano al panel o a NAVA Admin sin app autenticadora: `node scripts/codigo.mjs` (o `… dueno`) muestra el
+  código de dos pasos del momento de las cuentas de prueba (claves de `.e2e-totp.json`, solo desarrollo).
 - e2e: `npm run build`, `npx next start -p 3000` en otra terminal, `node scripts/e2e-mfa-setup.mjs` (una vez
   por base nueva) y `npm run e2e`.
 

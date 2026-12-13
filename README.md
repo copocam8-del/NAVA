@@ -209,16 +209,19 @@ Al terminar: `node scripts/dev-local.mjs --stop` (apaga el Supabase local y Dock
 en `.env.local` (la genera `dev-local.mjs`): **no está en el repo**. Para volver a cargar el seed:
 `node scripts/seed-dev.mjs --local`.
 
+NAVA Admin, dueños y encargado piden el código de dos pasos: sin app autenticadora, `node scripts/codigo.mjs`
+(o `node scripts/codigo.mjs dueno`) muestra el del momento.
+
 | Email | Rol |
 |---|---|
-| `admin@cleo.test` | NAVA Admin |
+| `admin@nava.test` | NAVA Admin |
 | `dueno@barberialavalle.test` | Dueño de Barbería Lavalle |
 | `encargado@barberialavalle.test` | Encargado de Barbería Lavalle |
 | `barbero@barberialavalle.test` | Barbero de Barbería Lavalle |
 | `recepcionista@barberialavalle.test` | Recepción de Barbería Lavalle (cobra; no registra gastos ni cierra la caja) |
 | `duena@estudioprueba.test` | Dueño de Barbería Prueba |
 | `externa@otro.test` | Sin barbería (para probar invitaciones) |
-| `clienta01@e2e.test` … `clienta10@e2e.test` | Clientes con contraseña para los e2e de reservas |
+| `cliente01@e2e.test` … `cliente10@e2e.test` | Clientes con contraseña para los e2e de reservas |
 
 Los clientes reales entran con Google. Para probar la reserva sin Google en desarrollo, el e2e
 usa esas cuentas con contraseña. Con `NEXT_PUBLIC_ENABLE_SIMULATED_PAYMENTS=true` en

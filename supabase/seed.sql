@@ -23,7 +23,7 @@ begin
 end $$;
 
 with seed_users (id, email) as (values
-  ('00000000-0000-4000-a000-000000000001'::uuid, 'admin@cleo.test'),
+  ('00000000-0000-4000-a000-000000000001'::uuid, 'admin@nava.test'),
   ('00000000-0000-4000-a000-000000000002'::uuid, 'dueno@barberialavalle.test'),
   ('00000000-0000-4000-a000-000000000003'::uuid, 'encargado@barberialavalle.test'),
   ('00000000-0000-4000-a000-000000000004'::uuid, 'barbero@barberialavalle.test'),

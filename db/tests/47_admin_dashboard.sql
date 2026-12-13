@@ -5,7 +5,7 @@
 \ir lib/setup.sql
 \ir lib/sprint6.sql
 
-\set as_admin_aal1 'reset role; do $x$ begin perform tests.login_mfa(''admin@cleo.test'', ''aal1''); end $x$; set local role authenticated;'
+\set as_admin_aal1 'reset role; do $x$ begin perform tests.login_mfa(''admin@nava.test'', ''aal1''); end $x$; set local role authenticated;'
 
 -- Hoy a las 12 de Argentina (para que los turnos caigan "hoy" en las series)
 :as_super
