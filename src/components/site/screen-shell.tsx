@@ -11,6 +11,7 @@ import { siteNav } from "@/lib/site-nav";
 export async function ScreenShell({
   slug,
   title,
+  titleHidden = false,
   subtitle,
   back = "/",
   right,
@@ -21,6 +22,8 @@ export async function ScreenShell({
 }: {
   slug: string;
   title: string;
+  /** El título queda solo para lectores de pantalla (Perfil: la referencia no lo muestra). */
+  titleHidden?: boolean;
   /** Línea chica debajo del título (p. ej. el servicio y el barbero elegidos). */
   subtitle?: React.ReactNode;
   /** Sin `back`: sin flecha. */
@@ -43,7 +46,7 @@ export async function ScreenShell({
           </Link>
         ) : <span />}
         <div className="flex min-w-0 flex-col items-center text-center">
-          <h1 className="max-w-full truncate text-[1.25rem] leading-tight font-semibold text-foreground">{title}</h1>
+          <h1 className={titleHidden ? "sr-only" : "max-w-full truncate text-[1.25rem] leading-tight font-semibold text-foreground"}>{title}</h1>
           {subtitle && <p className="max-w-full truncate text-[0.8rem] text-[#aaa29b]">{subtitle}</p>}
         </div>
         {right ?? <span />}

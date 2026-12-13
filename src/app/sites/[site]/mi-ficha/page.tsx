@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CalendarDays, ChevronRight, Package } from "lucide-react";
+import { CalendarDays, ChevronRight, History, Package, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { FormMessage } from "@/components/form/form";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { AcceptLegalCard, HealthConsentCard, PrivacySection } from "@/components/site/health-consent";
-import { BookingShell } from "@/components/site/booking-shell";
+import { ScreenShell } from "@/components/site/screen-shell";
+import { InitialsAvatar } from "@/components/cleo/ui";
+import { myBookings, splitBookings } from "@/lib/booking-data";
 import { LoyaltyCard } from "@/components/site/loyalty-card";
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
@@ -16,7 +18,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 import { clientSignOutAction, createMyProfileAction } from "../client-actions";
 import { ProfileForm } from "./profile-form";
 
-export const metadata: Metadata = { title: "Mis datos", robots: { index: false } };
+export const metadata: Metadata = { title: "Perfil", robots: { index: false } };
 
 type MyProfile = { full_name: string; email: string | null; phone: string | null };
 
@@ -36,15 +38,15 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
 
   const signOut = (
     <form action={clientSignOutAction}>
-      <Button type="submit" variant="ghost" className="h-11 w-full">
+      <button type="submit" className="champagne flex h-[3.1rem] w-full items-center justify-center rounded-full text-[1rem] font-medium hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring">
         Cerrar sesión
-      </Button>
+      </button>
     </form>
   );
 
   if (!profile) {
     return (
-      <BookingShell studio={studio} title="Mis datos" back="/">
+      <ScreenShell slug={studio.slug} title="Mis datos" back={null}>
         <section className="glass flex flex-col gap-4 rounded-[1.1rem] p-5">
           <p className="text-sm text-foreground">
             Todavía no tenés tus datos cargados en {studio.name}.
@@ -56,46 +58,85 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
           </form>
         </section>
         {signOut}
-      </BookingShell>
+      </ScreenShell>
     );
   }
 
   // Sprint 10 · §9: consentimiento para datos de salud y términos aceptados.
-  const [{ data: consentRaw }, { data: accepted }, nav] = await Promise.all([
+  const [{ data: consentRaw }, { data: accepted }, nav, bookings] = await Promise.all([
     supabase.rpc("my_health_consent", { p_slug: studio.slug }),
     supabase.from("legal_acceptances").select("document").eq("version", LEGAL_VERSION),
     siteNav(studio.slug),
+    myBookings(studio.slug),
   ]);
+  const next = splitBookings(bookings).upcoming.filter((b) => b.status === "confirmed" || b.status === "pending_payment").length;
   const c = (consentRaw ?? {}) as { active?: boolean; via?: "client_online" | "staff_paper" | null; granted_at?: string | null; allergies?: string | null };
   const needsLegal = !((accepted as { document: string }[] | null) ?? []).some((a) => a.document === "terms");
 
-  // «Mis datos» es solo los datos; los turnos están en /mis-turnos (D: pantallas separadas).
+  // Perfil como `pantallas-2`: reflejo diagonal tenue arriba, iniciales, nombre y email, accesos y «Cerrar sesión».
+  // Debajo, «Mis datos» (formulario, salud, fidelidad y privacidad), al que lleva el engranaje.
+  // Sin «Notificaciones»: NAVA no tiene esa opción y no se muestran botones que no hacen nada.
+  const row = "flex min-h-[3.4rem] items-center gap-4 px-4 py-2.5 text-foreground hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring";
   return (
-    <BookingShell studio={studio} title="Mis datos" subtitle={profile.email ? `Ingresaste con ${profile.email}.` : undefined} back="/">
-      {sp.clave === "1" && <FormMessage state={{ ok: "Guardamos tu contraseña nueva." }} />}
-      {needsLegal && <AcceptLegalCard />}
-      <section aria-label="Tus datos" className="glass flex flex-col gap-4 rounded-[1.1rem] p-5">
-        <ProfileForm fullName={profile.full_name} phone={profile.phone ?? ""} />
-      </section>
-      <HealthConsentCard text={healthConsentText(studio.name)}
-        consent={{ active: !!c.active, via: c.via ?? null, grantedAt: c.granted_at ?? null, allergies: c.allergies ?? null }} />
-      <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />
-      <Link href="/mis-turnos" className="glass flex min-h-14 items-center gap-3 rounded-[1.1rem] px-5 py-3 text-foreground hover:brightness-110">
-        <CalendarDays aria-hidden strokeWidth={1.5} className="size-5 shrink-0" />
-        <span className="flex-1">Ver mis turnos</span>
-        <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 shrink-0" />
-      </Link>
-      {/* Con la tienda prendida o si ya compró: sus pedidos (la barra de abajo no los tiene, como la referencia). */}
-      {(nav.shop || nav.hasOrders) && (
-        <Link href="/compras" className="glass flex min-h-14 items-center gap-3 rounded-[1.1rem] px-5 py-3 text-foreground hover:brightness-110">
-          <Package aria-hidden strokeWidth={1.5} className="size-5 shrink-0" />
-          <span className="flex-1">Mis compras</span>
-          <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 shrink-0" />
+    <ScreenShell
+      slug={studio.slug}
+      title="Perfil"
+      titleHidden
+      back={null}
+      right={
+        <Link href="#datos" aria-label="Mis datos" className="flex size-11 items-center justify-center rounded-full text-foreground hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-ring">
+          <Settings aria-hidden strokeWidth={1.5} className="size-6" />
         </Link>
-      )}
-      <PrivacySection consentActive={!!c.active} />
+      }
+      mainClassName="gap-5"
+    >
+      <span aria-hidden data-decor="reflejo" className="nava-profile-sheen" />
+      {sp.clave === "1" && <FormMessage state={{ ok: "Guardamos tu contraseña nueva." }} />}
+      <section aria-label="Tu cuenta" className="relative flex flex-col items-center gap-1 text-center">
+        <InitialsAvatar name={profile.full_name} className="mb-2 size-[6.4rem] border-[var(--decor-light,#e2c9b1)]/60 text-[2rem]" />
+        <p className="max-w-full text-[1.45rem] leading-tight font-semibold text-foreground [overflow-wrap:anywhere]">{profile.full_name}</p>
+        {profile.email && <p className="max-w-full text-[0.95rem] text-[#c9bfb7] [overflow-wrap:anywhere]">{profile.email}</p>}
+      </section>
+      <nav aria-label="Tu perfil" className="glass-strong relative flex flex-col divide-y divide-[#2a2725] overflow-hidden rounded-[1rem]">
+        <Link href="/mis-turnos" className={row}>
+          <CalendarDays aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <span className="flex-1">Mis turnos</span>
+          <span className="text-[0.85rem] text-[#aaa29b]">{next === 0 ? "Sin próximos" : next === 1 ? "1 próximo" : `${next} próximos`}</span>
+        </Link>
+        <Link href="/mis-turnos?tab=historial" className={row}>
+          <History aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <span className="flex-1">Mi historial</span>
+          <span className="flex items-center gap-1 text-[0.85rem] text-[#aaa29b]">Ver todos<ChevronRight aria-hidden strokeWidth={1.8} className="size-4" /></span>
+        </Link>
+        {/* Con la tienda prendida o si ya compró: sus pedidos (la barra de abajo no los tiene). */}
+        {(nav.shop || nav.hasOrders) && (
+          <Link href="/compras" className={row}>
+            <Package aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+            <span className="flex-1">Mis compras</span>
+            <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[#aaa29b]" />
+          </Link>
+        )}
+        <Link href="#datos" className={row}>
+          <UserRound aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+          <span className="flex-1">Mis datos</span>
+          <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 text-[#aaa29b]" />
+        </Link>
+      </nav>
       {signOut}
-      <LegalLinks />
-    </BookingShell>
+
+      <section id="datos" aria-labelledby="datos-titulo" className="relative mt-4 flex scroll-mt-4 flex-col gap-3">
+        <h2 id="datos-titulo" className="text-[1.06rem] font-semibold text-foreground">Mis datos</h2>
+        {profile.email && <p className="text-[0.85rem] text-[#aaa29b]">Ingresaste con {profile.email}.</p>}
+        {needsLegal && <AcceptLegalCard />}
+        <div className="glass flex flex-col gap-4 rounded-[1.1rem] p-5">
+          <ProfileForm fullName={profile.full_name} phone={profile.phone ?? ""} />
+        </div>
+        <HealthConsentCard text={healthConsentText(studio.name)}
+          consent={{ active: !!c.active, via: c.via ?? null, grantedAt: c.granted_at ?? null, allergies: c.allergies ?? null }} />
+        <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />
+        <PrivacySection consentActive={!!c.active} />
+        <LegalLinks />
+      </section>
+    </ScreenShell>
   );
 }

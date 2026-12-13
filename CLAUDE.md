@@ -176,6 +176,10 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   Próximos / Historial (`?tab=historial`), tarjeta por turno (fecha, foto o iniciales del barbero, servicio, estado,
   flecha a su reserva y «Cancelar turno» → la pantalla de cancelar de siempre, solo en turnos activos) y «Reservar
   uno nuevo». Lista de espera y saldo a favor siguen debajo. El acceso «Historial» del inicio abre esa pestaña.
+- **Perfil** (`/mi-ficha`, como `pantallas-2`): reflejo diagonal tenue (`.nava-profile-sheen`, `data-decor="reflejo"`),
+  iniciales, nombre y email; tarjeta con Mis turnos («N próximos»), Mi historial, Mis compras (si hay tienda o
+  pedidos) y Mis datos; «Cerrar sesión» champagne. Debajo, en la misma página, «Mis datos» (`#datos`, al que lleva el
+  engranaje): formulario, salud, fidelidad y privacidad. Sin «Notificaciones» (no existe esa opción).
 - `TimezoneNote` compara la hora de las zonas (`sameClock`), no el nombre (Chrome dice `America/Buenos_Aires`).
 
 ## Regla 2 — RLS obligatoria en cada tabla nueva

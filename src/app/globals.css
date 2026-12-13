@@ -201,6 +201,20 @@
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
   mask-composite: intersect;
 }
+/* Reflejo diagonal tenue del Perfil (pantallas-2): dos franjas anchas y suaves de arriba a la izquierda hacia abajo
+   a la derecha, detrás de la cabecera. `data-decor="reflejo"`: puede ir debajo de texto con contraste ≥ 4,5:1. */
+.nava-profile-sheen {
+  position: absolute;
+  inset: -5rem -1.7rem auto;
+  height: 24rem;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(118deg, transparent 22%, color-mix(in srgb, var(--decor-light, #e2c9b1) 11%, transparent) 30%, transparent 40%),
+    linear-gradient(118deg, transparent 52%, color-mix(in srgb, var(--decor-light, #e2c9b1) 14%, transparent) 60%, transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
 /* Sillón de «Turnos» (pantallas-2): a la derecha de la columna de horarios hasta el borde de la pantalla, fundido
    en negro hacia la izquierda, arriba y abajo. Nunca debajo de un horario (la columna ocupa el 50 %). */
 .nava-turnos-photo {
