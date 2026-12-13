@@ -1,7 +1,10 @@
 <!-- Supabase → Authentication → Emails → «Confirm signup». Asunto: Confirmá tu cuenta de NAVA -->
 <!-- El link va a /auth/confirm de la barbería ({{ .RedirectTo }} ya trae «?next=…») con token_hash:
      funciona en cualquier navegador, en la app de Gmail o en el celular. -->
+<!-- Sin letra con serifa (como la app): Outfit si está, si no Arial. -->
+<div style="font-family:Outfit,Arial,Helvetica,sans-serif">
 <h2>Confirmá tu cuenta</h2>
 <p>Hola{{ if .Data.full_name }} {{ .Data.full_name }}{{ end }}: para terminar de crear tu cuenta, tocá el botón.</p>
 <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup">Confirmar mi cuenta</a></p>
 <p>El link sirve una sola vez y vence en unas horas. Si no creaste una cuenta, ignorá este email.</p>
+</div>

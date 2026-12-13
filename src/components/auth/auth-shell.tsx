@@ -31,7 +31,7 @@ export function AuthShell({
         </div>
         <section aria-labelledby="auth-title" className="glass flex flex-col gap-5 rounded-[1.4rem] p-6">
           <div className="flex flex-col gap-1.5">
-            <h1 id="auth-title" className="font-sans text-[1.75rem] leading-tight font-light text-[#f3e7de]">{title}</h1>
+            <h1 id="auth-title" className="text-[1.7rem] leading-tight font-semibold text-foreground">{title}</h1>
             {description && <div className="text-[0.95rem] text-foreground/85">{description}</div>}
           </div>
           <div className="flex flex-col gap-4">{children}</div>

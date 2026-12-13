@@ -111,6 +111,12 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   nombre heredado). La referencia que manda es `docs/referencias/pantallas-2.jpg` (las otras de esa carpeta,
   como apoyo). El rediseño de NAVA está en curso. Tokens en `src/app/globals.css`; los colores propios de una
   barbería se validan para fondo oscuro. Sin aureolas ni brillos difuminados.
+- **Tipografía: una sola letra, Outfit (sin serifa)**, en el sitio, los login, el panel, NAVA Admin y los emails
+  (`Outfit, Arial, Helvetica, sans-serif`, también en `supabase/templates/`). La serif heredada se borró y
+  `font-serif` no existe (`--font-serif: initial`); `src/lib/no-serif.test.ts` falla si vuelve una fuente,
+  utilidad o pila con serifa. Escala de `pantallas-2`: título de pantalla (`h1`) `text-[1.7rem] leading-tight
+  font-semibold` (el saludo del inicio); título de sección (`h2`) `text-[1.06rem] font-semibold` («Próximo
+  turno»); grupos («CORTES») en mayúsculas chicas con `tracking-[0.14em]`; el nombre de la barbería, semibold.
 - Componentes en `src/components/cleo/`: `GlassCard`, `StatCard` (con `Sparkline`), `StatusPill`,
   `ActionTile`, `PageTitle`, `InitialsAvatar`, logo (`cleo-logo.tsx`: el de NAVA, redibujado de
   `docs/referencias/logo.jpg`, una letra por trazo con el reflejo diagonal de `svg-defs.tsx`; trazos en

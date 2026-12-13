@@ -120,7 +120,7 @@ function renderWaitlist(job: WaitlistEmailJob, rootDomain: string): RenderedEmai
     "Este es un email automático de NAVA, la plataforma de reservas de la barbería.",
   ].join("\n");
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Outfit,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">
@@ -156,7 +156,7 @@ function renderWinback(job: WinbackEmailJob, rootDomain: string): RenderedEmail 
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Outfit,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">
@@ -228,7 +228,7 @@ function renderBooking(job: BookingEmailJob, rootDomain: string, now: Date): Ren
   ].join("\n");
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Arial,Helvetica,sans-serif">
+<body style="margin:0;background:#0b0b0a;color:#f0e8e1;font-family:Outfit,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0a"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1a1817;border:1px solid #343231;border-radius:16px">
 <tr><td style="padding:24px">

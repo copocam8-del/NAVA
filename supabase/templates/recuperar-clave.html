@@ -1,7 +1,10 @@
 <!-- Supabase → Authentication → Emails → «Reset Password». Asunto: Tu contraseña nueva de NAVA -->
 <!-- El link va a /auth/confirm (clientes) o /admin/auth/confirm (equipo) con token_hash:
      funciona en cualquier navegador, en la app de Gmail o en el celular. -->
+<!-- Sin letra con serifa (como la app): Outfit si está, si no Arial. -->
+<div style="font-family:Outfit,Arial,Helvetica,sans-serif">
 <h2>Contraseña nueva</h2>
 <p>Pediste crear una contraseña nueva. Tocá el botón para elegirla.</p>
 <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Elegir mi contraseña nueva</a></p>
 <p>El link sirve una sola vez y vence en una hora. Si no lo pediste, ignorá este email: tu contraseña no cambia.</p>
+</div>

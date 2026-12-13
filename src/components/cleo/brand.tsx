@@ -30,7 +30,7 @@ const champagneText = "bg-[linear-gradient(180deg,#fbf0e8_0%,#e8d2c3_45%,#b99c8b
 const CHAMPAGNE_DARKEST = "rgb(185, 156, 139)";
 
 // Clases literales (Tailwind solo genera las que encuentra escritas) y su tamaño en rem.
-const NAME_SIZES = [[6, "text-[4.1rem]", 4.1], [10, "text-[3.1rem]", 3.1], [14, "text-[2.55rem]", 2.55], [Infinity, "text-[2.1rem]", 2.1]] as const;
+const NAME_SIZES = [[6, "text-[3.6rem]", 3.6], [10, "text-[2.75rem]", 2.75], [14, "text-[2.25rem]", 2.25], [Infinity, "text-[1.85rem]", 1.85]] as const;
 function nameSize(name: string) {
   const [, cls, rem] = NAME_SIZES.find(([max]) => name.length <= max)!;
   return { cls, rem };
@@ -43,8 +43,8 @@ function nameSize(name: string) {
  */
 function fitFontSize(name: string, max: string): string {
   const longest = Math.max(4, ...name.split(/\s+/).map((w) => w.length));
-  // Cormorant semibold: ~0,62 em por letra en promedio (mayúsculas incluidas, con margen).
-  return `min(${max}, ${(100 / (longest * 0.62)).toFixed(2)}cqi)`;
+  // Outfit semibold: ~0,66 em por letra en promedio (mayúsculas incluidas, con margen).
+  return `min(${max}, ${(100 / (longest * 0.66)).toFixed(2)}cqi)`;
 }
 
 /** Marca grande (inicio del cliente, menú lateral del panel). */
@@ -87,9 +87,10 @@ export function BrandLarge({
         />
       ) : (
         <span
-          className={cn(!fit && (sizeClass ?? size.cls), champagneText, "max-w-full font-serif leading-[0.95] font-semibold tracking-[-0.01em] text-balance [overflow-wrap:anywhere]")}
+          className={cn(!fit && (sizeClass ?? size.cls), champagneText, "max-w-full leading-[1] font-semibold tracking-[-0.01em] text-balance [overflow-wrap:anywhere]")}
           style={fit ? { fontSize: fitFontSize(brand.name, fitMax ?? `${size.rem}rem`) } : undefined}
           data-contrast-color={CHAMPAGNE_DARKEST}
+          data-brand-name
         >
           {brand.name}
         </span>
@@ -108,7 +109,7 @@ export function BrandCompact({ brand, className }: { brand: BrandInfo; className
         // eslint-disable-next-line @next/next/no-img-element
         <img src={brand.logoSrc} alt={brand.name} className="h-9 w-auto max-w-[150px] object-contain object-left" data-brand-text={brand.name} />
       ) : (
-        <span className={cn("truncate font-serif text-[1.45rem] leading-tight font-semibold", champagneText)} data-contrast-color={CHAMPAGNE_DARKEST}>{brand.name}</span>
+        <span className={cn("truncate text-[1.35rem] leading-tight font-semibold", champagneText)} data-contrast-color={CHAMPAGNE_DARKEST} data-brand-name>{brand.name}</span>
       )}
       <ByCleo small />
     </div>

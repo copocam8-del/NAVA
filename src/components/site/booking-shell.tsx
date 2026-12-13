@@ -51,7 +51,7 @@ export async function BookingShell({
           )}
         </header>
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-[2.1rem] leading-[1.1] font-semibold tracking-normal text-[#f3e7de]">{title}</h1>
+          <h1 className="text-[1.7rem] leading-tight font-semibold text-foreground">{title}</h1>
           {subtitle && <p className="text-[0.98rem] text-[#e1d9d2]">{subtitle}</p>}
         </div>
         {step && <ol aria-label="Pasos de la reserva" className="flex gap-1.5">

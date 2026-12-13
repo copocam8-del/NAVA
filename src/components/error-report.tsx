@@ -22,7 +22,7 @@ export function useReportError(error: Error & { digest?: string }) {
 export function ErrorScreen({ reset }: { reset: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-4 py-16 text-center">
-      <h1 className="font-sans text-[2.1rem] leading-tight font-light text-[#f3e7de]">Algo salió mal</h1>
+      <h1 className="text-[1.7rem] leading-tight font-semibold text-foreground">Algo salió mal</h1>
       <p className="text-muted-foreground">Ya nos avisaron del problema. Probá de nuevo en un momento.</p>
       <button type="button" onClick={reset}
         className="mx-auto min-h-11 rounded-full border border-[#434140] bg-[#171615]/85 px-6 text-foreground hover:bg-[#201f1d]">

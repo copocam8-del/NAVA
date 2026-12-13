@@ -88,13 +88,13 @@ try {
   // Con «Logo» (lo de siempre si hay logo): se ve el logo y NO el nombre
   const homeLogo = (await req(E, "/")).html;
   ok(brandImgs(homeLogo).length > 0 && brandImgs(homeLogo).every((t) => t.includes(logoPath)), "«Logo»: el sitio muestra su logo");
-  ok(!/<span[^>]*font-serif[^>]*>Barbería Prueba<\/span>/.test(homeLogo) && /by/.test(homeLogo), "«Logo»: sin el nombre en letra grande, con «by NAVA»");
+  ok(!/<span[^>]*data-brand-name[^>]*>Barbería Prueba<\/span>/.test(homeLogo) && /by/.test(homeLogo), "«Logo»: sin el nombre en letra grande, con «by NAVA»");
 
   // Con «Nombre»: el nombre y NO el logo
   ok(await setBrand({ ...base, show: "name" }), "«Qué se muestra» = Nombre");
   const homeName = (await req(E, "/")).html;
   ok(brandImgs(homeName).length === 0 && !homeName.includes(logoPath), "«Nombre»: no aparece el logo");
-  ok(/<span[^>]*font-serif[^>]*>Barbería Prueba<\/span>/.test(homeName), "«Nombre»: el nombre en letra grande");
+  ok(/<span[^>]*data-brand-name[^>]*>Barbería Prueba<\/span>/.test(homeName), "«Nombre»: el nombre en letra grande");
   ok(brandImgs((await req(E, "/admin/login")).html).length === 0, "«Nombre»: tampoco en el login del panel");
 
   // «Logo» sin logo: la base no deja guardar

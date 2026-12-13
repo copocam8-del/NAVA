@@ -167,7 +167,7 @@ export function PageTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="font-sans text-[2.1rem] leading-tight font-light tracking-normal text-[#f3e7de] sm:text-[2.3rem]">{title}</h1>
+        <h1 className="text-[1.7rem] leading-tight font-semibold text-foreground">{title}</h1>
         {description && <p className="text-[1.05rem] text-foreground/90">{description}</p>}
       </div>
       {action}

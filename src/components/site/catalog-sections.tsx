@@ -21,7 +21,7 @@ export function CatalogSections({ catalog, bookingEnabled }: { catalog: PublicCa
     <>
       {groups.length > 0 && (
         <section aria-labelledby="servicios" className="flex flex-col gap-6">
-          <h2 id="servicios" className="scroll-mt-6 font-serif text-3xl font-semibold text-foreground">
+          <h2 id="servicios" className="scroll-mt-6 text-[1.06rem] font-semibold text-foreground">
             Servicios
           </h2>
           {groups.map((g) => (
@@ -69,7 +69,7 @@ export function CatalogSections({ catalog, bookingEnabled }: { catalog: PublicCa
 
       {catalog.professionals.length > 0 && (
         <section aria-labelledby="barberos" className="flex flex-col gap-3">
-          <h2 id="barberos" className="font-serif text-3xl font-semibold text-foreground">
+          <h2 id="barberos" className="text-[1.06rem] font-semibold text-foreground">
             Barberos
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -82,7 +82,7 @@ export function CatalogSections({ catalog, bookingEnabled }: { catalog: PublicCa
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={photo} alt={`Foto de ${p.display_name}`} className="size-16 shrink-0 rounded-full object-cover" />
                   ) : (
-                    <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full border border-[#42403e] bg-[radial-gradient(circle_at_30%_25%,#564a41,#201e1c)] font-serif text-2xl text-[#ebddd3]">
+                    <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full border border-[#42403e] bg-[radial-gradient(circle_at_30%_25%,#564a41,#201e1c)] text-xl font-medium text-[#ebddd3]">
                       {p.display_name.slice(0, 1).toUpperCase()}
                     </span>
                   )}
