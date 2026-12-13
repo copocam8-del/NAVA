@@ -231,15 +231,12 @@ export function coverUrl(supabaseUrl: string, raw: unknown): string | null {
   return brandFileUrl(supabaseUrl, parseBrand(raw).cover_path);
 }
 
-/** Foto de la bienvenida de NAVA (poste de barbería de docs/referencias/pantallas-2.jpg). */
-export const NAVA_COVER = "/fondos/bienvenida.webp";
-
 /**
- * Foto de fondo de la bienvenida: la de la barbería si activó su marca propia y cargó una; si no, el
- * poste de NAVA.
+ * Foto de fondo de la bienvenida: SOLO la que cargó la barbería (con su marca propia activada). Si no hay,
+ * null: la bienvenida es el logo sobre negro liso (NAVA no pone fotos de relleno).
  */
-export function welcomeCover(supabaseUrl: string, raw: unknown): string {
-  return (usesOwnBrand(raw) && coverUrl(supabaseUrl, raw)) || NAVA_COVER;
+export function welcomeCover(supabaseUrl: string, raw: unknown): string | null {
+  return (usesOwnBrand(raw) && coverUrl(supabaseUrl, raw)) || null;
 }
 
 /** ¿La barbería activó su marca propia? (si no, se ve "NAVA"). */

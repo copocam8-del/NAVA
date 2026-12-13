@@ -198,8 +198,6 @@ export default async function BookStep2and3({ params, searchParams }: PageProps<
           )}
           {/* Horarios en columna a la izquierda y el sillón a la derecha (sin texto encima) */}
           <section aria-labelledby="horarios" className="relative mt-1 min-h-[29.9rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- foto fija de public/ */}
-            <img data-decor="foto" src="/fondos/turnos.webp" alt="" aria-hidden className="nava-turnos-photo" />
             <h2 id="horarios" className="sr-only">Horarios del {formatDayShort(selected)}</h2>
             <ul className="relative flex w-[50%] flex-col gap-[0.45rem]">
               {slots.map((s) => {

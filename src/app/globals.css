@@ -201,20 +201,6 @@
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 18%);
   mask-composite: intersect;
 }
-/* Reflejo diagonal tenue del Perfil (pantallas-2): dos franjas anchas y suaves de arriba a la izquierda hacia abajo
-   a la derecha, detrás de la cabecera. `data-decor="reflejo"`: puede ir debajo de texto con contraste ≥ 4,5:1. */
-.nava-profile-sheen {
-  position: absolute;
-  inset: -5rem -1.7rem auto;
-  height: 24rem;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    linear-gradient(118deg, transparent 22%, color-mix(in srgb, var(--decor-light, #e2c9b1) 11%, transparent) 30%, transparent 40%),
-    linear-gradient(118deg, transparent 52%, color-mix(in srgb, var(--decor-light, #e2c9b1) 14%, transparent) 60%, transparent 70%);
-  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
-  mask-image: linear-gradient(180deg, #000 60%, transparent);
-}
 /* Reflejo diagonal tenue del menú del panel (pantallas-2), como el del Perfil. `data-decor="reflejo"`. */
 .nava-menu-sheen {
   position: absolute;
@@ -225,24 +211,6 @@
     linear-gradient(122deg, transparent 18%, color-mix(in srgb, var(--decor-light, #e2c9b1) 7%, transparent) 27%, transparent 37%),
     linear-gradient(122deg, transparent 48%, color-mix(in srgb, var(--decor-light, #e2c9b1) 9%, transparent) 57%, transparent 68%);
 }
-/* Sillón de «Turnos» (pantallas-2): a la derecha de la columna de horarios hasta el borde de la pantalla, fundido
-   en negro hacia la izquierda, arriba y abajo. Nunca debajo de un horario (la columna ocupa el 50 %). */
-.nava-turnos-photo {
-  position: absolute;
-  top: 0;
-  left: calc(50% + 0.4rem);
-  right: -1.7rem;
-  height: 29.9rem;
-  width: auto;
-  max-width: none;
-  object-fit: cover;
-  object-position: 30% center;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%), linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 25%), linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
-  mask-composite: intersect;
-}
 /* Foto de un servicio (pantallas-2): a la izquierda de la tarjeta, a todo el alto, fundida hacia la tarjeta. */
 .nava-service-photo {
   width: clamp(6.25rem, 38%, 8.6rem); /* 137 px a 375; más angosta en pantallas chicas */
@@ -251,21 +219,6 @@
   object-fit: cover;
   -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent);
   mask-image: linear-gradient(90deg, #000 72%, transparent);
-}
-/* Foto del cliente del inicio (pantallas-2): 282 × 194 px, fundida en negro a los
-   costados, arriba y abajo (debajo sigue la página). */
-.nava-home-photo {
-  position: absolute;
-  top: 1.25rem;
-  left: max(1.875rem, calc(50% - 9.85rem)); /* en el celular, a 1,875rem; en pantallas anchas, centrada */
-  width: 17.625rem;
-  height: auto;
-  max-width: none;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 94%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 94%, transparent);
-  mask-composite: intersect;
 }
 .cleo-welcome-logo {
   /* Ancho para que el nombre propio se ajuste a la pantalla (BrandLarge con `fit`). */

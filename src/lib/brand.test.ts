@@ -140,13 +140,13 @@ describe("foto de portada de la bienvenida", () => {
     }
   });
 
-  it("welcomeCover: la de la barbería solo con la marca propia activada; si no, el poste de NAVA", async () => {
-    const { welcomeCover, NAVA_COVER } = await import("./brand");
+  it("welcomeCover: la de la barbería solo con la marca propia activada; si no, sin foto", async () => {
+    const { welcomeCover } = await import("./brand");
     const url = "http://127.0.0.1:54321";
     expect(welcomeCover(url, { enabled: true, cover_path: cover })).toBe(`${url}/storage/v1/object/public/brand/${cover}`);
-    expect(welcomeCover(url, { enabled: false, cover_path: cover })).toBe(NAVA_COVER);
-    expect(welcomeCover(url, { enabled: true })).toBe(NAVA_COVER);
-    expect(welcomeCover(url, {})).toBe("/fondos/bienvenida.webp");
+    expect(welcomeCover(url, { enabled: false, cover_path: cover })).toBeNull();
+    expect(welcomeCover(url, { enabled: true })).toBeNull();
+    expect(welcomeCover(url, {})).toBeNull();
   });
 });
 

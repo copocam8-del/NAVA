@@ -61,7 +61,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
   return (
     <div style={style} className="relative isolate flex flex-1 flex-col bg-background text-foreground">
       {rootCss && <style>{rootCss}</style>}
-      {/* Foto: la portada de la barbería (con su marca propia) o el poste de NAVA */}
+      {/* Foto: solo la portada que cargó la barbería (con su marca propia); si no, negro liso */}
       <WelcomeSplash photo={welcomeCover(publicEnv().NEXT_PUBLIC_SUPABASE_URL, studio.brand)}>
         {brand.ownBrand ? <BrandLarge brand={brand} align="center" fit fitMax={WELCOME_NAME_MAX} logoClass={WELCOME_LOGO} /> : <CleoLogo className={WELCOME_NAVA} />}
       </WelcomeSplash>

@@ -90,7 +90,6 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
       }
       mainClassName="gap-5"
     >
-      <span aria-hidden data-decor="reflejo" className="nava-profile-sheen" />
       {sp.clave === "1" && <FormMessage state={{ ok: "Guardamos tu contraseña nueva." }} />}
       <section aria-label="Tu cuenta" className="relative flex flex-col items-center gap-1 text-center">
         <InitialsAvatar name={profile.full_name} className="mb-2 size-[6.4rem] border-[var(--decor-light,#e2c9b1)]/60 text-[2rem]" />

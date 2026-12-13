@@ -54,8 +54,8 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   las cuentas de prueba y arma el `.env.local` de desarrollo apuntando a `127.0.0.1` (si había otro, lo
   guarda como `.env.local.anterior`). Se niega a correr si algo apunta a `supabase.co` o al pooler.
 - `node scripts/dev-local.mjs --stop` apaga el Supabase local y Docker (la compu tiene poca memoria).
-- El seed de desarrollo trae fotos de prueba de servicios y barberos (`supabase/seed-fotos/`, recortes de las
-  referencias de NAVA): `seed-dev.mjs` las sube al Storage local con las rutas que les pone `seed.sql`. Solo desarrollo.
+- El seed de desarrollo NO trae fotos: servicios y barberos se ven con sus iniciales hasta que la barbería sube las suyas
+  desde el panel.
 - Entrar a mano al panel o a NAVA Admin sin app autenticadora: `node scripts/codigo.mjs` (o `… dueno`) muestra el
   código de dos pasos del momento de las cuentas de prueba (claves de `.e2e-totp.json`, solo desarrollo).
 - e2e: `npm run build`, `npx next start -p 3000` en otra terminal, `node scripts/e2e-mfa-setup.mjs` (una vez
@@ -98,7 +98,7 @@ de ejemplo es **Barbería Lavalle** (slug `lavalle`). Contexto completo en `READ
   PNG opaco sobre su color) o el de NAVA. El logo NO se usa para el ícono. Cambios acá: `npm test`,
   `node scripts/e2e-app-install.mjs` y `./scripts/test-db.sh` (`07`, `61`).
 - **Foto de portada** (`brand.cover_path` = `<tenant>/cover-<uuid>`, campo propio en Marca, `processImage` como foto): es
-  el fondo de la bienvenida con la marca propia activada; si no, el poste de NAVA (`public/fondos/bienvenida.webp`).
+  el fondo de la bienvenida con la marca propia activada; si no, la bienvenida va sin foto (logo sobre negro liso).
   Lo decide `welcomeCover` (`src/lib/brand.ts`). La foto y el degradé que la oscurece detrás del logo o el nombre
   llevan `data-decor="foto"`. Cambios acá: `./scripts/test-db.sh` (`62`), `node scripts/e2e-auth.mjs` y
   `node scripts/decor-check.mjs bienvenida`.

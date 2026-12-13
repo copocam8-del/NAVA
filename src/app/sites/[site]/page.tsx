@@ -5,7 +5,6 @@ import type { LucideIcon } from "lucide-react";
 import { SiteChrome } from "@/components/cleo/site-chrome";
 import { appointmentTone, GlassCard, InitialsAvatar, StatusPill } from "@/components/cleo/ui";
 import { BarbersSection } from "@/components/site/barbers-section";
-import { HomeBand } from "@/components/site/home-band";
 import { buttonVariants } from "@/components/ui/button";
 import { getUser } from "@/lib/auth";
 import { getBookingContext, myNextBooking } from "@/lib/booking-data";
@@ -115,7 +114,6 @@ export default async function StudioHome({ params }: PageProps<"/sites/[site]">)
         ))}
       </nav>
 
-      <HomeBand />
 
       <div className="flex flex-col gap-7">
         {user && <LoyaltyCard slug={studio.slug} timezone={studio.timezone} />}

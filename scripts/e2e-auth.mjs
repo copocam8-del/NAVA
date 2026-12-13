@@ -338,24 +338,24 @@ ok(Boolean(iconV0 && iconV1) && iconV0 !== iconV1, "con ícono cargado, el ícon
 r = await req(F, "/admin/marca", { cookies: owner });
 ok(r.html.includes("Quitar el ícono") && r.html.includes("data-app-icon-preview") && r.html.includes(`/public/brand/${FRESAS_FOLDER}/icon-`), "Marca: vista previa del ícono y «Quitar el ícono»");
 
-// Foto de portada (bienvenida): por defecto el poste de NAVA; con la marca propia y una foto, la de la barbería
+// Foto de portada (bienvenida): por defecto sin foto (negro liso); con la marca propia y una foto, la de la barbería
 r = await req(F, "/");
-ok(r.html.includes('src="/fondos/bienvenida.webp"') && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
-   "bienvenida: sin foto de portada, el poste de NAVA");
+ok(r.html.includes("cleo-welcome") && !r.html.includes("cleo-welcome-photo") && !r.html.includes("/fondos/") && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
+   "bienvenida: sin foto de portada, sin foto (negro liso con el logo)");
 r = await saveBrand({ enabled: "on", show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" }, null, null, { bytes: svg, type: "image/png", name: "portada.png" });
 ok(r.html.includes("JPG, PNG o WebP"), "marca: un SVG disfrazado de .png tampoco sirve como foto de portada");
 r = await saveBrand({ enabled: "on", show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" }, null, null, { bytes: png, type: "image/png", name: "portada.png" });
 ok(r.html.includes("guardamos la marca"), "marca: sube la foto de portada");
 ok((await brandFiles()).some((n) => /^cover-[0-9a-f-]{36}\.webp$/.test(n)), "la portada queda en la carpeta de la barbería, en WebP");
 r = await req(F, "/");
-ok(r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`) && !r.html.includes('src="/fondos/bienvenida.webp"'),
+ok(r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`) && !r.html.includes("/fondos/"),
    "bienvenida con la marca propia: la foto de portada de la barbería");
 r = await req(F, "/admin/marca", { cookies: owner });
 ok(r.html.includes("Quitar la foto de portada"), "Marca: «Quitar la foto de portada»");
 r = await saveBrand({ show: "name", primary: "#e91e63", accent: "#b28324", background: "#1a1416" });
 r = await req(F, "/");
-ok(r.html.includes('src="/fondos/bienvenida.webp"') && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
-   "marca propia apagada: la bienvenida vuelve al poste de NAVA (la portada queda guardada)");
+ok(!r.html.includes("cleo-welcome-photo") && !r.html.includes(`/public/brand/${FRESAS_FOLDER}/cover-`),
+   "marca propia apagada: la bienvenida vuelve a negro liso (la portada queda guardada)");
 ok((await brandFiles()).some((n) => n.startsWith("cover-")), "con la marca apagada, la portada no se borra");
 
 r = await saveBrand({ primary: "", accent: "", background: "", remove_logo: "on", remove_icon: "on", remove_cover: "on" });

@@ -6,7 +6,7 @@ import { BrandLarge, CleoLogo, CleoMark } from "@/components/cleo/brand";
 import { FormMessage, SubmitButton } from "@/components/form/form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { type Brand, type BrandShow, brandCssVars, brandShows, checkBrand, NAVA_COVER, THEME } from "@/lib/brand";
+import { type Brand, type BrandShow, brandCssVars, brandShows, checkBrand, THEME } from "@/lib/brand";
 import { saveBrandAction, type BrandState } from "./actions";
 
 type ColorKey = "primary" | "accent" | "background";
@@ -203,19 +203,17 @@ export function BrandForm({
         <div className="flex items-start gap-4">
           {/* Miniatura con la misma forma que la pantalla del celular */}
           <div className="relative aspect-[9/19.5] w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-[#0b0b0a]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={(enabled && cover.src) || NAVA_COVER}
-              alt={enabled && cover.src ? "Vista previa de tu foto de portada" : "Foto de portada de NAVA: un poste de barbería"}
-              className="absolute inset-0 size-full object-cover object-right"
-            />
+            {enabled && cover.src && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={cover.src} alt="Vista previa de tu foto de portada" className="absolute inset-0 size-full object-cover object-right" />
+            )}
           </div>
           <p className="text-sm text-muted-foreground">
             {!enabled
-              ? "Es la foto de fondo de la bienvenida del sitio. Ahora va la de NAVA (la marca propia está apagada)."
+              ? "Es la foto de fondo de la bienvenida del sitio. Con la marca propia apagada, la bienvenida va sin foto (negro liso)."
               : cover.src
                 ? "Es la foto de fondo de la bienvenida del sitio, detrás de tu logo o tu nombre."
-                : "Es la foto de fondo de la bienvenida del sitio. Sin foto propia, va la de NAVA (un poste de barbería)."}
+                : "Es la foto de fondo de la bienvenida del sitio. Sin foto propia, la bienvenida va sin foto (negro liso)."}
           </p>
         </div>
         <Label htmlFor="cover">{coverUrl ? "Reemplazar foto de portada" : "Subir foto de portada"}</Label>

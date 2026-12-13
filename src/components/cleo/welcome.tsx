@@ -5,7 +5,7 @@ import { WELCOME_ONCE_SCRIPT } from "@/lib/inline-scripts";
 
 /**
  * Bienvenida (docs/referencias/pantallas-2.jpg): el logo sobre una foto oscura que se funde en negro
- * (`photo`: el poste de NAVA o la foto de portada de la barbería, ver welcomeCover). La foto y el
+ * (`photo`: la foto de portada de la barbería, ver welcomeCover; sin foto, negro liso). La foto y el
  * degradé que la oscurece detrás del logo son decoración (`data-decor="foto"`): el logo o el nombre
  * encima tiene que tener contraste de 4,5:1 (scripts/decor-check.mjs). Dura menos de 2 segundos, se ve una sola vez por sesión del
  * navegador y se saltea tocando en cualquier lado. Se va sola aunque no cargue el
@@ -16,7 +16,7 @@ import { WELCOME_ONCE_SCRIPT } from "@/lib/inline-scripts";
  */
 const ONCE = WELCOME_ONCE_SCRIPT; // la CSP lo permite por su hash (inline-scripts.ts)
 
-export function WelcomeSplash({ children, photo }: { children: React.ReactNode; photo: string }) {
+export function WelcomeSplash({ children, photo }: { children: React.ReactNode; photo: string | null }) {
   const [gone, setGone] = useState(false);
   if (gone) return null;
   return (
@@ -30,10 +30,12 @@ export function WelcomeSplash({ children, photo }: { children: React.ReactNode; 
           if (e.animationName === "cleo-welcome-out") setGone(true);
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img data-decor="foto" src={photo} alt="" aria-hidden className="cleo-welcome-photo" />
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img data-decor="foto" src={photo} alt="" aria-hidden className="cleo-welcome-photo" />
+        )}
         <div className="cleo-welcome-logo">
-          <div data-decor="foto" aria-hidden className="cleo-welcome-scrim" />
+          {photo && <div data-decor="foto" aria-hidden className="cleo-welcome-scrim" />}
           {children}
         </div>
       </div>

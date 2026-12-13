@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { CleoLogo } from "@/components/cleo/brand";
 import { WelcomeSplash } from "@/components/cleo/welcome";
-import { NAVA_COVER } from "@/lib/brand";
 
 // Sitio de la plataforma (nava.example), con el logo completo de NAVA.
 export const metadata: Metadata = {
@@ -19,7 +18,7 @@ const FEATURES = [
 export default function CleoHome() {
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      <WelcomeSplash photo={NAVA_COVER}><CleoLogo className="h-auto w-[min(70.4vw,20rem)]" /></WelcomeSplash>
+      <WelcomeSplash photo={null}><CleoLogo className="h-auto w-[min(70.4vw,20rem)]" /></WelcomeSplash>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-10 px-[1.4rem] py-16 text-center">
         <CleoLogo className="h-auto w-[min(18rem,80vw)] sm:w-[24rem]" />
         <div className="flex flex-col items-center gap-3">
